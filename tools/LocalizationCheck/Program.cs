@@ -13,6 +13,14 @@ internal static class Program
 
     private static void Main()
     {
+        Check(UiStringCatalog.ForLocale("en-US").StyleName("DIYTruss") == "Burrard Street Truss Arch Bridge"
+            && UiStringCatalog.ForLocale("zh-HANS").StyleName("DIYTruss") == "布勒街桁架拱桥", "Burrard truss arch requested names");
+        Check(BridgeBuilder.Bridges.BridgeStyleDefinitions.Family("DIYTruss") == "Arch"
+            && BridgeBuilder.Bridges.BridgeStyleDefinitions.Family("DIYTrussApproach") == "Viaduct", "Main arch and approach categories remain distinct");
+        foreach (var id in new[] { "ArchedTrussDouble", "ArchedTrussHollow" })
+            foreach (var road in new[] { false, true })
+                Check(BridgeBuilder.Bridges.BridgeStyleDefinitions.CarriedDeckUsesBridgeAggregate(id, road),
+                    "Both non-Network decks retain native bridge naming for every network kind");
         foreach(var locale in RuntimeUiText.LocaleIds)
         {
             var success=RuntimeUiText.ForLocale(locale)["RemoveAllBridgesDone"];
@@ -36,7 +44,7 @@ internal static class Program
             var key="Family"+BridgeBuilder.Bridges.BridgeStyleDefinitions.Family(definition.Id);
             foreach(var locale in RuntimeUiText.LocaleIds) Check(RuntimeUiText.ForLocale(locale).ContainsKey(key),"Missing family: "+key+"/"+locale);
         }
-        Check(BridgeBuilder.Bridges.BridgeStyleDefinitions.All.Count == 37, "Only 37 concrete style definitions");
+        Check(BridgeBuilder.Bridges.BridgeStyleDefinitions.All.Count == 47, "Only 47 concrete style definitions");
         foreach (var id in new[] { "PedestrianDraw", "Draw", "Lift" })
         {
             Check(!BridgeBuilder.Bridges.BridgeStyleDefinitions.All.Any(x => x.Id == id), "Historical group is not a style: " + id);
@@ -314,5 +322,18 @@ namespace BridgeBuilder
     {
         internal readonly System.Collections.Generic.List<string> Messages = new();
         internal void Error(string message) => Messages.Add(message);
+    }
+}
+// Palette rendering is outside this locale/queue fixture. Keep the native value
+// type boundary available without replacing the production request implementation.
+namespace Game.Rendering
+{
+    internal struct ColorSet { }
+}
+namespace BridgeBuilder.Runtime
+{
+    internal static class BridgeAppearanceState
+    {
+        internal static void Clear() { }
     }
 }

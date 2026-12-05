@@ -27,6 +27,9 @@ namespace BridgeBuilder.Systems;
 public partial class BridgeGenerationSystem
 {
     private GenerationWork? _previewWork;
+    private BridgeAppearanceProfile? _previewAppearance;
+    private int _renderedAppearanceRevision = -1;
+    private int _publishedAppearanceRevision = -1;
 
     private bool UpdatePreviewWork()
     {
@@ -73,6 +76,8 @@ public partial class BridgeGenerationSystem
         _previewDraws = null;
         _previewSession?.Dispose();
         _previewSession = null;
+        _previewAppearance = null;
+        _publishedAppearanceRevision = -1;
     }
 
     private void BuildPreview(BridgeRuntimeRequest request, int revision)
@@ -158,7 +163,17 @@ public partial class BridgeGenerationSystem
                 }
             }
             await GenerationWork.Next("preview scene expansion");
-            _previewDraws = new BridgePreviewDrawList(_previewSession);
+            var root = _previewSession.Root!;
+            _previewAppearance = BridgeAppearanceProfile.Read(root,
+                _previewSession.IsBorrowed ? BridgeAppearanceProfile.Style(root) : request.StyleId);
+            // Selection publishes the draft before generation. Do not overwrite
+            // edits made while this request was building its geometry.
+            if (_previewAppearance != null && BridgeAppearanceState.Channels == 0)
+                BridgeAppearanceState.Initialize(BridgePreviewState.Key, revision,
+                    _previewSession.IsBorrowed ? root.name : string.Empty,
+                    _previewAppearance.Channels, _previewAppearance.Principal,
+                    BridgeAssetPalette.Read(root, _previewAppearance.Principal));
+            _previewDraws = new BridgePreviewDrawList(_previewSession, _previewAppearance);
             if (!await BridgePreviewScene.BuildAsync(_previewSession, _previewDraws))
             {
                 FailPreview(revision, "PreviewAssemblyFailed");
@@ -196,15 +211,47 @@ public partial class BridgeGenerationSystem
             _previewRenderer?.Dispose();
             _previewRenderer = new BridgePreviewRenderer(BridgePreviewState.ViewportWidth);
             int renderWidth = _previewRenderer.OutputWidth;
+            ApplyPreviewPalette();
             await _previewRenderer.InitializeAsync(_previewSession!.Name, _previewDraws!);
             await GenerationWork.Next("preview renderer start");
+            StartPreviewRender(revision, renderWidth);
+    }
+
+    private void ApplyPreviewPalette()
+    {
+        if (_previewAppearance != null && BridgeAppearanceState.Palette is { } palette)
+            _previewDraws!.ApplyPalette(palette, _previewAppearance.Renders);
+        _renderedAppearanceRevision = BridgeAppearanceState.Revision;
+    }
+
+    private void RecolorPreviewIfNeeded()
+    {
+        if (_previewWork != null || _previewRenderer == null || _previewDraws == null ||
+            _previewAppearance == null || _previewRenderer.Rendering ||
+            _previewRevision != BridgePreviewState.Revision ||
+            _renderedAppearanceRevision == BridgeAppearanceState.Revision) return;
+        ApplyPreviewPalette();
+        _previewRenderer.RefreshProperties(_previewDraws);
+        StartPreviewRender(_previewRevision, _previewRenderer.OutputWidth);
+    }
+
+    private void StartPreviewRender(int revision, int renderWidth)
+    {
+            int appearance = _renderedAppearanceRevision;
             _previewRenderer.Start((image, error) =>
             {
-                if (revision != BridgePreviewState.Revision || BridgePreviewState.Selection == null || renderWidth != BridgePreviewState.ViewportWidth) return;
+                if (revision != BridgePreviewState.Revision || BridgePreviewState.Selection == null || renderWidth != BridgePreviewState.ViewportWidth ||
+                    appearance < _publishedAppearanceRevision) return;
                 if (error.Length != 0)
                     FailPreview(revision, error);
                 else
+                {
+                    // A completed frame remains useful while the player drags.
+                    // Publish in order, then render the latest coalesced palette;
+                    // requiring equality with the pending edit starves the UI.
+                    _publishedAppearanceRevision = appearance;
                     BridgePreviewState.Publish(revision, image, "PreviewReady");
+                }
             });
     }
 

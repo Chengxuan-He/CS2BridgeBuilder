@@ -52,7 +52,22 @@ internal sealed partial class BridgePreviewLanes : IDisposable
                 var piece = entry.Composition;
                 piece.m_Piece = manager.CreateEntity();
                 var lanes = new List<NetPieceLane>();
-                if (entry.Prefab.TryGet<NetPieceLanes>(out var source))
+                if (_prefabs.TryGetEntity(entry.Prefab, out var registered))
+                {
+                    // Native initialized metadata includes the actual registered lane
+                    // identities, even when authoring references are no longer registered.
+                    if (_source.HasBuffer<NetPieceLane>(registered))
+                    {
+                        using var nativeLanes = _source.GetBuffer<NetPieceLane>(registered, true).ToNativeArray(Allocator.Temp);
+                        foreach (var nativeLane in nativeLanes)
+                        {
+                            var lane = nativeLane;
+                            lane.m_Lane = Import(lane.m_Lane);
+                            lanes.Add(lane);
+                        }
+                    }
+                }
+                else if (entry.Prefab.TryGet<NetPieceLanes>(out var source) && source.active)
                     foreach (var lane in source.m_Lanes ?? Array.Empty<NetLaneInfo>())
                     {
                         if (lane?.m_Lane == null || !_prefabs.TryGetEntity(lane.m_Lane, out var entity) ||

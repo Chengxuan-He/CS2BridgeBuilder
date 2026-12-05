@@ -72,12 +72,19 @@ internal sealed partial class MovableNetworkLanes : SystemBase
         });
         using var skipped = new NativeQueue<Lane>(Allocator.TempJob);
         using var nodeMap = new NativeHashMap<PathNode, PathNode>(100, Allocator.TempJob);
+        // Match LaneSystem's live climate filter, including its system-owned singleton.
+        using var spawnableFilter = World.DefaultGameObjectInjectionWorld.EntityManager.CreateEntityQuery(new EntityQueryDesc
+        {
+            All = new[] { ComponentType.ReadOnly<GlobalSpawnableFilterData>() },
+            Options = EntityQueryOptions.IncludeSystems
+        });
         var values = new Dictionary<string, object>
         {
             ["m_LeftHandTraffic"] = leftHandTraffic,
             ["m_EditorMode"] = false,
             ["m_RandomSeed"] = randomSeed,
             ["m_DefaultTheme"] = theme,
+            ["m_SpawnableFilter"] = spawnableFilter.GetSingleton<GlobalSpawnableFilterData>(),
             ["m_TerrainHeightData"] = terrain,
             ["m_BuildingConfigurationData"] = buildingConfiguration,
             ["m_AppliedTypes"] = new ComponentTypeSet(ComponentType.ReadWrite<Applied>(),

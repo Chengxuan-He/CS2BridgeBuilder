@@ -21,7 +21,7 @@ internal static class MovableBoneDecals
     }
 
     internal static async Task<Result> BuildAsync(string owner, IReadOnlyList<MovablePaintDeck> decks,
-        int boneCount, PreviewGeometry? preview, List<AssetData> assets, List<ModelImporter.Model> owned)
+        int boneCount, PreviewGeometry? preview, List<AssetData> assets, List<ModelImporter.Model> owned, Matrix4x4[]? closedSkinInverse = null)
     {
         var result = new Result();
         try
@@ -43,6 +43,8 @@ internal static class MovableBoneDecals
                 var receivers = deck.Receivers;
                 var partition = deck.Partition;
                 calculations.Add(() => regions.Where(region => receivers.Any(region.Overlaps))
+                    .Select(region => deck.BoundToReceivers && deck.ProjectionStops != null
+                        ? MovableDecalReceiverDepth.Trim(region, deck.ProjectionStops) : region)
                     .SelectMany(region => MovableRigidDecalVolume.Build(region, partition)).ToArray());
                 keys.Add((batch.Surfaces[0], properties.m_RendererPriority, batch.DecalDistanceFactor));
             }
@@ -65,7 +67,7 @@ internal static class MovableBoneDecals
                     preview, assets, out var surface, out var error, rendererPriority: group.Key.Priority,
                     distanceFactor: group.Key.DistanceFactor))
                 { result.Error = error; return result; }
-                if (!MovableBoneDecalModel.TryBuild(owner + " Bone Decal " + models.Count, group.Value, boneCount, out var model, out error))
+                if (!MovableBoneDecalModel.TryBuild(owner + " Bone Decal " + models.Count, group.Value, boneCount, out var model, out error, closedSkinInverse))
                 { result.Error = error; return result; }
                 owned.Add(model!); models.Add(model!); surfaces.Add(surface); volumeCount += group.Value.Count;
                 foreach (var part in group.Value)

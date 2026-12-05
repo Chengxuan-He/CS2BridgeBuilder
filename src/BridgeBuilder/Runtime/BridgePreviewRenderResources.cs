@@ -36,8 +36,12 @@ internal sealed class BridgePreviewRenderResources : IDisposable
     private VTTextureRequester? _textureRequests;
     private readonly List<(int Stack, int Index)> _requestedTextures = new();
     private bool _disposed;
+    private readonly BridgeAppearanceProfile? _appearance;
+    private readonly Dictionary<Material, Game.Rendering.ColorSet> _paletteDefaults = new();
+    private Game.Rendering.ColorSet? _palette;
 
-    internal BridgePreviewRenderResources(BridgePreviewSession session) => _session = session;
+    internal BridgePreviewRenderResources(BridgePreviewSession session, BridgeAppearanceProfile? appearance = null)
+    { _session = session; _appearance = appearance; }
 
     internal void WriteDiagnosticSources(System.IO.TextWriter text)
     {
@@ -70,9 +74,28 @@ internal sealed class BridgePreviewRenderResources : IDisposable
         }
         if (prefab.TryGet<ColorProperties>(out var colors) && colors.active)
             for (sbyte channel = 0; channel < 3; channel++)
-                block.SetColor("colossal_ColorMask" + channel, colors.GetColor(0, channel));
+                block.SetVector("colossal_ColorMask" + channel, colors.GetColor(0, channel).linear);
         _properties.Add(prefab, block);
         return block;
+    }
+
+    internal void ApplyPalette(Game.Rendering.ColorSet palette, ISet<RenderPrefab> eligible)
+    {
+        _palette = palette;
+        // Preview uses ordinary MeshRenderers, not native DOTS instance batches.
+        // The non-DOTS program consumes its existing UnityPerMaterial palette.
+        foreach (var material in _paletteDefaults.Keys) ApplyPaletteDefaults(material);
+        foreach (var entry in _properties)
+        {
+            if (!eligible.Contains(entry.Key)) continue;
+            var source = entry.Key.GetComponent<ColorProperties>();
+            for (sbyte channel = 0; channel < 3; channel++)
+            {
+                var color = palette[channel];
+                color.a = source != null && source.active ? source.GetColor(0, channel).a : 1f;
+                entry.Value.SetVector("colossal_ColorMask" + channel, color.linear);
+            }
+        }
     }
 
     internal Mesh[] Meshes(RenderPrefab prefab)
@@ -152,6 +175,34 @@ internal sealed class BridgePreviewRenderResources : IDisposable
                 var material = MaterialFor(surfaces[i], network, packed,
                     lane || prefab.Has<DecalProperties>() || _animated.Contains(prefab) ? prefab : null, lane);
                 if (material == null) return Array.Empty<Material>();
+                if (network && _appearance?.Renders.Contains(prefab) == true &&
+                    !material.HasProperty(BridgeNetworkColors.PropertyIds[0]) && !surfaces[i].hasVTSurfaceAsset &&
+                    surfaces[i].materialTemplateHash == AssetDatabase.global.resources.materialLibrary.GetMaterialHash("NetCompositionMeshLit"))
+                {
+                    // Initial scene admission only: the old standalone conversion
+                    // retained source channels but its native network shader did not.
+                    // Reuse this already-private material for the compatible program.
+                    if (BridgeBuilder.Bridges.MovableCustomShaderAsset.TryPrepare(BridgeNativeMaterialProgram.NetworkPalette,
+                        material.renderQueue, out var template, out _))
+                    {
+                        material.shader = AssetDatabase.global.resources.materialLibrary.GetMaterial(template).shader;
+                        _paletteDefaults[material] = prefab.TryGet<ColorProperties>(out var colors) && colors.active
+                            ? BridgeAssetPalette.Read(colors) : BridgeAssetPalette.White;
+                        ApplyPaletteDefaults(material);
+                        ConfigurePreviewDepth(material, network, packed,
+                            lane || prefab.Has<DecalProperties>() || _animated.Contains(prefab) ? prefab : null, lane);
+                    }
+                }
+                if (network && _appearance?.Renders.Contains(prefab) == true &&
+                    material.HasProperty(BridgeNetworkColors.PropertyIds[0]) && !_paletteDefaults.ContainsKey(material))
+                {
+                    // These Surface vectors are already linear. Keep their alpha
+                    // per material slot, including slots sharing a composition mesh.
+                    _paletteDefaults.Add(material, new Game.Rendering.ColorSet {
+                        m_Channel0 = ((Color)material.GetVector("_BridgeBuilderPalette0")).gamma,
+                        m_Channel1 = ((Color)material.GetVector("_BridgeBuilderPalette1")).gamma,
+                        m_Channel2 = ((Color)material.GetVector("_BridgeBuilderPalette2")).gamma });
+                }
                 materials[i] = material;
             }
             _materials.Add((prefab, network, lane), materials);
@@ -236,6 +287,7 @@ internal sealed class BridgePreviewRenderResources : IDisposable
         foreach (var pair in _surfaceMaterials)
         {
             pair.Value.CopyPropertiesFromMaterial(_sourceMaterials[pair.Key.Surface]);
+            ApplyPaletteDefaults(pair.Value);
             pair.Value.enableInstancing = false;
             ConfigurePreviewDepth(pair.Value, pair.Key.Network, pair.Key.Packed, pair.Key.Lane, pair.Key.NativeLane);
             BindVirtualTextures(pair.Key.Surface, pair.Value, false);
@@ -244,6 +296,17 @@ internal sealed class BridgePreviewRenderResources : IDisposable
         foreach (var request in _requestedTextures)
             _textureRequests.UpdateMaxPixel(request.Stack, request.Index, 1024f);
         _textureRequests.UpdateTexturesVTRequests();
+    }
+
+    private void ApplyPaletteDefaults(Material material)
+    {
+        if (!_paletteDefaults.TryGetValue(material, out var colors)) return;
+        for (int channel = 0; channel < 3; channel++)
+        {
+            var color = _palette is { } palette ? palette[channel] : colors[channel];
+            color.a = colors[channel].a;
+            material.SetVector("_BridgeBuilderPalette" + channel, color.linear);
+        }
     }
 
     private void BindVirtualTextures(SurfaceAsset surface, Material material, bool register)

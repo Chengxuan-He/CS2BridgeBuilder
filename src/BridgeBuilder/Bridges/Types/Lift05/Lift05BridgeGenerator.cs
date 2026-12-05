@@ -26,8 +26,8 @@ internal sealed class Lift05BridgeGenerator : MovableBridgeGeneratorBase<Movable
         return new RenderSources(sources.Roots, sources);
     }
 
-    protected override MovableStraightSample SampleRoad(string owner, Entity selectedRoad, RenderPrefab[] roots, ContentPrefab content, float halfDelta, RandomSeed seed) => Lift05RoadSampling.Create(owner, selectedRoad, roots, content, halfDelta, seed, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side);
-    protected override System.Threading.Tasks.Task<MovableStraightSample> SampleRoadAsync(string owner, Entity selectedRoad, RenderPrefab[] roots, ContentPrefab content, float halfDelta, RandomSeed seed) => Lift05RoadSampling.CreateAsync(owner, selectedRoad, roots, content, halfDelta, seed, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side);
+    protected override MovableStraightSample SampleRoad(string owner, Entity selectedRoad, RenderPrefab[] roots, ContentPrefab? content, float halfDelta, RandomSeed seed) => Lift05RoadSampling.Create(owner, selectedRoad, roots, content!, halfDelta, seed, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side);
+    protected override System.Threading.Tasks.Task<MovableStraightSample> SampleRoadAsync(string owner, Entity selectedRoad, RenderPrefab[] roots, ContentPrefab? content, float halfDelta, RandomSeed seed) => Lift05RoadSampling.CreateAsync(owner, selectedRoad, roots, content!, halfDelta, seed, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side);
     protected override async System.Threading.Tasks.Task<RenderPrefab?> BuildMechanismAsync(TowerFactory factory, string owner, MovableStraightSample road, RenderPrefab[] nativeLevels, float halfDelta, MovableRoadMaterial material)
     {
         var levels = await Lift05RoadPreparation.PrepareRenderLevelsAsync(road, nativeLevels, halfDelta, Matrix4x4.Translate(new Vector3(Numeric_Types_Lift05_Lift05BridgeGenerator_cs.Values.F32[0], Numeric_Types_Lift05_Lift05BridgeGenerator_cs.Values.F32[1], Numeric_Types_Lift05_Lift05BridgeGenerator_cs.Values.F32[2])), material);
@@ -41,11 +41,11 @@ internal sealed class Lift05BridgeGenerator : MovableBridgeGeneratorBase<Movable
         return await Lift05RenderAssembly.CreateMechanismAsync(factory, owner + " Mechanism", levels, halfDelta);
     }
 
-    protected override async System.Threading.Tasks.Task AssembleBridgeAsync(NetGeometryPrefab target, TowerFactory factory, RenderPrefab[] roots, ContentPrefab content, float halfDelta, MovableStraightSample road, RenderPrefab moving)
+    protected override async System.Threading.Tasks.Task AssembleBridgeAsync(NetGeometryPrefab target, TowerFactory factory, RenderPrefab[] roots, ContentPrefab? content, float halfDelta, MovableStraightSample road, RenderPrefab moving)
     {
         var column = await Lift05SupportAssembly.CreateAsync(factory, target.name + " Column", roots[Numeric_Types_Lift05_Lift05BridgeGenerator_cs.Values.I32[0]], false, halfDelta) ?? throw new InvalidOperationException("Lift05 support render graph creation failed.");
         var footing = await Lift05SupportAssembly.CreateAsync(factory, target.name + " Footing", roots[Numeric_Types_Lift05_Lift05BridgeGenerator_cs.Values.I32[1]], true, halfDelta) ?? throw new InvalidOperationException("Lift05 footing render graph creation failed.");
-        var mechanism = await Lift05ObjectAssembly.CreateAsync(factory, target.name, target.name + " Moving Object", moving, column, footing, content, halfDelta, road, Lift05RoadPartitions.Carriageway);
+        var mechanism = await Lift05ObjectAssembly.CreateAsync(factory, target.name, target.name + " Moving Object", moving, column, footing, content!, halfDelta, road, Lift05RoadPartitions.Carriageway);
         if(mechanism==null)return;
         Lift05NetworkAssembly.Apply(target, factory, Lift05SectionRoles.Resolve(target.m_Sections), mechanism);
     }

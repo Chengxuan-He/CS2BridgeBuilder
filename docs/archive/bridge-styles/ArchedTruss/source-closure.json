@@ -1,0 +1,808 @@
+{
+  "root": "PittTrussBridge.Prefab",
+  "package": "C:\\Users\\admin\\AppData\\LocalLow\\Colossal Order\\Cities Skylines II\\.cache\\Mods\\pdx_mods\\142603_3\\PittTrussBridge.cok",
+  "packageSHA256": "7f1df1b58036fb0f48b896aaf045a717cfada8fc4c9c1e7e283248bd98025aa9",
+  "nodes": {
+    "PittTrussBridge.Prefab": {
+      "cid": "0af346ba5104c2a91459634e4e43166c",
+      "bytes": 5306,
+      "sha256": "db4a5ea04470f3dab6da5bf013abdc98010ace439b3e966f2215431adceb1445",
+      "source": "mod:142603"
+    },
+    "TrussBridgeHollow.Prefab": {
+      "cid": "33722ce2db4487bf4be8419b94b81f85",
+      "bytes": 5310,
+      "sha256": "b5ccbf4c3846e1b764ffb2f1265cb5cc02a728dda62a95b4ba09557727851671",
+      "source": "mod:142603"
+    },
+    "0ae66920-e2ac-429d-a36d-5761f7e0c867.png": {
+      "cid": "5c2969167b1d01ea291bd7035389842f",
+      "bytes": 31898,
+      "sha256": "ea9f8c291440d15ccdb33ade799b936236d533ec00fdd7d1c8bda8d1c6b61abc",
+      "source": "mod:142603"
+    },
+    "PittTrussBridge Mesh_8124fc669133663e16378149ae084fbf.Prefab": {
+      "cid": "c27485bdfa63a1258e8e98af377817a7",
+      "bytes": 8610,
+      "sha256": "3d4c8e65f215ee5903f50ceb1b975dda90f2a98475b1c4d690d67b100c5f13a5",
+      "source": "mod:142603"
+    },
+    "0512218b-09d6-486a-9680-41aee3e0c9a1.png": {
+      "cid": "7457037107510cb4f467b81df5d2485c",
+      "bytes": 44104,
+      "sha256": "06fe995b4abab85f0275a4a3d3ea06585818c47bf01e13a408f3285b983d0b6c",
+      "source": "mod:142603"
+    },
+    "TrussBridgeHollow Mesh_433e1cbd4329b5268bc046153e2e72ba.Prefab": {
+      "cid": "4a025cddfd8ee7351d90adfbdf182ef4",
+      "bytes": 8572,
+      "sha256": "4fa2d4094ca72c05f3b5ae53b4f786e97467b4e552356dd7512c3f791713e098",
+      "source": "mod:142603"
+    },
+    "PittTrussBridge_LOD1 Mesh_86421e065e99d65f095d18f90951c186.Prefab": {
+      "cid": "83101f2acd855c5ba3dce9f43e30a0bf",
+      "bytes": 2278,
+      "sha256": "18dfbda7b9ca7f1e0a3df1084e31475f5b36230a65e1b9c458849f4c251e4df7",
+      "source": "mod:142603"
+    },
+    "PittTrussBridge_LOD2 Mesh_d60784b7f92cc8ce77f4592c81cf7b3e.Prefab": {
+      "cid": "a1bf7bcc2f2806a30bcb31a7ceb57577",
+      "bytes": 2272,
+      "sha256": "8a97df69dbe29951e91113d28add8683d3640c06855ba1062f5244eb51c0e613",
+      "source": "mod:142603"
+    },
+    "PittTrussBridge_59600b412c6499183b363527d036b048.Geometry": {
+      "cid": "df6309c66aa168211002ebb048e98f46",
+      "bytes": 537770,
+      "sha256": "b65375137adaa857753c8687c38e7beb6a28325126486702fd4c7791fb722c13",
+      "source": "mod:142603"
+    },
+    "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface": {
+      "cid": "46a9ab90f65b50f689dd08c11da85d7e",
+      "bytes": 483,
+      "sha256": "f76392003136368776a568224caa6fd2d04ac78c479510d1bf6ae905bf77ac46",
+      "source": "mod:142603",
+      "template": 1,
+      "virtualTextures": true
+    },
+    "TrussBridgeHollow_LOD1 Mesh_6bf1e3a24b726131250c9983bfb3a212.Prefab": {
+      "cid": "e6168413b03cbb041a12fc170af49626",
+      "bytes": 2255,
+      "sha256": "3000cba4b3eb80537a3b6b96388f48133f32d1e1ba5827ec30450b97e2ac6173",
+      "source": "mod:142603"
+    },
+    "TrussBridgeHollow_LOD2 Mesh_a4f4622805256f5636b9fea1d7b50d2a.Prefab": {
+      "cid": "da2392380036c68b94dbd24107172c3b",
+      "bytes": 2273,
+      "sha256": "b4fac6432b8419351945a1beb0c631a59bbf18acc48f44efa5739870fbe80b20",
+      "source": "mod:142603"
+    },
+    "TrussBridgeHollow_491106b244b84cf04f5749d0fbef65c6.Geometry": {
+      "cid": "17e191bcf7b37509192409eb3ec3c2b6",
+      "bytes": 87265,
+      "sha256": "40e164290209fc86ac32bab8371eeac140f287006f1853138393bffa21f09791",
+      "source": "mod:142603"
+    },
+    "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface": {
+      "cid": "d0835980210716fc841116f6c0159577",
+      "bytes": 483,
+      "sha256": "4bd5f4409f1c1d546b4b1a2087c5d0a658c2b6c0faab3f657b9bd7e29f20cd4c",
+      "source": "mod:142603",
+      "template": 0,
+      "virtualTextures": true
+    },
+    "PittTrussBridge_LOD1_8846953e5cf0693264a2ea5174123c97.Geometry": {
+      "cid": "82c7a214da9556a817c98c05333fe18c",
+      "bytes": 358411,
+      "sha256": "95ad8675963ec48243f3c582ddcc074c693e570146f27e293815bcba846de3f3",
+      "source": "mod:142603"
+    },
+    "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface": {
+      "cid": "cd5ea5f2de392df48c15842402b71d81",
+      "bytes": 483,
+      "sha256": "9c46891e88cb3a09db1da032766e9fa9b4ddd47d92e74b4afa9a75158694ce32",
+      "source": "mod:142603",
+      "template": 1,
+      "virtualTextures": true
+    },
+    "PittTrussBridge_LOD2_0d094100626e2b7fba5a47063003c1ed.Geometry": {
+      "cid": "91b8516e793ff0e6b40f71dcddae3ff6",
+      "bytes": 105852,
+      "sha256": "d9f1b48f35a4665798afd877b6731373276140ff056c293b6dbef493d829b4a8",
+      "source": "mod:142603"
+    },
+    "PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.Surface": {
+      "cid": "99c4eeeb6099c547ee5b2c03333422ea",
+      "bytes": 499,
+      "sha256": "6c170ce0e106ce5b9afe3a7e6bbc1ad351205b2f84e7056eab01cdbd404a392c",
+      "source": "mod:142603",
+      "template": 1,
+      "virtualTextures": true
+    },
+    "StreamingData~/VT/PittTrussBridge_BaseColor_e35e84f3ffb285964f72da97ea55e6c7.VTTexture": {
+      "cid": "343deff183a9323fdfc1b0573773d60e",
+      "bytes": 2234496,
+      "sha256": "2553015ccbb4842dfbf138f22b53ee07aa569a46566b9ce912109834ce4c9277",
+      "source": "mod:142603"
+    },
+    "StreamingData~/VT/PittTrussBridge_Normal_cde8bae327c71a17bdb0b79e7b94e4cd.VTTexture": {
+      "cid": "34ce64cdd2d4436409c4922457b49647",
+      "bytes": 2555859,
+      "sha256": "fb84ce7249247360787e6973d9b9d9535307fd8b69362f67ba493bd69729ef55",
+      "source": "mod:142603"
+    },
+    "StreamingData~/VT/PittTrussBridge_MaskMap_b8cce6018a47a20c7e684558c0aee163.VTTexture": {
+      "cid": "43ffd85e4001b072e2a18822c61f80b2",
+      "bytes": 7384,
+      "sha256": "69bd4d177ab73eb19102a0b61483119f870aafa3dd55077924c88f3b65bff2d6",
+      "source": "mod:142603"
+    },
+    "StreamingData~/VT/PittTrussBridge_ControlMask_7176b6f72a430da4275e7bd6bf60f36c.VTTexture": {
+      "cid": "4e5a5e71fb335c155f1fca48e749da85",
+      "bytes": 7724,
+      "sha256": "944636d3d9a80463fe7fbbb5e7c7ea4b82d8d1d62aac9daefeea577a756609b7",
+      "source": "mod:142603"
+    },
+    "StreamingData~/VT/PittTrussBridge_Emissive_6bcdaceaae9a511f0afb2b36342da80e.VTTexture": {
+      "cid": "323484143141111d4a317870c350cd04",
+      "bytes": 7554,
+      "sha256": "518b02c1088dbc56bbde8b8d8d82b3baa44dd1f7762c3886e4a0fb37cb236688",
+      "source": "mod:142603"
+    },
+    "TrussBridgeHollow_LOD1_ba4667debc9dd4ed481859a10972e7f6.Geometry": {
+      "cid": "7150d8660a143d86712ef8ddca40a67a",
+      "bytes": 69019,
+      "sha256": "82e0c29090bdaa5022b011921573541320655d1d0800bbd6d0f838a1794a5c19",
+      "source": "mod:142603"
+    },
+    "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface": {
+      "cid": "1774bdc0fa0d683279726128c1d8a3b2",
+      "bytes": 483,
+      "sha256": "064a09a0cb77d52569b6b4caa4c1368bf8c984fd9771836942c738b2fe681ded",
+      "source": "mod:142603",
+      "template": 0,
+      "virtualTextures": true
+    },
+    "TrussBridgeHollow_LOD2_4852887655ca386559c2c1abad1fcd16.Geometry": {
+      "cid": "bcfde9566201bc97687d6d7e64e4ef72",
+      "bytes": 38950,
+      "sha256": "cd771f28eb8e26d8d809e559f80923613294c34c846e81fdf046698a5420ca01",
+      "source": "mod:142603"
+    },
+    "TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.Surface": {
+      "cid": "d3a50bb89ebcb35a8749b2ca2013bd66",
+      "bytes": 499,
+      "sha256": "4ddfca71d9f408b5047ef10c2b47d4f0f51d31a73099623fd0030c6845fad8c1",
+      "source": "mod:142603",
+      "template": 0,
+      "virtualTextures": true
+    },
+    "StreamingData~/VT/TrussBridgeHollow_BaseColor_1c057aa2876fb885ae33f7f02864cf93.VTTexture": {
+      "cid": "effca005009a55b6743a49ff7198d141",
+      "bytes": 599151,
+      "sha256": "fcc6821f1457dc255b3c6d10708b0b0393dbbe3afd3407be3574976c90dec361",
+      "source": "mod:142603"
+    },
+    "StreamingData~/VT/TrussBridgeHollow_Normal_360873a1d6d039fc7150ee1b462f511d.VTTexture": {
+      "cid": "7175fd3f84f5b7bc9965a3540a742691",
+      "bytes": 750578,
+      "sha256": "9b1aded911a699196380ff6171a1a244657617c0d5548d01c50905a37f2aac33",
+      "source": "mod:142603"
+    },
+    "StreamingData~/VT/TrussBridgeHollow_MaskMap_43473a07b2b83fa76e80e25109897d03.VTTexture": {
+      "cid": "45579e6ae5500d1db46c0e2ddbdd22b1",
+      "bytes": 1784,
+      "sha256": "c46c340191fcda7795600293a2b29808496262abbf9777d6e63587ce72904a20",
+      "source": "mod:142603"
+    },
+    "StreamingData~/VT/TrussBridgeHollow_ControlMask_74e2027c8db9aec1b6b75d56683f7a60.VTTexture": {
+      "cid": "efefdff1ec55ef223aab0fac514442ed",
+      "bytes": 9531,
+      "sha256": "3d3e1930684a62504d73017e6c7a61807d02cab081275c1062768014f7da68e1",
+      "source": "mod:142603"
+    },
+    "StreamingData~/VT/TrussBridgeHollow_Emissive_43592d8da4f2f0bb401dde9cfdbea5e7.VTTexture": {
+      "cid": "0223721c94937051e7265ae4b39b0873",
+      "bytes": 1794,
+      "sha256": "ab5d266283ed12eb3687a799c9a15fa38e82504b8f7a9d28f161be309653623e",
+      "source": "mod:142603"
+    },
+    "StreamingData~/VT/PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.VTSurface": {
+      "cid": "0ac0cdb817c084e1f37b01188c81265c",
+      "bytes": 131956,
+      "sha256": "e4a443968793f9ca85096bf7a030fa251b656f68e5f37a3560296a77420810c9",
+      "source": "mod:142603"
+    },
+    "StreamingData~/VT/TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.VTSurface": {
+      "cid": "55ed3c2953b988f594f2bb4035784bd9",
+      "bytes": 1366258,
+      "sha256": "b67eb85bffc1c3d6d9bb2c681de920f1d8e693681004a6d422b1920950ca893d",
+      "source": "mod:142603"
+    },
+    "StreamingData~/TS512_MB3.MidMips": {
+      "cid": "36e8ced863b91a27d9d26cb450ba23d6",
+      "bytes": 15682326,
+      "sha256": "3dcc4d88026cf484d7281c6b69d3020af2522f51d087020a1b48287381e0eac4",
+      "source": "mod:142603",
+      "selectedSurfaceMembership": [
+        "46a9ab90f65b50f689dd08c11da85d7e",
+        "d3a50bb89ebcb35a8749b2ca2013bd66",
+        "cd5ea5f2de392df48c15842402b71d81",
+        "d0835980210716fc841116f6c0159577",
+        "1774bdc0fa0d683279726128c1d8a3b2",
+        "99c4eeeb6099c547ee5b2c03333422ea"
+      ]
+    }
+  },
+  "edges": [
+    {
+      "source": "PittTrussBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "7284210a233d52947afe9dd82d4402bd"
+    },
+    {
+      "source": "PittTrussBridge.Prefab",
+      "kind": "assetdb://global/",
+      "target": "5c2969167b1d01ea291bd7035389842f"
+    },
+    {
+      "source": "PittTrussBridge.Prefab",
+      "kind": "CID:",
+      "target": "c27485bdfa63a1258e8e98af377817a7"
+    },
+    {
+      "source": "TrussBridgeHollow.Prefab",
+      "kind": "UnityGUID:",
+      "target": "7284210a233d52947afe9dd82d4402bd"
+    },
+    {
+      "source": "TrussBridgeHollow.Prefab",
+      "kind": "assetdb://global/",
+      "target": "7457037107510cb4f467b81df5d2485c"
+    },
+    {
+      "source": "TrussBridgeHollow.Prefab",
+      "kind": "CID:",
+      "target": "4a025cddfd8ee7351d90adfbdf182ef4"
+    },
+    {
+      "source": "PittTrussBridge Mesh_8124fc669133663e16378149ae084fbf.Prefab",
+      "kind": "CID:",
+      "target": "83101f2acd855c5ba3dce9f43e30a0bf"
+    },
+    {
+      "source": "PittTrussBridge Mesh_8124fc669133663e16378149ae084fbf.Prefab",
+      "kind": "CID:",
+      "target": "a1bf7bcc2f2806a30bcb31a7ceb57577"
+    },
+    {
+      "source": "PittTrussBridge Mesh_8124fc669133663e16378149ae084fbf.Prefab",
+      "kind": "CID:",
+      "target": "df6309c66aa168211002ebb048e98f46"
+    },
+    {
+      "source": "PittTrussBridge Mesh_8124fc669133663e16378149ae084fbf.Prefab",
+      "kind": "CID:",
+      "target": "46a9ab90f65b50f689dd08c11da85d7e"
+    },
+    {
+      "source": "TrussBridgeHollow Mesh_433e1cbd4329b5268bc046153e2e72ba.Prefab",
+      "kind": "CID:",
+      "target": "e6168413b03cbb041a12fc170af49626"
+    },
+    {
+      "source": "TrussBridgeHollow Mesh_433e1cbd4329b5268bc046153e2e72ba.Prefab",
+      "kind": "CID:",
+      "target": "da2392380036c68b94dbd24107172c3b"
+    },
+    {
+      "source": "TrussBridgeHollow Mesh_433e1cbd4329b5268bc046153e2e72ba.Prefab",
+      "kind": "CID:",
+      "target": "17e191bcf7b37509192409eb3ec3c2b6"
+    },
+    {
+      "source": "TrussBridgeHollow Mesh_433e1cbd4329b5268bc046153e2e72ba.Prefab",
+      "kind": "CID:",
+      "target": "d0835980210716fc841116f6c0159577"
+    },
+    {
+      "source": "PittTrussBridge_LOD1 Mesh_86421e065e99d65f095d18f90951c186.Prefab",
+      "kind": "CID:",
+      "target": "82c7a214da9556a817c98c05333fe18c"
+    },
+    {
+      "source": "PittTrussBridge_LOD1 Mesh_86421e065e99d65f095d18f90951c186.Prefab",
+      "kind": "CID:",
+      "target": "cd5ea5f2de392df48c15842402b71d81"
+    },
+    {
+      "source": "PittTrussBridge_LOD2 Mesh_d60784b7f92cc8ce77f4592c81cf7b3e.Prefab",
+      "kind": "CID:",
+      "target": "91b8516e793ff0e6b40f71dcddae3ff6"
+    },
+    {
+      "source": "PittTrussBridge_LOD2 Mesh_d60784b7f92cc8ce77f4592c81cf7b3e.Prefab",
+      "kind": "CID:",
+      "target": "99c4eeeb6099c547ee5b2c03333422ea"
+    },
+    {
+      "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+      "kind": "VTTexture",
+      "target": "343deff183a9323fdfc1b0573773d60e"
+    },
+    {
+      "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+      "kind": "VTTexture",
+      "target": "34ce64cdd2d4436409c4922457b49647"
+    },
+    {
+      "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+      "kind": "VTTexture",
+      "target": "43ffd85e4001b072e2a18822c61f80b2"
+    },
+    {
+      "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+      "kind": "VTTexture",
+      "target": "4e5a5e71fb335c155f1fca48e749da85"
+    },
+    {
+      "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+      "kind": "VTTexture",
+      "target": "323484143141111d4a317870c350cd04"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD1 Mesh_6bf1e3a24b726131250c9983bfb3a212.Prefab",
+      "kind": "CID:",
+      "target": "7150d8660a143d86712ef8ddca40a67a"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD1 Mesh_6bf1e3a24b726131250c9983bfb3a212.Prefab",
+      "kind": "CID:",
+      "target": "1774bdc0fa0d683279726128c1d8a3b2"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD2 Mesh_a4f4622805256f5636b9fea1d7b50d2a.Prefab",
+      "kind": "CID:",
+      "target": "bcfde9566201bc97687d6d7e64e4ef72"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD2 Mesh_a4f4622805256f5636b9fea1d7b50d2a.Prefab",
+      "kind": "CID:",
+      "target": "d3a50bb89ebcb35a8749b2ca2013bd66"
+    },
+    {
+      "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+      "kind": "VTTexture",
+      "target": "effca005009a55b6743a49ff7198d141"
+    },
+    {
+      "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+      "kind": "VTTexture",
+      "target": "7175fd3f84f5b7bc9965a3540a742691"
+    },
+    {
+      "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+      "kind": "VTTexture",
+      "target": "45579e6ae5500d1db46c0e2ddbdd22b1"
+    },
+    {
+      "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+      "kind": "VTTexture",
+      "target": "efefdff1ec55ef223aab0fac514442ed"
+    },
+    {
+      "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+      "kind": "VTTexture",
+      "target": "0223721c94937051e7265ae4b39b0873"
+    },
+    {
+      "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+      "kind": "VTTexture",
+      "target": "343deff183a9323fdfc1b0573773d60e"
+    },
+    {
+      "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+      "kind": "VTTexture",
+      "target": "34ce64cdd2d4436409c4922457b49647"
+    },
+    {
+      "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+      "kind": "VTTexture",
+      "target": "43ffd85e4001b072e2a18822c61f80b2"
+    },
+    {
+      "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+      "kind": "VTTexture",
+      "target": "4e5a5e71fb335c155f1fca48e749da85"
+    },
+    {
+      "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+      "kind": "VTTexture",
+      "target": "323484143141111d4a317870c350cd04"
+    },
+    {
+      "source": "PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.Surface",
+      "kind": "VTSurface",
+      "target": "0ac0cdb817c084e1f37b01188c81265c"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+      "kind": "VTTexture",
+      "target": "effca005009a55b6743a49ff7198d141"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+      "kind": "VTTexture",
+      "target": "7175fd3f84f5b7bc9965a3540a742691"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+      "kind": "VTTexture",
+      "target": "45579e6ae5500d1db46c0e2ddbdd22b1"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+      "kind": "VTTexture",
+      "target": "efefdff1ec55ef223aab0fac514442ed"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+      "kind": "VTTexture",
+      "target": "0223721c94937051e7265ae4b39b0873"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.Surface",
+      "kind": "VTSurface",
+      "target": "55ed3c2953b988f594f2bb4035784bd9"
+    },
+    {
+      "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "36e8ced863b91a27d9d26cb450ba23d6"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "36e8ced863b91a27d9d26cb450ba23d6"
+    },
+    {
+      "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "36e8ced863b91a27d9d26cb450ba23d6"
+    },
+    {
+      "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "36e8ced863b91a27d9d26cb450ba23d6"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "36e8ced863b91a27d9d26cb450ba23d6"
+    },
+    {
+      "source": "PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "36e8ced863b91a27d9d26cb450ba23d6"
+    }
+  ],
+  "nonDependencyIdentities": [
+    {
+      "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "731bd8b7c5f2bcb38509d191eb976242"
+    },
+    {
+      "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "e13d4297fffedc70707c31911b450fb3"
+    },
+    {
+      "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "a0645a8f0621c609a2efde85919243da"
+    },
+    {
+      "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "1b9979a6fe1639f5c7e7d98f6eae02d7"
+    },
+    {
+      "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "fc0d9c300387c6c4601cb1fe3c528573"
+    },
+    {
+      "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "731bd8b7c5f2bcb38509d191eb976242"
+    },
+    {
+      "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "1b9979a6fe1639f5c7e7d98f6eae02d7"
+    },
+    {
+      "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "fc0d9c300387c6c4601cb1fe3c528573"
+    },
+    {
+      "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "a0645a8f0621c609a2efde85919243da"
+    },
+    {
+      "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "e13d4297fffedc70707c31911b450fb3"
+    },
+    {
+      "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "ea7dc35eb9970b1aef6a1b1b2aa119ae"
+    },
+    {
+      "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "85e9ab7d5f83f65b59c5523d81b41604"
+    },
+    {
+      "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "7343af80d0ce3f75691225e8919addfd"
+    },
+    {
+      "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "108e7bbbb6ecfcc9f5b0d260006dc497"
+    },
+    {
+      "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "f0517f0cada68e21a8ce7b1bcb5662d4"
+    },
+    {
+      "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "ea7dc35eb9970b1aef6a1b1b2aa119ae"
+    },
+    {
+      "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "108e7bbbb6ecfcc9f5b0d260006dc497"
+    },
+    {
+      "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "f0517f0cada68e21a8ce7b1bcb5662d4"
+    },
+    {
+      "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "7343af80d0ce3f75691225e8919addfd"
+    },
+    {
+      "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "85e9ab7d5f83f65b59c5523d81b41604"
+    },
+    {
+      "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "731bd8b7c5f2bcb38509d191eb976242"
+    },
+    {
+      "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "e13d4297fffedc70707c31911b450fb3"
+    },
+    {
+      "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "a0645a8f0621c609a2efde85919243da"
+    },
+    {
+      "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "1b9979a6fe1639f5c7e7d98f6eae02d7"
+    },
+    {
+      "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "fc0d9c300387c6c4601cb1fe3c528573"
+    },
+    {
+      "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "1b9979a6fe1639f5c7e7d98f6eae02d7"
+    },
+    {
+      "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "731bd8b7c5f2bcb38509d191eb976242"
+    },
+    {
+      "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "fc0d9c300387c6c4601cb1fe3c528573"
+    },
+    {
+      "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "a0645a8f0621c609a2efde85919243da"
+    },
+    {
+      "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "e13d4297fffedc70707c31911b450fb3"
+    },
+    {
+      "source": "PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "90409e1340d79328af188520147b0d6e"
+    },
+    {
+      "source": "PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "770956620978c58cc3e4c84a7a606143"
+    },
+    {
+      "source": "PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "3fba447ace32ecd08aaa4c5ce1b183dd"
+    },
+    {
+      "source": "PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "e3dc56cb9da8ae3745164236b7a3e382"
+    },
+    {
+      "source": "PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "3ee2e19d47cab110c4e52eb2fd33ed7b"
+    },
+    {
+      "source": "PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "90409e1340d79328af188520147b0d6e"
+    },
+    {
+      "source": "PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "e3dc56cb9da8ae3745164236b7a3e382"
+    },
+    {
+      "source": "PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "3ee2e19d47cab110c4e52eb2fd33ed7b"
+    },
+    {
+      "source": "PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "3fba447ace32ecd08aaa4c5ce1b183dd"
+    },
+    {
+      "source": "PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "770956620978c58cc3e4c84a7a606143"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "ea7dc35eb9970b1aef6a1b1b2aa119ae"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "85e9ab7d5f83f65b59c5523d81b41604"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "7343af80d0ce3f75691225e8919addfd"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "108e7bbbb6ecfcc9f5b0d260006dc497"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "f0517f0cada68e21a8ce7b1bcb5662d4"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "108e7bbbb6ecfcc9f5b0d260006dc497"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "ea7dc35eb9970b1aef6a1b1b2aa119ae"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "f0517f0cada68e21a8ce7b1bcb5662d4"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "7343af80d0ce3f75691225e8919addfd"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "85e9ab7d5f83f65b59c5523d81b41604"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "e7842c7bd5672b11ac06238df0324fa2"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "ee4918cce04f5199fcfca93b92463073"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "2b0808e920e6e8f267fd2ba9a0f63d64"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "4264583fd61e55efd9998dcd694c06af"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "706bc095febcf3c81d4126f0f37bdbac"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "e7842c7bd5672b11ac06238df0324fa2"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "4264583fd61e55efd9998dcd694c06af"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "706bc095febcf3c81d4126f0f37bdbac"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "2b0808e920e6e8f267fd2ba9a0f63d64"
+    },
+    {
+      "source": "TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "ee4918cce04f5199fcfca93b92463073"
+    }
+  ],
+  "unresolved": [
+    {
+      "source": "PittTrussBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "7284210a233d52947afe9dd82d4402bd"
+    },
+    {
+      "source": "TrussBridgeHollow.Prefab",
+      "kind": "UnityGUID:",
+      "target": "7284210a233d52947afe9dd82d4402bd"
+    }
+  ],
+  "deduplicatedKnownSources": [
+    "mod:142603"
+  ],
+  "packageDepsInformationalOnly": "{\n    \"modDependencies\": [],\n    \"dlcDependencies\": [],\n    \"previews\": []\n}\r\n",
+  "evidenceLimit": "Prefab reference parsing, complete version1 Surface payload parsing, native MidMips membership; external Unity category still needs complete native graph inspection. No network access or game run."
+}

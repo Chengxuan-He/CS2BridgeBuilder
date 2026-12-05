@@ -18,6 +18,7 @@ internal static class MovableNativeDecals
     internal readonly struct Region
     {
         internal readonly Vector3 Center, Right, Up, Forward, Half;
+        private readonly Vector3 UvOrigin;
         internal readonly bool Yellow;
         internal readonly SurfaceAsset? SourceColor;
         internal readonly Vector4 UvRect;
@@ -42,14 +43,22 @@ internal static class MovableNativeDecals
         }
         internal Vector4 SourceUv(Vector3 point)
         {
-            var d=point-Center;
+            var d=point-UvOrigin;
             float u=Half.x==0 ? .5f : .5f+Vector3.Dot(d,Right)/(2*Half.x);
             float v=Half.z==0 ? .5f : .5f+Vector3.Dot(d,Forward)/(2*Half.z);
             return new Vector4(Mathf.LerpUnclamped(UvRect.x,UvRect.z,u),Mathf.LerpUnclamped(UvRect.y,UvRect.w,v),0,0);
         }
         internal Region(Vector3 center, Quaternion rotation, Vector3 half, bool yellow, SurfaceAsset? sourceColor = null, Vector4 uvRect = default)
-        { Center = center; Right = rotation * Vector3.right; Up = rotation * Vector3.up;
+        { Center = center; UvOrigin = center; Right = rotation * Vector3.right; Up = rotation * Vector3.up;
           Forward = rotation * Vector3.forward; Half = half; Yellow = yellow; SourceColor = sourceColor; UvRect = uvRect; }
+        internal Region(Region source, float lower, float upper)
+        {
+            Center = source.Center + source.Up * ((lower + upper) * .5f);
+            UvOrigin = source.UvOrigin;
+            Right = source.Right; Up = source.Up; Forward = source.Forward;
+            Half = new Vector3(source.Half.x, (upper - lower) * .5f, source.Half.z);
+            Yellow = source.Yellow; SourceColor = source.SourceColor; UvRect = source.UvRect;
+        }
     }
     // Native protocol identity, not a source material/name/CID allowlist. Other
     // descriptors using the deterioration shader carry the same wear semantics.

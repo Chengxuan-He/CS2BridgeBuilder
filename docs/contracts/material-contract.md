@@ -64,7 +64,14 @@ preview, creation, regeneration and export at every part and LOD. Mod-owned mate
 code must not deliberately throw for a routing or adaptation outcome. Contain exceptions
 from native APIs, external decoders and IO at their operation boundaries and translate
 them into explicit failure results with diagnostics. Propagate those results through
-the caller chain without throwing, silently omitting content or reporting success.
+the caller chain without throwing, silently omitting geometry or reporting false success for
+actual operation failures. Unsupported property handling follows the scoped outcome below.
+
+The material conversion owner implements [unsupported property omission](../specs/material-spec.md#unsupported-material-properties):
+remove unsupported keys from all typed output property dictionaries, preserve supported
+content, and continue with a deduplicated WARNING log. This outcome must not publish a UI
+failure or block preview/generation/export. Source resources remain unchanged. The caller
+must not reinterpret this compatibility warning as an operation failure.
 
 <a id="material-complete-material-processing-without-propagated-exceptions-part-3"></a>
 
@@ -76,7 +83,8 @@ Genuinely missing/corrupt required resources, invalid descriptor data or a faile
 may return a clear non-exception failure. Include request, stage, source identity, affected
 part/LOD, dependency and cause. Release owned partial output and preserve sources. Localized
 preview/creation failure applies to these fatal operations; compatibility differences are
-offline diagnostics; do not add runtime internal-result checks or ERROR failures.
+non-blocking diagnostics, including the WARNING-only unsupported-property outcome above;
+do not add runtime internal-result checks or ERROR failures for compatibility differences.
 
 Recorded implementation limitations and isolated-test scope are retained in the [historical material audit](../archive/audits/material-implementation-records.md#native118-through-native121).
 
@@ -244,6 +252,16 @@ for the required mod lifecycle. These references retain their native-consumer an
 <a id="contract-index-documentation-language-and-evidence-labels-part-4"></a>
 
 ## Mod program reference authority
+
+The material and runtime integration owners also implement the
+[native bridge instance-color specification](../specs/material-spec.md#native-bridge-instance-colors),
+including eligible existing placed assets, native UI/data ownership and evidence of actual
+rendering consumption. The default source-preservation obligations remain in force. The
+[bridge color UI specification](../specs/ui-spec.md#bridge-component-color-editing) owns native-control
+integration and panel placement; [asset color persistence](../specs/persistence-spec.md#generated-asset-colors)
+owns generated-owner commits, and [color-only preview refresh](../specs/preview-spec.md#color-only-preview-refresh)
+owns temporary draft rendering. Keep native map-instance state distinct from asset-wide edits.
+Repeated color edits update palette/render state without creating materials or regenerating resources.
 
 Related requirements: [Constitution](../constitution.md#contract-index-documentation-language-and-evidence-labels), [Documentation Contract](documentation-contract.md#contract-index-documentation-language-and-evidence-labels-part-2), [Persistence Spec](../specs/persistence-spec.md#contract-index-documentation-language-and-evidence-labels-part-3).
 

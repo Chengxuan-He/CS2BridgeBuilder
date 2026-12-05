@@ -1,0 +1,26 @@
+[
+  {
+    "lod": 0,
+    "triangles": 11360,
+    "frameResidual": 6.44288957118988e-06,
+    "widthFrameResidual": 1.9073486328125e-05,
+    "stationCount": 23,
+    "sourcePaletteUnchanged": true
+  },
+  {
+    "lod": 1,
+    "triangles": 10407,
+    "frameResidual": 5.4836273193359375e-06,
+    "widthFrameResidual": 1.621246337890625e-05,
+    "stationCount": 23,
+    "sourcePaletteUnchanged": true
+  },
+  {
+    "lod": 2,
+    "triangles": 8185,
+    "frameResidual": 6.198883056640625e-06,
+    "widthFrameResidual": 1.4781951904296875e-05,
+    "stationCount": 23,
+    "sourcePaletteUnchanged": true
+  }
+]

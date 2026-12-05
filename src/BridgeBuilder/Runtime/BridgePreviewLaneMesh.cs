@@ -15,8 +15,8 @@ internal sealed class BridgePreviewLaneMesh : IDisposable
 {
     private readonly List<Mesh> _owned = new();
 
-    internal bool Build(BridgePreviewLanes.Lane lane, bool leftHandTraffic, Matrix4x4 deckTransform,
-        BridgePreviewRenderResources resources, List<BridgePreviewDrawList.Draw> draws)
+    internal async System.Threading.Tasks.Task<bool> BuildAsync(BridgePreviewLanes.Lane lane, bool leftHandTraffic, Matrix4x4 deckTransform,
+        BridgePreviewRenderResources resources, List<BridgePreviewDrawList.Draw> draws, float2 domain)
     {
         var world = World.DefaultGameObjectInjectionWorld;
         if (world == null || !world.IsCreated) return false;
@@ -87,6 +87,12 @@ internal sealed class BridgePreviewLaneMesh : IDisposable
                     mesh.name = "tmp_native_lane_" + render.name;
                     mesh.hideFlags = HideFlags.HideAndDontSave;
                     _owned.Add(mesh);
+                    if(!decal)
+                    {
+                        var batch=new BridgeBuilder.Bridges.MovableLaneVisuals.Batch(0,0,tile,lane.Prefab,render,
+                            Array.Empty<Colossal.IO.AssetDatabase.SurfaceAsset>(),partCurve,data,size,scale,lane.CurveParameters(size));
+                        await BridgePreviewLaneCut.ApplyAsync(mesh,new BridgeBuilder.Bridges.MovableLaneDeformation.Input(batch),domain);
+                    }
                     if (!decal)
                     {
                         // Curved mesh positions are expanded by the shader. Give
@@ -96,11 +102,21 @@ internal sealed class BridgePreviewLaneMesh : IDisposable
                         var max = math.max(math.max(partCurve.m_Bezier.a, partCurve.m_Bezier.b),
                             math.max(partCurve.m_Bezier.c, partCurve.m_Bezier.d)) - native.c3.xyz;
                         mesh.bounds = new Bounds((min + max) * .5f + new float3(0f, size.w, 0f), max - min + size.xyz);
+                        for (var sub = 0; sub < mesh.subMeshCount; sub++)
+                        {
+                            var descriptor = mesh.GetSubMesh(sub);
+                            descriptor.bounds = mesh.bounds;
+                            mesh.SetSubMesh(sub, descriptor, UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds);
+                        }
                     }
                     var matrix = deckTransform * (Matrix4x4)native;
                     for (var sub = 0; sub < mesh.subMeshCount; sub++)
-                        draws.Add(new BridgePreviewDrawList.Draw(mesh, materials[materialIndex++], sub, matrix, properties,
+                    {
+                        var material = materials[materialIndex++];
+                        if (mesh.GetIndexCount(sub) == 0) continue;
+                        draws.Add(new BridgePreviewDrawList.Draw(mesh, material, sub, matrix, properties,
                             source: "native-lane " + lane.Prefab.name + " render=" + render.name + " rejected=" + lane.RejectedSubMeshes));
+                    }
                 }
             }
         }

@@ -326,6 +326,11 @@ internal sealed class BridgeCreationDependencies
         try
         {
         Unconfirmed = false;
+        // Inspection owns durable material corrections. A valid exact owner snapshot
+        // is authoritative over an unchanged external source sharing its CID.
+        var snapshot = ReadSnapshot(cid, owner, timing);
+        if (ResolutionError != null) return null;
+        if (snapshot != null) return Complete(snapshot, null);
         bool inaccessibleHandle = false;
         var attempted = new List<AssetData>();
         IEnumerable<AssetData> Candidates()
@@ -345,9 +350,6 @@ internal sealed class BridgeCreationDependencies
             if (source == null) { inaccessibleHandle = true; continue; }
             return Complete(source, asset);
         }
-        var snapshot = ReadSnapshot(cid, owner, timing);
-        if(ResolutionError!=null)return null;
-        if (snapshot != null) return Complete(snapshot, null);
         var cacheSource = LocalCache(cid, owner, timing);
         if (cacheSource == null && _inspectSnapshots && inaccessibleHandle) Unconfirmed = true;
         return cacheSource;

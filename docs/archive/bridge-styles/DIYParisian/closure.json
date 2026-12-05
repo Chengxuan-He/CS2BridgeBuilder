@@ -1,0 +1,791 @@
+{
+  "roots": [
+    "EuroArchBridgeShort_0bbb13d911fa932ef0c4799209aa6f79.Prefab",
+    "EuroArchBridgeLong_68a8ef687cdb38e58851950abd20148c.Prefab"
+  ],
+  "package": "C:\\Users\\admin\\AppData\\LocalLow\\Colossal Order\\Cities Skylines II\\.cache\\Mods\\pdx_mods\\135754_4\\EuroArchBridgeShort_0bbb13d911fa932ef0c4799209aa6f79.cok",
+  "packageSHA256": "4023c3ac8e6350ee7aa1b0d224e07854a6c8320d70d93ae08b66f3e9b985d59f",
+  "nodes": {
+    "EuroArchBridgeShort_0bbb13d911fa932ef0c4799209aa6f79.Prefab": {
+      "cid": "28c5c95456f2a7c17bc0c6abda22dc4a",
+      "bytes": 5081,
+      "sha256": "bc54edb42937e1d04742c5079ad2bd61126b4127eea2882e96200374af239b31",
+      "source": "mod:135754"
+    },
+    "EuroArchBridgeLong_68a8ef687cdb38e58851950abd20148c.Prefab": {
+      "cid": "716d8f98becef8704776417153aa3dd2",
+      "bytes": 5079,
+      "sha256": "1530e0b0298c31e5ebebf2b13c8479e98d35bcd6e08ca06b0eaec54f60965f1f",
+      "source": "mod:135754"
+    },
+    "49af28ef-b309-4314-8d8d-cc2d7133a678.png": {
+      "cid": "e650ccadfb33d0d2acdd1a497af099d2",
+      "bytes": 30090,
+      "sha256": "569f2315ef70b8f7546cbf2701e12fd4e61f099881dcf390977f9621d4bc456e",
+      "source": "mod:135754"
+    },
+    "EuroArchBridgeShort Mesh_5437e71a4a84d52455b43694418c5351.Prefab": {
+      "cid": "aef0e83d89f70b5218bdd3d80a955de2",
+      "bytes": 8607,
+      "sha256": "4db3cb68b6eb1618d032c4de998ac8751f1fff7131b971af4117cfbbb86e3280",
+      "source": "mod:135754"
+    },
+    "9bbf1401-1065-4363-ab81-430a3cb9aaa0.png": {
+      "cid": "b331c54bfda0c63c5d51eb7a4eb0fb0c",
+      "bytes": 24874,
+      "sha256": "ad99e287641b47b81fa29344358e099dbbdf865ad0d5dbc77f2d60407893e210",
+      "source": "mod:135754"
+    },
+    "EuroArchBridgeLong Mesh_621d3fc1b96d6ac8a0abc3ba7e2f7f8e.Prefab": {
+      "cid": "d9e70562d901df66029fc89474d57460",
+      "bytes": 8605,
+      "sha256": "058a1ba024879b27d863ed23da8c37fca48c5921135def77d219865880ac75f0",
+      "source": "mod:135754"
+    },
+    "EuroArchBridgeShort_LOD1 Mesh_3df5d36d3b17fb83280e8247d008e014.Prefab": {
+      "cid": "82cb0b264fa9478ae63b210617da4101",
+      "bytes": 2289,
+      "sha256": "1c16a83fc5e5f81ad76b889d7aff02f2bf762309eebc6755189bef6247c0bb98",
+      "source": "mod:135754"
+    },
+    "EuroArchBridgeShort_LOD2 Mesh_10c15443cc6249b32e4fc1e360de73bf.Prefab": {
+      "cid": "24b2b9ec1bc4dad37919c7fe4ac32509",
+      "bytes": 2289,
+      "sha256": "656424823605aef965a51ae3fbba27ee01c2e1d14c91577ffce352750ec280e1",
+      "source": "mod:135754"
+    },
+    "EuroArchBridgeShort_aabb946eac57e9f490bda3c4c6f9fe21.Geometry": {
+      "cid": "599410fa65683b4c47dccbbab5904815",
+      "bytes": 34369,
+      "sha256": "715fc877fe42b8d1607960791692bdf097d31073bbc465670c6819fb87c0db8b",
+      "source": "mod:135754"
+    },
+    "EuroArchBridgeShort_1b58e829a9301dda80c6971633785257.Surface": {
+      "cid": "a179c5384cf5049ea748696cb2d4ab81",
+      "bytes": 483,
+      "sha256": "21b86f2be8dcafec2f72277265c0f5113a1faca6fd43a1d7a6749fc8ac6bfe25",
+      "source": "mod:135754",
+      "template": 0,
+      "virtualTextures": true
+    },
+    "EuroArchBridgeLong_LOD1 Mesh_608a32f8d734558a58dbd8fde286c112.Prefab": {
+      "cid": "7fe1e6c99238f7a5c1ad22cb6d6acc86",
+      "bytes": 2287,
+      "sha256": "222bd6d5c413041bd3ad2fdd4dad10938c64cbe437c9ae8d55101db0adf02257",
+      "source": "mod:135754"
+    },
+    "EuroArchBridgeLong_LOD2 Mesh_7034f018546b0bc9bd84b50d32727645.Prefab": {
+      "cid": "1de7ca436c8ae5d0070769386e1035b6",
+      "bytes": 2287,
+      "sha256": "bfac83714cea1c1f612893fbcad881e97ad86a370058b17622ea4697f85ddb9f",
+      "source": "mod:135754"
+    },
+    "EuroArchBridgeLong_f15d410058fc01c272edca55d38c8c34.Geometry": {
+      "cid": "edf73e3b8afdf47d061667aa19f5297a",
+      "bytes": 34288,
+      "sha256": "8663648c8831bf809ffaf341846bed9004c6e293977f5a69dedd8f1e89fa56bf",
+      "source": "mod:135754"
+    },
+    "EuroArchBridgeLong_8fa65d257893e20b3cef3ded04d66e31.Surface": {
+      "cid": "affa9eba12d635837d4c657588696e2d",
+      "bytes": 483,
+      "sha256": "058986fe019d1c51fa4b4d6d25fe5cbfae71c4ae1b832d0b25bc6868407646ec",
+      "source": "mod:135754",
+      "template": 0,
+      "virtualTextures": true
+    },
+    "EuroArchBridgeShort_LOD1_abaca7ee9fe869e69f60b6a70bf92fc1.Geometry": {
+      "cid": "81ab7523a535b3a5c95b22a6bf99f9f9",
+      "bytes": 34369,
+      "sha256": "715fc877fe42b8d1607960791692bdf097d31073bbc465670c6819fb87c0db8b",
+      "source": "mod:135754"
+    },
+    "EuroArchBridgeShort_LOD1_39dc563ed17b8d1622dc037754971708.Surface": {
+      "cid": "41cc5050bc309ecd2dfaa7566f6f07fd",
+      "bytes": 483,
+      "sha256": "e4407cc251ef86596f2cae2a43c114457ddda422dda0ed0f9856368a5d04abfe",
+      "source": "mod:135754",
+      "template": 0,
+      "virtualTextures": true
+    },
+    "EuroArchBridgeShort_LOD2_39b44633dee632df08abe262cff58a8d.Geometry": {
+      "cid": "597649de8d78946b11cd847a56668b2a",
+      "bytes": 12534,
+      "sha256": "06a6a519243ed1c42893811409bfc5efac657e0023746690eaaa392476e56834",
+      "source": "mod:135754"
+    },
+    "EuroArchBridgeShort_LOD2_43652ea708525d81e74a2cf9fcaaf4b0.Surface": {
+      "cid": "66c257fbb7401b463618a94e096ab922",
+      "bytes": 464,
+      "sha256": "f794ea8185cd6906d8371e006f113e825ca64e0c6692332578ecdbfdeabb2887",
+      "source": "mod:135754",
+      "template": 0,
+      "virtualTextures": true
+    },
+    "StreamingData~/VT/EuroArchBridgeShort_BaseColor_e319d4278b3dbd942036070acd7aa474.VTTexture": {
+      "cid": "71bc0b19f8b3bc6621cf6e13491450e7",
+      "bytes": 2767603,
+      "sha256": "b12b805560bbc691bd84ebb6854f39320bed69dcca6ec85c67216b9c17f10b7a",
+      "source": "mod:135754"
+    },
+    "StreamingData~/VT/EuroArchBridgeShort_Normal_f4c9d4be88f7ecca17bfc37e7c4b2764.VTTexture": {
+      "cid": "69c74f3e9f9cc1a602c9d0fb09951c1d",
+      "bytes": 2587439,
+      "sha256": "e8bab9d3301f446c1bb14c157d58cf247508dbc912d64e9e93a6a3aff466d16b",
+      "source": "mod:135754"
+    },
+    "StreamingData~/VT/EuroArchBridgeShort_MaskMap_65aee9a96dfd3cdb37325bf216638a7c.VTTexture": {
+      "cid": "83217251007a5bc2f0412ab91481580b",
+      "bytes": 2904,
+      "sha256": "f41205a66cbc857d2c50f4d8a6fca8d0907ff7fcc76e7d9aac205c1328f92daa",
+      "source": "mod:135754"
+    },
+    "StreamingData~/VT/EuroArchBridgeShort_ControlMask_69d0c69dec82d360ee3cf90434416a05.VTTexture": {
+      "cid": "007258cd7f9388a8dd7ff3b42976a53d",
+      "bytes": 52479,
+      "sha256": "2f9a002f4c949c0f82e95e45d5b538021fbddfa4cc37b7e6ce9bd5f9c8c2461b",
+      "source": "mod:135754"
+    },
+    "StreamingData~/VT/EuroArchBridgeShort_Emissive_bc84806ab8c131dc86fd37d9179728c6.VTTexture": {
+      "cid": "b38975da718d0af54a194e60c01b62b3",
+      "bytes": 2946,
+      "sha256": "b9063357f4c38254889039b627907a37dc1cc92ca6774042e711707154eee9dc",
+      "source": "mod:135754"
+    },
+    "EuroArchBridgeLong_LOD1_7215072ef46f3537973d015e3f2b729c.Geometry": {
+      "cid": "03772bfce42b4f80eeedb23f036f11ef",
+      "bytes": 34288,
+      "sha256": "8663648c8831bf809ffaf341846bed9004c6e293977f5a69dedd8f1e89fa56bf",
+      "source": "mod:135754"
+    },
+    "EuroArchBridgeLong_LOD1_7ccd4c29aedbc3a6f81571cf0525f61e.Surface": {
+      "cid": "825a09ef373a0207b281a309b49e7a2d",
+      "bytes": 483,
+      "sha256": "1e0991fe5528abd53055b59ff8a44c1db76ca2a2a83d5cbddbc9ff0cd57a702d",
+      "source": "mod:135754",
+      "template": 0,
+      "virtualTextures": true
+    },
+    "EuroArchBridgeLong_LOD2_e06c746c62aa86f5329b6ac950f80e5b.Geometry": {
+      "cid": "a8e4590a2a7e97397d3c183aee312c3c",
+      "bytes": 12475,
+      "sha256": "5795da9509944a63e586421c73bebbd9a90eca488edc3b45b699677a3ad7ce52",
+      "source": "mod:135754"
+    },
+    "EuroArchBridgeLong_LOD2_75cf1b7950db21014d7c8e3d04746c01.Surface": {
+      "cid": "ad0cf6179063b2703d6fb987ed6bb22a",
+      "bytes": 464,
+      "sha256": "198568d95574ce036f98749f0edadc6fdf4d29ea83ea461c196daddfc2a45d6c",
+      "source": "mod:135754",
+      "template": 0,
+      "virtualTextures": true
+    },
+    "StreamingData~/VT/EuroArchBridgeLong_BaseColor_987fe8d0485e9530ccfb554b9a47d5eb.VTTexture": {
+      "cid": "5927076d2d88d40f0393236b3f02f3a8",
+      "bytes": 2767603,
+      "sha256": "40f96091f77a12fc83139d4e6b61eb67ed27007d0346425a48283d0e9871bd7f",
+      "source": "mod:135754"
+    },
+    "StreamingData~/VT/EuroArchBridgeLong_Normal_7f266453dda02b20675c8a65c6e4b81d.VTTexture": {
+      "cid": "c81f0584b18fa23c76cdb7ad73fb4595",
+      "bytes": 2587439,
+      "sha256": "0c70a6a2c1190e9860b38543fba57a9f88427155e33cb5ec7186c4a155f992e2",
+      "source": "mod:135754"
+    },
+    "StreamingData~/VT/EuroArchBridgeLong_MaskMap_b7a0acf343d5b26ac6f979f6712c1aa4.VTTexture": {
+      "cid": "a93ff2832035183bd9d02c5a68708f56",
+      "bytes": 2904,
+      "sha256": "4a3f2a0121d242d314aa8e817ba557cdea3b64784dc79d81f26a0922bc2aaf1a",
+      "source": "mod:135754"
+    },
+    "StreamingData~/VT/EuroArchBridgeLong_ControlMask_bc3384702ce2a932b682ca6601c2fe8a.VTTexture": {
+      "cid": "d9e171652b3bf623ebab40f1d921f903",
+      "bytes": 52479,
+      "sha256": "2289ec6682c4b6324a9c447e0fcfe384d111d8c899458171e19f1c650d52edd3",
+      "source": "mod:135754"
+    },
+    "StreamingData~/VT/EuroArchBridgeLong_Emissive_98fcd32dc808ba3187ddb6586bea6225.VTTexture": {
+      "cid": "753a52080db0983d5ebd6bdbe5bfeaf0",
+      "bytes": 2946,
+      "sha256": "8d6a07244d6c84e24ac77d546d34bf65d00a8b0ac06be95a9e733a9056f97fc6",
+      "source": "mod:135754"
+    },
+    "StreamingData~/VT/EuroArchBridgeShort_LOD2_43652ea708525d81e74a2cf9fcaaf4b0.VTSurface": {
+      "cid": "8aabaf7687ac75e6ef70036924d26b2c",
+      "bytes": 5422158,
+      "sha256": "3208b1d72c00738016bd5b565dbc9c727345f3db152bbf04bb9c4e25f1fe0941",
+      "source": "mod:135754"
+    },
+    "StreamingData~/VT/EuroArchBridgeLong_LOD2_75cf1b7950db21014d7c8e3d04746c01.VTSurface": {
+      "cid": "13397fdc0d1669d5319630891336341a",
+      "bytes": 5422158,
+      "sha256": "ba6e53d76f22094d2dff009f91f229ee6257544ea1d14ccf6f70a031a14a4d35",
+      "source": "mod:135754"
+    },
+    "StreamingData~/TS512_MB3.MidMips": {
+      "cid": "8bb9d08c5d03632029707ecc7ac09eec",
+      "bytes": 6621646,
+      "sha256": "b22c2134a3037cab0ca5280e5541dd92987c781a28d4fe1591b11d0a5d88ef01",
+      "source": "mod:135754",
+      "selectedSurfaceMembership": [
+        "825a09ef373a0207b281a309b49e7a2d",
+        "a179c5384cf5049ea748696cb2d4ab81",
+        "66c257fbb7401b463618a94e096ab922",
+        "affa9eba12d635837d4c657588696e2d",
+        "41cc5050bc309ecd2dfaa7566f6f07fd",
+        "ad0cf6179063b2703d6fb987ed6bb22a"
+      ]
+    }
+  },
+  "edges": [
+    {
+      "source": "EuroArchBridgeShort_0bbb13d911fa932ef0c4799209aa6f79.Prefab",
+      "kind": "UnityGUID:",
+      "target": "7284210a233d52947afe9dd82d4402bd"
+    },
+    {
+      "source": "EuroArchBridgeShort_0bbb13d911fa932ef0c4799209aa6f79.Prefab",
+      "kind": "assetdb://global/",
+      "target": "e650ccadfb33d0d2acdd1a497af099d2"
+    },
+    {
+      "source": "EuroArchBridgeShort_0bbb13d911fa932ef0c4799209aa6f79.Prefab",
+      "kind": "CID:",
+      "target": "aef0e83d89f70b5218bdd3d80a955de2"
+    },
+    {
+      "source": "EuroArchBridgeLong_68a8ef687cdb38e58851950abd20148c.Prefab",
+      "kind": "UnityGUID:",
+      "target": "7284210a233d52947afe9dd82d4402bd"
+    },
+    {
+      "source": "EuroArchBridgeLong_68a8ef687cdb38e58851950abd20148c.Prefab",
+      "kind": "assetdb://global/",
+      "target": "b331c54bfda0c63c5d51eb7a4eb0fb0c"
+    },
+    {
+      "source": "EuroArchBridgeLong_68a8ef687cdb38e58851950abd20148c.Prefab",
+      "kind": "CID:",
+      "target": "d9e70562d901df66029fc89474d57460"
+    },
+    {
+      "source": "EuroArchBridgeShort Mesh_5437e71a4a84d52455b43694418c5351.Prefab",
+      "kind": "CID:",
+      "target": "82cb0b264fa9478ae63b210617da4101"
+    },
+    {
+      "source": "EuroArchBridgeShort Mesh_5437e71a4a84d52455b43694418c5351.Prefab",
+      "kind": "CID:",
+      "target": "24b2b9ec1bc4dad37919c7fe4ac32509"
+    },
+    {
+      "source": "EuroArchBridgeShort Mesh_5437e71a4a84d52455b43694418c5351.Prefab",
+      "kind": "CID:",
+      "target": "599410fa65683b4c47dccbbab5904815"
+    },
+    {
+      "source": "EuroArchBridgeShort Mesh_5437e71a4a84d52455b43694418c5351.Prefab",
+      "kind": "CID:",
+      "target": "a179c5384cf5049ea748696cb2d4ab81"
+    },
+    {
+      "source": "EuroArchBridgeLong Mesh_621d3fc1b96d6ac8a0abc3ba7e2f7f8e.Prefab",
+      "kind": "CID:",
+      "target": "7fe1e6c99238f7a5c1ad22cb6d6acc86"
+    },
+    {
+      "source": "EuroArchBridgeLong Mesh_621d3fc1b96d6ac8a0abc3ba7e2f7f8e.Prefab",
+      "kind": "CID:",
+      "target": "1de7ca436c8ae5d0070769386e1035b6"
+    },
+    {
+      "source": "EuroArchBridgeLong Mesh_621d3fc1b96d6ac8a0abc3ba7e2f7f8e.Prefab",
+      "kind": "CID:",
+      "target": "edf73e3b8afdf47d061667aa19f5297a"
+    },
+    {
+      "source": "EuroArchBridgeLong Mesh_621d3fc1b96d6ac8a0abc3ba7e2f7f8e.Prefab",
+      "kind": "CID:",
+      "target": "affa9eba12d635837d4c657588696e2d"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD1 Mesh_3df5d36d3b17fb83280e8247d008e014.Prefab",
+      "kind": "CID:",
+      "target": "81ab7523a535b3a5c95b22a6bf99f9f9"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD1 Mesh_3df5d36d3b17fb83280e8247d008e014.Prefab",
+      "kind": "CID:",
+      "target": "41cc5050bc309ecd2dfaa7566f6f07fd"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD2 Mesh_10c15443cc6249b32e4fc1e360de73bf.Prefab",
+      "kind": "CID:",
+      "target": "597649de8d78946b11cd847a56668b2a"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD2 Mesh_10c15443cc6249b32e4fc1e360de73bf.Prefab",
+      "kind": "CID:",
+      "target": "66c257fbb7401b463618a94e096ab922"
+    },
+    {
+      "source": "EuroArchBridgeShort_1b58e829a9301dda80c6971633785257.Surface",
+      "kind": "VTTexture",
+      "target": "71bc0b19f8b3bc6621cf6e13491450e7"
+    },
+    {
+      "source": "EuroArchBridgeShort_1b58e829a9301dda80c6971633785257.Surface",
+      "kind": "VTTexture",
+      "target": "69c74f3e9f9cc1a602c9d0fb09951c1d"
+    },
+    {
+      "source": "EuroArchBridgeShort_1b58e829a9301dda80c6971633785257.Surface",
+      "kind": "VTTexture",
+      "target": "83217251007a5bc2f0412ab91481580b"
+    },
+    {
+      "source": "EuroArchBridgeShort_1b58e829a9301dda80c6971633785257.Surface",
+      "kind": "VTTexture",
+      "target": "007258cd7f9388a8dd7ff3b42976a53d"
+    },
+    {
+      "source": "EuroArchBridgeShort_1b58e829a9301dda80c6971633785257.Surface",
+      "kind": "VTTexture",
+      "target": "b38975da718d0af54a194e60c01b62b3"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD1 Mesh_608a32f8d734558a58dbd8fde286c112.Prefab",
+      "kind": "CID:",
+      "target": "03772bfce42b4f80eeedb23f036f11ef"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD1 Mesh_608a32f8d734558a58dbd8fde286c112.Prefab",
+      "kind": "CID:",
+      "target": "825a09ef373a0207b281a309b49e7a2d"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD2 Mesh_7034f018546b0bc9bd84b50d32727645.Prefab",
+      "kind": "CID:",
+      "target": "a8e4590a2a7e97397d3c183aee312c3c"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD2 Mesh_7034f018546b0bc9bd84b50d32727645.Prefab",
+      "kind": "CID:",
+      "target": "ad0cf6179063b2703d6fb987ed6bb22a"
+    },
+    {
+      "source": "EuroArchBridgeLong_8fa65d257893e20b3cef3ded04d66e31.Surface",
+      "kind": "VTTexture",
+      "target": "5927076d2d88d40f0393236b3f02f3a8"
+    },
+    {
+      "source": "EuroArchBridgeLong_8fa65d257893e20b3cef3ded04d66e31.Surface",
+      "kind": "VTTexture",
+      "target": "c81f0584b18fa23c76cdb7ad73fb4595"
+    },
+    {
+      "source": "EuroArchBridgeLong_8fa65d257893e20b3cef3ded04d66e31.Surface",
+      "kind": "VTTexture",
+      "target": "a93ff2832035183bd9d02c5a68708f56"
+    },
+    {
+      "source": "EuroArchBridgeLong_8fa65d257893e20b3cef3ded04d66e31.Surface",
+      "kind": "VTTexture",
+      "target": "d9e171652b3bf623ebab40f1d921f903"
+    },
+    {
+      "source": "EuroArchBridgeLong_8fa65d257893e20b3cef3ded04d66e31.Surface",
+      "kind": "VTTexture",
+      "target": "753a52080db0983d5ebd6bdbe5bfeaf0"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD1_39dc563ed17b8d1622dc037754971708.Surface",
+      "kind": "VTTexture",
+      "target": "71bc0b19f8b3bc6621cf6e13491450e7"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD1_39dc563ed17b8d1622dc037754971708.Surface",
+      "kind": "VTTexture",
+      "target": "69c74f3e9f9cc1a602c9d0fb09951c1d"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD1_39dc563ed17b8d1622dc037754971708.Surface",
+      "kind": "VTTexture",
+      "target": "83217251007a5bc2f0412ab91481580b"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD1_39dc563ed17b8d1622dc037754971708.Surface",
+      "kind": "VTTexture",
+      "target": "007258cd7f9388a8dd7ff3b42976a53d"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD1_39dc563ed17b8d1622dc037754971708.Surface",
+      "kind": "VTTexture",
+      "target": "b38975da718d0af54a194e60c01b62b3"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD2_43652ea708525d81e74a2cf9fcaaf4b0.Surface",
+      "kind": "VTSurface",
+      "target": "8aabaf7687ac75e6ef70036924d26b2c"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD1_7ccd4c29aedbc3a6f81571cf0525f61e.Surface",
+      "kind": "VTTexture",
+      "target": "5927076d2d88d40f0393236b3f02f3a8"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD1_7ccd4c29aedbc3a6f81571cf0525f61e.Surface",
+      "kind": "VTTexture",
+      "target": "c81f0584b18fa23c76cdb7ad73fb4595"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD1_7ccd4c29aedbc3a6f81571cf0525f61e.Surface",
+      "kind": "VTTexture",
+      "target": "a93ff2832035183bd9d02c5a68708f56"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD1_7ccd4c29aedbc3a6f81571cf0525f61e.Surface",
+      "kind": "VTTexture",
+      "target": "d9e171652b3bf623ebab40f1d921f903"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD1_7ccd4c29aedbc3a6f81571cf0525f61e.Surface",
+      "kind": "VTTexture",
+      "target": "753a52080db0983d5ebd6bdbe5bfeaf0"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD2_75cf1b7950db21014d7c8e3d04746c01.Surface",
+      "kind": "VTSurface",
+      "target": "13397fdc0d1669d5319630891336341a"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD1_7ccd4c29aedbc3a6f81571cf0525f61e.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "8bb9d08c5d03632029707ecc7ac09eec"
+    },
+    {
+      "source": "EuroArchBridgeShort_1b58e829a9301dda80c6971633785257.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "8bb9d08c5d03632029707ecc7ac09eec"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD2_43652ea708525d81e74a2cf9fcaaf4b0.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "8bb9d08c5d03632029707ecc7ac09eec"
+    },
+    {
+      "source": "EuroArchBridgeLong_8fa65d257893e20b3cef3ded04d66e31.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "8bb9d08c5d03632029707ecc7ac09eec"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD1_39dc563ed17b8d1622dc037754971708.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "8bb9d08c5d03632029707ecc7ac09eec"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD2_75cf1b7950db21014d7c8e3d04746c01.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "8bb9d08c5d03632029707ecc7ac09eec"
+    }
+  ],
+  "nonDependencyIdentities": [
+    {
+      "source": "EuroArchBridgeShort_1b58e829a9301dda80c6971633785257.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "dccdbd248ecbea112d3481166bbd67f2"
+    },
+    {
+      "source": "EuroArchBridgeShort_1b58e829a9301dda80c6971633785257.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "e40d57ec7a3d2059d3781a06d82ecb59"
+    },
+    {
+      "source": "EuroArchBridgeShort_1b58e829a9301dda80c6971633785257.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "6ef5b2b961974cfde24e6bfeea75bdec"
+    },
+    {
+      "source": "EuroArchBridgeShort_1b58e829a9301dda80c6971633785257.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "ac0a0043e35e5da4a133b26ed7f16def"
+    },
+    {
+      "source": "EuroArchBridgeShort_1b58e829a9301dda80c6971633785257.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "a17260a07a1d13c7639fc1fca6532369"
+    },
+    {
+      "source": "EuroArchBridgeShort_1b58e829a9301dda80c6971633785257.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "dccdbd248ecbea112d3481166bbd67f2"
+    },
+    {
+      "source": "EuroArchBridgeShort_1b58e829a9301dda80c6971633785257.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "ac0a0043e35e5da4a133b26ed7f16def"
+    },
+    {
+      "source": "EuroArchBridgeShort_1b58e829a9301dda80c6971633785257.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "a17260a07a1d13c7639fc1fca6532369"
+    },
+    {
+      "source": "EuroArchBridgeShort_1b58e829a9301dda80c6971633785257.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "6ef5b2b961974cfde24e6bfeea75bdec"
+    },
+    {
+      "source": "EuroArchBridgeShort_1b58e829a9301dda80c6971633785257.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "e40d57ec7a3d2059d3781a06d82ecb59"
+    },
+    {
+      "source": "EuroArchBridgeLong_8fa65d257893e20b3cef3ded04d66e31.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "4eeac514ac0da3228032e068a1dc88ad"
+    },
+    {
+      "source": "EuroArchBridgeLong_8fa65d257893e20b3cef3ded04d66e31.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "379a3a1e6bb71361c4d83a05607f15e3"
+    },
+    {
+      "source": "EuroArchBridgeLong_8fa65d257893e20b3cef3ded04d66e31.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "740888be472bf3e1729e5015a748577d"
+    },
+    {
+      "source": "EuroArchBridgeLong_8fa65d257893e20b3cef3ded04d66e31.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "ef638e08aa8ab78758ee238837a443af"
+    },
+    {
+      "source": "EuroArchBridgeLong_8fa65d257893e20b3cef3ded04d66e31.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "695ba3717aa5c3fe828bf475b32fec6e"
+    },
+    {
+      "source": "EuroArchBridgeLong_8fa65d257893e20b3cef3ded04d66e31.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "4eeac514ac0da3228032e068a1dc88ad"
+    },
+    {
+      "source": "EuroArchBridgeLong_8fa65d257893e20b3cef3ded04d66e31.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "ef638e08aa8ab78758ee238837a443af"
+    },
+    {
+      "source": "EuroArchBridgeLong_8fa65d257893e20b3cef3ded04d66e31.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "695ba3717aa5c3fe828bf475b32fec6e"
+    },
+    {
+      "source": "EuroArchBridgeLong_8fa65d257893e20b3cef3ded04d66e31.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "740888be472bf3e1729e5015a748577d"
+    },
+    {
+      "source": "EuroArchBridgeLong_8fa65d257893e20b3cef3ded04d66e31.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "379a3a1e6bb71361c4d83a05607f15e3"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD1_39dc563ed17b8d1622dc037754971708.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "dccdbd248ecbea112d3481166bbd67f2"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD1_39dc563ed17b8d1622dc037754971708.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "e40d57ec7a3d2059d3781a06d82ecb59"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD1_39dc563ed17b8d1622dc037754971708.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "6ef5b2b961974cfde24e6bfeea75bdec"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD1_39dc563ed17b8d1622dc037754971708.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "ac0a0043e35e5da4a133b26ed7f16def"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD1_39dc563ed17b8d1622dc037754971708.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "a17260a07a1d13c7639fc1fca6532369"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD1_39dc563ed17b8d1622dc037754971708.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "ac0a0043e35e5da4a133b26ed7f16def"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD1_39dc563ed17b8d1622dc037754971708.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "dccdbd248ecbea112d3481166bbd67f2"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD1_39dc563ed17b8d1622dc037754971708.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "a17260a07a1d13c7639fc1fca6532369"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD1_39dc563ed17b8d1622dc037754971708.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "6ef5b2b961974cfde24e6bfeea75bdec"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD1_39dc563ed17b8d1622dc037754971708.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "e40d57ec7a3d2059d3781a06d82ecb59"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD2_43652ea708525d81e74a2cf9fcaaf4b0.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "05a9594294bcc066384f48353cded90e"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD2_43652ea708525d81e74a2cf9fcaaf4b0.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "757eaf724fdc6a66e5c89c047e6f0bc0"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD2_43652ea708525d81e74a2cf9fcaaf4b0.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "c33938d61676e5ad913e68f44d6e46ff"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD2_43652ea708525d81e74a2cf9fcaaf4b0.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "cd7de36059fb4d2c74a64cea2e6cd369"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD2_43652ea708525d81e74a2cf9fcaaf4b0.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "05a9594294bcc066384f48353cded90e"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD2_43652ea708525d81e74a2cf9fcaaf4b0.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "cd7de36059fb4d2c74a64cea2e6cd369"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD2_43652ea708525d81e74a2cf9fcaaf4b0.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "c33938d61676e5ad913e68f44d6e46ff"
+    },
+    {
+      "source": "EuroArchBridgeShort_LOD2_43652ea708525d81e74a2cf9fcaaf4b0.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "757eaf724fdc6a66e5c89c047e6f0bc0"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD1_7ccd4c29aedbc3a6f81571cf0525f61e.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "4eeac514ac0da3228032e068a1dc88ad"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD1_7ccd4c29aedbc3a6f81571cf0525f61e.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "379a3a1e6bb71361c4d83a05607f15e3"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD1_7ccd4c29aedbc3a6f81571cf0525f61e.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "740888be472bf3e1729e5015a748577d"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD1_7ccd4c29aedbc3a6f81571cf0525f61e.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "ef638e08aa8ab78758ee238837a443af"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD1_7ccd4c29aedbc3a6f81571cf0525f61e.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "695ba3717aa5c3fe828bf475b32fec6e"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD1_7ccd4c29aedbc3a6f81571cf0525f61e.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "ef638e08aa8ab78758ee238837a443af"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD1_7ccd4c29aedbc3a6f81571cf0525f61e.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "4eeac514ac0da3228032e068a1dc88ad"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD1_7ccd4c29aedbc3a6f81571cf0525f61e.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "695ba3717aa5c3fe828bf475b32fec6e"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD1_7ccd4c29aedbc3a6f81571cf0525f61e.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "740888be472bf3e1729e5015a748577d"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD1_7ccd4c29aedbc3a6f81571cf0525f61e.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "379a3a1e6bb71361c4d83a05607f15e3"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD2_75cf1b7950db21014d7c8e3d04746c01.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "c6c9df549c1402557f2a3abec81496b7"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD2_75cf1b7950db21014d7c8e3d04746c01.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "0f0d8c402fd0a216e0c14dd61016d4e0"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD2_75cf1b7950db21014d7c8e3d04746c01.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "ea1bb5738c4153a1de498c33d5e48c4f"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD2_75cf1b7950db21014d7c8e3d04746c01.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "f46e18cd0f6558c7b5d31ad51ac22ebb"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD2_75cf1b7950db21014d7c8e3d04746c01.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "c6c9df549c1402557f2a3abec81496b7"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD2_75cf1b7950db21014d7c8e3d04746c01.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "f46e18cd0f6558c7b5d31ad51ac22ebb"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD2_75cf1b7950db21014d7c8e3d04746c01.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "ea1bb5738c4153a1de498c33d5e48c4f"
+    },
+    {
+      "source": "EuroArchBridgeLong_LOD2_75cf1b7950db21014d7c8e3d04746c01.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "0f0d8c402fd0a216e0c14dd61016d4e0"
+    }
+  ],
+  "unresolved": [
+    {
+      "source": "EuroArchBridgeShort_0bbb13d911fa932ef0c4799209aa6f79.Prefab",
+      "kind": "UnityGUID:",
+      "target": "7284210a233d52947afe9dd82d4402bd"
+    },
+    {
+      "source": "EuroArchBridgeLong_68a8ef687cdb38e58851950abd20148c.Prefab",
+      "kind": "UnityGUID:",
+      "target": "7284210a233d52947afe9dd82d4402bd"
+    }
+  ],
+  "deduplicatedKnownSources": [
+    "mod:135754"
+  ],
+  "packageDepsInformationalOnly": "{\n    \"modDependencies\": [],\n    \"dlcDependencies\": [],\n    \"previews\": []\n}\r\n",
+  "evidenceLimit": "Complete kit source inventory, not final generated graph. Prefab reference parsing, complete version1 Surface payload parsing, native MidMips membership. The external Unity category is not consumed by the generated recipe. No network access or game run."
+}

@@ -25,19 +25,19 @@ internal sealed class MovableStraightSample : IMovableRoadSample
     private MovableSamplingMechanism? _mechanism;
 
     internal static MovableStraightSample Create(string owner, Entity selectedRoad,
-        IReadOnlyList<RenderPrefab> sources, ContentPrefab content, float halfDelta,
+        IReadOnlyList<RenderPrefab> sources, ContentPrefab? content, float halfDelta,
         RandomSeed seed, IReadOnlyList<string> sourceNames,
         Func<RenderPrefab[], ObjectMeshInfo[]> meshes,
-        Action<StaticObjectPrefab, ContentPrefab> applyComponents,
+        Action<StaticObjectPrefab, ContentPrefab?> applyComponents,
         Func<StaticObjectPrefab, NetSubObjectInfo> placement,
         float approachLength, float elevation, NetPieceLayerMask replacedLayers, Upgraded? upgrade = null) =>
         GenerationWork.Synchronous(() => CreateAsync(owner, selectedRoad, sources, content, halfDelta, seed, sourceNames, meshes, applyComponents, placement, approachLength, elevation, replacedLayers, upgrade));
 
     internal static async System.Threading.Tasks.Task<MovableStraightSample> CreateAsync(string owner, Entity selectedRoad,
-        IReadOnlyList<RenderPrefab> sources, ContentPrefab content, float halfDelta,
+        IReadOnlyList<RenderPrefab> sources, ContentPrefab? content, float halfDelta,
         RandomSeed seed, IReadOnlyList<string> sourceNames,
         Func<RenderPrefab[], ObjectMeshInfo[]> meshes,
-        Action<StaticObjectPrefab, ContentPrefab> applyComponents,
+        Action<StaticObjectPrefab, ContentPrefab?> applyComponents,
         Func<StaticObjectPrefab, NetSubObjectInfo> placement,
         float approachLength, float elevation, NetPieceLayerMask replacedLayers, Upgraded? upgrade = null)
     {

@@ -81,6 +81,64 @@ members or a repeated end cap in every span. Any required partitioning and endpo
 must be measured offline and preserve the corresponding source faces and attributes at every LOD.
 Do not invent a longitudinal deformation rule merely to fit an arbitrary segment length.
 
+## Native rounded road terminals and source-face preservation
+
+Every generated bridge must retain the selected road's native rounded terminal geometry and
+behavior. Structural adaptation, endpoint supports, fixed-node reservations and composition
+requirements must not omit or replace those terminals with missing road surfaces. Preserve the
+native terminal at both course ends, including each traversable level of a double-deck bridge,
+and maintain its connection to the bridge road and structure in preview and placed output.
+Verify isolated terminals and connections to ordinary roads and adjacent bridges using the actual
+native endpoint compositions; a complete straight edge alone does not establish terminal coverage.
+
+Preserve source-asset faces unless their removal is necessary for the requested conversion.
+For each necessary removal, document the exact authored role and face ownership, why retention
+would prevent the required result, and how the remaining or replacement geometry preserves the
+intended structure, surfaces and contacts. Do not remove faces merely to hide an overlap,
+orientation error, missing terminal or incorrect support placement. Apply the same role-based
+decision to every source LOD and retain reproducible face accounting, attributes and material
+coverage for all resulting parts. Verify that no unrelated source faces or required members are
+lost, and preserve the original source assets unchanged. Existing explicitly scoped source-LOD
+exceptions remain governed by their own requirements.
+
+## Double-deck traffic and separation
+
+A double-deck bridge defined from a non-Network source must provide two functional,
+traversable decks. Generate the selected networks' actual elevated compositions, lanes and
+native connections at both ends on both levels. A decorative second deck, an unconnected
+road surface or a single traversable level does not implement a double-deck bridge.
+
+Unless the user explicitly specifies another ownership arrangement, the upper network is
+the primary network and owns the bridge structure; the lower network is its native auxiliary.
+Express both structural deck interfaces and auxiliary placement relative to that upper
+reference plane. Both networks must use native bridge generic or proper map naming, never
+the selected networks' ordinary road/street naming category. Preserve localized native
+bridge naming, player-assigned names and stable asset identities on both levels under the
+[placed bridge naming rules](#non-network-native-placed-bridge-naming). This does not replace
+the common editable asset-display-name formula with a forced map name.
+
+When the user has not specified the separation between the two levels, use **10 m** between
+their native network/deck reference planes. Preserve each selected network's authored local
+cross-section, including crown, curbs and rails; do not redefine separation from mesh height
+extrema or averages. A user-specified separation replaces that default. Record the
+source's measured deck datums separately from the requested generated arrangement; do not
+silently retain a different authored separation as the default. This is a scoped exception
+to the general preservation of double-deck separation and structural height, not permission
+to add a second level to a source that has no double-deck structure.
+
+Prepare the arrangement and its structural adaptation offline as immutable construction data.
+Preserve complete authored members, their contacts, material appearance and corresponding
+LOD ownership while adapting the measured interfaces to the two generated deck datums.
+Use the existing native auxiliary-network composition path for final generation, including
+ownership, inversion and end connectivity. Apply the same arrangement to preview, creation
+and persistence; no runtime geometry inference or separate virtual-network asset is introduced.
+
+Acceptance checks each level's selected composition, lanes, both end connections and actual
+traffic independently, together with the requested separation, structural contact and all-LOD
+appearance. Record native placement and saved-load results separately from offline geometry
+and graph checks. The general [double-deck requirements](generation-spec.md#generation-11-a-double-deck-bridge-is-built-from-a-double-deck-archetype-or-not-at-all)
+continue to apply outside this scoped non-Network arrangement rule.
+
 ## Structural collision identity and navigable clearance
 
 Load-bearing towers, piers, abutments and other measured supports of a non-Network bridge must

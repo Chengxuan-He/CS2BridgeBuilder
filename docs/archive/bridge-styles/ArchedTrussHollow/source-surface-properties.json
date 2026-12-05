@@ -1,0 +1,50 @@
+{
+  "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface": {
+    "template": 1,
+    "vt": 1,
+    "float": {},
+    "int": {},
+    "vector": {},
+    "color": {}
+  },
+  "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface": {
+    "template": 1,
+    "vt": 1,
+    "float": {},
+    "int": {},
+    "vector": {},
+    "color": {}
+  },
+  "PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.Surface": {
+    "template": 1,
+    "vt": 1,
+    "float": {},
+    "int": {},
+    "vector": {},
+    "color": {}
+  },
+  "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface": {
+    "template": 0,
+    "vt": 1,
+    "float": {},
+    "int": {},
+    "vector": {},
+    "color": {}
+  },
+  "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface": {
+    "template": 0,
+    "vt": 1,
+    "float": {},
+    "int": {},
+    "vector": {},
+    "color": {}
+  },
+  "TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.Surface": {
+    "template": 0,
+    "vt": 1,
+    "float": {},
+    "int": {},
+    "vector": {},
+    "color": {}
+  }
+}

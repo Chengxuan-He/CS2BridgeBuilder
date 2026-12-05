@@ -1,0 +1,31 @@
+{
+  "nativeOriginalBoneCount": 4,
+  "derivedBoneCount": 5,
+  "retainedOriginalConnectionIDs": [
+    0,
+    100,
+    0,
+    0
+  ],
+  "derivedConnectionID": 101,
+  "derivedParent": 3,
+  "probePositions": 75,
+  "results": [
+    {
+      "liftOffset": 0,
+      "maxPositionError": 1.0702341768364931e-06,
+      "nativeAngleDegrees": 0.0
+    },
+    {
+      "liftOffset": 4.75,
+      "maxPositionError": 1.006796537694754e-06,
+      "nativeAngleDegrees": 44.46
+    },
+    {
+      "liftOffset": 9.5,
+      "maxPositionError": 1.0743230944854076e-06,
+      "nativeAngleDegrees": 88.92
+    }
+  ],
+  "humanGameAcceptance": false
+}

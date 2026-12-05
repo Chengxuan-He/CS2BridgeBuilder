@@ -7,7 +7,7 @@ assert.ok(!source.includes("BridgeNetworkValidation"));
 assert.match(source, /system.TryGetEntity/);
 assert.match(source, /audit.RetireFiles/);
 assert.match(source, /GameManager.State.WorldReady/);
-assert.match(source, /CanCheck => _modLoaded/);
+assert.match(source, /CanCheck[\s\S]*return\s+_modLoaded/);
 assert.match(source, /finally[\s\S]*IsStartupInspection = false/);
 assert.ok(!source.includes('BridgeDiskAudit.Read('));
 assert.match(source, /BridgeDiskAudit.ForMemoryFailures/);

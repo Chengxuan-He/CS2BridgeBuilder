@@ -181,6 +181,8 @@ foreach (var mask in Enumerable.Range(0, 16))
     }
     Check(report.Total == System.Numerics.BitOperations.PopCount((uint)mask), "UUID results are mutually exclusive");
     Check(report.HasNotice == ((mask & 7) != 0), "Empty run stays silent");
+    Check(!report.RequiresRestart && !report.Message().Contains("BridgeSelfCheckRestart"), "Outcome-only migration notice does not require restart");
+    if(mask!=0)report.Changed();
     Check(report.Message().Contains("BridgeSelfCheckUnfinishedWarning") == ((mask & 8) != 0), "Only actual unfinished outcomes receive the warning");
     Check(report.Message().Split("BridgeSelfCheckRestart").Length - 1 == (mask == 0 ? 0 : 1), "One shared restart reminder");
     for (var i = 0; i < 4; i++) Check(report.Count((BridgeSelfCheckReport.Outcome)i) == ((mask >> i) & 1), "Only selected nonzero outcomes");
@@ -287,6 +289,18 @@ if (File.Exists(fixtureManifest))
         "Fresh second session with removed owner absent has no notice or restart");
     Console.WriteLine("PASS real missing-section fixture evidence and unavailable-content recovery branch; native loading remains manual");
 }
+p = Fresh(); BridgeDependencyPersistence.MigrationChanged = true;
+p.ScheduleInspectionAfterLoad(); GameManager.instance.userInterface.appBindings = null!;
+Menu(p);
+Check(p.Enabled && BridgeBuilder.Mod.Messages.Count == 0, "Migration result remains pending until UI bindings exist");
+GameManager.instance.userInterface.appBindings = new(); p.Tick();
+Check(BridgeBuilder.Mod.Messages.Count == 1 && !p.Enabled, "Ready UI receives pending migration exactly once");
+p.Tick(); Check(BridgeBuilder.Mod.Messages.Count == 1, "Delivered result is not repeated");
+var noRestart = new BridgeSelfCheckReport(); noRestart.Set("current", BridgeSelfCheckReport.Outcome.Migrated);
+Check(noRestart.HasNotice && !noRestart.RequiresRestart && noRestart.Message()=="BridgeSelfCheckMigrated(1)", "Actual migration without restart retains visible outcome text");
+noRestart.Changed();
+Check(noRestart.RequiresRestart && noRestart.Message().Contains("BridgeSelfCheckRestart"), "Persistent migration includes restart explanation");
+Console.WriteLine("PASS migration notification independent of restart and late UI readiness");
 class Probe : BridgeStartupAssetSystem
 {
     public void Create() => OnCreate();

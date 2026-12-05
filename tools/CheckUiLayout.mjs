@@ -27,8 +27,11 @@ for(const width of [240,320.25,480.75,600,987.5]) for(const scale of [.75,1,1.25
   trackVisible=visible;loading=busy;
   ReactDOM.flushSync(()=>root.render(h(ScrollArea,{key:width+"/"+scale+"/"+rem,filterKey:String(count)},h(CardGrid,{items:items.slice(0,count),selectedId:'',onSelect:()=>{},emptyText:'empty'}))));
   for(const card of fixture.querySelectorAll('.bb-card')) {
+   // Explicit local dimensions reserve both button margins inside each slot.
+   card.style.boxSizing=busy?'content-box':'border-box';
+   card.parentElement.style.boxSizing=busy?'content-box':'border-box';
    const view=card.querySelector('.bb-card-name'), text=card.querySelector('.bb-card-name-run');
-   if(text.parentElement.style.width || text.parentElement.style.marginLeft)throw Error('JS changed static title geometry');
+   if(!text.parentElement.style.width || !text.parentElement.style.marginLeft)throw Error('Measured title geometry missing');
    if(text.style.transform)throw Error('Inactive name was translated');
    const vb=view.getBoundingClientRect(),tb=text.getBoundingClientRect();
    if(tb.left<vb.left-1)throw Error('Name start clipped at scale '+scale);
@@ -51,6 +54,11 @@ for(const width of [240,320.25,480.75,600,987.5]) for(const scale of [.75,1,1.25
   if(initialWidth!==null && initialWidth!==contentWidth) failures.push({width,scale,rem,count,visible,busy,reason:'content width changed',initialWidth,contentWidth});
   initialWidth=contentWidth;
   const cells=[...fixture.querySelectorAll('.bb-card-cell')].map(e=>e.getBoundingClientRect());
+  const cards=[...fixture.querySelectorAll('.bb-card')].map(e=>e.getBoundingClientRect());
+  for(let i=0;i<cards.length;i++) {
+   if(Math.abs(cards[i].width-(cells[i].width-8*rem*scale))>.1)throw Error('Button did not reserve facing margins');
+   if(i%3 && Math.abs(cards[i].left-cards[i-1].right-8*rem*scale)>.1)throw Error('Card background gutter is incorrect '+JSON.stringify({width,scale,rem,i,cards,cells}));
+  }
   const rows=[];for(const b of cells){let r=rows.find(r=>Math.abs(r.top-b.top)<.1);if(!r)rows.push(r={top:b.top,count:0});r.count++;}
   if([...fixture.querySelectorAll('.bb-card-break')].some(e=>e.getBoundingClientRect().height!==0))throw Error('Break added vertical space');
   const counts=rows.map(r=>r.count);const result={width,scale,rem,count,visible,busy,counts,contentWidth};cases.push(result);
@@ -142,7 +150,23 @@ requestAnimationFrame(()=>{
   dropdownCases++;
  }
  ReactDOM.flushSync(()=>menuRoot.unmount());menuHost.remove();
- document.getElementById('result').textContent=JSON.stringify({cases:cases.length,dropdownCases,failures});
+ let appearanceCases=0;
+ const host=document.createElement('div');host.className='bb-panel';document.body.appendChild(host);
+ for(const kind of ['bb-right','bb-manage-right'])for(const width of [320,480.5,600])for(const padding of [0,12,24])for(const border of [0,3])for(const scale of [.75,1,1.5]) {
+  const parent=document.createElement('section');parent.className=kind;
+  parent.style.cssText='position:absolute;left:700px;top:40px;right:auto;width:'+width+'px;height:400px;padding:'+padding+'px;border:'+border+'px solid;transform:scale('+scale+');transform-origin:top left';
+  const panel=document.createElement('div');panel.className='bb-appearance bb-appearance-attached';panel.style.height='100px';
+  parent.appendChild(panel);host.appendChild(parent);positionAppearancePanel(panel);
+  for(const entering of [false,true]) {
+   panel.style.transform=entering?'scale(.95)':'';
+   const p=parent.getBoundingClientRect(),a=panel.getBoundingClientRect();
+   if(Math.abs((p.left-a.right)-p.width*.05)>scale || Math.abs(p.top-a.top)>scale)throw Error('Appearance outer anchor incorrect '+JSON.stringify({kind,width,padding,border,scale,p,a}));
+   appearanceCases++;
+  }
+  parent.remove();
+ }
+ host.remove();
+ document.getElementById('result').textContent=JSON.stringify({cases:cases.length,dropdownCases,appearanceCases,failures});
 });
 `;
 for(const [name,code] of [['after',source]]){

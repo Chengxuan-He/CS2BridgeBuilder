@@ -1,0 +1,74 @@
+[
+  {
+    "file": "SwingBridge_LOD2_35da0f97fc89ebcc41d246ee96324b84.Geometry",
+    "slot": 0,
+    "vertices": 3969,
+    "triangles": 1365,
+    "bounds": [
+      [
+        -39.41796875,
+        -76.837890625,
+        -84.740234375
+      ],
+      [
+        39.478515625,
+        21.2099609375,
+        84.732421875
+      ]
+    ],
+    "channels": [
+      "faces",
+      "positions",
+      "uv0",
+      "bone_indices"
+    ]
+  },
+  {
+    "file": "SwingBridge_1b49a30bebd49331afb6a2686cea0ffe.Geometry",
+    "slot": 0,
+    "vertices": 89453,
+    "triangles": 32562,
+    "bounds": [
+      [
+        -40.1337890625,
+        -76.837890625,
+        -84.615234375
+      ],
+      [
+        39.3125,
+        21.2001953125,
+        84.615234375
+      ]
+    ],
+    "channels": [
+      "faces",
+      "positions",
+      "uv0",
+      "bone_indices"
+    ]
+  },
+  {
+    "file": "SwingBridge_LOD1_176b0cd9fc84bf77b782b9deca8590e3.Geometry",
+    "slot": 0,
+    "vertices": 72785,
+    "triangles": 26365,
+    "bounds": [
+      [
+        -40.1337890625,
+        -76.837890625,
+        -84.615234375
+      ],
+      [
+        39.3125,
+        21.2001953125,
+        84.615234375
+      ]
+    ],
+    "channels": [
+      "faces",
+      "positions",
+      "uv0",
+      "bone_indices"
+    ]
+  }
+]

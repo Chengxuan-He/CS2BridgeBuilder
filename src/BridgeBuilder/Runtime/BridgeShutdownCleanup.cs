@@ -67,6 +67,7 @@ internal static class BridgeShutdownCleanup
     private static void ApplicationQuitting()
     {
         UnityEngine.Application.quitting -= ApplicationQuitting;
+        if (BridgeRenderDiagnosticSession.ReadOnlyAssets) return;
         bool committed = _normalShutdown;
         _normalShutdown = false;
         try

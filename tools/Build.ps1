@@ -189,7 +189,7 @@ Copy-Item -LiteralPath $uiModule -Destination $output -Force
 Copy-Item -LiteralPath (Join-Path $projectRoot 'src\BridgeBuilder\UI\BridgeBuilder.css') -Destination $output -Force
 Copy-Item -LiteralPath (Join-Path $projectRoot 'assets\BridgeBuilder.svg') -Destination $output -Force
 Copy-Item -LiteralPath (Join-Path $projectRoot 'assets\BridgeBuilderToolbar.svg') -Destination $output -Force
-foreach ($fieldIcon in @('BridgeBuilderPack.svg', 'BridgeBuilderSearch.svg', 'BridgeBuilderFilter.svg', 'BridgeBuilderArrowDown.svg', 'BridgeNanpu.svg', 'BridgeLupu.svg')) {
+foreach ($fieldIcon in @('BridgeBuilderPack.svg', 'BridgeBuilderSearch.svg', 'BridgeBuilderFilter.svg', 'BridgeBuilderArrowDown.svg', 'BridgeNanpu.svg', 'BridgeLupu.svg', 'BridgeDIYArtDecoOlympic.svg', 'BridgeDIYParisian.svg', 'BridgeDIYTruss.svg', 'BridgeDIYTrussApproach.svg', 'BridgeDIYArtDecoFourthStreet.svg', 'BridgeArchedTruss.svg', 'BridgeArchedTrussDouble.svg', 'BridgeArchedTrussHollow.svg')) {
     Copy-Item -LiteralPath (Join-Path $projectRoot "assets\$fieldIcon") -Destination $output -Force
 }
 & (Join-Path $PSScriptRoot 'Copy-PreparedMaterials.ps1') -DestinationRoot $output

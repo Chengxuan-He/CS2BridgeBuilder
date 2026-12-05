@@ -50,12 +50,6 @@ internal sealed class ExportReport
         _entries.Add($"[DEL] {name}");
     }
 
-    internal void RemovedDependency(string name)
-    {
-        RemovedDependencies++;
-        _entries.Add($"[DEL-DEP] {name}");
-    }
-
     internal void Warning(string message)
     {
         _entries.Add("[WARN] " + message);

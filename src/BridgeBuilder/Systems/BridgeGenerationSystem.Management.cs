@@ -149,7 +149,7 @@ public partial class BridgeGenerationSystem
                     // Refresh only after publication and export-state persistence, so the
                     // new bridge cannot re-enter the selectable source-road catalogue.
                     if (committed) Refresh();
-                });
+                }, palette: request.Palette);
         }
         catch (Exception e)
         {
@@ -209,11 +209,12 @@ public partial class BridgeGenerationSystem
         if (report.FailedRoads == 0)
             report.Failed(prefabName, new InvalidOperationException("Bridge creation stopped before publication completed."));
         if (!BridgeAssetCatalog.EndCreation(prefabName)) return;
+        BridgeDeferredRemoval.MarkFailedCreation(prefabName);
         // Keep live native indices and geometry allocated; retire audited disk files at boot.
         foreach (var prefab in PrefabCatalog.GetAll(_prefabSystem).OfType<NetGeometryPrefab>())
             if (BridgeAssetInfo.TryFileOwner(prefab.name, out var owner) && owner == prefabName)
                 HideRemovedBridge(prefab);
-        report.Warning($"Creation '{prefabName}' did not commit; owned files will be backed up and retired on restart.");
+        report.Warning($"Creation '{prefabName}' did not commit; existing output is queued for tombstone retirement.");
         BridgeRuntimeRequests.Complete("CreateFailed");
     }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using CS2Mods.Shared.Infrastructure;
 
@@ -10,6 +10,16 @@ internal static class BridgeGeneratorRouter
     private static readonly IReadOnlyDictionary<string, Func<ExportReport, TowerFactory?, BridgeGeneratorBase>>
         Routes = new Dictionary<string, Func<ExportReport, TowerFactory?, BridgeGeneratorBase>>(StringComparer.Ordinal)
     {
+        ["ClarkStreet"] = (report, towers) => new ClarkStreetBridgeGenerator(report, towers),
+        ["SwingBridge"] = (report, towers) => new SwingBridgeGenerator(report, towers),
+        ["DIYArtDecoOlympic"] = (report, towers) => new DIYArtDecoOlympicBridgeGenerator(report, towers),
+        ["DIYArtDecoFourthStreet"] = (report, towers) => new DIYArtDecoFourthStreetBridgeGenerator(report, towers),
+        ["DIYTruss"] = (report, towers) => new DIYTrussBridgeGenerator(report, towers),
+        ["DIYTrussApproach"] = (report, towers) => new DIYTrussApproachBridgeGenerator(report, towers),
+        ["DIYParisian"] = (report, towers) => new DIYParisianBridgeGenerator(report, towers),
+        ["ArchedTruss"] = (report, towers) => new ArchedTrussBridgeGenerator(report, towers),
+        ["ArchedTrussDouble"] = (report, towers) => new ArchedTrussDoubleBridgeGenerator(report, towers),
+        ["ArchedTrussHollow"] = (report, towers) => new ArchedTrussHollowBridgeGenerator(report, towers),
         ["GOViaduct"] = (report, towers) => new GOViaductBridgeGenerator(report, towers),
         ["Nanpu"] = (report, towers) => new NanpuBridgeGenerator(report, towers),
         ["Lupu"] = (report, towers) => new LupuBridgeGenerator(report, towers),

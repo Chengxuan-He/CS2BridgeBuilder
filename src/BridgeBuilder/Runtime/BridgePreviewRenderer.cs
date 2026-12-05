@@ -43,6 +43,8 @@ internal sealed class BridgePreviewRenderer : IDisposable
     private const int SampleScale = 2;
     private const int SubpixelSamples = 4;
 
+    internal bool Rendering => _completion != null;
+    internal void RefreshProperties(BridgePreviewDrawList draws) => _stage.RefreshProperties(draws);
     internal int OutputWidth => ImageWidth;
     internal BridgePreviewRenderer(int width = 768)
     {
@@ -162,6 +164,7 @@ internal sealed class BridgePreviewRenderer : IDisposable
     {
         if (_disposed || _completion != null) return;
         _completion = completion;
+        _stage.SetVisible(true);
         _startedFrame = Time.frameCount;
         _timer.Restart();
         _readbackMs = _accumulateMs = _resolveMs = _encodeMs = 0;

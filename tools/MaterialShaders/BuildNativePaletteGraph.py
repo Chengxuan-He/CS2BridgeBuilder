@@ -48,6 +48,7 @@ material['m_Name'] = name
 material['m_Shader'] = {'m_FileID': 0, 'm_PathID': shader_obj.path_id}
 for i in range(3):
     material['m_SavedProperties']['m_Colors'].append(('_BridgeBuilderPalette' + str(i), dict(r=1., g=1., b=1., a=1.)))
+    material['m_SavedProperties']['m_Colors'].append(('_BridgeBuilderInstanceColor' + str(i), dict(r=0., g=0., b=0., a=0.)))
 material_obj.save_typetree(material)
 description['m_Material'] = {'m_FileID': 0, 'm_PathID': material_obj.path_id}
 graph = graph_obj.read_typetree()

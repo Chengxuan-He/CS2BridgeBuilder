@@ -1,0 +1,242 @@
+[
+  {
+    "source": "Deck",
+    "lod": 0,
+    "part": 0,
+    "sourceFile": "4thStBridgeDeck_c553a60caa3457d60b0910342e3700fe-0.npz",
+    "faces": 4772,
+    "vertices": 14316,
+    "bounds": [
+      [
+        -10.669921875,
+        -14.000244140625,
+        -40.0
+      ],
+      [
+        10.669921875,
+        0.0,
+        40.0
+      ]
+    ]
+  },
+  {
+    "source": "Deck",
+    "lod": 1,
+    "part": 0,
+    "sourceFile": "4thStBridgeDeck_LOD1_921e66d1b2d2eb1622a10e4655ee305e-0.npz",
+    "faces": 4772,
+    "vertices": 14316,
+    "bounds": [
+      [
+        -10.669921875,
+        -14.000244140625,
+        -40.0
+      ],
+      [
+        10.669921875,
+        0.0,
+        40.0
+      ]
+    ]
+  },
+  {
+    "source": "Deck",
+    "lod": 2,
+    "part": 0,
+    "sourceFile": "4thStBridgeDeck_LOD2_51053a340df4baace09f32ac0e93a5fd-0.npz",
+    "faces": 458,
+    "vertices": 1374,
+    "bounds": [
+      [
+        -10.545654296875,
+        -13.712890625,
+        -40.0
+      ],
+      [
+        10.556884765625,
+        0.0,
+        40.0
+      ]
+    ]
+  },
+  {
+    "source": "Pillar",
+    "lod": 0,
+    "part": 0,
+    "sourceFile": "4thStBridgePillar_9a37cd1d4d60121e69f0c01954bb59ff-0.npz",
+    "faces": 972,
+    "vertices": 2916,
+    "bounds": [
+      [
+        -11.27001953125,
+        -22.7001953125,
+        -2.6866455078125
+      ],
+      [
+        -8.72998046875,
+        12.19140625,
+        4.3133544921875
+      ]
+    ]
+  },
+  {
+    "source": "Pillar",
+    "lod": 0,
+    "part": 1,
+    "sourceFile": "4thStBridgePillar_9a37cd1d4d60121e69f0c01954bb59ff-0.npz",
+    "faces": 18,
+    "vertices": 54,
+    "bounds": [
+      [
+        -10.919921875,
+        -14.976318359375,
+        -2.4366455078125
+      ],
+      [
+        9.080078125,
+        0.005859375,
+        -0.9046478271484375
+      ]
+    ]
+  },
+  {
+    "source": "Pillar",
+    "lod": 0,
+    "part": 2,
+    "sourceFile": "4thStBridgePillar_9a37cd1d4d60121e69f0c01954bb59ff-0.npz",
+    "faces": 974,
+    "vertices": 2922,
+    "bounds": [
+      [
+        8.72998046875,
+        -22.7001953125,
+        -2.6866455078125
+      ],
+      [
+        11.27001953125,
+        12.19140625,
+        4.3133544921875
+      ]
+    ]
+  },
+  {
+    "source": "Pillar",
+    "lod": 1,
+    "part": 0,
+    "sourceFile": "4thStBridgePillar_LOD1_7331f72f1365c677a2dec481f1f09ada-0.npz",
+    "faces": 972,
+    "vertices": 2916,
+    "bounds": [
+      [
+        -11.27001953125,
+        -22.7001953125,
+        -2.6866455078125
+      ],
+      [
+        -8.72998046875,
+        12.19140625,
+        4.3133544921875
+      ]
+    ]
+  },
+  {
+    "source": "Pillar",
+    "lod": 1,
+    "part": 1,
+    "sourceFile": "4thStBridgePillar_LOD1_7331f72f1365c677a2dec481f1f09ada-0.npz",
+    "faces": 18,
+    "vertices": 54,
+    "bounds": [
+      [
+        -10.919921875,
+        -14.976318359375,
+        -2.4366455078125
+      ],
+      [
+        9.080078125,
+        0.005859375,
+        -0.9046478271484375
+      ]
+    ]
+  },
+  {
+    "source": "Pillar",
+    "lod": 1,
+    "part": 2,
+    "sourceFile": "4thStBridgePillar_LOD1_7331f72f1365c677a2dec481f1f09ada-0.npz",
+    "faces": 974,
+    "vertices": 2922,
+    "bounds": [
+      [
+        8.72998046875,
+        -22.7001953125,
+        -2.6866455078125
+      ],
+      [
+        11.27001953125,
+        12.19140625,
+        4.3133544921875
+      ]
+    ]
+  },
+  {
+    "source": "Pillar",
+    "lod": 2,
+    "part": 0,
+    "sourceFile": "4thStBridgePillar_LOD2_ee438134ae1225af6d08697034678995-0.npz",
+    "faces": 220,
+    "vertices": 660,
+    "bounds": [
+      [
+        -11.236572265625,
+        -22.7001953125,
+        -2.53668212890625
+      ],
+      [
+        -8.72998046875,
+        12.203125,
+        4.163330078125
+      ]
+    ]
+  },
+  {
+    "source": "Pillar",
+    "lod": 2,
+    "part": 1,
+    "sourceFile": "4thStBridgePillar_LOD2_ee438134ae1225af6d08697034678995-0.npz",
+    "faces": 13,
+    "vertices": 39,
+    "bounds": [
+      [
+        -9.054931640625,
+        -14.976318359375,
+        -2.48480224609375
+      ],
+      [
+        10.993408203125,
+        0.005859375,
+        -0.9046478271484375
+      ]
+    ]
+  },
+  {
+    "source": "Pillar",
+    "lod": 2,
+    "part": 2,
+    "sourceFile": "4thStBridgePillar_LOD2_ee438134ae1225af6d08697034678995-0.npz",
+    "faces": 217,
+    "vertices": 651,
+    "bounds": [
+      [
+        8.72998046875,
+        -22.7001953125,
+        -2.53668212890625
+      ],
+      [
+        11.219970703125,
+        12.203125,
+        4.163330078125
+      ]
+    ]
+  }
+]

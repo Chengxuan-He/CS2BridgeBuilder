@@ -48,7 +48,7 @@ internal static class MovablePackedFrame
         Convert(tangentBytes,tangents,count,tangentFormat,tangentDimension,4,true);
         return (normals,tangents);
     }
-    private static void Convert(byte[] source,Array target,int count,VertexAttributeFormat format,int dimension,int components,bool tangent)
+    internal static void Convert(byte[] source,Array target,int count,VertexAttributeFormat format,int dimension,int components,bool tangent)
     {
         int bytes=format==VertexAttributeFormat.Float32?4:2;
         var input=GCHandle.Alloc(source,GCHandleType.Pinned);var output=default(GCHandle);

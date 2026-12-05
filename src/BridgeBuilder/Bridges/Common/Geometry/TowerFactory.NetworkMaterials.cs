@@ -29,7 +29,8 @@ internal sealed partial class TowerFactory
                 var library = AssetDatabase.global.resources.materialLibrary;
                 var from = library.GetMaterial(original.materialTemplateHash);
                 int template = library.GetMaterialHash("NetCompositionMeshLit");
-                bool palette = colors.Any(color => color.r != 1f || color.g != 1f || color.b != 1f || color.a != 1f);
+                bool palette = source.TryGet<ColorProperties>(out var colorProperties) && colorProperties.active ||
+                    colors.Any(color => color.r != 1f || color.g != 1f || color.b != 1f || color.a != 1f);
                 int queue = BridgeNativeMaterialProgram.DefaultQueue(BridgeNativeMaterialProgram.NetworkPalette);
                 if (palette && !MovableCustomShaderAsset.TryPrepare(BridgeNativeMaterialProgram.NetworkPalette, queue, out template, out var programError))
                     throw new InvalidOperationException(programError);

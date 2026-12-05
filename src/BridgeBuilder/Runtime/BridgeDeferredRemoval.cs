@@ -30,6 +30,7 @@ internal static class BridgeDeferredRemoval
     }
     internal static void Resume()
     {
+        if (BridgeRenderDiagnosticSession.ReadOnlyAssets) return;
         try
         {
             foreach(var owner in BridgeDeletionIntent.Owners(UnityEngine.Application.persistentDataPath))
@@ -60,6 +61,33 @@ internal static class BridgeDeferredRemoval
         BridgeRuntimeRequests.Touch();
     }
     internal static bool Pending(string owner)=>ReadyOwners.Contains(owner);
+    internal static void MarkFailedCreation(string owner)
+    {
+        var root = UnityEngine.Application.persistentDataPath;
+        var directory = BridgeRemovalFiles.Match(root, owner);
+        if (!System.IO.Directory.Exists(directory)) return;
+        Prepare(owner);
+        Silent.Add(owner);
+        Verified.Remove(owner);
+        ReadyOwners.Add(owner);
+    }
+
+    internal static void DiscoverIncompleteCreations()
+    {
+        var root = UnityEngine.Application.persistentDataPath;
+        foreach (var owner in BridgeOwnedDirectoryRemoval.Owners(root))
+        {
+            if (Excluded(owner)) continue;
+            try
+            {
+                var directory = BridgeRemovalFiles.Match(root, owner);
+                var prefabs = System.IO.Directory.GetFiles(directory, "*.Prefab", System.IO.SearchOption.AllDirectories);
+                if (prefabs.Length == 0) MarkFailedCreation(owner);
+            }
+            catch (Exception error) when (error is not UnauthorizedAccessException)
+            { SilentLog.Error("Incomplete creation discovery failed: " + owner + ": " + error); }
+        }
+    }
     internal static void Prepare(string owner)=>BridgeDeletionIntent.Accept(UnityEngine.Application.persistentDataPath,owner);
     internal static void Schedule(string owner)
     {

@@ -1,0 +1,1519 @@
+{
+  "approach": [
+    {
+      "part": 0,
+      "lod": 0,
+      "width": 0.0,
+      "sourceTriangles": 3756,
+      "outputTriangles": 3756,
+      "coincidentContactGap": 0,
+      "frameResidual": 3.455797570328656e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 0,
+      "lod": 0,
+      "width": 8.0,
+      "sourceTriangles": 3756,
+      "outputTriangles": 3756,
+      "coincidentContactGap": 0,
+      "frameResidual": 3.455797570328656e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 0,
+      "lod": 0,
+      "width": 18.0,
+      "sourceTriangles": 3756,
+      "outputTriangles": 3756,
+      "coincidentContactGap": 0,
+      "frameResidual": 3.455797570328656e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 0,
+      "lod": 0,
+      "width": 32.0,
+      "sourceTriangles": 3756,
+      "outputTriangles": 3756,
+      "coincidentContactGap": 0,
+      "frameResidual": 3.455797570328656e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 0,
+      "lod": 0,
+      "width": 64.0,
+      "sourceTriangles": 3756,
+      "outputTriangles": 3756,
+      "coincidentContactGap": 0,
+      "frameResidual": 3.455797570328656e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 0,
+      "lod": 1,
+      "width": 0.0,
+      "sourceTriangles": 2478,
+      "outputTriangles": 2478,
+      "coincidentContactGap": 0,
+      "frameResidual": 6.469053914770484e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 0,
+      "lod": 1,
+      "width": 8.0,
+      "sourceTriangles": 2478,
+      "outputTriangles": 2478,
+      "coincidentContactGap": 0,
+      "frameResidual": 6.469053914770484e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 0,
+      "lod": 1,
+      "width": 18.0,
+      "sourceTriangles": 2478,
+      "outputTriangles": 2478,
+      "coincidentContactGap": 0,
+      "frameResidual": 6.469053914770484e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 0,
+      "lod": 1,
+      "width": 32.0,
+      "sourceTriangles": 2478,
+      "outputTriangles": 2478,
+      "coincidentContactGap": 0,
+      "frameResidual": 6.469053914770484e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 0,
+      "lod": 1,
+      "width": 64.0,
+      "sourceTriangles": 2478,
+      "outputTriangles": 2478,
+      "coincidentContactGap": 0,
+      "frameResidual": 6.469053914770484e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 0,
+      "lod": 2,
+      "width": 0.0,
+      "sourceTriangles": 1314,
+      "outputTriangles": 1314,
+      "coincidentContactGap": 0,
+      "frameResidual": 5.088352157400777e-07,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 0,
+      "lod": 2,
+      "width": 8.0,
+      "sourceTriangles": 1314,
+      "outputTriangles": 1314,
+      "coincidentContactGap": 0,
+      "frameResidual": 5.088352157400777e-07,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 0,
+      "lod": 2,
+      "width": 18.0,
+      "sourceTriangles": 1314,
+      "outputTriangles": 1314,
+      "coincidentContactGap": 0,
+      "frameResidual": 5.088352157400777e-07,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 0,
+      "lod": 2,
+      "width": 32.0,
+      "sourceTriangles": 1314,
+      "outputTriangles": 1314,
+      "coincidentContactGap": 0,
+      "frameResidual": 5.088352157400777e-07,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 0,
+      "lod": 2,
+      "width": 64.0,
+      "sourceTriangles": 1314,
+      "outputTriangles": 1314,
+      "coincidentContactGap": 0,
+      "frameResidual": 5.088352157400777e-07,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 1,
+      "lod": 0,
+      "width": 0.0,
+      "sourceTriangles": 328,
+      "outputTriangles": 328,
+      "coincidentContactGap": 0,
+      "frameResidual": 4.9336449592374265e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 1,
+      "lod": 0,
+      "width": 8.0,
+      "sourceTriangles": 328,
+      "outputTriangles": 328,
+      "coincidentContactGap": 0,
+      "frameResidual": 4.9336449592374265e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 1,
+      "lod": 0,
+      "width": 18.0,
+      "sourceTriangles": 328,
+      "outputTriangles": 328,
+      "coincidentContactGap": 0,
+      "frameResidual": 4.9336449592374265e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 1,
+      "lod": 0,
+      "width": 32.0,
+      "sourceTriangles": 328,
+      "outputTriangles": 328,
+      "coincidentContactGap": 0,
+      "frameResidual": 4.9336449592374265e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 1,
+      "lod": 0,
+      "width": 64.0,
+      "sourceTriangles": 328,
+      "outputTriangles": 328,
+      "coincidentContactGap": 0,
+      "frameResidual": 4.9336449592374265e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 1,
+      "lod": 1,
+      "width": 0.0,
+      "sourceTriangles": 328,
+      "outputTriangles": 328,
+      "coincidentContactGap": 0,
+      "frameResidual": 4.9336449592374265e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 1,
+      "lod": 1,
+      "width": 8.0,
+      "sourceTriangles": 328,
+      "outputTriangles": 328,
+      "coincidentContactGap": 0,
+      "frameResidual": 4.9336449592374265e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 1,
+      "lod": 1,
+      "width": 18.0,
+      "sourceTriangles": 328,
+      "outputTriangles": 328,
+      "coincidentContactGap": 0,
+      "frameResidual": 4.9336449592374265e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 1,
+      "lod": 1,
+      "width": 32.0,
+      "sourceTriangles": 328,
+      "outputTriangles": 328,
+      "coincidentContactGap": 0,
+      "frameResidual": 4.9336449592374265e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 1,
+      "lod": 1,
+      "width": 64.0,
+      "sourceTriangles": 328,
+      "outputTriangles": 328,
+      "coincidentContactGap": 0,
+      "frameResidual": 4.9336449592374265e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 1,
+      "lod": 2,
+      "width": 0.0,
+      "sourceTriangles": 108,
+      "outputTriangles": 108,
+      "coincidentContactGap": 0,
+      "frameResidual": 4.703651157456079e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 1,
+      "lod": 2,
+      "width": 8.0,
+      "sourceTriangles": 108,
+      "outputTriangles": 108,
+      "coincidentContactGap": 0,
+      "frameResidual": 4.703651157456079e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 1,
+      "lod": 2,
+      "width": 18.0,
+      "sourceTriangles": 108,
+      "outputTriangles": 108,
+      "coincidentContactGap": 0,
+      "frameResidual": 4.703651157456079e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 1,
+      "lod": 2,
+      "width": 32.0,
+      "sourceTriangles": 108,
+      "outputTriangles": 108,
+      "coincidentContactGap": 0,
+      "frameResidual": 4.703651157456079e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    },
+    {
+      "part": 1,
+      "lod": 2,
+      "width": 64.0,
+      "sourceTriangles": 108,
+      "outputTriangles": 108,
+      "coincidentContactGap": 0,
+      "frameResidual": 4.703651157456079e-08,
+      "allOriginalCorners": true,
+      "unchangedYZ": true,
+      "rigidSideSections": true
+    }
+  ],
+  "mainEndpoints": [
+    {
+      "lod": 0,
+      "length": 35.78994140625,
+      "slope": 0.0,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 35.78994140625,
+      "slope": 0.0,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 35.78994140625,
+      "slope": 0.0,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 35.78994140625,
+      "slope": 0.0,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 35.78994140625,
+      "slope": 0.1,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 35.78994140625,
+      "slope": 0.1,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 35.78994140625,
+      "slope": 0.1,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 35.78994140625,
+      "slope": 0.1,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 35.78994140625,
+      "slope": 0.2,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 35.78994140625,
+      "slope": 0.2,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 35.78994140625,
+      "slope": 0.2,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 35.78994140625,
+      "slope": 0.2,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 59.64990234375,
+      "slope": 0.0,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 59.64990234375,
+      "slope": 0.0,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 59.64990234375,
+      "slope": 0.0,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 59.64990234375,
+      "slope": 0.0,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 59.64990234375,
+      "slope": 0.1,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 59.64990234375,
+      "slope": 0.1,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 59.64990234375,
+      "slope": 0.1,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 59.64990234375,
+      "slope": 0.1,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 59.64990234375,
+      "slope": 0.2,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 59.64990234375,
+      "slope": 0.2,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 59.64990234375,
+      "slope": 0.2,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 59.64990234375,
+      "slope": 0.2,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 83.50986328124999,
+      "slope": 0.0,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 83.50986328124999,
+      "slope": 0.0,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 83.50986328124999,
+      "slope": 0.0,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 83.50986328124999,
+      "slope": 0.0,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 83.50986328124999,
+      "slope": 0.1,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 83.50986328124999,
+      "slope": 0.1,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 83.50986328124999,
+      "slope": 0.1,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 83.50986328124999,
+      "slope": 0.1,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 83.50986328124999,
+      "slope": 0.2,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 83.50986328124999,
+      "slope": 0.2,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 83.50986328124999,
+      "slope": 0.2,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 83.50986328124999,
+      "slope": 0.2,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 119.2998046875,
+      "slope": 0.0,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 119.2998046875,
+      "slope": 0.0,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 119.2998046875,
+      "slope": 0.0,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 119.2998046875,
+      "slope": 0.0,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 119.2998046875,
+      "slope": 0.1,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 119.2998046875,
+      "slope": 0.1,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 119.2998046875,
+      "slope": 0.1,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 119.2998046875,
+      "slope": 0.1,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 119.2998046875,
+      "slope": 0.2,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 119.2998046875,
+      "slope": 0.2,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 119.2998046875,
+      "slope": 0.2,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 0,
+      "length": 119.2998046875,
+      "slope": 0.2,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 35.78994140625,
+      "slope": 0.0,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 35.78994140625,
+      "slope": 0.0,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 35.78994140625,
+      "slope": 0.0,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 35.78994140625,
+      "slope": 0.0,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 35.78994140625,
+      "slope": 0.1,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 35.78994140625,
+      "slope": 0.1,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 35.78994140625,
+      "slope": 0.1,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 35.78994140625,
+      "slope": 0.1,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 35.78994140625,
+      "slope": 0.2,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 35.78994140625,
+      "slope": 0.2,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 35.78994140625,
+      "slope": 0.2,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 35.78994140625,
+      "slope": 0.2,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 59.64990234375,
+      "slope": 0.0,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 59.64990234375,
+      "slope": 0.0,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 59.64990234375,
+      "slope": 0.0,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 59.64990234375,
+      "slope": 0.0,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 59.64990234375,
+      "slope": 0.1,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 59.64990234375,
+      "slope": 0.1,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 59.64990234375,
+      "slope": 0.1,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 59.64990234375,
+      "slope": 0.1,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 59.64990234375,
+      "slope": 0.2,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 59.64990234375,
+      "slope": 0.2,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 59.64990234375,
+      "slope": 0.2,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 59.64990234375,
+      "slope": 0.2,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 83.50986328124999,
+      "slope": 0.0,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 83.50986328124999,
+      "slope": 0.0,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 83.50986328124999,
+      "slope": 0.0,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 83.50986328124999,
+      "slope": 0.0,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 83.50986328124999,
+      "slope": 0.1,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 83.50986328124999,
+      "slope": 0.1,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 83.50986328124999,
+      "slope": 0.1,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 83.50986328124999,
+      "slope": 0.1,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 83.50986328124999,
+      "slope": 0.2,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 83.50986328124999,
+      "slope": 0.2,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 83.50986328124999,
+      "slope": 0.2,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 83.50986328124999,
+      "slope": 0.2,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 119.2998046875,
+      "slope": 0.0,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 119.2998046875,
+      "slope": 0.0,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 119.2998046875,
+      "slope": 0.0,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 119.2998046875,
+      "slope": 0.0,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 119.2998046875,
+      "slope": 0.1,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 119.2998046875,
+      "slope": 0.1,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 119.2998046875,
+      "slope": 0.1,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 119.2998046875,
+      "slope": 0.1,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 119.2998046875,
+      "slope": 0.2,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 119.2998046875,
+      "slope": 0.2,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 119.2998046875,
+      "slope": 0.2,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 1,
+      "length": 119.2998046875,
+      "slope": 0.2,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 0,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 35.78994140625,
+      "slope": 0.0,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 35.78994140625,
+      "slope": 0.0,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 2.157918643774792e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 35.78994140625,
+      "slope": 0.0,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 35.78994140625,
+      "slope": 0.0,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 2.9735414575071673e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 35.78994140625,
+      "slope": 0.1,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 35.78994140625,
+      "slope": 0.1,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 2.157918643774792e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 35.78994140625,
+      "slope": 0.1,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 35.78994140625,
+      "slope": 0.1,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 2.9735414575071673e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 35.78994140625,
+      "slope": 0.2,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 35.78994140625,
+      "slope": 0.2,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 2.157918643774792e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 35.78994140625,
+      "slope": 0.2,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 35.78994140625,
+      "slope": 0.2,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 2.9735414575071673e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 59.64990234375,
+      "slope": 0.0,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 59.64990234375,
+      "slope": 0.0,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 2.157918643774792e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 59.64990234375,
+      "slope": 0.0,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 59.64990234375,
+      "slope": 0.0,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 2.9735414575071673e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 59.64990234375,
+      "slope": 0.1,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 59.64990234375,
+      "slope": 0.1,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 2.157918643774792e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 59.64990234375,
+      "slope": 0.1,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 59.64990234375,
+      "slope": 0.1,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 2.9735414575071673e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 59.64990234375,
+      "slope": 0.2,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 59.64990234375,
+      "slope": 0.2,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 2.157918643774792e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 59.64990234375,
+      "slope": 0.2,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 59.64990234375,
+      "slope": 0.2,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 2.9735414575071673e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 83.50986328124999,
+      "slope": 0.0,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 83.50986328124999,
+      "slope": 0.0,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 2.157918643774792e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 83.50986328124999,
+      "slope": 0.0,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 83.50986328124999,
+      "slope": 0.0,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 2.973541457151896e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 83.50986328124999,
+      "slope": 0.1,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 83.50986328124999,
+      "slope": 0.1,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 2.157918643774792e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 83.50986328124999,
+      "slope": 0.1,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 83.50986328124999,
+      "slope": 0.1,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 2.973541457151896e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 83.50986328124999,
+      "slope": 0.2,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 83.50986328124999,
+      "slope": 0.2,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 2.157918643774792e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 83.50986328124999,
+      "slope": 0.2,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 83.50986328124999,
+      "slope": 0.2,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 2.973541457151896e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 119.2998046875,
+      "slope": 0.0,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 119.2998046875,
+      "slope": 0.0,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 2.157918643774792e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 119.2998046875,
+      "slope": 0.0,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 119.2998046875,
+      "slope": 0.0,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 2.973541457151896e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 119.2998046875,
+      "slope": 0.1,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 119.2998046875,
+      "slope": 0.1,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 2.157918643774792e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 119.2998046875,
+      "slope": 0.1,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 119.2998046875,
+      "slope": 0.1,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 2.973541457151896e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 119.2998046875,
+      "slope": 0.2,
+      "heading": 0.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 119.2998046875,
+      "slope": 0.2,
+      "heading": 45.0,
+      "visibleAxisEndpointError": 2.157918643774792e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 119.2998046875,
+      "slope": 0.2,
+      "heading": 90.0,
+      "visibleAxisEndpointError": 3.0517578125e-05,
+      "allSourcePortalVerticesRetained": true
+    },
+    {
+      "lod": 2,
+      "length": 119.2998046875,
+      "slope": 0.2,
+      "heading": 167.0,
+      "visibleAxisEndpointError": 2.973541457151896e-05,
+      "allSourcePortalVerticesRetained": true
+    }
+  ],
+  "evidenceLimit": "Offline source geometry and native straight upright frame reconstruction; actual placed end curves, sloping bearing contact, repeated-pier dedup, preview and cold-load acceptance remain in-game checks. All near/far source geometry retained, with native source far simplification differences."
+}

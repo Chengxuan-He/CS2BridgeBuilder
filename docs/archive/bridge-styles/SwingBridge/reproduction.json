@@ -1,0 +1,64 @@
+{
+  "archiveSha256": "135cbe43f3b7102bc940d8678dbd6eec45fdd28813a6f2b83f02a87fcee7b3c4",
+  "pipelinePluginSha256": "a5393b364aeacff6d34f596e02fe230801846ae5c984177d4d16a86ed51e1a84",
+  "nativeGeometry": [
+    {
+      "file": "SwingBridge_1b49a30bebd49331afb6a2686cea0ffe.Geometry",
+      "sha256": "109b410191d9ebbe636fa9094a2f0057325e11576abb3c9a3521cbd0595b7d75",
+      "vertices": 89453,
+      "triangles": 32562,
+      "uv0Minimum": [
+        0.004138946533203125,
+        0.0029392242431640625
+      ],
+      "uv0Maximum": [
+        0.98974609375,
+        0.9951171875
+      ]
+    },
+    {
+      "file": "SwingBridge_LOD1_176b0cd9fc84bf77b782b9deca8590e3.Geometry",
+      "sha256": "b50d0938b042e6eae5a99523ed968f5b1997ac906a11679169bed42eec4118ea",
+      "vertices": 72785,
+      "triangles": 26365,
+      "uv0Minimum": [
+        0.004138946533203125,
+        0.0029392242431640625
+      ],
+      "uv0Maximum": [
+        0.98974609375,
+        0.9951171875
+      ]
+    },
+    {
+      "file": "SwingBridge_LOD2_35da0f97fc89ebcc41d246ee96324b84.Geometry",
+      "sha256": "983da1db91377e5486f60adabae27a746f0dd0fbf7edc7c30900ca16fbd9f6d2",
+      "vertices": 3969,
+      "triangles": 1365,
+      "uv0Minimum": [
+        0.004138946533203125,
+        0.0029239654541015625
+      ],
+      "uv0Maximum": [
+        0.98974609375,
+        0.75732421875
+      ]
+    }
+  ],
+  "generatedNumbers": {
+    "Types_SwingBridge_0_Coordinates.bin": "6e5e0c643905c02695cae3646202a36daea7b3ea586c7233f562c64bc185c18b",
+    "Types_SwingBridge_0_Frames.bin": "426cd7ae6b3851e87e819fd4ecaff0e92ec5a0b201e3fa27d235733024c01b42",
+    "Types_SwingBridge_0_RemovedFaces.bin": "cdc9ba31d8e67495d203a439bdb17793edca92c5e09d77cbffb047dd52cdaf19",
+    "Types_SwingBridge_1_Coordinates.bin": "c7ef2bd14450d19852c2c41c26c304d95a17fcbd8ce7ce67409700a213cb095d",
+    "Types_SwingBridge_1_Frames.bin": "6520cd3e08e558ce1ef27538f5ec0e60ecd72bb9213701e041ff27ea95ee15b2",
+    "Types_SwingBridge_1_RemovedFaces.bin": "fc7257cb2eba536c8b93f9b0388ce1ad0f701b4f58d7f34c9a61e4684886e135",
+    "Types_SwingBridge_2_Coordinates.bin": "a91e4a365aadc1ff6818b2abc69c14d30d811fbfb2c1a0dfff078789432b3c50",
+    "Types_SwingBridge_2_Frames.bin": "51ca3c6a7ea72382d1e6141788e009cc11260cba40b77e9418dfd92e0fb3bf5b",
+    "Types_SwingBridge_2_RemovedFaces.bin": "f84dcc36eb676778b16f087575fa9047720406cb39310175cf3db42bd634028d",
+    "Types_SwingBridge_Attachment.bin": "2f8c2a44af2a6ce7485918e1fc60e722a446d7fef46b6d99b9c7267c451f501f",
+    "Types_SwingBridge_Native.bin": "00145d03de1270c3ebf436ff16c571f4f0b149aa293531c497c8bf00abf614d4",
+    "Types_SwingBridge_Network.bin": "e0fd689a90286e100c8cb076d3caf33dc58eb6d9279748f97bb443db376561ee",
+    "Types_SwingBridge_Rules.bin": "372b2d58b23e7d61006fe5c3a4be759115e54a8dcd1f01ddedb63e3b70f5499d"
+  },
+  "humanGameAcceptance": false
+}

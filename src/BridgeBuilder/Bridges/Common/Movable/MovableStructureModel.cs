@@ -95,6 +95,8 @@ internal static class MovableStructureModel
         // explicitly constructed vertices; their raw source attributes interpolate first.
         internal readonly KeyValuePair<int, Matrix4x4>[] FrameTransforms;
         internal readonly bool NativeBoneFrames;
+        // Constructed ordinal -> original vertex supplying the complete native skin tuple.
+        internal readonly IReadOnlyDictionary<int, int> ConstructedSkinSources;
         internal readonly PreparedDomain[] PreparedDomains;
         // Only measured LOD reconstruction opts in; ordinary width plans preserve Y/Z.
         internal readonly bool ReconstructsAuthoredPositions;
@@ -118,9 +120,11 @@ internal static class MovableStructureModel
             bool reconstructsAuthoredPositions = false, KeyValuePair<int, Vector2>[]? uvCorrections = null,
             PreparedDomain[]? preparedDomains = null,
             KeyValuePair<int, Matrix4x4>[]? frameTransforms = null, int[]? sourceCopies = null,
-            bool nativeBoneFrames = false)
+            bool nativeBoneFrames = false, KeyValuePair<int, int>[]? constructedSkinSources = null)
         {
             NativeBoneFrames = nativeBoneFrames;
+            ConstructedSkinSources = (constructedSkinSources ?? Array.Empty<KeyValuePair<int, int>>())
+                .ToDictionary(pair => pair.Key, pair => pair.Value);
             SourceCopies = sourceCopies == null ? Array.Empty<int>() : (int[])sourceCopies.Clone();
             FrameTransforms = frameTransforms == null ? Array.Empty<KeyValuePair<int, Matrix4x4>>() :
                 (KeyValuePair<int, Matrix4x4>[])frameTransforms.Clone();
@@ -299,6 +303,12 @@ internal static class MovableStructureModel
                         var vertex = plan.Construction(i);
                         var a = vertex.A * size; var b = vertex.B * size; var c = vertex.C * size;
                         var destination = (positions.Length + i) * size;
+                        if ((attribute.attribute == VertexAttribute.BlendIndices || attribute.attribute == VertexAttribute.BlendWeight) &&
+                            plan.ConstructedSkinSources.TryGetValue(i, out var skinSource))
+                        {
+                            Buffer.BlockCopy(bytes, skinSource * size, bytes, destination, size);
+                            continue;
+                        }
                         if (vertex.WeightB == 0f && vertex.WeightC == 0f)
                         { Buffer.BlockCopy(bytes, a, bytes, destination, size); continue; }
                         if (vertex.WeightB == 1f && vertex.WeightC == 0f)

@@ -1,0 +1,143 @@
+{
+  "sourceArchiveSha256": "c25192cf278662e3471edeb27d95c054a84430723eeebe0f608e14814e78f9c7",
+  "parts": [
+    {
+      "part": 0,
+      "lod": 0,
+      "source": "TrussBridgeLower_23e2931b36f7ce331d8009d9a717b906.Geometry",
+      "sha256": "ebb30554daddf556c6d55889c2b482bf8b625e9112867a466a2d14609b1f4566",
+      "sourceVertices": 9180,
+      "outputVertices": 10018,
+      "triangles": 3756,
+      "bounds": [
+        [
+          -9.60009765625,
+          -7.5,
+          -28.75
+        ],
+        [
+          9.60009765625,
+          0.0,
+          28.75
+        ]
+      ],
+      "frameResidual": 3.455797570328656e-08
+    },
+    {
+      "part": 0,
+      "lod": 1,
+      "source": "TrussBridgeLower_LOD1_5f1e90420d55118a40f022be749ad123.Geometry",
+      "sha256": "ae229069de934975db73ba16745fc2d6db9e4ac6ae0c575ee7f09c9537a5781b",
+      "sourceVertices": 6638,
+      "outputVertices": 6980,
+      "triangles": 2478,
+      "bounds": [
+        [
+          -9.60009765625,
+          -7.5,
+          -28.75
+        ],
+        [
+          9.60009765625,
+          0.0,
+          28.75
+        ]
+      ],
+      "frameResidual": 6.469053914770484e-08
+    },
+    {
+      "part": 0,
+      "lod": 2,
+      "source": "TrussBridgeLower_LOD2_08d1bfeb75b56483b558a36d2860263a.Geometry",
+      "sha256": "1b1e5387cf301a7fee63973e4520e29052bab8eb930524b3dbc2c96e3afa4811",
+      "sourceVertices": 3610,
+      "outputVertices": 3818,
+      "triangles": 1314,
+      "bounds": [
+        [
+          -9.595947265625,
+          -7.500000953674316,
+          -28.75
+        ],
+        [
+          9.599365234375,
+          0.0,
+          28.75
+        ]
+      ],
+      "frameResidual": 5.088352157400777e-07
+    },
+    {
+      "part": 1,
+      "lod": 0,
+      "source": "TrussBridgePier_74906890d0fd9503a0cf039d7f3c2dfc.Geometry",
+      "sha256": "05c8d49227f7af767219a51db0691ea74d4ee7d67ff33de905c27cdedd373963",
+      "sourceVertices": 754,
+      "outputVertices": 768,
+      "triangles": 328,
+      "bounds": [
+        [
+          -11.3466796875,
+          -49.5,
+          -2.8468017578125
+        ],
+        [
+          11.3466796875,
+          -7.5,
+          2.8468017578125
+        ]
+      ],
+      "frameResidual": 4.9336449592374265e-08
+    },
+    {
+      "part": 1,
+      "lod": 1,
+      "source": "TrussBridgePier_LOD1_2e66b0cc217ed40ccb40cc2f41eb1276.Geometry",
+      "sha256": "05c8d49227f7af767219a51db0691ea74d4ee7d67ff33de905c27cdedd373963",
+      "sourceVertices": 754,
+      "outputVertices": 768,
+      "triangles": 328,
+      "bounds": [
+        [
+          -11.3466796875,
+          -49.5,
+          -2.8468017578125
+        ],
+        [
+          11.3466796875,
+          -7.5,
+          2.8468017578125
+        ]
+      ],
+      "frameResidual": 4.9336449592374265e-08
+    },
+    {
+      "part": 1,
+      "lod": 2,
+      "source": "TrussBridgePier_LOD2_fc1edfe3619255cb8a95feefe4b66ff6.Geometry",
+      "sha256": "2f5cc086ad417fb50e92a5f25125b465cde72c3fa81ac2a0be3b96dcf1aafad2",
+      "sourceVertices": 264,
+      "outputVertices": 272,
+      "triangles": 108,
+      "bounds": [
+        [
+          -11.346923828125,
+          -49.5,
+          -2.8468017578125
+        ],
+        [
+          11.346923828125,
+          -7.458984375,
+          2.8468017578125
+        ]
+      ],
+      "frameResidual": 4.703651157456079e-08
+    }
+  ],
+  "pierBearingTop": 42,
+  "pierOrigin": -49.5,
+  "sourceWidth": 18,
+  "sourceSteelSpan": 57.5,
+  "sourceBearingPlane": 7.5,
+  "constructionFrame": "Steel top at local zero; section and pier share the selected elevated road native lower-height offset."
+}

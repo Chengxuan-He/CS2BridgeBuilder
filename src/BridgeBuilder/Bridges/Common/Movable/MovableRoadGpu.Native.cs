@@ -70,9 +70,9 @@ internal static partial class MovableRoadGpu
         out Prepared? prepared,out MovableRoadGeometry.BoundTriangle[] bound,out string? error,
         bool capture=false,bool allowEmpty=false,IReadOnlyList<MovableRoadGeometry.Partition>? occurrencePartitions=null,
         IReadOnlyDictionary<(int Occurrence,int SourceTriangle),MovableRoadGeometry.Partition>? trianglePartitions=null,
-        Pose? pose=null,MovableMaterialCompatibility.Mapping[]? mappings=null)
+        Pose? pose=null,MovableMaterialCompatibility.Mapping[]? mappings=null, Matrix4x4[]? closedSkinInverse=null)
     {
-        var result=GenerationWork.Synchronous(()=>BuildNativeAsync(source,partition,bones,surfaces,capture,allowEmpty,occurrencePartitions,trianglePartitions,pose,mappings));
+        var result=GenerationWork.Synchronous(()=>BuildNativeAsync(source,partition,bones,surfaces,capture,allowEmpty,occurrencePartitions,trianglePartitions,pose,mappings,closedSkinInverse));
         prepared=result.Prepared;bound=result.Bound;error=result.Error;return result.Success;
     }
     internal sealed class NativeResult
@@ -83,7 +83,7 @@ internal static partial class MovableRoadGpu
         MovableRoadGeometry.Partition partition,int bones,SurfaceAsset[] surfaces,bool capture=false,bool allowEmpty=false,
         IReadOnlyList<MovableRoadGeometry.Partition>? occurrencePartitions=null,
         IReadOnlyDictionary<(int Occurrence,int SourceTriangle),MovableRoadGeometry.Partition>? trianglePartitions=null,
-        Pose? pose=null,MovableMaterialCompatibility.Mapping[]? mappings=null)
+        Pose? pose=null,MovableMaterialCompatibility.Mapping[]? mappings=null, Matrix4x4[]? closedSkinInverse=null)
     {
         var result=new NativeResult();Prepared? prepared=null;var bound=Array.Empty<MovableRoadGeometry.BoundTriangle>();string? error=null;
         try
@@ -92,6 +92,19 @@ internal static partial class MovableRoadGpu
         try
         {
             if(source.Count==0){prepared=new Prepared();result.Success=true;return result;}
+            if(closedSkinInverse!=null)
+            {
+                await GenerationWork.Background("closed skin road binding", () =>
+                {
+                    if(pose.HasValue)source=MovableRoadGeometry.InFrame(source.Select(t=>{
+                        var m=mappings![t.Material];return !m.Planar?t:new MovableRoadGeometry.Triangle(m.Apply(t.A),m.Apply(t.B),m.Apply(t.C),t.Material,t.Occurrence,t.SourceTriangle);
+                    }).ToArray(),pose.Value);
+                    result.Success=MovableRoadGeometry.TryBind(source,partition,bones,surfaces.Length,out bound,out error,allowEmpty,occurrencePartitions,trianglePartitions);
+                    if(result.Success)bound=MovableRoadGeometry.InBindPose(bound,closedSkinInverse);
+                    return true;
+                });
+                return result;
+            }
             var execution=new Execution();
             await ExecuteAsync(source,partition,bones,surfaces.Length,occurrencePartitions,trianglePartitions,execution,surfaces,capture,pose,mappings);
             bound=execution.Bound;prepared=execution.Prepared;
@@ -102,6 +115,7 @@ internal static partial class MovableRoadGpu
         catch(OperationCanceledException){throw;}
         catch(Exception exception)
         {
+            if(closedSkinInverse!=null) { result.Success=false; error="Closed skin road construction failed: "+exception.Message; return result; }
             prepared=null;bound=Array.Empty<MovableRoadGeometry.BoundTriangle>();
             Mod.Log.Warn($"Moving road GPU native streams: complete CPU fallback; reason={exception.GetType().Name}: {exception.Message}");
             try

@@ -1,0 +1,74 @@
+[
+  {
+    "lod": 0,
+    "triangles": 26448,
+    "vertices": 67016,
+    "coincidentSeamYError": 0.0,
+    "frameResidual": 1.9340174342019623e-06,
+    "upperRoadStructuralClearance": 5.328950881958008,
+    "bounds": [
+      [
+        -10.621337890625,
+        -1.72021484375,
+        -70.65625
+      ],
+      [
+        10.621337890625,
+        44.2109375,
+        70.65625
+      ]
+    ],
+    "displacementBounds": [
+      0.0,
+      10.0
+    ]
+  },
+  {
+    "lod": 1,
+    "triangles": 14016,
+    "vertices": 38364,
+    "coincidentSeamYError": 0.0,
+    "frameResidual": 1.9340174342019623e-06,
+    "upperRoadStructuralClearance": 5.328950881958008,
+    "bounds": [
+      [
+        -10.621337890625,
+        -1.72021484375,
+        -70.65625
+      ],
+      [
+        10.621337890625,
+        44.2109375,
+        70.65625
+      ]
+    ],
+    "displacementBounds": [
+      0.0,
+      10.0
+    ]
+  },
+  {
+    "lod": 2,
+    "triangles": 3039,
+    "vertices": 9069,
+    "coincidentSeamYError": 0.0,
+    "frameResidual": 2.6710331439971924e-06,
+    "upperRoadStructuralClearance": 4.843501091003418,
+    "bounds": [
+      [
+        -10.598876953125,
+        -1.6031256914138794,
+        -70.740234375
+      ],
+      [
+        10.597412109375,
+        44.1142578125,
+        70.74609375
+      ]
+    ],
+    "displacementBounds": [
+      0.0,
+      10.094121932983398
+    ]
+  }
+]

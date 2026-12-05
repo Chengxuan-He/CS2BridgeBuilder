@@ -1,0 +1,1418 @@
+{
+  "SwingBridge Mesh": {
+    "name": "SwingBridge Mesh",
+    "active": true,
+    "version": 1,
+    "m_prefabFormat": 0,
+    "components": [
+      {
+        "name": "EmissiveProperties",
+        "active": true,
+        "m_SingleLights": [
+          {
+            "previewState": false,
+            "purpose": 34,
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "colorOff": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "intensity": 5,
+            "luminance": 0,
+            "responseTime": 0,
+            "animationIndex": -1,
+            "materialId": 0
+          }
+        ],
+        "m_MultiLights": null,
+        "m_AnimationCurves": null,
+        "m_SignalGroupAnimations": null
+      },
+      {
+        "name": "ProceduralAnimationProperties",
+        "active": true,
+        "m_Bones": [
+          {
+            "name": "Root",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "bindPose": {
+              "m00": 1,
+              "m10": 0,
+              "m20": 0,
+              "m30": 0,
+              "m01": 0,
+              "m11": 1,
+              "m21": 0,
+              "m31": 0,
+              "m02": 0,
+              "m12": 0,
+              "m22": 1,
+              "m32": 0,
+              "m03": 0,
+              "m13": 0,
+              "m23": 0,
+              "m33": 1
+            },
+            "parentId": -1,
+            "m_Type": 0,
+            "m_Speed": 0,
+            "m_Acceleration": 0,
+            "m_ConnectionID": 0,
+            "m_SourceID": 0
+          },
+          {
+            "name": "Leaf_Negative",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "bindPose": {
+              "m00": 1,
+              "m10": 0,
+              "m20": 0,
+              "m30": 0,
+              "m01": 0,
+              "m11": 1,
+              "m21": 0,
+              "m31": 0,
+              "m02": 0,
+              "m12": 0,
+              "m22": 1,
+              "m32": 0,
+              "m03": 0,
+              "m13": 0,
+              "m23": 0,
+              "m33": 1
+            },
+            "parentId": 0,
+            "m_Type": 28,
+            "m_Speed": 1.5708,
+            "m_Acceleration": 1,
+            "m_ConnectionID": 100,
+            "m_SourceID": 0
+          },
+          {
+            "name": "Leaf_Parent",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              3.65277373e-08,
+              3.65277337e-08,
+              -0.7071068,
+              0.7071067
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "bindPose": {
+              "m00": 5.96046448e-08,
+              "m10": -1,
+              "m20": 6.15811545e-15,
+              "m30": 0,
+              "m01": 1,
+              "m11": 6.36232047e-22,
+              "m21": -1.03316033e-07,
+              "m31": 0,
+              "m02": -1.03316033e-07,
+              "m12": -6.15811545e-15,
+              "m22": 1,
+              "m32": 0,
+              "m03": 0,
+              "m13": 0,
+              "m23": 0,
+              "m33": 1
+            },
+            "parentId": 0,
+            "m_Type": 31,
+            "m_Speed": 0.026,
+            "m_Acceleration": 1,
+            "m_ConnectionID": 0,
+            "m_SourceID": 100
+          },
+          {
+            "name": "Leaf_Positive",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              -3.65277337e-08,
+              -3.65277444e-08,
+              0.7071068,
+              0.7071067
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "bindPose": {
+              "m00": 1,
+              "m10": 5.960466e-08,
+              "m20": -7.105428e-15,
+              "m30": 0,
+              "m01": -6.36232047e-22,
+              "m11": 1,
+              "m21": -4.52070131e-36,
+              "m31": 0,
+              "m02": 9.473119e-16,
+              "m12": 3.67052259e-22,
+              "m22": 1,
+              "m32": 0,
+              "m03": 0,
+              "m13": 0,
+              "m23": 0,
+              "m33": 1
+            },
+            "parentId": 2,
+            "m_Type": 0,
+            "m_Speed": 0,
+            "m_Acceleration": 0,
+            "m_ConnectionID": 0,
+            "m_SourceID": 0
+          }
+        ],
+        "m_Animations": []
+      },
+      {
+        "name": "StackProperties",
+        "active": true,
+        "m_Direction": 2,
+        "m_Order": 2,
+        "m_StartOverlap": 0,
+        "m_EndOverlap": 0,
+        "m_ForbidScaling": true
+      },
+      {
+        "name": "ContentPrerequisite",
+        "active": true,
+        "m_ContentPrerequisite": "UnityGUID:612a99e6e10396a4496952140cc3aae3"
+      },
+      {
+        "name": "LodProperties",
+        "active": true,
+        "m_Bias": 0,
+        "m_ShadowBias": 0,
+        "m_LodMeshes": [
+          "CID:d22635b3fd0bc57dc7a4749dfd62f3be",
+          "CID:1f295125c8278c6134ab9c5a47227c29"
+        ]
+      },
+      {
+        "name": "ObsoleteIdentifiers",
+        "active": true,
+        "m_PrefabIdentifiers": [
+          {
+            "m_Name": "SwingBridge Mesh",
+            "m_Type": "RenderPrefab",
+            "m_Hash": "60e3f54afe817455ac51a0a1a780872a"
+          }
+        ]
+      }
+    ],
+    "m_GeometryAsset": "CID:aa42f27dc3ee7048d46ba5a815d3b029",
+    "m_SurfaceAssets": [
+      "CID:e01b648950f807fcb873f39c949c3f1c"
+    ],
+    "m_Bounds": {
+      "min": {
+        "x": -40.1340866,
+        "y": -76.8381653,
+        "z": -84.6159744
+      },
+      "max": {
+        "x": 39.3125076,
+        "y": 21.1999969,
+        "z": 84.61596
+      }
+    },
+    "m_SurfaceArea": 23102.4336,
+    "m_IndexCount": 97686,
+    "m_VertexCount": 89453,
+    "m_MeshCount": 1,
+    "m_IsImpostor": false,
+    "m_ManualVTRequired": false
+  },
+  "SwingBridge_LOD1 Mesh": {
+    "name": "SwingBridge_LOD1 Mesh",
+    "active": true,
+    "version": 1,
+    "m_prefabFormat": 0,
+    "components": [
+      {
+        "name": "ProceduralAnimationProperties",
+        "active": true,
+        "m_Bones": [
+          {
+            "name": "Root",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "bindPose": {
+              "m00": 1,
+              "m10": 0,
+              "m20": 0,
+              "m30": 0,
+              "m01": 0,
+              "m11": 1,
+              "m21": 0,
+              "m31": 0,
+              "m02": 0,
+              "m12": 0,
+              "m22": 1,
+              "m32": 0,
+              "m03": 0,
+              "m13": 0,
+              "m23": 0,
+              "m33": 1
+            },
+            "parentId": -1,
+            "m_Type": 0,
+            "m_Speed": 0,
+            "m_Acceleration": 0,
+            "m_ConnectionID": 0,
+            "m_SourceID": 0
+          },
+          {
+            "name": "Leaf_Negative",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "bindPose": {
+              "m00": 1,
+              "m10": 0,
+              "m20": 0,
+              "m30": 0,
+              "m01": 0,
+              "m11": 1,
+              "m21": 0,
+              "m31": 0,
+              "m02": 0,
+              "m12": 0,
+              "m22": 1,
+              "m32": 0,
+              "m03": 0,
+              "m13": 0,
+              "m23": 0,
+              "m33": 1
+            },
+            "parentId": 0,
+            "m_Type": 28,
+            "m_Speed": 1.5708,
+            "m_Acceleration": 1,
+            "m_ConnectionID": 100,
+            "m_SourceID": 0
+          },
+          {
+            "name": "Leaf_Parent",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              3.65277373e-08,
+              3.65277337e-08,
+              -0.7071068,
+              0.7071067
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "bindPose": {
+              "m00": 5.96046448e-08,
+              "m10": -1,
+              "m20": 6.15811545e-15,
+              "m30": 0,
+              "m01": 1,
+              "m11": 6.36232047e-22,
+              "m21": -1.03316033e-07,
+              "m31": 0,
+              "m02": -1.03316033e-07,
+              "m12": -6.15811545e-15,
+              "m22": 1,
+              "m32": 0,
+              "m03": 0,
+              "m13": 0,
+              "m23": 0,
+              "m33": 1
+            },
+            "parentId": 0,
+            "m_Type": 31,
+            "m_Speed": 0.026,
+            "m_Acceleration": 1,
+            "m_ConnectionID": 0,
+            "m_SourceID": 100
+          },
+          {
+            "name": "Leaf_Positive",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              -3.65277337e-08,
+              -3.65277444e-08,
+              0.7071068,
+              0.7071067
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "bindPose": {
+              "m00": 1,
+              "m10": 5.960466e-08,
+              "m20": -7.105428e-15,
+              "m30": 0,
+              "m01": -6.36232047e-22,
+              "m11": 1,
+              "m21": -4.52070131e-36,
+              "m31": 0,
+              "m02": 9.473119e-16,
+              "m12": 3.67052259e-22,
+              "m22": 1,
+              "m32": 0,
+              "m03": 0,
+              "m13": 0,
+              "m23": 0,
+              "m33": 1
+            },
+            "parentId": 2,
+            "m_Type": 0,
+            "m_Speed": 0,
+            "m_Acceleration": 0,
+            "m_ConnectionID": 0,
+            "m_SourceID": 0
+          }
+        ],
+        "m_Animations": null
+      },
+      {
+        "name": "ContentPrerequisite",
+        "active": true,
+        "m_ContentPrerequisite": "UnityGUID:612a99e6e10396a4496952140cc3aae3"
+      },
+      {
+        "name": "ObsoleteIdentifiers",
+        "active": true,
+        "m_PrefabIdentifiers": [
+          {
+            "m_Name": "SwingBridge_LOD1 Mesh",
+            "m_Type": "RenderPrefab",
+            "m_Hash": "d22635b3fd0bc57dc7a4749dfd62f3be"
+          }
+        ]
+      }
+    ],
+    "m_GeometryAsset": "CID:35d1747568cca5b3f690d7f8fc3d058d",
+    "m_SurfaceAssets": [
+      "CID:da6c7ac0c0a3f680c3ef4ae355ceed5e"
+    ],
+    "m_Bounds": {
+      "min": {
+        "x": -40.13409,
+        "y": -76.8381653,
+        "z": -84.6159744
+      },
+      "max": {
+        "x": 39.3125038,
+        "y": 21.1999969,
+        "z": 84.6159744
+      }
+    },
+    "m_SurfaceArea": 23095.91,
+    "m_IndexCount": 79095,
+    "m_VertexCount": 72785,
+    "m_MeshCount": 1,
+    "m_IsImpostor": false,
+    "m_ManualVTRequired": false
+  },
+  "SwingBridgeTest": {
+    "name": "SwingBridgeTest",
+    "active": true,
+    "version": 1,
+    "m_prefabFormat": 0,
+    "components": [
+      {
+        "name": "PillarObject",
+        "active": true,
+        "m_Type": 2,
+        "m_AnchorOffset": 0,
+        "m_VerticalPillarOffsetRange": {
+          "min": -1,
+          "max": 1
+        }
+      },
+      {
+        "name": "NetObject",
+        "active": true,
+        "m_SetCompositionState": [
+          80
+        ],
+        "m_RequireRoad": 0,
+        "m_RoadPassThrough": 0,
+        "m_TrackPassThrough": 0,
+        "m_NodeOffset": 80.4,
+        "m_Attached": false,
+        "m_RequirePedestrian": false
+      },
+      {
+        "name": "MoveableBridge",
+        "active": true,
+        "m_LiftOffsets": {
+          "x": 0,
+          "y": 9.5,
+          "z": 0
+        },
+        "m_MovingTime": 10
+      },
+      {
+        "name": "StandingObject",
+        "active": true,
+        "m_LegSize": {
+          "x": 41.85,
+          "y": 54,
+          "z": 31.5
+        },
+        "m_LegGap": {
+          "x": 0,
+          "y": 153
+        },
+        "m_CircularLeg": false
+      },
+      {
+        "name": "ContentPrerequisite",
+        "active": true,
+        "m_ContentPrerequisite": "UnityGUID:612a99e6e10396a4496952140cc3aae3"
+      },
+      {
+        "name": "ObsoleteIdentifiers",
+        "active": true,
+        "m_PrefabIdentifiers": [
+          {
+            "m_Name": "SwingBridgeTest",
+            "m_Type": "StaticObjectPrefab",
+            "m_Hash": "9a200181592e8cd5e472d3fee678c2ea"
+          }
+        ]
+      }
+    ],
+    "m_Meshes": [
+      {
+        "m_Mesh": "CID:60e3f54afe817455ac51a0a1a780872a",
+        "m_Position": {
+          "x": 0,
+          "y": -16.6,
+          "z": 0
+        },
+        "m_Rotation": {
+          "value": {
+            "x": 0,
+            "y": 0.0008726645,
+            "z": 0,
+            "w": 0.999999642
+          }
+        },
+        "m_RequireState": 0
+      }
+    ],
+    "m_Circular": false
+  },
+  "SwingBridge": {
+    "name": "SwingBridge",
+    "active": true,
+    "version": 1,
+    "m_prefabFormat": 0,
+    "components": [
+      {
+        "name": "Bridge",
+        "active": true,
+        "m_SegmentLength": 168,
+        "m_Hanging": 0,
+        "m_ElevationOnWater": 10,
+        "m_CanCurve": true,
+        "m_AllowMinimalLength": false,
+        "m_WaterFlow": 0,
+        "m_BuildStyle": 0,
+        "m_FixedSegments": []
+      },
+      {
+        "name": "NetSubObjects",
+        "active": true,
+        "m_SubObjects": [
+          {
+            "m_Object": "UnityGUID:9a14ad31acf07944d9c7f620c694fa40",
+            "m_Position": {
+              "x": 0,
+              "y": -2,
+              "z": 2
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              }
+            },
+            "m_Placement": 19,
+            "m_FixedIndex": 0,
+            "m_Spacing": 0,
+            "m_AnchorTop": false,
+            "m_AnchorCenter": false,
+            "m_RequireElevated": true,
+            "m_RequireOutsideConnection": false,
+            "m_RequireDeadEnd": false,
+            "m_RequireOrphan": false
+          },
+          {
+            "m_Object": "UnityGUID:9a14ad31acf07944d9c7f620c694fa40",
+            "m_Position": {
+              "x": 0,
+              "y": -2,
+              "z": 0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              }
+            },
+            "m_Placement": 18,
+            "m_FixedIndex": 0,
+            "m_Spacing": 0,
+            "m_AnchorTop": false,
+            "m_AnchorCenter": false,
+            "m_RequireElevated": true,
+            "m_RequireOutsideConnection": false,
+            "m_RequireDeadEnd": false,
+            "m_RequireOrphan": false
+          },
+          {
+            "m_Object": "CID:9a200181592e8cd5e472d3fee678c2ea",
+            "m_Position": {
+              "x": 0,
+              "y": 70.44,
+              "z": 0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0,
+                "y": 0.0008727629,
+                "z": 0,
+                "w": -0.999999642
+              }
+            },
+            "m_Placement": 16,
+            "m_FixedIndex": 0,
+            "m_Spacing": 0,
+            "m_AnchorTop": false,
+            "m_AnchorCenter": false,
+            "m_RequireElevated": false,
+            "m_RequireOutsideConnection": false,
+            "m_RequireDeadEnd": false,
+            "m_RequireOrphan": false
+          },
+          {
+            "m_Object": "UnityGUID:cf2614d84a8e6194d9995efbdcd56c0f",
+            "m_Position": {
+              "x": 0,
+              "y": 8,
+              "z": 0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              }
+            },
+            "m_Placement": 0,
+            "m_FixedIndex": 0,
+            "m_Spacing": 0,
+            "m_AnchorTop": false,
+            "m_AnchorCenter": false,
+            "m_RequireElevated": false,
+            "m_RequireOutsideConnection": true,
+            "m_RequireDeadEnd": false,
+            "m_RequireOrphan": false
+          }
+        ]
+      },
+      {
+        "name": "PlaceableNet",
+        "active": true,
+        "m_ElevationRange": {
+          "min": 0,
+          "max": 40
+        },
+        "m_AllowParallelMode": false,
+        "m_UndergroundPrefab": null,
+        "m_XPReward": 3
+      },
+      {
+        "name": "ElectricityConnection",
+        "active": true,
+        "m_Voltage": 0,
+        "m_Direction": 3,
+        "m_Capacity": 400000,
+        "m_RequireAll": [],
+        "m_RequireAny": [],
+        "m_RequireNone": []
+      },
+      {
+        "name": "ServiceObject",
+        "active": true,
+        "m_Service": "UnityGUID:29c94efd3e9d25d4fae82711a36cc753"
+      },
+      {
+        "name": "NetPollution",
+        "active": true,
+        "m_NoisePollutionFactor": 1,
+        "m_AirPollutionFactor": 1
+      },
+      {
+        "name": "UIObject",
+        "active": true,
+        "m_Group": "UnityGUID:1239dee54354f354dbc47d2e5d5ead47",
+        "m_Priority": 7017,
+        "m_Icon": "assetdb://global/cc4d3a062fd8715dabf306188aee3d68",
+        "m_IsDebugObject": false
+      },
+      {
+        "name": "Unlockable",
+        "active": true,
+        "m_RequireAll": [
+          "UnityGUID:8f85dbd26119fd9419c1aa358af57f67"
+        ],
+        "m_RequireAny": [],
+        "m_IgnoreDependencies": false
+      },
+      {
+        "name": "ContentPrerequisite",
+        "active": true,
+        "m_ContentPrerequisite": "UnityGUID:612a99e6e10396a4496952140cc3aae3"
+      },
+      {
+        "name": "EffectSource",
+        "active": true,
+        "m_Effects": [
+          {
+            "m_Effect": "UnityGUID:f091daeace22fc94e9884dca1d6a08bd",
+            "m_PositionOffset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              }
+            },
+            "m_Scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "m_Intensity": 1,
+            "m_ParentMesh": 0,
+            "m_AnimationIndex": -1
+          }
+        ],
+        "m_AnimationCurves": []
+      },
+      {
+        "name": "AssetPackItem",
+        "active": true,
+        "m_Packs": [
+          "UnityGUID:9f2f4904df7042e41ab45352a22c4588"
+        ]
+      },
+      {
+        "name": "ObsoleteIdentifiers",
+        "active": true,
+        "m_PrefabIdentifiers": [
+          {
+            "m_Name": "SwingBridge",
+            "m_Type": "TrackPrefab",
+            "m_Hash": "36623b0401d3a411663875e1babd210d"
+          }
+        ]
+      }
+    ],
+    "m_Sections": [
+      {
+        "m_Section": "UnityGUID:8f9cc20814b66464ca0ba9a98e0a05dd",
+        "m_RequireAll": [],
+        "m_RequireAny": [],
+        "m_RequireNone": [
+          80
+        ],
+        "m_HiddenLayers": 0,
+        "m_Invert": true,
+        "m_Flip": false,
+        "m_Median": false,
+        "m_HalfLength": false,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "m_Section": "UnityGUID:8f9cc20814b66464ca0ba9a98e0a05dd",
+        "m_RequireAll": [
+          0,
+          80
+        ],
+        "m_RequireAny": [],
+        "m_RequireNone": [],
+        "m_HiddenLayers": 18446744073709551615,
+        "m_Invert": true,
+        "m_Flip": false,
+        "m_Median": false,
+        "m_HalfLength": false,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "m_Section": "UnityGUID:8f9cc20814b66464ca0ba9a98e0a05dd",
+        "m_RequireAll": [
+          80
+        ],
+        "m_RequireAny": [],
+        "m_RequireNone": [
+          0
+        ],
+        "m_HiddenLayers": 0,
+        "m_Invert": true,
+        "m_Flip": false,
+        "m_Median": false,
+        "m_HalfLength": true,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "m_Section": "UnityGUID:6aeda606879ff9146b474dd4871f38ba",
+        "m_RequireAll": [],
+        "m_RequireAny": [],
+        "m_RequireNone": [
+          80
+        ],
+        "m_HiddenLayers": 0,
+        "m_Invert": true,
+        "m_Flip": false,
+        "m_Median": false,
+        "m_HalfLength": false,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "m_Section": "UnityGUID:6aeda606879ff9146b474dd4871f38ba",
+        "m_RequireAll": [
+          0,
+          80
+        ],
+        "m_RequireAny": [],
+        "m_RequireNone": [],
+        "m_HiddenLayers": 18446744073709551615,
+        "m_Invert": true,
+        "m_Flip": false,
+        "m_Median": false,
+        "m_HalfLength": false,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "m_Section": "UnityGUID:6aeda606879ff9146b474dd4871f38ba",
+        "m_RequireAll": [
+          80
+        ],
+        "m_RequireAny": [],
+        "m_RequireNone": [
+          0
+        ],
+        "m_HiddenLayers": 0,
+        "m_Invert": true,
+        "m_Flip": false,
+        "m_Median": false,
+        "m_HalfLength": true,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "m_Section": "UnityGUID:5476a999a7f0d464a8fcdcc5dd64b681",
+        "m_RequireAll": [],
+        "m_RequireAny": [],
+        "m_RequireNone": [
+          80
+        ],
+        "m_HiddenLayers": 0,
+        "m_Invert": true,
+        "m_Flip": false,
+        "m_Median": false,
+        "m_HalfLength": false,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "m_Section": "UnityGUID:5476a999a7f0d464a8fcdcc5dd64b681",
+        "m_RequireAll": [
+          0,
+          80
+        ],
+        "m_RequireAny": [],
+        "m_RequireNone": [],
+        "m_HiddenLayers": 18446744073709551615,
+        "m_Invert": true,
+        "m_Flip": false,
+        "m_Median": false,
+        "m_HalfLength": false,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "m_Section": "UnityGUID:5476a999a7f0d464a8fcdcc5dd64b681",
+        "m_RequireAll": [
+          80
+        ],
+        "m_RequireAny": [],
+        "m_RequireNone": [
+          0
+        ],
+        "m_HiddenLayers": 0,
+        "m_Invert": true,
+        "m_Flip": false,
+        "m_Median": false,
+        "m_HalfLength": true,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "m_Section": "UnityGUID:c187e944a715816469efdc2fa6faaeff",
+        "m_RequireAll": [
+          1
+        ],
+        "m_RequireAny": [],
+        "m_RequireNone": [
+          80
+        ],
+        "m_HiddenLayers": 0,
+        "m_Invert": false,
+        "m_Flip": false,
+        "m_Median": true,
+        "m_HalfLength": false,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "m_Section": "UnityGUID:5476a999a7f0d464a8fcdcc5dd64b681",
+        "m_RequireAll": [],
+        "m_RequireAny": [],
+        "m_RequireNone": [
+          80
+        ],
+        "m_HiddenLayers": 0,
+        "m_Invert": false,
+        "m_Flip": false,
+        "m_Median": false,
+        "m_HalfLength": false,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "m_Section": "UnityGUID:5476a999a7f0d464a8fcdcc5dd64b681",
+        "m_RequireAll": [
+          0,
+          80
+        ],
+        "m_RequireAny": [],
+        "m_RequireNone": [],
+        "m_HiddenLayers": 18446744073709551615,
+        "m_Invert": false,
+        "m_Flip": false,
+        "m_Median": false,
+        "m_HalfLength": false,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "m_Section": "UnityGUID:5476a999a7f0d464a8fcdcc5dd64b681",
+        "m_RequireAll": [
+          80
+        ],
+        "m_RequireAny": [],
+        "m_RequireNone": [
+          0
+        ],
+        "m_HiddenLayers": 0,
+        "m_Invert": false,
+        "m_Flip": false,
+        "m_Median": false,
+        "m_HalfLength": true,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "m_Section": "UnityGUID:6aeda606879ff9146b474dd4871f38ba",
+        "m_RequireAll": [],
+        "m_RequireAny": [],
+        "m_RequireNone": [
+          80
+        ],
+        "m_HiddenLayers": 0,
+        "m_Invert": false,
+        "m_Flip": false,
+        "m_Median": false,
+        "m_HalfLength": false,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "m_Section": "UnityGUID:6aeda606879ff9146b474dd4871f38ba",
+        "m_RequireAll": [
+          0,
+          80
+        ],
+        "m_RequireAny": [],
+        "m_RequireNone": [],
+        "m_HiddenLayers": 18446744073709551615,
+        "m_Invert": false,
+        "m_Flip": false,
+        "m_Median": false,
+        "m_HalfLength": false,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "m_Section": "UnityGUID:6aeda606879ff9146b474dd4871f38ba",
+        "m_RequireAll": [
+          80
+        ],
+        "m_RequireAny": [],
+        "m_RequireNone": [
+          0
+        ],
+        "m_HiddenLayers": 0,
+        "m_Invert": false,
+        "m_Flip": false,
+        "m_Median": false,
+        "m_HalfLength": true,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "m_Section": "UnityGUID:8f9cc20814b66464ca0ba9a98e0a05dd",
+        "m_RequireAll": [],
+        "m_RequireAny": [],
+        "m_RequireNone": [
+          80
+        ],
+        "m_HiddenLayers": 0,
+        "m_Invert": false,
+        "m_Flip": false,
+        "m_Median": false,
+        "m_HalfLength": false,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "m_Section": "UnityGUID:8f9cc20814b66464ca0ba9a98e0a05dd",
+        "m_RequireAll": [
+          0,
+          80
+        ],
+        "m_RequireAny": [],
+        "m_RequireNone": [],
+        "m_HiddenLayers": 18446744073709551615,
+        "m_Invert": false,
+        "m_Flip": false,
+        "m_Median": false,
+        "m_HalfLength": false,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "m_Section": "UnityGUID:8f9cc20814b66464ca0ba9a98e0a05dd",
+        "m_RequireAll": [
+          80
+        ],
+        "m_RequireAny": [],
+        "m_RequireNone": [
+          0
+        ],
+        "m_HiddenLayers": 0,
+        "m_Invert": false,
+        "m_Flip": false,
+        "m_Median": false,
+        "m_HalfLength": true,
+        "m_Offset": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    ],
+    "m_EdgeStates": [],
+    "m_NodeStates": [],
+    "m_MaxSlopeSteepness": 0.2,
+    "m_AggregateType": "UnityGUID:da433ea9371e47e43bcb1e752aeeed4d",
+    "m_StyleType": null,
+    "m_InvertMode": 0,
+    "m_TrackType": 1,
+    "m_SpeedLimit": 160
+  },
+  "SwingBridge_LOD2 Mesh": {
+    "name": "SwingBridge_LOD2 Mesh",
+    "active": true,
+    "version": 1,
+    "m_prefabFormat": 0,
+    "components": [
+      {
+        "name": "ProceduralAnimationProperties",
+        "active": true,
+        "m_Bones": [
+          {
+            "name": "Root",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "bindPose": {
+              "m00": 1,
+              "m10": 0,
+              "m20": 0,
+              "m30": 0,
+              "m01": 0,
+              "m11": 1,
+              "m21": 0,
+              "m31": 0,
+              "m02": 0,
+              "m12": 0,
+              "m22": 1,
+              "m32": 0,
+              "m03": 0,
+              "m13": 0,
+              "m23": 0,
+              "m33": 1
+            },
+            "parentId": -1,
+            "m_Type": 0,
+            "m_Speed": 0,
+            "m_Acceleration": 0,
+            "m_ConnectionID": 0,
+            "m_SourceID": 0
+          },
+          {
+            "name": "Leaf_Negative",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "bindPose": {
+              "m00": 1,
+              "m10": 0,
+              "m20": 0,
+              "m30": 0,
+              "m01": 0,
+              "m11": 1,
+              "m21": 0,
+              "m31": 0,
+              "m02": 0,
+              "m12": 0,
+              "m22": 1,
+              "m32": 0,
+              "m03": 0,
+              "m13": 0,
+              "m23": 0,
+              "m33": 1
+            },
+            "parentId": 0,
+            "m_Type": 28,
+            "m_Speed": 1.5708,
+            "m_Acceleration": 1,
+            "m_ConnectionID": 100,
+            "m_SourceID": 0
+          },
+          {
+            "name": "Leaf_Parent",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              3.65277373e-08,
+              3.65277337e-08,
+              -0.7071068,
+              0.7071067
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "bindPose": {
+              "m00": 5.96046448e-08,
+              "m10": -1,
+              "m20": 6.15811545e-15,
+              "m30": 0,
+              "m01": 1,
+              "m11": 6.36232047e-22,
+              "m21": -1.03316033e-07,
+              "m31": 0,
+              "m02": -1.03316033e-07,
+              "m12": -6.15811545e-15,
+              "m22": 1,
+              "m32": 0,
+              "m03": 0,
+              "m13": 0,
+              "m23": 0,
+              "m33": 1
+            },
+            "parentId": 0,
+            "m_Type": 31,
+            "m_Speed": 0.026,
+            "m_Acceleration": 1,
+            "m_ConnectionID": 0,
+            "m_SourceID": 100
+          },
+          {
+            "name": "Leaf_Positive",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              -3.65277337e-08,
+              -3.65277444e-08,
+              0.7071068,
+              0.7071067
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "bindPose": {
+              "m00": 1,
+              "m10": 5.960466e-08,
+              "m20": -7.105428e-15,
+              "m30": 0,
+              "m01": -6.36232047e-22,
+              "m11": 1,
+              "m21": -4.52070131e-36,
+              "m31": 0,
+              "m02": 9.473119e-16,
+              "m12": 3.67052259e-22,
+              "m22": 1,
+              "m32": 0,
+              "m03": 0,
+              "m13": 0,
+              "m23": 0,
+              "m33": 1
+            },
+            "parentId": 2,
+            "m_Type": 0,
+            "m_Speed": 0,
+            "m_Acceleration": 0,
+            "m_ConnectionID": 0,
+            "m_SourceID": 0
+          }
+        ],
+        "m_Animations": null
+      },
+      {
+        "name": "ContentPrerequisite",
+        "active": true,
+        "m_ContentPrerequisite": "UnityGUID:612a99e6e10396a4496952140cc3aae3"
+      },
+      {
+        "name": "ObsoleteIdentifiers",
+        "active": true,
+        "m_PrefabIdentifiers": [
+          {
+            "m_Name": "SwingBridge_LOD2 Mesh",
+            "m_Type": "RenderPrefab",
+            "m_Hash": "1f295125c8278c6134ab9c5a47227c29"
+          }
+        ]
+      }
+    ],
+    "m_GeometryAsset": "CID:12cd2173ef19669093f9487212b04432",
+    "m_SurfaceAssets": [
+      "CID:55a27733744417da7bc7f73c9fdcb954"
+    ],
+    "m_Bounds": {
+      "min": {
+        "x": -39.4177742,
+        "y": -76.8381653,
+        "z": -84.73941
+      },
+      "max": {
+        "x": 39.478878,
+        "y": 21.2101135,
+        "z": 84.73172
+      }
+    },
+    "m_SurfaceArea": 12249.0176,
+    "m_IndexCount": 4095,
+    "m_VertexCount": 3969,
+    "m_MeshCount": 1,
+    "m_IsImpostor": false,
+    "m_ManualVTRequired": false
+  }
+}

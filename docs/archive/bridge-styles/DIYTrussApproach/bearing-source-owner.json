@@ -1,0 +1,56 @@
+[
+  {
+    "lod": 0,
+    "sourceY": [
+      -7.105427357601002e-15,
+      7.5
+    ],
+    "ownerY": [
+      -7.5,
+      0.0
+    ],
+    "topLatticeY": [
+      -0.5,
+      0.0
+    ],
+    "topTriangles": 532,
+    "sourceTriangles": 3756,
+    "ownerTriangles": 3756
+  },
+  {
+    "lod": 1,
+    "sourceY": [
+      -2.8562568976653324e-13,
+      7.5
+    ],
+    "ownerY": [
+      -7.5,
+      0.0
+    ],
+    "topLatticeY": [
+      -0.5,
+      0.0
+    ],
+    "topTriangles": 264,
+    "sourceTriangles": 2478,
+    "ownerTriangles": 2478
+  },
+  {
+    "lod": 2,
+    "sourceY": [
+      -1.1188676580786705e-06,
+      7.5
+    ],
+    "ownerY": [
+      -7.500000953674316,
+      0.0
+    ],
+    "topLatticeY": [
+      -0.5,
+      0.0
+    ],
+    "topTriangles": 156,
+    "sourceTriangles": 1314,
+    "ownerTriangles": 1314
+  }
+]

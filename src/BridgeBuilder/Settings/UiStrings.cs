@@ -26,34 +26,20 @@ internal sealed class UiStrings
 {
     internal string LocaleId = "en-US";
     internal string Title = string.Empty;
-    internal string TabRoads = string.Empty;
     internal string TabBridge = string.Empty;
     internal string GroupDeck = string.Empty;
     internal string GroupStyle = string.Empty;
     internal string GroupLowerDeck = string.Empty;
     internal string TabOptions = string.Empty;
     internal string GroupStatus = string.Empty;
-    internal string GroupSelection = string.Empty;
     internal string GroupActions = string.Empty;
-    internal string GroupRoads = string.Empty;
-    internal string DetailSummary = string.Empty;
-    internal string DetailLastExport = string.Empty;
     internal string GroupExport = string.Empty;
     internal string GroupMaintenance = string.Empty;
 
-    internal string StatusNotExported = string.Empty;
-    internal string StatusExported = string.Empty;
-    internal string StatusOutdated = string.Empty;
-    internal string StatusExportedPendingRestart = string.Empty;
-    internal string StatusRemovedPendingRestart = string.Empty;
-    internal string StateNameConflicts = string.Empty;
     internal string StatePageIndicator = string.Empty;
 
     internal string StateNoWorld = string.Empty;
     internal string StateGameplayBlocked = string.Empty;
-    internal string StateScanning = string.Empty;
-    internal string StateNoRoads = string.Empty;
-    internal string StateBrokenRoads = string.Empty;
     internal string StateReady = string.Empty;
     internal string StateSelected = string.Empty;
     internal string StateRestartHint = string.Empty;
@@ -74,7 +60,6 @@ internal sealed class UiStrings
     internal string StateDirectionSame = string.Empty;
     internal string StateExportName = string.Empty;
     internal string OptionNoDeckChosen = string.Empty;
-    internal string NothingSelected = string.Empty;
 
 
 

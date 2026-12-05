@@ -63,6 +63,29 @@ internal static class MovableRoadGeometry
         internal BoundTriangle(Triangle geometry, uint bone) { Geometry = geometry; Bone = bone; }
     }
 
+    // Clip and choose the native bone in the physical closed frame first. The
+    // selected road then enters the source mechanism's authored skin space.
+    internal static BoundTriangle[] InBindPose(IReadOnlyList<BoundTriangle> source, Matrix4x4[] inverse)
+    {
+        var result = new BoundTriangle[source.Count];
+        for (var i = 0; i < result.Length; i++)
+        {
+            var bound = source[i]; var t = bound.Geometry;
+            var matrix = inverse[bound.Bone];
+            var normalMatrix = matrix.inverse.transpose;
+            Vertex Move(Vertex v)
+            {
+                var normal = normalMatrix.MultiplyVector(v.Normal).normalized;
+                var tangent = matrix.MultiplyVector((Vector3)v.Tangent).normalized;
+                return new Vertex(matrix.MultiplyPoint3x4(v.Position), normal,
+                    new Vector4(tangent.x, tangent.y, tangent.z, v.Tangent.w), v.UV, v.Color);
+            }
+            result[i] = new BoundTriangle(new Triangle(Move(t.A), Move(t.B), Move(t.C),
+                t.Material, t.Occurrence, t.SourceTriangle), bound.Bone);
+        }
+        return result;
+    }
+
     // A repeating UV projection must stay invertible over the interpolated normal
     // field, not merely at its endpoints. Opposite signs cross a singular frame.
     internal static bool CanRepeatProjection(Vector4 u, Vector4 v, Vector3 plane,

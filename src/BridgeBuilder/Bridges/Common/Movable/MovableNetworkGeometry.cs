@@ -18,10 +18,11 @@ internal sealed partial class MovableNetworkGeometry : SystemBase
 
     // The caller owns the terrain arrays and must complete their writer before this call.
     // All network entities and their referenced composition/prefab data belong to this World.
-    internal void Calculate(TerrainHeightData terrain, bool loaded)
+    internal void Calculate(TerrainHeightData terrain, bool loaded, bool straightPreview = false)
     {
         EntityManager.CompleteAllTrackedJobs();
         using var fixedNodeOffsets = new MovableFixedNodeOffsets(EntityManager);
+        using var previewOffsets = straightPreview ? new BridgeBuilder.Runtime.BridgePreviewFixedOffsets(EntityManager) : null;
         using var edgesQuery = EntityManager.CreateEntityQuery(ComponentType.ReadWrite<EdgeGeometry>());
         using var nodesQuery = EntityManager.CreateEntityQuery(ComponentType.ReadWrite<NodeGeometry>());
         using var edgeArray = edgesQuery.ToEntityArray(Allocator.TempJob);

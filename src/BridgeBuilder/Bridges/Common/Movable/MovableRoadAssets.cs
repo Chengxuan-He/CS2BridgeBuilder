@@ -56,6 +56,7 @@ internal static class MovableRoadAssets
         internal readonly IReadOnlyList<MovablePaintDeck> Decals = Array.Empty<MovablePaintDeck>();
         internal readonly Matrix4x4 ClosedWorld;
         internal readonly Pose RoadToObject;
+        internal readonly Matrix4x4[]? ClosedSkinInverse;
         internal readonly int AppearancePageSize;
         internal readonly float TexelsPerMeter;
         internal readonly Supplement? ExtraStructure;
@@ -89,10 +90,10 @@ internal static class MovableRoadAssets
             IReadOnlyList<MovableRoadGeometry.Partition>? lanePartitions = null,
             IReadOnlyDictionary<(int Occurrence, int SourceTriangle), MovableRoadGeometry.Partition>? roadTrianglePartitions = null,
             Supplement? extraStructure = null, IReadOnlyList<Supplement>? additionalStructures = null,
-            IReadOnlyList<MovablePaintDeck>? decals = null)
+            IReadOnlyList<MovablePaintDeck>? decals = null, Matrix4x4[]? closedSkinInverse = null)
             : this(source, road.Triangles, road.Surfaces, partition, renderBounds, roadToObject,
                 structure, skeleton, road.LaneGeometry, closedWorld, appearancePageSize, texelsPerMeter,
-                roadPartitions, lanePartitions, roadTrianglePartitions, extraStructure, additionalStructures, decals) { }
+                roadPartitions, lanePartitions, roadTrianglePartitions, extraStructure, additionalStructures, decals, closedSkinInverse) { }
 
         internal Level(RenderPrefab source, IReadOnlyList<MovableRoadGeometry.Triangle> triangles,
             SurfaceAsset[] surfaces, MovableRoadGeometry.Partition partition, Bounds3 renderBounds, Pose roadToObject,
@@ -103,7 +104,7 @@ internal static class MovableRoadAssets
             IReadOnlyList<MovableRoadGeometry.Partition>? lanePartitions = null,
             IReadOnlyDictionary<(int Occurrence, int SourceTriangle), MovableRoadGeometry.Partition>? roadTrianglePartitions = null,
             Supplement? extraStructure = null, IReadOnlyList<Supplement>? additionalStructures = null,
-            IReadOnlyList<MovablePaintDeck>? decals = null)
+            IReadOnlyList<MovablePaintDeck>? decals = null, Matrix4x4[]? closedSkinInverse = null)
         {
             HasRoad = true;
             Source = source; Triangles = triangles; Surfaces = (SurfaceAsset[])surfaces.Clone();
@@ -116,6 +117,7 @@ internal static class MovableRoadAssets
             Decals = decals ?? Array.Empty<MovablePaintDeck>();
             ClosedWorld = closedWorld ?? Matrix4x4.identity;
             RoadToObject = roadToObject;
+            ClosedSkinInverse = closedSkinInverse == null ? null : (Matrix4x4[])closedSkinInverse.Clone();
             AppearancePageSize = appearancePageSize; TexelsPerMeter = texelsPerMeter;
             ExtraStructure = extraStructure;
             AdditionalStructures = additionalStructures?.ToArray() ?? Array.Empty<Supplement>();
@@ -190,8 +192,9 @@ internal static class MovableRoadAssets
         var replayCapture=MovableRoadReplayCapture.Begin(styleId,name,preview!=null);
         var roadReuse = new MovableRoadLodCache();
         var laneReuse = new MovableRoadLodCache();
-        var decalReuse = new Dictionary<(IReadOnlyList<MovablePaintDeck> Decks, int Bones), MovableBoneDecals.Result>();
+        var decalReuse = new List<(IReadOnlyList<MovablePaintDeck> Decks, int Bones, Matrix4x4[]? Inverse, MovableBoneDecals.Result Result)>();
         var convertedMaterials = new Dictionary<SurfaceAsset, SurfaceAsset>();
+        var receiverMaterials = new Dictionary<SurfaceAsset, SurfaceAsset>();
         var materialMappings = new Dictionary<SurfaceAsset, MovableMaterialCompatibility.Mapping>();
         try
         {
@@ -238,7 +241,7 @@ internal static class MovableRoadAssets
                     }
                     timing.Stage("roadReuseCheck");
                     var roadKey=new MovableRoadLodCache.Key(roadTriangles!,level.RoadToObject,level.Partition!,
-                        level.RoadPartitions,level.RoadTrianglePartitions,level.Surfaces,roadSurfaces,materialMappings,skeleton!);
+                        level.RoadPartitions,level.RoadTrianglePartitions,level.Surfaces,roadSurfaces,materialMappings,skeleton!,level.ClosedSkinInverse);
                     var reusedRoad=roadReuse.Find(roadKey);
                     if(reusedRoad!=null)
                     {
@@ -254,7 +257,7 @@ internal static class MovableRoadAssets
                     timing.Stage("roadMappingCopy");
                     timing.Stage("roadBindAndEncode");
                     var roadResult=await MovableRoadGpu.BuildNativeAsync(roadTriangles!,level.Partition!,skeleton!.m_Bones.Length,roadSurfaces,
-                        capture:replayCapture!=null,occurrencePartitions:level.RoadPartitions,trianglePartitions:level.RoadTrianglePartitions,pose:level.RoadToObject,mappings:roadKey.Mappings);
+                        capture:replayCapture!=null,occurrencePartitions:level.RoadPartitions,trianglePartitions:level.RoadTrianglePartitions,pose:level.RoadToObject,mappings:roadKey.Mappings,closedSkinInverse:level.ClosedSkinInverse);
                     var roadPrepared=roadResult.Prepared;var triangles=roadResult.Bound;
                     if(!roadResult.Success){error=$"Moving road LOD {i}: {roadResult.Error}";return false;}
                     timing.Count("roadOutputTriangles", roadPrepared?.TriangleCount ?? triangles.Length);
@@ -391,7 +394,7 @@ internal static class MovableRoadAssets
                         timing.Stage("laneReuseCheck");
                         var laneName=levelName+" Lanes";
                         var laneKey=new MovableRoadLodCache.Key(lanes.Triangles,level.RoadToObject,level.Partition!,
-                            level.LanePartitions,null,lanes.Surfaces,laneSourceSurfaces,materialMappings,skeleton!);
+                            level.LanePartitions,null,lanes.Surfaces,laneSourceSurfaces,materialMappings,skeleton!,level.ClosedSkinInverse);
                         var reusedLane=laneReuse.Find(laneKey);
                         if(reusedLane!=null)
                         {
@@ -405,7 +408,7 @@ internal static class MovableRoadAssets
                         timing.Stage("laneMappingCopy");
                         timing.Stage("laneBindAndEncode");
                         var laneResult=await MovableRoadGpu.BuildNativeAsync(lanes.Triangles,level.Partition!,boneCount,laneSourceSurfaces,
-                            capture:replayCapture!=null,allowEmpty:true,occurrencePartitions:level.LanePartitions,pose:level.RoadToObject,mappings:laneKey.Mappings);
+                            capture:replayCapture!=null,allowEmpty:true,occurrencePartitions:level.LanePartitions,pose:level.RoadToObject,mappings:laneKey.Mappings,closedSkinInverse:level.ClosedSkinInverse);
                         var lanePrepared=laneResult.Prepared;var boundLanes=laneResult.Bound;
                         if(!laneResult.Success){error=$"Moving lane LOD {i}: {laneResult.Error}";return false;}
                         timing.Count("laneOutputTriangles", lanePrepared?.TriangleCount ?? boundLanes.Length);
@@ -442,19 +445,36 @@ internal static class MovableRoadAssets
                 timing.Stage("decalModels");
                 if (level.Decals.Count != 0)
                 {
-                    var decalKey = (level.Decals, level.Skeleton!.m_Bones.Length);
-                    if (!decalReuse.TryGetValue(decalKey, out var decalResult))
+                    var decalIndex = decalReuse.FindIndex(entry => ReferenceEquals(entry.Decks, level.Decals)
+                        && entry.Bones == level.Skeleton!.m_Bones.Length
+                        && MovableRoadLodCache.MatricesEqual(entry.Inverse, level.ClosedSkinInverse));
+                    MovableBoneDecals.Result decalResult;
+                    if (decalIndex < 0)
                     {
                         decalResult = await MovableBoneDecals.BuildAsync(name, level.Decals,
-                            level.Skeleton!.m_Bones.Length, preview, assets, models);
+                            level.Skeleton!.m_Bones.Length, preview, assets, models, level.ClosedSkinInverse);
                         if (!decalResult.Success) { error = decalResult.Error; return false; }
-                        decalReuse.Add(decalKey, decalResult);
+                        decalReuse.Add((level.Decals, level.Skeleton!.m_Bones.Length, level.ClosedSkinInverse, decalResult));
                     }
+                    else decalResult = decalReuse[decalIndex].Result;
                     batch.AddRange(decalResult.Models); surfaces.AddRange(decalResult.Surfaces);
                     if (decalResult.Models.Length != 0)
                     { Include(ref bounds, decalResult.Bounds.min); Include(ref bounds, decalResult.Bounds.max); }
                 }
                 timing.Stage("lodFinalize");
+                // The authored grate can share its material with structural steel.
+                // Preserve that boundary while enabling only native opaque receivers.
+                if (skeleton != null && name.StartsWith(owner + " Mechanism", StringComparison.Ordinal))
+                    for (int slot = 0; slot < surfaces.Count; slot++)
+                    {
+                        var source = surfaces[slot];
+                        if (!receiverMaterials.TryGetValue(source, out var receiver))
+                        {
+                            if (!MovableRoadReceiverMaterial.TryEnable(source, name, preview, assets, out receiver, out error)) return false;
+                            receiverMaterials.Add(source, receiver);
+                        }
+                        surfaces[slot] = receiver;
+                    }
                 roles.AddRange(Enumerable.Repeat(int.MaxValue, batch.Count - roles.Count));
                 levelRoles.Add(roles.ToArray());
                 levelModels.Add(batch.ToArray()); levelSurfaces.Add(surfaces.ToArray()); levelNames.Add(levelName);

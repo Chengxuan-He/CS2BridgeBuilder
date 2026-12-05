@@ -39,6 +39,8 @@ public partial class BridgeBuilderUISystem : UISystemBase
     private ValueBinding<string> _previewKey = null!;
     private ValueBinding<bool> _previewLoading = null!;
     private ValueBinding<bool> _catalogLoading = null!;
+    private ValueBinding<string> _appearance = null!;
+    private int _seenAppearanceRevision = -1;
 
     // The runtime builder owns loaded-save prefabs and resolves icons from a settled gameplay
     // PrefabSystem. UISystemBase applies this mask during OnGamePreload, so the editor never runs
@@ -64,6 +66,9 @@ public partial class BridgeBuilderUISystem : UISystemBase
         _previewKey = AddValue("PreviewKey", string.Empty, new BridgeStringWriter());
         _previewLoading = AddValue("PreviewLoading", false, new BridgeBoolWriter());
         _catalogLoading = AddValue("CatalogLoading", true, new BridgeBoolWriter());
+        _appearance = AddValue("Appearance", BridgeAppearanceState.Json, new BridgeStringWriter());
+        AddBinding(new TriggerBinding<string>(Group, "EditAppearance", BridgeAppearanceState.Apply, new BridgeStringReader()));
+        BindAppearancePresets();
         AddBinding(new TriggerBinding<BridgeRuntimeRequest>(Group, "PreviewBridge", PreviewBridge,
             new BridgeRecipeReader()));
         AddBinding(new TriggerBinding<string>(Group, "PreviewExistingBridge", PreviewExistingBridge,
@@ -95,6 +100,12 @@ public partial class BridgeBuilderUISystem : UISystemBase
     protected override void OnUpdate()
     {
         PollExport();
+        if (_panelOpen.value) RefreshAppearancePresets();
+        if (_seenAppearanceRevision != BridgeAppearanceState.Revision)
+        {
+            _seenAppearanceRevision = BridgeAppearanceState.Revision;
+            _appearance.Update(BridgeAppearanceState.Json);
+        }
         if (_panelOpen.value && UnityEngine.Time.realtimeSinceStartup >= _nextSourceCheck)
         {
             _nextSourceCheck = UnityEngine.Time.realtimeSinceStartup + 1f;
@@ -206,12 +217,14 @@ public partial class BridgeBuilderUISystem : UISystemBase
         if (!_panelOpen.value) return;
         BridgePreviewState.Select(request.UpperDeckId, request.LowerDeckId, request.StyleId,
             request.LowerDeckOpposite);
+        SelectAppearance(request);
     }
 
     private void PreviewExistingBridge(string prefabName)
     {
         if (!_panelOpen.value || BridgeAssetCatalog.CreatingOrRetiring(prefabName)) return;
         BridgePreviewState.SelectExisting(prefabName ?? string.Empty);
+        SelectAppearance(new BridgeRuntimeRequest { PrefabName = prefabName ?? string.Empty });
     }
 
     private static void QueueCreate(BridgeRuntimeRequest request, bool buildAfterCreate)
@@ -344,7 +357,8 @@ public partial class BridgeBuilderUISystem : UISystemBase
                     StyleId = assetInfo.StyleId,
                     IsDoubleDeck = assetInfo.IsDoubleDeck,
                     Available = prefab != null,
-                    Icon = prefab == null ? string.Empty : ImageSystem.GetIcon(prefab) ?? string.Empty,
+                    Icon = BridgePresentationIcons.ForStyle(assetInfo.StyleId)
+                        ?? (prefab == null ? string.Empty : ImageSystem.GetIcon(prefab) ?? string.Empty),
                 };
             }).ToArray();
 
@@ -524,6 +538,8 @@ internal sealed class BridgeRecipeReader : IReader<BridgeRuntimeRequest>
         reader.Read(out string name);
         reader.ReadProperty("lowerDeckOpposite");
         reader.Read(out bool opposite);
+        reader.ReadProperty("appearance");
+        reader.Read(out string appearance);
         reader.ReadMapEnd();
         value = new BridgeRuntimeRequest
         {
@@ -531,5 +547,12 @@ internal sealed class BridgeRecipeReader : IReader<BridgeRuntimeRequest>
             StyleId = style ?? string.Empty, DisplayName = name ?? string.Empty,
             LowerDeckOpposite = opposite
         };
+        if (!string.IsNullOrEmpty(appearance))
+        {
+            var snapshot = UnityEngine.JsonUtility.FromJson<BridgeAppearanceState.Snapshot>(appearance);
+            var key = value.UpperDeckId + "\n" + value.LowerDeckId + "\n" + value.StyleId + "\n" + (opposite ? "opposite" : "same");
+            if (snapshot.channels != 0 && snapshot.key == key && snapshot.selection == BridgePreviewState.Revision && snapshot.colors.Length == 3)
+                value.Palette = BridgeAppearanceState.From(snapshot.colors);
+        }
     }
 }

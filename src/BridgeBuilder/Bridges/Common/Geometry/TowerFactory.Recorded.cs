@@ -99,6 +99,7 @@ internal sealed partial class TowerFactory
                 indices += explicitTriangleIndices != null ? explicitTriangleIndices[i].Length : omittedTriangles == null ? checked((int)CountIndices(meshes[i]))
                     : checked(omittedTriangles[i].Count(omit => !omit) * 3);
             }
+            var surfaceArea = new Geometry(models.ToArray()).CalcSurfaceArea();
             if (_previewGeometry != null)
             {
                 if (!_previewGeometry.Capture(result, models, surfaces)) throw new InvalidOperationException("Recorded preview geometry capture failed.");
@@ -115,7 +116,7 @@ internal sealed partial class TowerFactory
                 transferred = true;
             }
             foreach (var component in source.components)
-                if (component != null && component is not LodProperties) result.AddComponentFrom(component);
+                if (component != null && component is not LodProperties && component is not ObsoleteIdentifiers) result.AddComponentFrom(component);
             // External LODs are assembled explicitly by the measured recipe, never borrowed.
             // Indexed mesh bounds were computed by BuildModel. Authored placement/stacking
             // bounds may deliberately extend below the visible geometry.
@@ -123,7 +124,7 @@ internal sealed partial class TowerFactory
             result.vertexCount = vertices;
             result.indexCount = indices;
             result.meshCount = models.Count;
-            result.surfaceArea = source.surfaceArea;
+            result.surfaceArea = surfaceArea;
             result.surfaceAssets = surfaces;
             result.isImpostor = source.isImpostor;
             result.manualVTRequired = source.manualVTRequired;

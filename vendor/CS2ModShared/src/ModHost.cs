@@ -1,5 +1,4 @@
 using Colossal.Logging;
-using CS2Mods.Shared.Discovery;
 using System;
 
 namespace CS2Mods.Shared;
@@ -30,17 +29,6 @@ internal static class ModHost
     /// <summary>Set by the host to <c>Mod.RebuildOptionsPage</c>. Null until the page exists.</summary>
     internal static Action? PageRebuilder { get; set; }
 
-
-    /// <summary>
-    /// What an exported asset is called, given the road it came from. Defaults to the road's own
-    /// registered identifier. The bridge exporter overrides it so that a road and the bridge made from that road can
-    /// both exist in the asset database, and so that the same road can be exported in more than one
-    /// bridge style.
-    /// </summary>
-    internal static Func<RoadBuilderRoad, string>? ExportNamePolicy { get; set; }
-
-    internal static string ExportNameOf(RoadBuilderRoad road) =>
-        ExportNamePolicy?.Invoke(road) ?? road.Id;
 
     /// <summary>Prefix for the generated dependency assets. Keeps two mods' dependencies apart.</summary>
     internal static string DefaultNamePrefix { get; set; } = "RBExport";

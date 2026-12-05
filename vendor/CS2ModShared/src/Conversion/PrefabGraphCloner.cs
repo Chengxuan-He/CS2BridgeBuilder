@@ -17,6 +17,7 @@ internal sealed class PrefabGraphCloner
     private readonly ExportReport _report;
     private readonly bool _overwriteExisting;
     private readonly string? _dependencyOwner;
+    private readonly bool _borrowRegisteredLanes;
     private readonly Dictionary<PrefabBase, PrefabBase> _clones =
         new(ReferenceEqualityComparer<PrefabBase>.Instance);
     private readonly List<PrefabCloneNode> _nodes = new();
@@ -27,33 +28,18 @@ internal sealed class PrefabGraphCloner
         ExportSettings settings,
         ExportReport report,
         bool overwriteExisting,
-        string? dependencyOwner = null)
+        string? dependencyOwner = null,
+        bool borrowRegisteredLanes = false)
     {
         _prefabSystem = prefabSystem;
         _settings = settings;
         _report = report;
         _overwriteExisting = overwriteExisting;
         _dependencyOwner = dependencyOwner;
+        _borrowRegisteredLanes = borrowRegisteredLanes;
     }
 
     internal IReadOnlyList<PrefabCloneNode> Nodes => _nodes;
-
-    internal int NodeCount => _nodes.Count;
-
-    /// <summary>
-    /// Drops every node added after <paramref name="nodeCount"/>. Used when one road fails halfway
-    /// through, so its half built dependencies never reach the asset writer.
-    /// </summary>
-    internal void RollbackTo(int nodeCount)
-    {
-        for (var index = _nodes.Count - 1; index >= nodeCount; index--)
-        {
-            var node = _nodes[index];
-            _clones.Remove(node.Source);
-            if (node.NeedsSave && node.Target != null) Object.DestroyImmediate(node.Target);
-            _nodes.RemoveAt(index);
-        }
-    }
 
     internal RoadPrefab CloneRoad(RoadPrefab source, string exportName, string registeredIcon)
     {
@@ -80,6 +66,12 @@ internal sealed class PrefabGraphCloner
 
     private PrefabBase CloneRuntimePrefab(PrefabBase source, string? forcedName = null, bool isRoot = false)
     {
+        // A transient graph consumes initialized native lane data by exact identity.
+        // Keep registered third-party lanes just as we keep built-in lanes; callers
+        // that alter a lane must derive their own copy before changing its components.
+        // Persistent exports still clone and own these external dependencies.
+        if (!isRoot && _borrowRegisteredLanes && source is NetLanePrefab
+            && _prefabSystem.TryGetEntity(source, out _)) return source;
         if (!isRoot && (source.isBuiltin || source.asset != null)) return source;
 
         // Roots deliberately skip the reuse lookup. A root is always asked for by name, so handing back

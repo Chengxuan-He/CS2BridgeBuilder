@@ -17,9 +17,8 @@ namespace BridgeBuilder.Bridges;
 /// prefab pointing at a non-placeable lower one; the A pylon reverses those ownership roles and has a
 /// lower main network pointing at its upper auxiliary road.
 ///
-/// Marked experimental for a reason worth stating plainly: an auxiliary net is created and destroyed
-/// with its carrier and cannot be selected on its own, so the auxiliary deck is placed with the bridge but
-/// cannot be connected to a line the player builds separately.
+/// An auxiliary is owned by its carrier. Native tools allow connections at its endpoint nodes,
+/// while restricting independent mid-edge splitting of that owned network.
 /// </summary>
 internal sealed class DoubleDeckComposer
 {
@@ -109,9 +108,6 @@ internal sealed class DoubleDeckComposer
                 ? "The archetype carries its second net above, so the bridge is built on the deck "
                     + "chosen and the converted road is the one carried."
                 : "The archetype's own arrangement."));
-        _report.Warning(
-            $"'{target.name}' was exported with the experimental double deck option. The second deck is "
-            + "created with the bridge and cannot be edited or connected on its own.");
     }
 
     /// <summary>
@@ -127,7 +123,7 @@ internal sealed class DoubleDeckComposer
 
 
     internal static int PrepareDeck(
-        NetGeometryPrefab deck, NetGeometryPrefab carrier, NetGeometryPrefab archetype)
+        NetGeometryPrefab deck, NetGeometryPrefab carrier, NetGeometryPrefab? archetype)
     {
         deck.components.RemoveAll(component => component is UIObject or AuxiliaryNets);
         if (deck is RoadPrefab road) road.m_ZoneBlock = null;
@@ -143,7 +139,7 @@ internal sealed class DoubleDeckComposer
         // The selected deck already owns the correct state table for its transport. Preserve it when
         // the prototype auxiliary is incompatible; copy the prototype table and aggregate only when
         // the roles really match.
-        CopyCompatibleSeamBehavior(deck, archetype, copyAggregate: true);
+        if (archetype != null) CopyCompatibleSeamBehavior(deck, archetype, copyAggregate: true);
 
         // PlaceableNet and ServiceObject are intentionally retained. The reference auxiliary nets on
         // ExtradosedBridge01 and on the double-deck suspension bridge both carry them. UIObject is what
@@ -164,7 +160,7 @@ internal sealed class DoubleDeckComposer
         // one falls back to the carrier, which still prevents an ordinary road-length limit without
         // inventing a different fixed-segment layout. Replace any component inherited from the selected
         // deck so the generated auxiliary has exactly one authoritative Bridge component.
-        var authoredBridge = archetype.GetComponent<Bridge>() ?? carrier.GetComponent<Bridge>();
+        var authoredBridge = archetype?.GetComponent<Bridge>() ?? carrier.GetComponent<Bridge>();
         deck.components.RemoveAll(component => component is Bridge);
         if (authoredBridge != null) deck.AddComponentFrom(authoredBridge);
 

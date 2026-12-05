@@ -211,3 +211,21 @@ Style-specific measurements, implementation stages, historical decisions and too
 
 - [TrussArch01-Dev-Audit-20260919.md](TrussArch01/truss-arch01-dev-audit-20260919.md)
 - [TrussArch01-Pier-Width-Regression.md](TrussArch01/truss-arch01-pier-width-regression.md)
+
+## Installed kits and movable additions
+
+- [Art Deco kit: Fourth Street and Olympic source evidence](../bridge-evidence/diy-artdeco-kit.md)
+- [Parisian arch source and implementation evidence](DIYParisian/implementation.md)
+- [Generic arched truss source and implementation evidence](ArchedTruss/implementation.md)
+- [Generic through-truss source and implementation evidence](ArchedTrussHollow/implementation.md)
+- [Clark Street source audit and implementation stages](ClarkStreet/source-audit.md)
+- [Shared integration and bounded native verification](../implementation/six-installed-bridge-mods.md)
+- [Functioning Swing Draw Bridge source and verification evidence](SwingBridge/README.md)
+- [Clark Street final geometry, material and reproduction evidence](ClarkStreet/evidence/index.json)
+
+- [Burrard portal collision, naming, and combined arched decks](../implementation/burrard-connection-20261121.md)
+- [Native composition, lower-bearing repair, and unresolved gameplay collision](../implementation/truss-gameplay-repair-20261121.md)
+- [Burrard endpoint solid-part collision evidence](DIYTruss/endpoint-collision.md)
+- [Burrard native junction shape investigation](DIYTruss/node-shape-investigation.md)
+- [Combined arched and through-truss construction](ArchedTrussDouble/implementation.md)
+

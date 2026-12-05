@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 
@@ -45,18 +44,6 @@ internal sealed class ExportStateStore
     }
 
     internal bool Contains(string exportName) => _states.ContainsKey(exportName);
-
-    /// <summary>When this name was last exported, in local time. False when it was never exported.</summary>
-    internal bool TryGetLastExport(string exportName, out DateTime lastExport)
-    {
-        lastExport = default;
-        return _states.TryGetValue(exportName, out var state)
-            && DateTime.TryParse(
-                state.LastExportUtc,
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.RoundtripKind,
-                out lastExport);
-    }
 
     internal IReadOnlyList<string> ExportNames() => _states.Keys.ToList();
 

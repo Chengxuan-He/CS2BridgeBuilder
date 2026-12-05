@@ -17,6 +17,7 @@ internal sealed class MovableRoadLodCache
     {
         internal readonly IReadOnlyList<MovableRoadGeometry.Triangle> Triangles;
         internal readonly Pose Pose;
+        internal readonly Matrix4x4[]? ClosedSkinInverse;
         internal readonly MovableRoadGeometry.Partition Partition;
         internal readonly IReadOnlyList<MovableRoadGeometry.Partition>? Occurrences;
         internal readonly IReadOnlyDictionary<(int Occurrence,int SourceTriangle),MovableRoadGeometry.Partition>? Faces;
@@ -28,10 +29,10 @@ internal sealed class MovableRoadLodCache
             IReadOnlyDictionary<(int Occurrence,int SourceTriangle),MovableRoadGeometry.Partition>? faces,
             SurfaceAsset[] sources,SurfaceAsset[] surfaces,
             IReadOnlyDictionary<SurfaceAsset,MovableMaterialCompatibility.Mapping> mappings,
-            ProceduralAnimationProperties skeleton)
+            ProceduralAnimationProperties skeleton, Matrix4x4[]? closedSkinInverse = null)
         {
             Triangles=triangles;Pose=pose;Partition=partition;Occurrences=occurrences;Faces=faces;
-            Surfaces=surfaces;Skeleton=skeleton;
+            Surfaces=surfaces;Skeleton=skeleton;ClosedSkinInverse=closedSkinInverse;
             Mappings=new MovableMaterialCompatibility.Mapping[sources.Length];
             for(int i=0;i<sources.Length;i++)if(sources[i]!=null && mappings.TryGetValue(sources[i],out var mapping))Mappings[i]=mapping;
         }
@@ -69,16 +70,31 @@ internal sealed class MovableRoadLodCache
     internal void Add(Result result)=>_entries.Add(result);
     private static bool Bits(float a,float b)=>BitConverter.SingleToInt32Bits(a)==BitConverter.SingleToInt32Bits(b);
     private static bool Matrix(Matrix4x4 a,Matrix4x4 b){for(int i=0;i<16;i++)if(!Bits(a[i],b[i]))return false;return true;}
+    internal static bool MatricesEqual(Matrix4x4[]? a, Matrix4x4[]? b)
+    {
+        if (ReferenceEquals(a, b)) return true;
+        if (a == null || b == null || a.Length != b.Length) return false;
+        for (int i = 0; i < a.Length; i++) if (!Matrix(a[i], b[i])) return false;
+        return true;
+    }
     private static bool Vector(Vector3 a,Vector3 b)=>Bits(a.x,b.x)&&Bits(a.y,b.y)&&Bits(a.z,b.z);
     private static bool Rotation(Quaternion a,Quaternion b)=>Bits(a.x,b.x)&&Bits(a.y,b.y)&&Bits(a.z,b.z)&&Bits(a.w,b.w);
     internal static bool Tree(MovableRoadGeometry.Partition? a,MovableRoadGeometry.Partition? b)
     {
-        if(ReferenceEquals(a,b))return true;
-        if(a==null||b==null||a.Bone!=b.Bone||a.IsGap!=b.IsGap||!Matrix(a.ObjectToSeam,b.ObjectToSeam))return false;
-        return Tree(a.Negative,b.Negative)&&Tree(a.Positive,b.Positive);
+        var seen = new HashSet<(MovableRoadGeometry.Partition, MovableRoadGeometry.Partition)>();
+        bool EqualNodes(MovableRoadGeometry.Partition? left, MovableRoadGeometry.Partition? right)
+        {
+            if (ReferenceEquals(left, right)) return true;
+            if (left == null || right == null || left.Bone != right.Bone || left.IsGap != right.IsGap ||
+                !Matrix(left.ObjectToSeam, right.ObjectToSeam)) return false;
+            if (!seen.Add((left, right))) return true;
+            return EqualNodes(left.Negative, right.Negative) && EqualNodes(left.Positive, right.Positive);
+        }
+        return EqualNodes(a, b);
     }
     internal static bool Equal(Key a,Key b)
     {
+        if (!MatricesEqual(a.ClosedSkinInverse, b.ClosedSkinInverse)) return false;
         if(a.Triangles.Count!=b.Triangles.Count||a.Surfaces.Length!=b.Surfaces.Length||a.Mappings.Length!=b.Mappings.Length
             ||!Vector(a.Pose.position,b.Pose.position)||!Rotation(a.Pose.rotation,b.Pose.rotation)||a.Skeleton.m_Bones.Length!=b.Skeleton.m_Bones.Length)return false;
         for(int i=0;i<a.Surfaces.Length;i++)if(!ReferenceEquals(a.Surfaces[i],b.Surfaces[i]))return false;

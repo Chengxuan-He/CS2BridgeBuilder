@@ -53,7 +53,7 @@ console.log('PASS explicit fixed-height source-ratio widths, unresolved fallback
 // Full source titles remain accessible even when the compact subtitle is ellipsized.
 const cardCode = source.slice(source.indexOf('function Card('), source.indexOf('\nfunction CardGrid('));
 const cardContext = vm.createContext({ fallbackIcon: 'fallback.svg', CardIcon() {}, bindCardName() {},
-    React: { useRef: () => ({ current: null }), useState: () => [false, () => {}], useEffect() {} },
+    React: { useRef: () => ({ current: null }), useState: () => [false, () => {}], useEffect() {}, useLayoutEffect() {} },
     h: (type, props, ...children) => ({ type, props, children }) });
 vm.runInContext(cardCode, cardContext);
 for (const subtitle of ['Mod: Bridge Expansion Pack: B&P',

@@ -1,0 +1,80 @@
+[
+  {
+    "mesh": "PittTrussBridge_59600b412c6499183b363527d036b048.0.npz",
+    "uvMin": [
+      0.0,
+      0.0
+    ],
+    "uvMax": [
+      0.9970703125,
+      1.0
+    ],
+    "exactV1": 12,
+    "outsideV01": 0
+  },
+  {
+    "mesh": "PittTrussBridge_LOD1_8846953e5cf0693264a2ea5174123c97.0.npz",
+    "uvMin": [
+      0.0,
+      0.0
+    ],
+    "uvMax": [
+      0.9970703125,
+      1.0
+    ],
+    "exactV1": 12,
+    "outsideV01": 0
+  },
+  {
+    "mesh": "PittTrussBridge_LOD2_0d094100626e2b7fba5a47063003c1ed.0.npz",
+    "uvMin": [
+      0.07623291015625,
+      -0.0
+    ],
+    "uvMax": [
+      0.9970703125,
+      1.0
+    ],
+    "exactV1": 2,
+    "outsideV01": 0
+  },
+  {
+    "mesh": "TrussBridgeHollow_491106b244b84cf04f5749d0fbef65c6.0.npz",
+    "uvMin": [
+      0.035614013671875,
+      0.01284027099609375
+    ],
+    "uvMax": [
+      0.9814453125,
+      0.91015625
+    ],
+    "exactV1": 0,
+    "outsideV01": 0
+  },
+  {
+    "mesh": "TrussBridgeHollow_LOD1_ba4667debc9dd4ed481859a10972e7f6.0.npz",
+    "uvMin": [
+      0.03564453125,
+      0.01284027099609375
+    ],
+    "uvMax": [
+      0.9814453125,
+      0.91015625
+    ],
+    "exactV1": 0,
+    "outsideV01": 0
+  },
+  {
+    "mesh": "TrussBridgeHollow_LOD2_4852887655ca386559c2c1abad1fcd16.0.npz",
+    "uvMin": [
+      0.036041259765625,
+      0.01284027099609375
+    ],
+    "uvMax": [
+      0.9814453125,
+      0.91015625
+    ],
+    "exactV1": 0,
+    "outsideV01": 0
+  }
+]

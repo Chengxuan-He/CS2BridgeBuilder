@@ -14,7 +14,7 @@ namespace BridgeBuilder.Runtime;
 /// Explicit draw commands for the isolated preview. Draws are not inserted into
 /// the simulation or the main camera's renderer list.
 /// </summary>
-internal sealed class BridgePreviewDrawList : IDisposable
+internal sealed partial class BridgePreviewDrawList : IDisposable
 {
     internal readonly struct Draw
     {
@@ -52,29 +52,36 @@ internal sealed class BridgePreviewDrawList : IDisposable
     internal IEnumerable<KeyValuePair<RenderPrefab, BridgePreviewOpenPose>> DiagnosticPoses => _openPoses;
     internal void WriteDiagnosticSources(System.IO.TextWriter text) => _resources.WriteDiagnosticSources(text);
 
-    internal BridgePreviewDrawList(BridgePreviewSession session)
-        => _resources = new BridgePreviewRenderResources(session);
+    internal BridgePreviewDrawList(BridgePreviewSession session, BridgeAppearanceProfile? appearance = null)
+        => _resources = new BridgePreviewRenderResources(session, appearance);
 
     internal void RefreshMaterialBindings() => _resources.RefreshMaterialBindings();
 
+    internal void ApplyPalette(ColorSet palette, ISet<RenderPrefab> eligible)
+    {
+        _resources.ApplyPalette(palette, eligible);
+    }
+
     internal async System.Threading.Tasks.Task<bool> AddLanesAsync(BridgePreviewLanes.Lane[] lanes,
-        bool leftHandTraffic, Matrix4x4 deckTransform, float elevation)
+        bool leftHandTraffic, Matrix4x4 deckTransform, float elevation, float2 domain)
     {
         var matrix = deckTransform * Matrix4x4.Translate(new Vector3(0f, -elevation, 0f));
         foreach (var lane in lanes)
         {
             await GenerationWork.Checkpoint("preview native lane draw");
-            if (!_lanes.Build(lane, leftHandTraffic, matrix, _resources, _draws)) return false;
+            if (!await _lanes.BuildAsync(lane, leftHandTraffic, matrix, _resources, _draws, domain)) return false;
         }
         return true;
     }
 
-    internal bool AddNativeComposition(BridgePreviewComposition.Piece[] pieces, NetCompositionData data,
+    internal async System.Threading.Tasks.Task<bool> AddNativeCompositionAsync(BridgePreviewComposition.Piece[] pieces, NetCompositionData data,
         BatchDataHelpers.CompositionParameters parameters, Colossal.Mathematics.Bounds3 worldBounds,
-        Matrix4x4 deckTransform, float elevation)
+        Matrix4x4 deckTransform, float elevation, float? beamCapStation = null, bool reverseCap = false)
     {
         if (!Array.Exists(pieces, p => BridgePreviewNetMesh.Visible(p.Composition))) return true;
-        if (!_network.Build(pieces, data, _resources, Math.Max(data.m_Width, 1f), out var mesh, out var materials, out var properties)) return false;
+        var faces = beamCapStation.HasValue ? new List<BridgePreviewNetMesh.SourceFace>() : null;
+        if (!_network.Build(pieces, data, _resources, Math.Max(data.m_Width, 1f), out var mesh, out var materials, out var properties,
+            resolvedFaces: faces)) return false;
         var matrices = new[] { parameters.m_CompositionMatrix0, parameters.m_CompositionMatrix1,
             parameters.m_CompositionMatrix2, parameters.m_CompositionMatrix3, parameters.m_CompositionMatrix4,
             parameters.m_CompositionMatrix5, parameters.m_CompositionMatrix6, parameters.m_CompositionMatrix7 };
@@ -96,7 +103,13 @@ internal sealed class BridgePreviewDrawList : IDisposable
             + string.Join(" | ", pieces.Select(p => p.Prefab.name + ":" + p.Composition.m_PieceFlags));
         for (int sub = 0; sub < mesh.subMeshCount; sub++)
             if (mesh.GetIndexCount(sub) != 0) _draws.Add(new Draw(mesh, materials[sub], sub, matrix, properties, source: source));
-        Encapsulate(bounds, matrix); return true;
+        // Native bounds are conservative culling volumes, not the visible silhouette.
+        // Evaluate the same composition deformation as the shader for framing only.
+        var deformation = new MovableCompositionDeformation(parameters, new float3(0, elevation, 0));
+        await IncludeMeshViewAsync(mesh, deckTransform, deformation);
+        if (beamCapStation.HasValue)
+            await AddBeamCapAsync(mesh, materials, pieces, faces!, deformation, deckTransform, beamCapStation.Value, reverseCap);
+        Encapsulate(bounds, matrix, includeView: false); return true;
     }
 
     internal async System.Threading.Tasks.Task<bool> AddRenderPrefabAsync(RenderPrefab prefab, Matrix4x4 transform, BridgePreviewOpenPose? pose = null)
@@ -130,8 +143,8 @@ internal sealed class BridgePreviewDrawList : IDisposable
                 _draws.Add(new Draw(mesh, materials[materialIndex++], subMesh, transform, properties, localBounds));
                 added = true;
             }
-            if (pose == null) Encapsulate(mesh.bounds, transform);
-            else Encapsulate(localBounds, transform, includeView: false);
+            if (pose == null) await IncludeMeshViewAsync(mesh, transform);
+            Encapsulate(localBounds, transform, includeView: false);
         }
         return added;
     }
@@ -257,6 +270,27 @@ internal sealed class BridgePreviewDrawList : IDisposable
         throw new InvalidOperationException("Movable preview attachment has no matching bone connection.");
     }
 
+    private async System.Threading.Tasks.Task IncludeMeshViewAsync(Mesh mesh, Matrix4x4 transform,
+        MovableCompositionDeformation? deformation = null)
+    {
+        var positions = mesh.vertices;
+        var selectors = deformation == null ? Array.Empty<Color32>() : mesh.colors32;
+        var indices = new List<int>();
+        for (var slot = 0; slot < mesh.subMeshCount; slot++) indices.AddRange(mesh.GetIndices(slot));
+        if (indices.Count == 0) return;
+        var view = Matrix4x4.Rotate(Quaternion.Inverse(BridgePreviewCamera.ViewRotation)) * transform;
+        var measured = await GenerationWork.Background("preview visible framing", () =>
+        {
+            Vector3 Point(int index) => view.MultiplyPoint3x4(deformation == null ? positions[index] :
+                deformation.Evaluate(positions[index], Vector3.up, new Vector4(1, 0, 0, 1),
+                    Vector4.zero, selectors[index]).Position);
+            var result = new Bounds(Point(indices[0]), Vector3.zero);
+            foreach (var index in indices) result.Encapsulate(Point(index));
+            return result;
+        });
+        IncludeView(measured);
+    }
+
     private void Encapsulate(Bounds local, Matrix4x4 transform, bool includeView = true)
     {
         // Bounds are used only for camera framing, never to infer bridge transforms.
@@ -295,6 +329,8 @@ internal sealed class BridgePreviewDrawList : IDisposable
         _objectLayouts.Clear();
         foreach (var pose in _openPoses.Values) pose.Dispose();
         _openPoses.Clear();
+        foreach (var cap in _beamCapMeshes) UnityEngine.Object.DestroyImmediate(cap);
+        _beamCapMeshes.Clear();
         _network.Dispose();
         _lanes.Dispose();
         _resources.Dispose();

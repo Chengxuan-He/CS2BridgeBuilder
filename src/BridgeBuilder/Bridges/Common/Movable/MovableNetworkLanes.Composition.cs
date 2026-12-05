@@ -60,6 +60,7 @@ internal sealed partial class MovableNetworkLanes
             new Dictionary<string, object>
             {
                 ["m_LeftHandTraffic"] = leftHandTraffic,
+                ["m_SurfaceResolver"] = SurfaceConnectionResolver.Create(ref CheckedStateRef),
                 ["m_CompositionCreateQueue"] = queue.AsParallelWriter()
             });
         Run(typeof(CompositionSelectSystem), "CreateCompositionJob", "Execute", null,

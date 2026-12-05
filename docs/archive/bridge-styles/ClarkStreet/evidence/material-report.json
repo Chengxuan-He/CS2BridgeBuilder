@@ -1,0 +1,3435 @@
+{
+    "recipe": "BridgeBuilder/RepeatUnits/3",
+    "style": "ClarkStreet",
+    "producedTextures": 16,
+    "reusedTextures": 14,
+    "units": [
+        {
+            "id": "ClarkStreet/grating-LOD0",
+            "key": "12300ce128702a18ae0014059f90482bef18cfb511c72e2698c0f9a769e9f57e",
+            "surfaceCid": "8994977219ed4b94dc517d7b2108e8c9",
+            "periods": [
+                1,
+                1
+            ],
+            "aliases": [],
+            "channels": [
+                {
+                    "name": "_BaseColorMap",
+                    "cid": "2b771053f7e8fde4da08cedf9ebeacc8",
+                    "key": "935117f1cca3a3dec084977769c9c14a50522138a7f67829d1e41838ac0f144b",
+                    "width": 5192,
+                    "height": 1648,
+                    "mips": 13,
+                    "bytes": 1508524,
+                    "sourceSpanX": 2595.890625,
+                    "sourceSpanY": 1648.0,
+                    "densityRatioX": 1.000042133901539,
+                    "densityRatioY": 1.0,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        1.0,
+                        2.0,
+                        3.0,
+                        4.002163880024257,
+                        5.014075185211723,
+                        6.042644337408494,
+                        7.1015380264620628,
+                        8.101538026462063,
+                        9.101538026462063,
+                        10.686500527183219,
+                        11.342013882908882,
+                        12.0
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "MaskedIntegerMipUvDonor/1; scalar max-axis LOD; original sampler",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.9999578678736518,
+                        1.9999157357473037,
+                        3.9998314714946074,
+                        7.9996629429892149,
+                        16.024016203703704,
+                        32.048032407407408,
+                        64.09606481481481,
+                        129.79453125,
+                        259.5890625,
+                        519.178125,
+                        1038.35625,
+                        2595.890625,
+                        5191.78125
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        1.0,
+                        2.0,
+                        4.0,
+                        8.0,
+                        16.0,
+                        32.31372549019608,
+                        65.92,
+                        137.33333333333335,
+                        274.6666666666667,
+                        549.3333333333334,
+                        1648.0,
+                        1648.0,
+                        1648.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        5192,
+                        2596,
+                        1298,
+                        649,
+                        324,
+                        162,
+                        81,
+                        40,
+                        20,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "mipHeights": [
+                        1648,
+                        824,
+                        412,
+                        206,
+                        103,
+                        51,
+                        25,
+                        12,
+                        6,
+                        3,
+                        1,
+                        1,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        14.109375,
+                        2432.0
+                    ],
+                    "sourceRegionPixels": [
+                        2595.890625,
+                        1648.0
+                    ]
+                },
+                {
+                    "name": "_ControlMask",
+                    "cid": "24439624e47a5d51bd8a267964043ade",
+                    "key": "5a0907b7ade046f11e3b8749cc0a6892278b29d1777f263d7e8cd82b9d36b3a0",
+                    "width": 5192,
+                    "height": 1648,
+                    "mips": 13,
+                    "bytes": 1010,
+                    "sourceSpanX": 2595.890625,
+                    "sourceSpanY": 1648.0,
+                    "densityRatioX": 1.000042133901539,
+                    "densityRatioY": 1.0,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        1.0,
+                        2.0,
+                        3.0,
+                        4.002163880024257,
+                        5.014075185211723,
+                        6.042644337408494,
+                        7.1015380264620628,
+                        8.101538026462063,
+                        9.101538026462063,
+                        10.686500527183219,
+                        11.342013882908882,
+                        12.0
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "SampleLevel-max-axis",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.9999578678736518,
+                        1.9999157357473037,
+                        3.9998314714946074,
+                        7.9996629429892149,
+                        16.024016203703704,
+                        32.048032407407408,
+                        64.09606481481481,
+                        129.79453125,
+                        259.5890625,
+                        519.178125,
+                        1038.35625,
+                        2595.890625,
+                        5191.78125
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        1.0,
+                        2.0,
+                        4.0,
+                        8.0,
+                        16.0,
+                        32.31372549019608,
+                        65.92,
+                        137.33333333333335,
+                        274.6666666666667,
+                        549.3333333333334,
+                        1648.0,
+                        1648.0,
+                        1648.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        5192,
+                        2596,
+                        1298,
+                        649,
+                        324,
+                        162,
+                        81,
+                        40,
+                        20,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "mipHeights": [
+                        1648,
+                        824,
+                        412,
+                        206,
+                        103,
+                        51,
+                        25,
+                        12,
+                        6,
+                        3,
+                        1,
+                        1,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        14.109375,
+                        2432.0
+                    ],
+                    "sourceRegionPixels": [
+                        2595.890625,
+                        1648.0
+                    ]
+                },
+                {
+                    "name": "_EmissiveColorMap",
+                    "cid": "969f947ca478bba952036a4771d1ab52",
+                    "key": "598c99d29cf3d7c4c9d03f7457c0f1f862b37db01c8a759a9978adc50d1bffed",
+                    "width": 5192,
+                    "height": 1648,
+                    "mips": 13,
+                    "bytes": 1010,
+                    "sourceSpanX": 2595.890625,
+                    "sourceSpanY": 1648.0,
+                    "densityRatioX": 1.000042133901539,
+                    "densityRatioY": 1.0,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        1.0,
+                        2.0,
+                        3.0,
+                        4.002163880024257,
+                        5.014075185211723,
+                        6.042644337408494,
+                        7.1015380264620628,
+                        8.101538026462063,
+                        9.101538026462063,
+                        10.686500527183219,
+                        11.342013882908882,
+                        12.0
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "MaskedIntegerMipUvDonor/1; scalar max-axis LOD; original sampler",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.9999578678736518,
+                        1.9999157357473037,
+                        3.9998314714946074,
+                        7.9996629429892149,
+                        16.024016203703704,
+                        32.048032407407408,
+                        64.09606481481481,
+                        129.79453125,
+                        259.5890625,
+                        519.178125,
+                        1038.35625,
+                        2595.890625,
+                        5191.78125
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        1.0,
+                        2.0,
+                        4.0,
+                        8.0,
+                        16.0,
+                        32.31372549019608,
+                        65.92,
+                        137.33333333333335,
+                        274.6666666666667,
+                        549.3333333333334,
+                        1648.0,
+                        1648.0,
+                        1648.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        5192,
+                        2596,
+                        1298,
+                        649,
+                        324,
+                        162,
+                        81,
+                        40,
+                        20,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "mipHeights": [
+                        1648,
+                        824,
+                        412,
+                        206,
+                        103,
+                        51,
+                        25,
+                        12,
+                        6,
+                        3,
+                        1,
+                        1,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        14.109375,
+                        2432.0
+                    ],
+                    "sourceRegionPixels": [
+                        2595.890625,
+                        1648.0
+                    ]
+                },
+                {
+                    "name": "_MaskMap",
+                    "cid": "d13f9d72f72a23d59054b15446a9bc9f",
+                    "key": "93cc5c5d8a9ec5fe82b73c52a2ffec38e0578a81aa33724361eda998c824b941",
+                    "width": 5192,
+                    "height": 1648,
+                    "mips": 13,
+                    "bytes": 1008,
+                    "sourceSpanX": 2595.890625,
+                    "sourceSpanY": 1648.0,
+                    "densityRatioX": 1.000042133901539,
+                    "densityRatioY": 1.0,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        1.0,
+                        2.0,
+                        3.0,
+                        4.002163880024257,
+                        5.014075185211723,
+                        6.042644337408494,
+                        7.1015380264620628,
+                        8.101538026462063,
+                        9.101538026462063,
+                        10.686500527183219,
+                        11.342013882908882,
+                        12.0
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "MaskedIntegerMipUvDonor/1; scalar max-axis LOD; original sampler",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.9999578678736518,
+                        1.9999157357473037,
+                        3.9998314714946074,
+                        7.9996629429892149,
+                        16.024016203703704,
+                        32.048032407407408,
+                        64.09606481481481,
+                        129.79453125,
+                        259.5890625,
+                        519.178125,
+                        1038.35625,
+                        2595.890625,
+                        5191.78125
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        1.0,
+                        2.0,
+                        4.0,
+                        8.0,
+                        16.0,
+                        32.31372549019608,
+                        65.92,
+                        137.33333333333335,
+                        274.6666666666667,
+                        549.3333333333334,
+                        1648.0,
+                        1648.0,
+                        1648.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        5192,
+                        2596,
+                        1298,
+                        649,
+                        324,
+                        162,
+                        81,
+                        40,
+                        20,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "mipHeights": [
+                        1648,
+                        824,
+                        412,
+                        206,
+                        103,
+                        51,
+                        25,
+                        12,
+                        6,
+                        3,
+                        1,
+                        1,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        14.109375,
+                        2432.0
+                    ],
+                    "sourceRegionPixels": [
+                        2595.890625,
+                        1648.0
+                    ]
+                },
+                {
+                    "name": "_NormalMap",
+                    "cid": "0f9f7a047b7d98497356ae9873771c89",
+                    "key": "4591d2f6721e3927bdab6a212c9b3ab6ec818a6892c209cbde143bd09d97de69",
+                    "width": 5192,
+                    "height": 1648,
+                    "mips": 13,
+                    "bytes": 2454290,
+                    "sourceSpanX": 2595.890625,
+                    "sourceSpanY": 1648.0,
+                    "densityRatioX": 1.000042133901539,
+                    "densityRatioY": 1.0,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        1.0,
+                        2.0,
+                        3.0,
+                        4.002163880024257,
+                        5.014075185211723,
+                        6.042644337408494,
+                        7.1015380264620628,
+                        8.101538026462063,
+                        9.101538026462063,
+                        10.686500527183219,
+                        11.342013882908882,
+                        12.0
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "MaskedIntegerMipUvDonor/1; scalar max-axis LOD; original sampler",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.9999578678736518,
+                        1.9999157357473037,
+                        3.9998314714946074,
+                        7.9996629429892149,
+                        16.024016203703704,
+                        32.048032407407408,
+                        64.09606481481481,
+                        129.79453125,
+                        259.5890625,
+                        519.178125,
+                        1038.35625,
+                        2595.890625,
+                        5191.78125
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        1.0,
+                        2.0,
+                        4.0,
+                        8.0,
+                        16.0,
+                        32.31372549019608,
+                        65.92,
+                        137.33333333333335,
+                        274.6666666666667,
+                        549.3333333333334,
+                        1648.0,
+                        1648.0,
+                        1648.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        5192,
+                        2596,
+                        1298,
+                        649,
+                        324,
+                        162,
+                        81,
+                        40,
+                        20,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "mipHeights": [
+                        1648,
+                        824,
+                        412,
+                        206,
+                        103,
+                        51,
+                        25,
+                        12,
+                        6,
+                        3,
+                        1,
+                        1,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        14.109375,
+                        2432.0
+                    ],
+                    "sourceRegionPixels": [
+                        2595.890625,
+                        1648.0
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "ClarkStreet/walkway-LOD0",
+            "key": "5cbff9f7e8d6bed251f972d59351cd55e411d924e94bd193e2ce836e75a1e78c",
+            "surfaceCid": "743569655af108ef2d10c1c4cf127476",
+            "periods": [
+                1,
+                1
+            ],
+            "aliases": [],
+            "channels": [
+                {
+                    "name": "_BaseColorMap",
+                    "cid": "64bb2cb5b4fd09e580313bb294ba656e",
+                    "key": "2a5f271fe8ba3460820f64ce89e8cb30ad9aad238e71bf8eb1ef8276c2fb6bb4",
+                    "width": 824,
+                    "height": 648,
+                    "mips": 10,
+                    "bytes": 240040,
+                    "sourceSpanX": 409.5,
+                    "sourceSpanY": 645.0,
+                    "densityRatioX": 1.006105006105006,
+                    "densityRatioY": 1.0046511627906978,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9933053474259918,
+                        1.9933053474259917,
+                        2.993305347425992,
+                        4.011227255423254,
+                        5.033863451866284,
+                        6.092757140919852,
+                        7.092757140919852,
+                        8.333155350310616,
+                        9.67771964164101
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "SampleLevel-max-axis",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.9939320388349514,
+                        1.9878640776699029,
+                        3.9757281553398058,
+                        7.951456310679611,
+                        16.058823529411766,
+                        32.76,
+                        68.25,
+                        136.5,
+                        273.0,
+                        819.0
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9953703703703704,
+                        1.9907407407407408,
+                        3.9814814814814816,
+                        7.962962962962963,
+                        16.125,
+                        32.25,
+                        64.5,
+                        129.0,
+                        322.5,
+                        645.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        824,
+                        412,
+                        206,
+                        103,
+                        51,
+                        25,
+                        12,
+                        6,
+                        3,
+                        1
+                    ],
+                    "mipHeights": [
+                        648,
+                        324,
+                        162,
+                        81,
+                        40,
+                        20,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        553.0,
+                        1769.0
+                    ],
+                    "sourceRegionPixels": [
+                        409.5,
+                        645.0
+                    ]
+                },
+                {
+                    "name": "_ControlMask",
+                    "cid": "379822032c4f433da836c3f8f0e57766",
+                    "key": "c65ea07032a1588d5e5919559509048f650137a4252f4f753f72ae0fba6c08a2",
+                    "width": 824,
+                    "height": 648,
+                    "mips": 10,
+                    "bytes": 107,
+                    "sourceSpanX": 409.5,
+                    "sourceSpanY": 645.0,
+                    "densityRatioX": 1.006105006105006,
+                    "densityRatioY": 1.0046511627906978,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9933053474259918,
+                        1.9933053474259917,
+                        2.993305347425992,
+                        4.011227255423254,
+                        5.033863451866284,
+                        6.092757140919852,
+                        7.092757140919852,
+                        8.333155350310616,
+                        9.67771964164101
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "SampleLevel-max-axis",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.9939320388349514,
+                        1.9878640776699029,
+                        3.9757281553398058,
+                        7.951456310679611,
+                        16.058823529411766,
+                        32.76,
+                        68.25,
+                        136.5,
+                        273.0,
+                        819.0
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9953703703703704,
+                        1.9907407407407408,
+                        3.9814814814814816,
+                        7.962962962962963,
+                        16.125,
+                        32.25,
+                        64.5,
+                        129.0,
+                        322.5,
+                        645.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        824,
+                        412,
+                        206,
+                        103,
+                        51,
+                        25,
+                        12,
+                        6,
+                        3,
+                        1
+                    ],
+                    "mipHeights": [
+                        648,
+                        324,
+                        162,
+                        81,
+                        40,
+                        20,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        553.0,
+                        1769.0
+                    ],
+                    "sourceRegionPixels": [
+                        409.5,
+                        645.0
+                    ]
+                },
+                {
+                    "name": "_EmissiveColorMap",
+                    "cid": "6ea2e169c8bd5fe9b9261ab31c2b979d",
+                    "key": "7242884bbc0bf425d33ffefcfebe42307e0238aadd0e8593619e1292fe1f0bb0",
+                    "width": 824,
+                    "height": 648,
+                    "mips": 10,
+                    "bytes": 107,
+                    "sourceSpanX": 409.5,
+                    "sourceSpanY": 645.0,
+                    "densityRatioX": 1.006105006105006,
+                    "densityRatioY": 1.0046511627906978,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9933053474259918,
+                        1.9933053474259917,
+                        2.993305347425992,
+                        4.011227255423254,
+                        5.033863451866284,
+                        6.092757140919852,
+                        7.092757140919852,
+                        8.333155350310616,
+                        9.67771964164101
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "SampleLevel-max-axis",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.9939320388349514,
+                        1.9878640776699029,
+                        3.9757281553398058,
+                        7.951456310679611,
+                        16.058823529411766,
+                        32.76,
+                        68.25,
+                        136.5,
+                        273.0,
+                        819.0
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9953703703703704,
+                        1.9907407407407408,
+                        3.9814814814814816,
+                        7.962962962962963,
+                        16.125,
+                        32.25,
+                        64.5,
+                        129.0,
+                        322.5,
+                        645.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        824,
+                        412,
+                        206,
+                        103,
+                        51,
+                        25,
+                        12,
+                        6,
+                        3,
+                        1
+                    ],
+                    "mipHeights": [
+                        648,
+                        324,
+                        162,
+                        81,
+                        40,
+                        20,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        553.0,
+                        1769.0
+                    ],
+                    "sourceRegionPixels": [
+                        409.5,
+                        645.0
+                    ]
+                },
+                {
+                    "name": "_MaskMap",
+                    "cid": "1306637a3c1164a4d5ac3955f0b0e533",
+                    "key": "728609229d27fb753b3a7aa2a18f04c479869e6ea8555fbcbdbb33c6d975f4ce",
+                    "width": 824,
+                    "height": 648,
+                    "mips": 10,
+                    "bytes": 105,
+                    "sourceSpanX": 409.5,
+                    "sourceSpanY": 645.0,
+                    "densityRatioX": 1.006105006105006,
+                    "densityRatioY": 1.0046511627906978,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9933053474259918,
+                        1.9933053474259917,
+                        2.993305347425992,
+                        4.011227255423254,
+                        5.033863451866284,
+                        6.092757140919852,
+                        7.092757140919852,
+                        8.333155350310616,
+                        9.67771964164101
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "SampleLevel-max-axis",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.9939320388349514,
+                        1.9878640776699029,
+                        3.9757281553398058,
+                        7.951456310679611,
+                        16.058823529411766,
+                        32.76,
+                        68.25,
+                        136.5,
+                        273.0,
+                        819.0
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9953703703703704,
+                        1.9907407407407408,
+                        3.9814814814814816,
+                        7.962962962962963,
+                        16.125,
+                        32.25,
+                        64.5,
+                        129.0,
+                        322.5,
+                        645.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        824,
+                        412,
+                        206,
+                        103,
+                        51,
+                        25,
+                        12,
+                        6,
+                        3,
+                        1
+                    ],
+                    "mipHeights": [
+                        648,
+                        324,
+                        162,
+                        81,
+                        40,
+                        20,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        553.0,
+                        1769.0
+                    ],
+                    "sourceRegionPixels": [
+                        409.5,
+                        645.0
+                    ]
+                },
+                {
+                    "name": "_NormalMap",
+                    "cid": "6883c1beb40b7a68a18e2e8bb1867b15",
+                    "key": "a616c5a918d63603b4888cf5b56d95a081d77eab2b5f7eb73339a6eeacb4c80e",
+                    "width": 824,
+                    "height": 648,
+                    "mips": 10,
+                    "bytes": 300453,
+                    "sourceSpanX": 409.5,
+                    "sourceSpanY": 645.0,
+                    "densityRatioX": 1.006105006105006,
+                    "densityRatioY": 1.0046511627906978,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9933053474259918,
+                        1.9933053474259917,
+                        2.993305347425992,
+                        4.011227255423254,
+                        5.033863451866284,
+                        6.092757140919852,
+                        7.092757140919852,
+                        8.333155350310616,
+                        9.67771964164101
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "SampleLevel-max-axis",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.9939320388349514,
+                        1.9878640776699029,
+                        3.9757281553398058,
+                        7.951456310679611,
+                        16.058823529411766,
+                        32.76,
+                        68.25,
+                        136.5,
+                        273.0,
+                        819.0
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9953703703703704,
+                        1.9907407407407408,
+                        3.9814814814814816,
+                        7.962962962962963,
+                        16.125,
+                        32.25,
+                        64.5,
+                        129.0,
+                        322.5,
+                        645.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        824,
+                        412,
+                        206,
+                        103,
+                        51,
+                        25,
+                        12,
+                        6,
+                        3,
+                        1
+                    ],
+                    "mipHeights": [
+                        648,
+                        324,
+                        162,
+                        81,
+                        40,
+                        20,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        553.0,
+                        1769.0
+                    ],
+                    "sourceRegionPixels": [
+                        409.5,
+                        645.0
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "ClarkStreet/fixed-asphalt-LOD0",
+            "key": "79b023c8f5518295cd67f3dd9005038ed5f3b9182f9fe974d6a9f575af901032",
+            "surfaceCid": "9175bb0811c8f7f4134defac6c5f717a",
+            "periods": [
+                1,
+                1
+            ],
+            "aliases": [],
+            "channels": [
+                {
+                    "name": "_BaseColorMap",
+                    "cid": "8ee81af128f5acf4b9928a5be6919ac8",
+                    "key": "d5b11f03dc3df9f9e04f32365481ed5e31e85a477e5bb5c2acbe3e59e57df3f0",
+                    "width": 2016,
+                    "height": 3936,
+                    "mips": 12,
+                    "bytes": 1561870,
+                    "sourceSpanX": 1006.0,
+                    "sourceSpanY": 1968.0,
+                    "densityRatioX": 1.0019880715705765,
+                    "densityRatioY": 1.0,
+                    "contentMin": [
+                        0.25,
+                        0.25
+                    ],
+                    "contentMax": [
+                        0.75,
+                        0.75
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        1.0,
+                        2.0,
+                        3.0,
+                        4.0,
+                        5.0,
+                        6.0202182794186529,
+                        7.067523994197009,
+                        8.167059667747923,
+                        9.38945208908437,
+                        10.974414589805529,
+                        11.94251450533924
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "MaskedIntegerMipUvDonor/1; scalar max-axis LOD; original sampler",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.998015873015873,
+                        1.996031746031746,
+                        3.992063492063492,
+                        7.984126984126984,
+                        15.968253968253969,
+                        31.936507936507938,
+                        64.90322580645162,
+                        134.13333333333333,
+                        287.42857142857147,
+                        670.6666666666666,
+                        2012.0,
+                        2012.0
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        1.0,
+                        2.0,
+                        4.0,
+                        8.0,
+                        16.0,
+                        32.0,
+                        64.52459016393442,
+                        131.2,
+                        262.4,
+                        562.2857142857143,
+                        1312.0,
+                        3936.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        2016,
+                        1008,
+                        504,
+                        252,
+                        126,
+                        63,
+                        31,
+                        15,
+                        7,
+                        3,
+                        1,
+                        1
+                    ],
+                    "mipHeights": [
+                        3936,
+                        1968,
+                        984,
+                        492,
+                        246,
+                        123,
+                        61,
+                        30,
+                        15,
+                        7,
+                        3,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        2662.0,
+                        2094.0
+                    ],
+                    "sourceRegionPixels": [
+                        1006.0,
+                        1968.0
+                    ]
+                },
+                {
+                    "name": "_ControlMask",
+                    "cid": "f6dc8615993c9e46e5c97cf2a0565195",
+                    "key": "83c10451129aff91228687a49c07579ffb1db4bd4128ae0d893ea4dffdaa6b0f",
+                    "width": 2016,
+                    "height": 3936,
+                    "mips": 12,
+                    "bytes": 933,
+                    "sourceSpanX": 1006.0,
+                    "sourceSpanY": 1968.0,
+                    "densityRatioX": 1.0019880715705765,
+                    "densityRatioY": 1.0,
+                    "contentMin": [
+                        0.25,
+                        0.25
+                    ],
+                    "contentMax": [
+                        0.75,
+                        0.75
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        1.0,
+                        2.0,
+                        3.0,
+                        4.0,
+                        5.0,
+                        6.0202182794186529,
+                        7.067523994197009,
+                        8.167059667747923,
+                        9.38945208908437,
+                        10.974414589805529,
+                        11.94251450533924
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "SampleLevel-max-axis",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.998015873015873,
+                        1.996031746031746,
+                        3.992063492063492,
+                        7.984126984126984,
+                        15.968253968253969,
+                        31.936507936507938,
+                        64.90322580645162,
+                        134.13333333333333,
+                        287.42857142857147,
+                        670.6666666666666,
+                        2012.0,
+                        2012.0
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        1.0,
+                        2.0,
+                        4.0,
+                        8.0,
+                        16.0,
+                        32.0,
+                        64.52459016393442,
+                        131.2,
+                        262.4,
+                        562.2857142857143,
+                        1312.0,
+                        3936.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        2016,
+                        1008,
+                        504,
+                        252,
+                        126,
+                        63,
+                        31,
+                        15,
+                        7,
+                        3,
+                        1,
+                        1
+                    ],
+                    "mipHeights": [
+                        3936,
+                        1968,
+                        984,
+                        492,
+                        246,
+                        123,
+                        61,
+                        30,
+                        15,
+                        7,
+                        3,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        2662.0,
+                        2094.0
+                    ],
+                    "sourceRegionPixels": [
+                        1006.0,
+                        1968.0
+                    ]
+                },
+                {
+                    "name": "_EmissiveColorMap",
+                    "cid": "c713f234b56bf12fa2ec3c63aafefa16",
+                    "key": "0051059e0a4c43f0919d4e30f9d958a843366f2bd9200889e0e1fe6d232a0e84",
+                    "width": 2016,
+                    "height": 3936,
+                    "mips": 12,
+                    "bytes": 933,
+                    "sourceSpanX": 1006.0,
+                    "sourceSpanY": 1968.0,
+                    "densityRatioX": 1.0019880715705765,
+                    "densityRatioY": 1.0,
+                    "contentMin": [
+                        0.25,
+                        0.25
+                    ],
+                    "contentMax": [
+                        0.75,
+                        0.75
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        1.0,
+                        2.0,
+                        3.0,
+                        4.0,
+                        5.0,
+                        6.0202182794186529,
+                        7.067523994197009,
+                        8.167059667747923,
+                        9.38945208908437,
+                        10.974414589805529,
+                        11.94251450533924
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "MaskedIntegerMipUvDonor/1; scalar max-axis LOD; original sampler",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.998015873015873,
+                        1.996031746031746,
+                        3.992063492063492,
+                        7.984126984126984,
+                        15.968253968253969,
+                        31.936507936507938,
+                        64.90322580645162,
+                        134.13333333333333,
+                        287.42857142857147,
+                        670.6666666666666,
+                        2012.0,
+                        2012.0
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        1.0,
+                        2.0,
+                        4.0,
+                        8.0,
+                        16.0,
+                        32.0,
+                        64.52459016393442,
+                        131.2,
+                        262.4,
+                        562.2857142857143,
+                        1312.0,
+                        3936.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        2016,
+                        1008,
+                        504,
+                        252,
+                        126,
+                        63,
+                        31,
+                        15,
+                        7,
+                        3,
+                        1,
+                        1
+                    ],
+                    "mipHeights": [
+                        3936,
+                        1968,
+                        984,
+                        492,
+                        246,
+                        123,
+                        61,
+                        30,
+                        15,
+                        7,
+                        3,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        2662.0,
+                        2094.0
+                    ],
+                    "sourceRegionPixels": [
+                        1006.0,
+                        1968.0
+                    ]
+                },
+                {
+                    "name": "_MaskMap",
+                    "cid": "c28a1d06fc22e18fbc3997b8865d80d7",
+                    "key": "1e5bdd078437a71520db5c11c3996dffbf7b7dec0ae959815224497582297334",
+                    "width": 2016,
+                    "height": 3936,
+                    "mips": 12,
+                    "bytes": 931,
+                    "sourceSpanX": 1006.0,
+                    "sourceSpanY": 1968.0,
+                    "densityRatioX": 1.0019880715705765,
+                    "densityRatioY": 1.0,
+                    "contentMin": [
+                        0.25,
+                        0.25
+                    ],
+                    "contentMax": [
+                        0.75,
+                        0.75
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        1.0,
+                        2.0,
+                        3.0,
+                        4.0,
+                        5.0,
+                        6.0202182794186529,
+                        7.067523994197009,
+                        8.167059667747923,
+                        9.38945208908437,
+                        10.974414589805529,
+                        11.94251450533924
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "MaskedIntegerMipUvDonor/1; scalar max-axis LOD; original sampler",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.998015873015873,
+                        1.996031746031746,
+                        3.992063492063492,
+                        7.984126984126984,
+                        15.968253968253969,
+                        31.936507936507938,
+                        64.90322580645162,
+                        134.13333333333333,
+                        287.42857142857147,
+                        670.6666666666666,
+                        2012.0,
+                        2012.0
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        1.0,
+                        2.0,
+                        4.0,
+                        8.0,
+                        16.0,
+                        32.0,
+                        64.52459016393442,
+                        131.2,
+                        262.4,
+                        562.2857142857143,
+                        1312.0,
+                        3936.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        2016,
+                        1008,
+                        504,
+                        252,
+                        126,
+                        63,
+                        31,
+                        15,
+                        7,
+                        3,
+                        1,
+                        1
+                    ],
+                    "mipHeights": [
+                        3936,
+                        1968,
+                        984,
+                        492,
+                        246,
+                        123,
+                        61,
+                        30,
+                        15,
+                        7,
+                        3,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        2662.0,
+                        2094.0
+                    ],
+                    "sourceRegionPixels": [
+                        1006.0,
+                        1968.0
+                    ]
+                },
+                {
+                    "name": "_NormalMap",
+                    "cid": "b3e8c9b3550a572474f8dc61ab8ac999",
+                    "key": "bb2b32c7e3c047c586716ae34c79d93130bd6118863b0bbc6702b1b4a0470113",
+                    "width": 2016,
+                    "height": 3936,
+                    "mips": 12,
+                    "bytes": 1978495,
+                    "sourceSpanX": 1006.0,
+                    "sourceSpanY": 1968.0,
+                    "densityRatioX": 1.0019880715705765,
+                    "densityRatioY": 1.0,
+                    "contentMin": [
+                        0.25,
+                        0.25
+                    ],
+                    "contentMax": [
+                        0.75,
+                        0.75
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        1.0,
+                        2.0,
+                        3.0,
+                        4.0,
+                        5.0,
+                        6.0202182794186529,
+                        7.067523994197009,
+                        8.167059667747923,
+                        9.38945208908437,
+                        10.974414589805529,
+                        11.94251450533924
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "MaskedIntegerMipUvDonor/1; scalar max-axis LOD; original sampler",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.998015873015873,
+                        1.996031746031746,
+                        3.992063492063492,
+                        7.984126984126984,
+                        15.968253968253969,
+                        31.936507936507938,
+                        64.90322580645162,
+                        134.13333333333333,
+                        287.42857142857147,
+                        670.6666666666666,
+                        2012.0,
+                        2012.0
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        1.0,
+                        2.0,
+                        4.0,
+                        8.0,
+                        16.0,
+                        32.0,
+                        64.52459016393442,
+                        131.2,
+                        262.4,
+                        562.2857142857143,
+                        1312.0,
+                        3936.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        2016,
+                        1008,
+                        504,
+                        252,
+                        126,
+                        63,
+                        31,
+                        15,
+                        7,
+                        3,
+                        1,
+                        1
+                    ],
+                    "mipHeights": [
+                        3936,
+                        1968,
+                        984,
+                        492,
+                        246,
+                        123,
+                        61,
+                        30,
+                        15,
+                        7,
+                        3,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        2662.0,
+                        2094.0
+                    ],
+                    "sourceRegionPixels": [
+                        1006.0,
+                        1968.0
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "ClarkStreet/grating-LOD2",
+            "key": "f90c2c3d362839cd253b8212d2516550dd5ef5545925ab5485b729ca49fba560",
+            "surfaceCid": "84d1abe660533a14086fa12088c6dda4",
+            "periods": [
+                1,
+                1
+            ],
+            "aliases": [],
+            "channels": [
+                {
+                    "name": "_BaseColorMap",
+                    "cid": "b3dc19da80e660ac6979191f1666e0e5",
+                    "key": "bcce65edbc5ecd9ca5fa3df15d318972809d4937c2589e20d4ab69e7e154adb1",
+                    "width": 656,
+                    "height": 208,
+                    "mips": 10,
+                    "bytes": 63770,
+                    "sourceSpanX": 324.486328125,
+                    "sourceSpanY": 206.0,
+                    "densityRatioX": 1.0108284126955465,
+                    "densityRatioY": 1.0097087378640777,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9860608090421263,
+                        1.9860608090421264,
+                        2.9860608090421265,
+                        3.986060809042127,
+                        5.1015380264620628,
+                        6.1015380264620628,
+                        7.6865005271832189,
+                        8.342013882908884,
+                        9.0
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "MaskedIntegerMipUvDonor/1; scalar max-axis LOD; original sampler",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.9892875857469512,
+                        1.9785751714939024,
+                        3.9571503429878049,
+                        7.9143006859756099,
+                        15.828601371951219,
+                        32.4486328125,
+                        64.897265625,
+                        129.79453125,
+                        324.486328125,
+                        648.97265625
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9903846153846154,
+                        1.9807692307692309,
+                        3.9615384615384618,
+                        7.923076923076923,
+                        15.846153846153847,
+                        34.333333333333339,
+                        68.66666666666667,
+                        206.0,
+                        206.0,
+                        206.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        656,
+                        328,
+                        164,
+                        82,
+                        41,
+                        20,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "mipHeights": [
+                        208,
+                        104,
+                        52,
+                        26,
+                        13,
+                        6,
+                        3,
+                        1,
+                        1,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        1.763671875,
+                        304.0
+                    ],
+                    "sourceRegionPixels": [
+                        324.486328125,
+                        206.0
+                    ]
+                },
+                {
+                    "name": "_ControlMask",
+                    "cid": "6bc696a54d847a222acbb173fedff606",
+                    "key": "d7cfac770f6472c1eb43bbaf0b4db6e7b6783da46c4c82364bc659fe46669116",
+                    "width": 656,
+                    "height": 208,
+                    "mips": 10,
+                    "bytes": 61,
+                    "sourceSpanX": 324.486328125,
+                    "sourceSpanY": 206.0,
+                    "densityRatioX": 1.0108284126955465,
+                    "densityRatioY": 1.0097087378640777,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9860608090421263,
+                        1.9860608090421264,
+                        2.9860608090421265,
+                        3.986060809042127,
+                        5.1015380264620628,
+                        6.1015380264620628,
+                        7.6865005271832189,
+                        8.342013882908884,
+                        9.0
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "SampleLevel-max-axis",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.9892875857469512,
+                        1.9785751714939024,
+                        3.9571503429878049,
+                        7.9143006859756099,
+                        15.828601371951219,
+                        32.4486328125,
+                        64.897265625,
+                        129.79453125,
+                        324.486328125,
+                        648.97265625
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9903846153846154,
+                        1.9807692307692309,
+                        3.9615384615384618,
+                        7.923076923076923,
+                        15.846153846153847,
+                        34.333333333333339,
+                        68.66666666666667,
+                        206.0,
+                        206.0,
+                        206.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        656,
+                        328,
+                        164,
+                        82,
+                        41,
+                        20,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "mipHeights": [
+                        208,
+                        104,
+                        52,
+                        26,
+                        13,
+                        6,
+                        3,
+                        1,
+                        1,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        1.763671875,
+                        304.0
+                    ],
+                    "sourceRegionPixels": [
+                        324.486328125,
+                        206.0
+                    ]
+                },
+                {
+                    "name": "_EmissiveColorMap",
+                    "cid": "abfaebc2539aefb40b570bb00ce6d58a",
+                    "key": "d3b91fa2691ed264fc9174d7b3221217b38f7370e0b033132afaaf99ade797c1",
+                    "width": 656,
+                    "height": 208,
+                    "mips": 10,
+                    "bytes": 61,
+                    "sourceSpanX": 324.486328125,
+                    "sourceSpanY": 206.0,
+                    "densityRatioX": 1.0108284126955465,
+                    "densityRatioY": 1.0097087378640777,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9860608090421263,
+                        1.9860608090421264,
+                        2.9860608090421265,
+                        3.986060809042127,
+                        5.1015380264620628,
+                        6.1015380264620628,
+                        7.6865005271832189,
+                        8.342013882908884,
+                        9.0
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "MaskedIntegerMipUvDonor/1; scalar max-axis LOD; original sampler",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.9892875857469512,
+                        1.9785751714939024,
+                        3.9571503429878049,
+                        7.9143006859756099,
+                        15.828601371951219,
+                        32.4486328125,
+                        64.897265625,
+                        129.79453125,
+                        324.486328125,
+                        648.97265625
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9903846153846154,
+                        1.9807692307692309,
+                        3.9615384615384618,
+                        7.923076923076923,
+                        15.846153846153847,
+                        34.333333333333339,
+                        68.66666666666667,
+                        206.0,
+                        206.0,
+                        206.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        656,
+                        328,
+                        164,
+                        82,
+                        41,
+                        20,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "mipHeights": [
+                        208,
+                        104,
+                        52,
+                        26,
+                        13,
+                        6,
+                        3,
+                        1,
+                        1,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        1.763671875,
+                        304.0
+                    ],
+                    "sourceRegionPixels": [
+                        324.486328125,
+                        206.0
+                    ]
+                },
+                {
+                    "name": "_MaskMap",
+                    "cid": "79fda91683a117574e4da4ee2cda3a11",
+                    "key": "832e047ebce436f2fb9f1207a2760a224bf4946faad476f84242313a7f08e824",
+                    "width": 656,
+                    "height": 208,
+                    "mips": 10,
+                    "bytes": 59,
+                    "sourceSpanX": 324.486328125,
+                    "sourceSpanY": 206.0,
+                    "densityRatioX": 1.0108284126955465,
+                    "densityRatioY": 1.0097087378640777,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9860608090421263,
+                        1.9860608090421264,
+                        2.9860608090421265,
+                        3.986060809042127,
+                        5.1015380264620628,
+                        6.1015380264620628,
+                        7.6865005271832189,
+                        8.342013882908884,
+                        9.0
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "MaskedIntegerMipUvDonor/1; scalar max-axis LOD; original sampler",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.9892875857469512,
+                        1.9785751714939024,
+                        3.9571503429878049,
+                        7.9143006859756099,
+                        15.828601371951219,
+                        32.4486328125,
+                        64.897265625,
+                        129.79453125,
+                        324.486328125,
+                        648.97265625
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9903846153846154,
+                        1.9807692307692309,
+                        3.9615384615384618,
+                        7.923076923076923,
+                        15.846153846153847,
+                        34.333333333333339,
+                        68.66666666666667,
+                        206.0,
+                        206.0,
+                        206.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        656,
+                        328,
+                        164,
+                        82,
+                        41,
+                        20,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "mipHeights": [
+                        208,
+                        104,
+                        52,
+                        26,
+                        13,
+                        6,
+                        3,
+                        1,
+                        1,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        1.763671875,
+                        304.0
+                    ],
+                    "sourceRegionPixels": [
+                        324.486328125,
+                        206.0
+                    ]
+                },
+                {
+                    "name": "_NormalMap",
+                    "cid": "bfc1e9e0515d23c4d72f4392d818c28d",
+                    "key": "0bea411fabc44591edf0a1ba6c955dc9bab508f358e385f3fa87fc5f68111529",
+                    "width": 656,
+                    "height": 208,
+                    "mips": 10,
+                    "bytes": 64678,
+                    "sourceSpanX": 324.486328125,
+                    "sourceSpanY": 206.0,
+                    "densityRatioX": 1.0108284126955465,
+                    "densityRatioY": 1.0097087378640777,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9860608090421263,
+                        1.9860608090421264,
+                        2.9860608090421265,
+                        3.986060809042127,
+                        5.1015380264620628,
+                        6.1015380264620628,
+                        7.6865005271832189,
+                        8.342013882908884,
+                        9.0
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "MaskedIntegerMipUvDonor/1; scalar max-axis LOD; original sampler",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.9892875857469512,
+                        1.9785751714939024,
+                        3.9571503429878049,
+                        7.9143006859756099,
+                        15.828601371951219,
+                        32.4486328125,
+                        64.897265625,
+                        129.79453125,
+                        324.486328125,
+                        648.97265625
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9903846153846154,
+                        1.9807692307692309,
+                        3.9615384615384618,
+                        7.923076923076923,
+                        15.846153846153847,
+                        34.333333333333339,
+                        68.66666666666667,
+                        206.0,
+                        206.0,
+                        206.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        656,
+                        328,
+                        164,
+                        82,
+                        41,
+                        20,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "mipHeights": [
+                        208,
+                        104,
+                        52,
+                        26,
+                        13,
+                        6,
+                        3,
+                        1,
+                        1,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        1.763671875,
+                        304.0
+                    ],
+                    "sourceRegionPixels": [
+                        324.486328125,
+                        206.0
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "ClarkStreet/walkway-LOD2",
+            "key": "eab4f45dfb51cf4523ab94808c5d6e35c3d1d572745ba6e838a35a9ff7794dce",
+            "surfaceCid": "d8c027bcd0c5297e2712398dfba1a0d3",
+            "periods": [
+                1,
+                1
+            ],
+            "aliases": [],
+            "channels": [
+                {
+                    "name": "_BaseColorMap",
+                    "cid": "74dd1f327ac1a1ce564624507669028e",
+                    "key": "cf3a3ec420fc35793df6a2d7d8e087a77a2b15b14d72e5a5c5e09351639feea6",
+                    "width": 104,
+                    "height": 84,
+                    "mips": 7,
+                    "bytes": 5775,
+                    "sourceSpanX": 51.1875,
+                    "sourceSpanY": 80.625,
+                    "densityRatioX": 1.0158730158730159,
+                    "densityRatioY": 1.041860465116279,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9772799234999166,
+                        1.9772799234999166,
+                        3.011227255423254,
+                        4.092757140919852,
+                        5.333155350310617,
+                        6.677719641641009
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "SampleLevel-max-axis",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.984375,
+                        1.96875,
+                        3.9375,
+                        7.875,
+                        17.0625,
+                        34.125,
+                        102.375
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9598214285714286,
+                        1.9196428571428573,
+                        3.8392857142857146,
+                        8.0625,
+                        16.125,
+                        40.3125,
+                        80.625
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        104,
+                        52,
+                        26,
+                        13,
+                        6,
+                        3,
+                        1
+                    ],
+                    "mipHeights": [
+                        84,
+                        42,
+                        21,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        69.125,
+                        221.125
+                    ],
+                    "sourceRegionPixels": [
+                        51.1875,
+                        80.625
+                    ]
+                },
+                {
+                    "name": "_ControlMask",
+                    "cid": "9701358d3f2f752d82fd5803c5fcd335",
+                    "key": "01a4a88e5d3270d9e8792c298fa7a096c3bf6e72ee434b94ef407eefd4d9e1fb",
+                    "width": 104,
+                    "height": 84,
+                    "mips": 7,
+                    "bytes": 52,
+                    "sourceSpanX": 51.1875,
+                    "sourceSpanY": 80.625,
+                    "densityRatioX": 1.0158730158730159,
+                    "densityRatioY": 1.041860465116279,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9772799234999166,
+                        1.9772799234999166,
+                        3.011227255423254,
+                        4.092757140919852,
+                        5.333155350310617,
+                        6.677719641641009
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "SampleLevel-max-axis",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.984375,
+                        1.96875,
+                        3.9375,
+                        7.875,
+                        17.0625,
+                        34.125,
+                        102.375
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9598214285714286,
+                        1.9196428571428573,
+                        3.8392857142857146,
+                        8.0625,
+                        16.125,
+                        40.3125,
+                        80.625
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        104,
+                        52,
+                        26,
+                        13,
+                        6,
+                        3,
+                        1
+                    ],
+                    "mipHeights": [
+                        84,
+                        42,
+                        21,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        69.125,
+                        221.125
+                    ],
+                    "sourceRegionPixels": [
+                        51.1875,
+                        80.625
+                    ]
+                },
+                {
+                    "name": "_EmissiveColorMap",
+                    "cid": "11ed052ffbd48f196ad2230971d8d5a2",
+                    "key": "bbbb57d38261562e594d3408d0bc95a4a3768d772a64ff615bf4da9c09a0138d",
+                    "width": 104,
+                    "height": 84,
+                    "mips": 7,
+                    "bytes": 52,
+                    "sourceSpanX": 51.1875,
+                    "sourceSpanY": 80.625,
+                    "densityRatioX": 1.0158730158730159,
+                    "densityRatioY": 1.041860465116279,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9772799234999166,
+                        1.9772799234999166,
+                        3.011227255423254,
+                        4.092757140919852,
+                        5.333155350310617,
+                        6.677719641641009
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "SampleLevel-max-axis",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.984375,
+                        1.96875,
+                        3.9375,
+                        7.875,
+                        17.0625,
+                        34.125,
+                        102.375
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9598214285714286,
+                        1.9196428571428573,
+                        3.8392857142857146,
+                        8.0625,
+                        16.125,
+                        40.3125,
+                        80.625
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        104,
+                        52,
+                        26,
+                        13,
+                        6,
+                        3,
+                        1
+                    ],
+                    "mipHeights": [
+                        84,
+                        42,
+                        21,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        69.125,
+                        221.125
+                    ],
+                    "sourceRegionPixels": [
+                        51.1875,
+                        80.625
+                    ]
+                },
+                {
+                    "name": "_MaskMap",
+                    "cid": "ef41ab993c4c1af59c44747280348c2a",
+                    "key": "1455ca06c95e760ecb84cfe5e564090658b35e4fe2a93ac8680dcfef31a75913",
+                    "width": 104,
+                    "height": 84,
+                    "mips": 7,
+                    "bytes": 52,
+                    "sourceSpanX": 51.1875,
+                    "sourceSpanY": 80.625,
+                    "densityRatioX": 1.0158730158730159,
+                    "densityRatioY": 1.041860465116279,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9772799234999166,
+                        1.9772799234999166,
+                        3.011227255423254,
+                        4.092757140919852,
+                        5.333155350310617,
+                        6.677719641641009
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "SampleLevel-max-axis",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.984375,
+                        1.96875,
+                        3.9375,
+                        7.875,
+                        17.0625,
+                        34.125,
+                        102.375
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9598214285714286,
+                        1.9196428571428573,
+                        3.8392857142857146,
+                        8.0625,
+                        16.125,
+                        40.3125,
+                        80.625
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        104,
+                        52,
+                        26,
+                        13,
+                        6,
+                        3,
+                        1
+                    ],
+                    "mipHeights": [
+                        84,
+                        42,
+                        21,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        69.125,
+                        221.125
+                    ],
+                    "sourceRegionPixels": [
+                        51.1875,
+                        80.625
+                    ]
+                },
+                {
+                    "name": "_NormalMap",
+                    "cid": "d1be413eb86fa8ae48c46d6d27d55701",
+                    "key": "253c3846430850bd7f7fa52f94447f0f80763afcc25515c1a281da0adbbad3cd",
+                    "width": 104,
+                    "height": 84,
+                    "mips": 7,
+                    "bytes": 6501,
+                    "sourceSpanX": 51.1875,
+                    "sourceSpanY": 80.625,
+                    "densityRatioX": 1.0158730158730159,
+                    "densityRatioY": 1.041860465116279,
+                    "contentMin": [
+                        0.25,
+                        0.0
+                    ],
+                    "contentMax": [
+                        0.75,
+                        1.0
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9772799234999166,
+                        1.9772799234999166,
+                        3.011227255423254,
+                        4.092757140919852,
+                        5.333155350310617,
+                        6.677719641641009
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "SampleLevel-max-axis",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.984375,
+                        1.96875,
+                        3.9375,
+                        7.875,
+                        17.0625,
+                        34.125,
+                        102.375
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9598214285714286,
+                        1.9196428571428573,
+                        3.8392857142857146,
+                        8.0625,
+                        16.125,
+                        40.3125,
+                        80.625
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        104,
+                        52,
+                        26,
+                        13,
+                        6,
+                        3,
+                        1
+                    ],
+                    "mipHeights": [
+                        84,
+                        42,
+                        21,
+                        10,
+                        5,
+                        2,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        69.125,
+                        221.125
+                    ],
+                    "sourceRegionPixels": [
+                        51.1875,
+                        80.625
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "ClarkStreet/fixed-asphalt-LOD2",
+            "key": "d920395eacc238415bf5901fb41749079aa13c18c73e14e1ab2034e965b1858f",
+            "surfaceCid": "f8916f6d026c6d5289f497e8f2177d63",
+            "periods": [
+                1,
+                1
+            ],
+            "aliases": [],
+            "channels": [
+                {
+                    "name": "_BaseColorMap",
+                    "cid": "3ad9da01446a0eb96a5a18dc0dfe0432",
+                    "key": "3fa5fa596782331445a2294080cf78745dfe86e30e39af8eb11e01848f190699",
+                    "width": 256,
+                    "height": 496,
+                    "mips": 9,
+                    "bytes": 26319,
+                    "sourceSpanX": 125.75,
+                    "sourceSpanY": 246.0,
+                    "densityRatioX": 1.0178926441351888,
+                    "densityRatioY": 1.008130081300813,
+                    "contentMin": [
+                        0.25,
+                        0.25
+                    ],
+                    "contentMax": [
+                        0.75,
+                        0.75
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9883181949523647,
+                        1.9883181949523648,
+                        2.988318194952365,
+                        3.988318194952365,
+                        5.035623909730721,
+                        6.135159583281637,
+                        7.357552004618085,
+                        8.94251450533924
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "MaskedIntegerMipUvDonor/1; scalar max-axis LOD; original sampler",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.982421875,
+                        1.96484375,
+                        3.9296875,
+                        7.859375,
+                        15.71875,
+                        31.4375,
+                        62.875,
+                        125.75,
+                        251.5
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9919354838709678,
+                        1.9838709677419356,
+                        3.967741935483871,
+                        7.935483870967742,
+                        15.870967741935484,
+                        32.8,
+                        70.28571428571429,
+                        164.0,
+                        492.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        256,
+                        128,
+                        64,
+                        32,
+                        16,
+                        8,
+                        4,
+                        2,
+                        1
+                    ],
+                    "mipHeights": [
+                        496,
+                        248,
+                        124,
+                        62,
+                        31,
+                        15,
+                        7,
+                        3,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        332.75,
+                        261.75
+                    ],
+                    "sourceRegionPixels": [
+                        125.75,
+                        246.0
+                    ]
+                },
+                {
+                    "name": "_ControlMask",
+                    "cid": "aff696c53aa87bed1a99b3ea9b130dec",
+                    "key": "92c80f708943c21ad3a419c072d2cf6aba581d9cdba9627efd8f9fd74640c5ac",
+                    "width": 256,
+                    "height": 496,
+                    "mips": 9,
+                    "bytes": 61,
+                    "sourceSpanX": 125.75,
+                    "sourceSpanY": 246.0,
+                    "densityRatioX": 1.0178926441351888,
+                    "densityRatioY": 1.008130081300813,
+                    "contentMin": [
+                        0.25,
+                        0.25
+                    ],
+                    "contentMax": [
+                        0.75,
+                        0.75
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9883181949523647,
+                        1.9883181949523648,
+                        2.988318194952365,
+                        3.988318194952365,
+                        5.035623909730721,
+                        6.135159583281637,
+                        7.357552004618085,
+                        8.94251450533924
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "SampleLevel-max-axis",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.982421875,
+                        1.96484375,
+                        3.9296875,
+                        7.859375,
+                        15.71875,
+                        31.4375,
+                        62.875,
+                        125.75,
+                        251.5
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9919354838709678,
+                        1.9838709677419356,
+                        3.967741935483871,
+                        7.935483870967742,
+                        15.870967741935484,
+                        32.8,
+                        70.28571428571429,
+                        164.0,
+                        492.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        256,
+                        128,
+                        64,
+                        32,
+                        16,
+                        8,
+                        4,
+                        2,
+                        1
+                    ],
+                    "mipHeights": [
+                        496,
+                        248,
+                        124,
+                        62,
+                        31,
+                        15,
+                        7,
+                        3,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        332.75,
+                        261.75
+                    ],
+                    "sourceRegionPixels": [
+                        125.75,
+                        246.0
+                    ]
+                },
+                {
+                    "name": "_EmissiveColorMap",
+                    "cid": "32127099bfb61a06e144315ab2ad2d4e",
+                    "key": "86db34c023c23d7f12677b8aaf33f0eb9f5a5dcd022f9e2309de85cf6f0f43d0",
+                    "width": 256,
+                    "height": 496,
+                    "mips": 9,
+                    "bytes": 61,
+                    "sourceSpanX": 125.75,
+                    "sourceSpanY": 246.0,
+                    "densityRatioX": 1.0178926441351888,
+                    "densityRatioY": 1.008130081300813,
+                    "contentMin": [
+                        0.25,
+                        0.25
+                    ],
+                    "contentMax": [
+                        0.75,
+                        0.75
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9883181949523647,
+                        1.9883181949523648,
+                        2.988318194952365,
+                        3.988318194952365,
+                        5.035623909730721,
+                        6.135159583281637,
+                        7.357552004618085,
+                        8.94251450533924
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "MaskedIntegerMipUvDonor/1; scalar max-axis LOD; original sampler",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.982421875,
+                        1.96484375,
+                        3.9296875,
+                        7.859375,
+                        15.71875,
+                        31.4375,
+                        62.875,
+                        125.75,
+                        251.5
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9919354838709678,
+                        1.9838709677419356,
+                        3.967741935483871,
+                        7.935483870967742,
+                        15.870967741935484,
+                        32.8,
+                        70.28571428571429,
+                        164.0,
+                        492.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        256,
+                        128,
+                        64,
+                        32,
+                        16,
+                        8,
+                        4,
+                        2,
+                        1
+                    ],
+                    "mipHeights": [
+                        496,
+                        248,
+                        124,
+                        62,
+                        31,
+                        15,
+                        7,
+                        3,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        332.75,
+                        261.75
+                    ],
+                    "sourceRegionPixels": [
+                        125.75,
+                        246.0
+                    ]
+                },
+                {
+                    "name": "_MaskMap",
+                    "cid": "6d852c5248c5c9245da27c85a6e58aad",
+                    "key": "3dbb46e6923e9ad389db354f3b1ac791609721ec8093895d1e4dad197c880b74",
+                    "width": 256,
+                    "height": 496,
+                    "mips": 9,
+                    "bytes": 59,
+                    "sourceSpanX": 125.75,
+                    "sourceSpanY": 246.0,
+                    "densityRatioX": 1.0178926441351888,
+                    "densityRatioY": 1.008130081300813,
+                    "contentMin": [
+                        0.25,
+                        0.25
+                    ],
+                    "contentMax": [
+                        0.75,
+                        0.75
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9883181949523647,
+                        1.9883181949523648,
+                        2.988318194952365,
+                        3.988318194952365,
+                        5.035623909730721,
+                        6.135159583281637,
+                        7.357552004618085,
+                        8.94251450533924
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "MaskedIntegerMipUvDonor/1; scalar max-axis LOD; original sampler",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.982421875,
+                        1.96484375,
+                        3.9296875,
+                        7.859375,
+                        15.71875,
+                        31.4375,
+                        62.875,
+                        125.75,
+                        251.5
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9919354838709678,
+                        1.9838709677419356,
+                        3.967741935483871,
+                        7.935483870967742,
+                        15.870967741935484,
+                        32.8,
+                        70.28571428571429,
+                        164.0,
+                        492.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        256,
+                        128,
+                        64,
+                        32,
+                        16,
+                        8,
+                        4,
+                        2,
+                        1
+                    ],
+                    "mipHeights": [
+                        496,
+                        248,
+                        124,
+                        62,
+                        31,
+                        15,
+                        7,
+                        3,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        332.75,
+                        261.75
+                    ],
+                    "sourceRegionPixels": [
+                        125.75,
+                        246.0
+                    ]
+                },
+                {
+                    "name": "_NormalMap",
+                    "cid": "b1843d49d1181040680c1f9c4b64a4e1",
+                    "key": "9f67973ddbb23ae078d98e24b29b29967ab5e8acf5e4e7fbdf662f64a676eb39",
+                    "width": 256,
+                    "height": 496,
+                    "mips": 9,
+                    "bytes": 35342,
+                    "sourceSpanX": 125.75,
+                    "sourceSpanY": 246.0,
+                    "densityRatioX": 1.0178926441351888,
+                    "densityRatioY": 1.008130081300813,
+                    "contentMin": [
+                        0.25,
+                        0.25
+                    ],
+                    "contentMax": [
+                        0.75,
+                        0.75
+                    ],
+                    "finiteSamplingMin": [
+                        0.0,
+                        0.0
+                    ],
+                    "finiteSamplingMax": [
+                        1.0,
+                        1.0
+                    ],
+                    "axisSampling": [
+                        "unit-resample",
+                        "unit-resample"
+                    ],
+                    "sourceLodByMip": [
+                        0.0,
+                        0.9883181949523647,
+                        1.9883181949523648,
+                        2.988318194952365,
+                        3.988318194952365,
+                        5.035623909730721,
+                        6.135159583281637,
+                        7.357552004618085,
+                        8.94251450533924
+                    ],
+                    "sourcePanelJacobianByMip": [],
+                    "sourcePanelMaxSingularByMip": [],
+                    "sourceSampling": "MaskedIntegerMipUvDonor/1; scalar max-axis LOD; original sampler",
+                    "sourceWrap": "Clamp",
+                    "sourceFilter": "Trilinear",
+                    "sourceAnisotropy": 16,
+                    "sourceTexelsPerOutputX": [
+                        0.982421875,
+                        1.96484375,
+                        3.9296875,
+                        7.859375,
+                        15.71875,
+                        31.4375,
+                        62.875,
+                        125.75,
+                        251.5
+                    ],
+                    "sourceTexelsPerOutputY": [
+                        0.9919354838709678,
+                        1.9838709677419356,
+                        3.967741935483871,
+                        7.935483870967742,
+                        15.870967741935484,
+                        32.8,
+                        70.28571428571429,
+                        164.0,
+                        492.0
+                    ],
+                    "sourceLodBandCount": 1,
+                    "sourcePanelCount": 0,
+                    "sourceGuardPanelCount": 0,
+                    "sourceGuardPolygonCount": 0,
+                    "mipWidths": [
+                        256,
+                        128,
+                        64,
+                        32,
+                        16,
+                        8,
+                        4,
+                        2,
+                        1
+                    ],
+                    "mipHeights": [
+                        496,
+                        248,
+                        124,
+                        62,
+                        31,
+                        15,
+                        7,
+                        3,
+                        1
+                    ],
+                    "sourceOriginPixels": [
+                        332.75,
+                        261.75
+                    ],
+                    "sourceRegionPixels": [
+                        125.75,
+                        246.0
+                    ]
+                }
+            ]
+        }
+    ]
+}

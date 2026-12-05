@@ -1,0 +1,2576 @@
+{
+  "recipe": "BridgeBuilder/RepeatUnits/3",
+  "style": "ClarkStreet",
+  "units": [
+    {
+      "id": "ClarkStreet/grating-LOD0",
+      "sourceCid": "d5aa8e216938fd6cecdaf550bc4e851b",
+      "sourceDigest": "f9b478e7270764d4fd32f3b45547aef2454d8fb09f6cdcd14e8becb547390d3a",
+      "min": [
+        0.003444671630859375,
+        0.59375
+      ],
+      "max": [
+        0.63720703125,
+        0.99609375
+      ],
+      "physicalSize": [
+        6.300048828125,
+        4
+      ],
+      "repeatAxes": "V",
+      "sourceGradientSampling": false,
+      "evidence": {
+        "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\native-channel-extraction.json",
+        "sha256": "ec3d7246f84750141986c7e8e94907668a12ffa605caee8c18dce8598be5ee71"
+      },
+      "descriptor": {
+        "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\d5aa8e216938fd6cecdaf550bc4e851b.Surface",
+        "sha256": "f9b478e7270764d4fd32f3b45547aef2454d8fb09f6cdcd14e8becb547390d3a"
+      },
+      "channels": [
+        {
+          "name": "_BaseColorMap",
+          "cid": "12b5e9d341c2cfe7ff0c8339a1460922",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\e2ac125a5342b0f428159e32e058c15e9a13a420e3e513633905d528fe557567.Texture",
+          "sha256": "e2ac125a5342b0f428159e32e058c15e9a13a420e3e513633905d528fe557567",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_NormalMap",
+          "cid": "20fec9626876578212d62936562dedbe",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\0d761149787760282ebaf93be0783b20e83aa17fa2d704574d27ce570fc643ff.Texture",
+          "sha256": "0d761149787760282ebaf93be0783b20e83aa17fa2d704574d27ce570fc643ff",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_MaskMap",
+          "cid": "07cfe8157274df27d398868aa95994ec",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\ff716d9173f9e8bb3b3a4cdbbd5e38a987f8fe1b8cab67cc0be9e4a404a34346.Texture",
+          "sha256": "ff716d9173f9e8bb3b3a4cdbbd5e38a987f8fe1b8cab67cc0be9e4a404a34346",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_ControlMask",
+          "cid": "f678ebd388608e19e66233d653c0d1d5",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\2630e779c086385267d25d083333134fa8194f9a6e5c2288dacaeb40410333da.Texture",
+          "sha256": "2630e779c086385267d25d083333134fa8194f9a6e5c2288dacaeb40410333da",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_EmissiveColorMap",
+          "cid": "7dc43798a9c2d3f748c7d59e8a353a94",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\0aa21e5e1b9956781d7d01e5eabb420861a58d06536fd40388ac06330db646f0.Texture",
+          "sha256": "0aa21e5e1b9956781d7d01e5eabb420861a58d06536fd40388ac06330db646f0",
+          "encoding": "BC7"
+        }
+      ],
+      "paintMipRules": [
+        {
+          "sourceMip": 0,
+          "width": 4096,
+          "height": 4096,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                28,
+                2431,
+                83,
+                4081
+              ],
+              "sourceUvRect": [
+                0.0068359375,
+                0.593505859375,
+                0.020263671875,
+                0.996337890625
+              ],
+              "donorSourceTexelX": 100,
+              "donorSourceUvX": 0.0245361328125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                1213,
+                2431,
+                1316,
+                4081
+              ],
+              "sourceUvRect": [
+                0.296142578125,
+                0.593505859375,
+                0.3212890625,
+                0.996337890625
+              ],
+              "donorSourceTexelX": 1100,
+              "donorSourceUvX": 0.2686767578125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                2532,
+                2431,
+                2590,
+                4081
+              ],
+              "sourceUvRect": [
+                0.6181640625,
+                0.593505859375,
+                0.63232421875,
+                0.996337890625
+              ],
+              "donorSourceTexelX": 2500,
+              "donorSourceUvX": 0.6104736328125
+            }
+          ]
+        },
+        {
+          "sourceMip": 1,
+          "width": 2048,
+          "height": 2048,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                13,
+                1215,
+                42,
+                2041
+              ],
+              "sourceUvRect": [
+                0.00634765625,
+                0.59326171875,
+                0.0205078125,
+                0.99658203125
+              ],
+              "donorSourceTexelX": 50,
+              "donorSourceUvX": 0.024658203125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                606,
+                1215,
+                659,
+                2041
+              ],
+              "sourceUvRect": [
+                0.2958984375,
+                0.59326171875,
+                0.32177734375,
+                0.99658203125
+              ],
+              "donorSourceTexelX": 550,
+              "donorSourceUvX": 0.268798828125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                1265,
+                1215,
+                1296,
+                2041
+              ],
+              "sourceUvRect": [
+                0.61767578125,
+                0.59326171875,
+                0.6328125,
+                0.99658203125
+              ],
+              "donorSourceTexelX": 1250,
+              "donorSourceUvX": 0.610595703125
+            }
+          ]
+        },
+        {
+          "sourceMip": 2,
+          "width": 1024,
+          "height": 1024,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                6,
+                607,
+                22,
+                1021
+              ],
+              "sourceUvRect": [
+                0.005859375,
+                0.5927734375,
+                0.021484375,
+                0.9970703125
+              ],
+              "donorSourceTexelX": 25,
+              "donorSourceUvX": 0.02490234375
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                302,
+                607,
+                330,
+                1021
+              ],
+              "sourceUvRect": [
+                0.294921875,
+                0.5927734375,
+                0.322265625,
+                0.9970703125
+              ],
+              "donorSourceTexelX": 275,
+              "donorSourceUvX": 0.26904296875
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                632,
+                607,
+                649,
+                1021
+              ],
+              "sourceUvRect": [
+                0.6171875,
+                0.5927734375,
+                0.6337890625,
+                0.9970703125
+              ],
+              "donorSourceTexelX": 625,
+              "donorSourceUvX": 0.61083984375
+            }
+          ]
+        },
+        {
+          "sourceMip": 3,
+          "width": 512,
+          "height": 512,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                2,
+                303,
+                12,
+                511
+              ],
+              "sourceUvRect": [
+                0.00390625,
+                0.591796875,
+                0.0234375,
+                0.998046875
+              ],
+              "donorSourceTexelX": 12,
+              "donorSourceUvX": 0.0244140625
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                150,
+                303,
+                166,
+                511
+              ],
+              "sourceUvRect": [
+                0.29296875,
+                0.591796875,
+                0.32421875,
+                0.998046875
+              ],
+              "donorSourceTexelX": 137,
+              "donorSourceUvX": 0.2685546875
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                315,
+                303,
+                325,
+                511
+              ],
+              "sourceUvRect": [
+                0.615234375,
+                0.591796875,
+                0.634765625,
+                0.998046875
+              ],
+              "donorSourceTexelX": 312,
+              "donorSourceUvX": 0.6103515625
+            }
+          ]
+        },
+        {
+          "sourceMip": 4,
+          "width": 256,
+          "height": 256,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                151,
+                7,
+                256
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.58984375,
+                0.02734375,
+                1.0
+              ],
+              "donorSourceTexelX": 6,
+              "donorSourceUvX": 0.025390625
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                74,
+                151,
+                84,
+                256
+              ],
+              "sourceUvRect": [
+                0.2890625,
+                0.58984375,
+                0.328125,
+                1.0
+              ],
+              "donorSourceTexelX": 68,
+              "donorSourceUvX": 0.267578125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                157,
+                151,
+                163,
+                256
+              ],
+              "sourceUvRect": [
+                0.61328125,
+                0.58984375,
+                0.63671875,
+                1.0
+              ],
+              "donorSourceTexelX": 156,
+              "donorSourceUvX": 0.611328125
+            }
+          ]
+        },
+        {
+          "sourceMip": 5,
+          "width": 128,
+          "height": 128,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                75,
+                4,
+                128
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.5859375,
+                0.03125,
+                1.0
+              ],
+              "donorSourceTexelX": 3,
+              "donorSourceUvX": 0.02734375
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                36,
+                75,
+                43,
+                128
+              ],
+              "sourceUvRect": [
+                0.28125,
+                0.5859375,
+                0.3359375,
+                1.0
+              ],
+              "donorSourceTexelX": 34,
+              "donorSourceUvX": 0.26953125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                78,
+                75,
+                82,
+                128
+              ],
+              "sourceUvRect": [
+                0.609375,
+                0.5859375,
+                0.640625,
+                1.0
+              ],
+              "donorSourceTexelX": 78,
+              "donorSourceUvX": 0.61328125
+            }
+          ]
+        },
+        {
+          "sourceMip": 6,
+          "width": 64,
+          "height": 64,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                37,
+                3,
+                64
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.578125,
+                0.046875,
+                1.0
+              ],
+              "donorSourceTexelX": 1,
+              "donorSourceUvX": 0.0234375
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                17,
+                37,
+                22,
+                64
+              ],
+              "sourceUvRect": [
+                0.265625,
+                0.578125,
+                0.34375,
+                1.0
+              ],
+              "donorSourceTexelX": 17,
+              "donorSourceUvX": 0.2734375
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                38,
+                37,
+                42,
+                64
+              ],
+              "sourceUvRect": [
+                0.59375,
+                0.578125,
+                0.65625,
+                1.0
+              ],
+              "donorSourceTexelX": 39,
+              "donorSourceUvX": 0.6171875
+            }
+          ]
+        },
+        {
+          "sourceMip": 7,
+          "width": 32,
+          "height": 32,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                18,
+                2,
+                32
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.5625,
+                0.0625,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.015625
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                8,
+                18,
+                12,
+                32
+              ],
+              "sourceUvRect": [
+                0.25,
+                0.5625,
+                0.375,
+                1.0
+              ],
+              "donorSourceTexelX": 8,
+              "donorSourceUvX": 0.265625
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                18,
+                18,
+                22,
+                32
+              ],
+              "sourceUvRect": [
+                0.5625,
+                0.5625,
+                0.6875,
+                1.0
+              ],
+              "donorSourceTexelX": 19,
+              "donorSourceUvX": 0.609375
+            }
+          ]
+        },
+        {
+          "sourceMip": 8,
+          "width": 16,
+          "height": 16,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                8,
+                2,
+                16
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.5,
+                0.125,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.03125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                3,
+                8,
+                7,
+                16
+              ],
+              "sourceUvRect": [
+                0.1875,
+                0.5,
+                0.4375,
+                1.0
+              ],
+              "donorSourceTexelX": 4,
+              "donorSourceUvX": 0.28125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                8,
+                8,
+                12,
+                16
+              ],
+              "sourceUvRect": [
+                0.5,
+                0.5,
+                0.75,
+                1.0
+              ],
+              "donorSourceTexelX": 9,
+              "donorSourceUvX": 0.59375
+            }
+          ]
+        },
+        {
+          "sourceMip": 9,
+          "width": 8,
+          "height": 8,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                3,
+                2,
+                8
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.375,
+                0.25,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.0625
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                1,
+                3,
+                4,
+                8
+              ],
+              "sourceUvRect": [
+                0.125,
+                0.375,
+                0.5,
+                1.0
+              ],
+              "donorSourceTexelX": 2,
+              "donorSourceUvX": 0.3125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                3,
+                3,
+                7,
+                8
+              ],
+              "sourceUvRect": [
+                0.375,
+                0.375,
+                0.875,
+                1.0
+              ],
+              "donorSourceTexelX": 4,
+              "donorSourceUvX": 0.5625
+            }
+          ]
+        },
+        {
+          "sourceMip": 10,
+          "width": 4,
+          "height": 4,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                1,
+                2,
+                4
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.25,
+                0.5,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                1,
+                3,
+                4
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.25,
+                0.75,
+                1.0
+              ],
+              "donorSourceTexelX": 1,
+              "donorSourceUvX": 0.375
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                1,
+                1,
+                4,
+                4
+              ],
+              "sourceUvRect": [
+                0.25,
+                0.25,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 2,
+              "donorSourceUvX": 0.625
+            }
+          ]
+        },
+        {
+          "sourceMip": 11,
+          "width": 2,
+          "height": 2,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                2,
+                2
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.25
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                2,
+                2
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.25
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                2,
+                2
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 1,
+              "donorSourceUvX": 0.75
+            }
+          ]
+        },
+        {
+          "sourceMip": 12,
+          "width": 1,
+          "height": 1,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.5
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.5
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.5
+            }
+          ]
+        }
+      ],
+      "paintEvidence": {
+        "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-units\\grating-paint-LOD0.json",
+        "sha256": "59f756dc6b1aeef5efeeeb461097d9f062b1f454d03e0430841d9048fb274842"
+      }
+    },
+    {
+      "id": "ClarkStreet/walkway-LOD0",
+      "sourceCid": "d5aa8e216938fd6cecdaf550bc4e851b",
+      "sourceDigest": "f9b478e7270764d4fd32f3b45547aef2454d8fb09f6cdcd14e8becb547390d3a",
+      "min": [
+        0.135009765625,
+        0.431884765625
+      ],
+      "max": [
+        0.2349853515625,
+        0.58935546875
+      ],
+      "physicalSize": [
+        2.89990234375,
+        4.57
+      ],
+      "repeatAxes": "V",
+      "sourceGradientSampling": false,
+      "evidence": {
+        "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\native-channel-extraction.json",
+        "sha256": "ec3d7246f84750141986c7e8e94907668a12ffa605caee8c18dce8598be5ee71"
+      },
+      "descriptor": {
+        "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\d5aa8e216938fd6cecdaf550bc4e851b.Surface",
+        "sha256": "f9b478e7270764d4fd32f3b45547aef2454d8fb09f6cdcd14e8becb547390d3a"
+      },
+      "channels": [
+        {
+          "name": "_BaseColorMap",
+          "cid": "12b5e9d341c2cfe7ff0c8339a1460922",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\e2ac125a5342b0f428159e32e058c15e9a13a420e3e513633905d528fe557567.Texture",
+          "sha256": "e2ac125a5342b0f428159e32e058c15e9a13a420e3e513633905d528fe557567",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_NormalMap",
+          "cid": "20fec9626876578212d62936562dedbe",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\0d761149787760282ebaf93be0783b20e83aa17fa2d704574d27ce570fc643ff.Texture",
+          "sha256": "0d761149787760282ebaf93be0783b20e83aa17fa2d704574d27ce570fc643ff",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_MaskMap",
+          "cid": "07cfe8157274df27d398868aa95994ec",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\ff716d9173f9e8bb3b3a4cdbbd5e38a987f8fe1b8cab67cc0be9e4a404a34346.Texture",
+          "sha256": "ff716d9173f9e8bb3b3a4cdbbd5e38a987f8fe1b8cab67cc0be9e4a404a34346",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_ControlMask",
+          "cid": "f678ebd388608e19e66233d653c0d1d5",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\2630e779c086385267d25d083333134fa8194f9a6e5c2288dacaeb40410333da.Texture",
+          "sha256": "2630e779c086385267d25d083333134fa8194f9a6e5c2288dacaeb40410333da",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_EmissiveColorMap",
+          "cid": "7dc43798a9c2d3f748c7d59e8a353a94",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\0aa21e5e1b9956781d7d01e5eabb420861a58d06536fd40388ac06330db646f0.Texture",
+          "sha256": "0aa21e5e1b9956781d7d01e5eabb420861a58d06536fd40388ac06330db646f0",
+          "encoding": "BC7"
+        }
+      ]
+    },
+    {
+      "id": "ClarkStreet/fixed-asphalt-LOD0",
+      "sourceCid": "d5aa8e216938fd6cecdaf550bc4e851b",
+      "sourceDigest": "f9b478e7270764d4fd32f3b45547aef2454d8fb09f6cdcd14e8becb547390d3a",
+      "min": [
+        0.64990234375,
+        0.51123046875
+      ],
+      "max": [
+        0.8955078125,
+        0.99169921875
+      ],
+      "physicalSize": [
+        6.300048828125,
+        12.30859375
+      ],
+      "repeatAxes": "None",
+      "sourceGradientSampling": false,
+      "evidence": {
+        "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\native-channel-extraction.json",
+        "sha256": "ec3d7246f84750141986c7e8e94907668a12ffa605caee8c18dce8598be5ee71"
+      },
+      "descriptor": {
+        "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\d5aa8e216938fd6cecdaf550bc4e851b.Surface",
+        "sha256": "f9b478e7270764d4fd32f3b45547aef2454d8fb09f6cdcd14e8becb547390d3a"
+      },
+      "channels": [
+        {
+          "name": "_BaseColorMap",
+          "cid": "12b5e9d341c2cfe7ff0c8339a1460922",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\e2ac125a5342b0f428159e32e058c15e9a13a420e3e513633905d528fe557567.Texture",
+          "sha256": "e2ac125a5342b0f428159e32e058c15e9a13a420e3e513633905d528fe557567",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_NormalMap",
+          "cid": "20fec9626876578212d62936562dedbe",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\0d761149787760282ebaf93be0783b20e83aa17fa2d704574d27ce570fc643ff.Texture",
+          "sha256": "0d761149787760282ebaf93be0783b20e83aa17fa2d704574d27ce570fc643ff",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_MaskMap",
+          "cid": "07cfe8157274df27d398868aa95994ec",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\ff716d9173f9e8bb3b3a4cdbbd5e38a987f8fe1b8cab67cc0be9e4a404a34346.Texture",
+          "sha256": "ff716d9173f9e8bb3b3a4cdbbd5e38a987f8fe1b8cab67cc0be9e4a404a34346",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_ControlMask",
+          "cid": "f678ebd388608e19e66233d653c0d1d5",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\2630e779c086385267d25d083333134fa8194f9a6e5c2288dacaeb40410333da.Texture",
+          "sha256": "2630e779c086385267d25d083333134fa8194f9a6e5c2288dacaeb40410333da",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_EmissiveColorMap",
+          "cid": "7dc43798a9c2d3f748c7d59e8a353a94",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD0\\0aa21e5e1b9956781d7d01e5eabb420861a58d06536fd40388ac06330db646f0.Texture",
+          "sha256": "0aa21e5e1b9956781d7d01e5eabb420861a58d06536fd40388ac06330db646f0",
+          "encoding": "BC7"
+        }
+      ],
+      "paintMipRules": [
+        {
+          "sourceMip": 0,
+          "width": 4096,
+          "height": 4096,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                2665,
+                2093,
+                2715,
+                4063
+              ],
+              "sourceUvRect": [
+                0.650634765625,
+                0.510986328125,
+                0.662841796875,
+                0.991943359375
+              ],
+              "donorSourceTexelX": 2740,
+              "donorSourceUvX": 0.6690673828125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                3121,
+                2093,
+                3161,
+                4063
+              ],
+              "sourceUvRect": [
+                0.761962890625,
+                0.510986328125,
+                0.771728515625,
+                0.991943359375
+              ],
+              "donorSourceTexelX": 3090,
+              "donorSourceUvX": 0.7545166015625
+            }
+          ]
+        },
+        {
+          "sourceMip": 1,
+          "width": 2048,
+          "height": 2048,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                1332,
+                1046,
+                1358,
+                2032
+              ],
+              "sourceUvRect": [
+                0.650390625,
+                0.5107421875,
+                0.6630859375,
+                0.9921875
+              ],
+              "donorSourceTexelX": 1370,
+              "donorSourceUvX": 0.669189453125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                1560,
+                1046,
+                1581,
+                2032
+              ],
+              "sourceUvRect": [
+                0.76171875,
+                0.5107421875,
+                0.77197265625,
+                0.9921875
+              ],
+              "donorSourceTexelX": 1545,
+              "donorSourceUvX": 0.754638671875
+            }
+          ]
+        },
+        {
+          "sourceMip": 2,
+          "width": 1024,
+          "height": 1024,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                665,
+                522,
+                680,
+                1017
+              ],
+              "sourceUvRect": [
+                0.6494140625,
+                0.509765625,
+                0.6640625,
+                0.9931640625
+              ],
+              "donorSourceTexelX": 685,
+              "donorSourceUvX": 0.66943359375
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                779,
+                522,
+                791,
+                1017
+              ],
+              "sourceUvRect": [
+                0.7607421875,
+                0.509765625,
+                0.7724609375,
+                0.9931640625
+              ],
+              "donorSourceTexelX": 772,
+              "donorSourceUvX": 0.75439453125
+            }
+          ]
+        },
+        {
+          "sourceMip": 3,
+          "width": 512,
+          "height": 512,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                332,
+                260,
+                341,
+                509
+              ],
+              "sourceUvRect": [
+                0.6484375,
+                0.5078125,
+                0.666015625,
+                0.994140625
+              ],
+              "donorSourceTexelX": 342,
+              "donorSourceUvX": 0.6689453125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                389,
+                260,
+                396,
+                509
+              ],
+              "sourceUvRect": [
+                0.759765625,
+                0.5078125,
+                0.7734375,
+                0.994140625
+              ],
+              "donorSourceTexelX": 386,
+              "donorSourceUvX": 0.7548828125
+            }
+          ]
+        },
+        {
+          "sourceMip": 4,
+          "width": 256,
+          "height": 256,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                165,
+                129,
+                171,
+                255
+              ],
+              "sourceUvRect": [
+                0.64453125,
+                0.50390625,
+                0.66796875,
+                0.99609375
+              ],
+              "donorSourceTexelX": 171,
+              "donorSourceUvX": 0.669921875
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                194,
+                129,
+                199,
+                255
+              ],
+              "sourceUvRect": [
+                0.7578125,
+                0.50390625,
+                0.77734375,
+                0.99609375
+              ],
+              "donorSourceTexelX": 193,
+              "donorSourceUvX": 0.755859375
+            }
+          ]
+        },
+        {
+          "sourceMip": 5,
+          "width": 128,
+          "height": 128,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                82,
+                64,
+                86,
+                128
+              ],
+              "sourceUvRect": [
+                0.640625,
+                0.5,
+                0.671875,
+                1.0
+              ],
+              "donorSourceTexelX": 85,
+              "donorSourceUvX": 0.66796875
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                96,
+                64,
+                100,
+                128
+              ],
+              "sourceUvRect": [
+                0.75,
+                0.5,
+                0.78125,
+                1.0
+              ],
+              "donorSourceTexelX": 96,
+              "donorSourceUvX": 0.75390625
+            }
+          ]
+        },
+        {
+          "sourceMip": 6,
+          "width": 64,
+          "height": 64,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                40,
+                31,
+                44,
+                64
+              ],
+              "sourceUvRect": [
+                0.625,
+                0.484375,
+                0.6875,
+                1.0
+              ],
+              "donorSourceTexelX": 42,
+              "donorSourceUvX": 0.6640625
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                47,
+                31,
+                51,
+                64
+              ],
+              "sourceUvRect": [
+                0.734375,
+                0.484375,
+                0.796875,
+                1.0
+              ],
+              "donorSourceTexelX": 48,
+              "donorSourceUvX": 0.7578125
+            }
+          ]
+        },
+        {
+          "sourceMip": 7,
+          "width": 32,
+          "height": 32,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                19,
+                15,
+                23,
+                32
+              ],
+              "sourceUvRect": [
+                0.59375,
+                0.46875,
+                0.71875,
+                1.0
+              ],
+              "donorSourceTexelX": 21,
+              "donorSourceUvX": 0.671875
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                23,
+                15,
+                26,
+                32
+              ],
+              "sourceUvRect": [
+                0.71875,
+                0.46875,
+                0.8125,
+                1.0
+              ],
+              "donorSourceTexelX": 24,
+              "donorSourceUvX": 0.765625
+            }
+          ]
+        },
+        {
+          "sourceMip": 8,
+          "width": 16,
+          "height": 16,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                9,
+                7,
+                12,
+                16
+              ],
+              "sourceUvRect": [
+                0.5625,
+                0.4375,
+                0.75,
+                1.0
+              ],
+              "donorSourceTexelX": 10,
+              "donorSourceUvX": 0.65625
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                11,
+                7,
+                14,
+                16
+              ],
+              "sourceUvRect": [
+                0.6875,
+                0.4375,
+                0.875,
+                1.0
+              ],
+              "donorSourceTexelX": 12,
+              "donorSourceUvX": 0.78125
+            }
+          ]
+        },
+        {
+          "sourceMip": 9,
+          "width": 8,
+          "height": 8,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                4,
+                3,
+                7,
+                8
+              ],
+              "sourceUvRect": [
+                0.5,
+                0.375,
+                0.875,
+                1.0
+              ],
+              "donorSourceTexelX": 5,
+              "donorSourceUvX": 0.6875
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                5,
+                3,
+                8,
+                8
+              ],
+              "sourceUvRect": [
+                0.625,
+                0.375,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 6,
+              "donorSourceUvX": 0.8125
+            }
+          ]
+        },
+        {
+          "sourceMip": 10,
+          "width": 4,
+          "height": 4,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                1,
+                1,
+                4,
+                4
+              ],
+              "sourceUvRect": [
+                0.25,
+                0.25,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 2,
+              "donorSourceUvX": 0.625
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                2,
+                1,
+                4,
+                4
+              ],
+              "sourceUvRect": [
+                0.5,
+                0.25,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 3,
+              "donorSourceUvX": 0.875
+            }
+          ]
+        },
+        {
+          "sourceMip": 11,
+          "width": 2,
+          "height": 2,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                2,
+                2
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 1,
+              "donorSourceUvX": 0.75
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                2,
+                2
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 1,
+              "donorSourceUvX": 0.75
+            }
+          ]
+        },
+        {
+          "sourceMip": 12,
+          "width": 1,
+          "height": 1,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.5
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.5
+            }
+          ]
+        }
+      ],
+      "paintEvidence": {
+        "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-units\\fixed-asphalt-paint-LOD0.json",
+        "sha256": "4617752fa5d5cf030b14bf989149d126ac9b984ed90536bf568b5922fbc5f853"
+      }
+    },
+    {
+      "id": "ClarkStreet/grating-LOD2",
+      "sourceCid": "e6fec7888fe4b238720d937662946820",
+      "sourceDigest": "cf1f446a1caf3a84a25e1744372f5d759c4ed47e30e4692aa95c938db44e3746",
+      "min": [
+        0.003444671630859375,
+        0.59375
+      ],
+      "max": [
+        0.63720703125,
+        0.99609375
+      ],
+      "physicalSize": [
+        6.300048828125,
+        4
+      ],
+      "repeatAxes": "V",
+      "sourceGradientSampling": false,
+      "evidence": {
+        "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\native-channel-extraction.json",
+        "sha256": "e4276bbd4cc6e1a174f71775778a2c5e84e052091cf8f67475c33183408fc869"
+      },
+      "descriptor": {
+        "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\e6fec7888fe4b238720d937662946820.Surface",
+        "sha256": "cf1f446a1caf3a84a25e1744372f5d759c4ed47e30e4692aa95c938db44e3746"
+      },
+      "channels": [
+        {
+          "name": "_BaseColorMap",
+          "cid": "7212f5168cf96651acaece9917117a20",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\2b6896ebed98bd32d1ad566a6fb6e1d538f073ca2fbeb977ce05dfbb88bffbd5.Texture",
+          "sha256": "2b6896ebed98bd32d1ad566a6fb6e1d538f073ca2fbeb977ce05dfbb88bffbd5",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_NormalMap",
+          "cid": "7212f5168cf96651acaece9917117a20",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\d4497435dec63d416e5c076cd2d3f2998c4a31a4fd4893d32fd108590a34b464.Texture",
+          "sha256": "d4497435dec63d416e5c076cd2d3f2998c4a31a4fd4893d32fd108590a34b464",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_MaskMap",
+          "cid": "7212f5168cf96651acaece9917117a20",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\8bb40516f471f70e5ccbd47c2c7701ff35e0a9497358f0b4b97fe4728b394a6c.Texture",
+          "sha256": "8bb40516f471f70e5ccbd47c2c7701ff35e0a9497358f0b4b97fe4728b394a6c",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_ControlMask",
+          "cid": "7212f5168cf96651acaece9917117a20",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\afdb3d1d2da3ededa74089341f7e233248813036cce504e5994ef4e5cac13780.Texture",
+          "sha256": "afdb3d1d2da3ededa74089341f7e233248813036cce504e5994ef4e5cac13780",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_EmissiveColorMap",
+          "cid": "7212f5168cf96651acaece9917117a20",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\4970104ff2e775f8d3d1519855dae3656419a3dab2deea552f1685f76cf8a19b.Texture",
+          "sha256": "4970104ff2e775f8d3d1519855dae3656419a3dab2deea552f1685f76cf8a19b",
+          "encoding": "BC7"
+        }
+      ],
+      "paintMipRules": [
+        {
+          "sourceMip": 0,
+          "width": 512,
+          "height": 512,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                2,
+                303,
+                12,
+                511
+              ],
+              "sourceUvRect": [
+                0.00390625,
+                0.591796875,
+                0.0234375,
+                0.998046875
+              ],
+              "donorSourceTexelX": 12,
+              "donorSourceUvX": 0.0244140625
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                150,
+                303,
+                166,
+                511
+              ],
+              "sourceUvRect": [
+                0.29296875,
+                0.591796875,
+                0.32421875,
+                0.998046875
+              ],
+              "donorSourceTexelX": 137,
+              "donorSourceUvX": 0.2685546875
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                315,
+                303,
+                325,
+                511
+              ],
+              "sourceUvRect": [
+                0.615234375,
+                0.591796875,
+                0.634765625,
+                0.998046875
+              ],
+              "donorSourceTexelX": 312,
+              "donorSourceUvX": 0.6103515625
+            }
+          ]
+        },
+        {
+          "sourceMip": 1,
+          "width": 256,
+          "height": 256,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                151,
+                7,
+                256
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.58984375,
+                0.02734375,
+                1.0
+              ],
+              "donorSourceTexelX": 6,
+              "donorSourceUvX": 0.025390625
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                74,
+                151,
+                84,
+                256
+              ],
+              "sourceUvRect": [
+                0.2890625,
+                0.58984375,
+                0.328125,
+                1.0
+              ],
+              "donorSourceTexelX": 68,
+              "donorSourceUvX": 0.267578125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                157,
+                151,
+                163,
+                256
+              ],
+              "sourceUvRect": [
+                0.61328125,
+                0.58984375,
+                0.63671875,
+                1.0
+              ],
+              "donorSourceTexelX": 156,
+              "donorSourceUvX": 0.611328125
+            }
+          ]
+        },
+        {
+          "sourceMip": 2,
+          "width": 128,
+          "height": 128,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                75,
+                4,
+                128
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.5859375,
+                0.03125,
+                1.0
+              ],
+              "donorSourceTexelX": 3,
+              "donorSourceUvX": 0.02734375
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                36,
+                75,
+                43,
+                128
+              ],
+              "sourceUvRect": [
+                0.28125,
+                0.5859375,
+                0.3359375,
+                1.0
+              ],
+              "donorSourceTexelX": 34,
+              "donorSourceUvX": 0.26953125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                78,
+                75,
+                82,
+                128
+              ],
+              "sourceUvRect": [
+                0.609375,
+                0.5859375,
+                0.640625,
+                1.0
+              ],
+              "donorSourceTexelX": 78,
+              "donorSourceUvX": 0.61328125
+            }
+          ]
+        },
+        {
+          "sourceMip": 3,
+          "width": 64,
+          "height": 64,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                37,
+                3,
+                64
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.578125,
+                0.046875,
+                1.0
+              ],
+              "donorSourceTexelX": 1,
+              "donorSourceUvX": 0.0234375
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                17,
+                37,
+                22,
+                64
+              ],
+              "sourceUvRect": [
+                0.265625,
+                0.578125,
+                0.34375,
+                1.0
+              ],
+              "donorSourceTexelX": 17,
+              "donorSourceUvX": 0.2734375
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                38,
+                37,
+                42,
+                64
+              ],
+              "sourceUvRect": [
+                0.59375,
+                0.578125,
+                0.65625,
+                1.0
+              ],
+              "donorSourceTexelX": 39,
+              "donorSourceUvX": 0.6171875
+            }
+          ]
+        },
+        {
+          "sourceMip": 4,
+          "width": 32,
+          "height": 32,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                18,
+                2,
+                32
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.5625,
+                0.0625,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.015625
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                8,
+                18,
+                12,
+                32
+              ],
+              "sourceUvRect": [
+                0.25,
+                0.5625,
+                0.375,
+                1.0
+              ],
+              "donorSourceTexelX": 8,
+              "donorSourceUvX": 0.265625
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                18,
+                18,
+                22,
+                32
+              ],
+              "sourceUvRect": [
+                0.5625,
+                0.5625,
+                0.6875,
+                1.0
+              ],
+              "donorSourceTexelX": 19,
+              "donorSourceUvX": 0.609375
+            }
+          ]
+        },
+        {
+          "sourceMip": 5,
+          "width": 16,
+          "height": 16,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                8,
+                2,
+                16
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.5,
+                0.125,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.03125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                3,
+                8,
+                7,
+                16
+              ],
+              "sourceUvRect": [
+                0.1875,
+                0.5,
+                0.4375,
+                1.0
+              ],
+              "donorSourceTexelX": 4,
+              "donorSourceUvX": 0.28125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                8,
+                8,
+                12,
+                16
+              ],
+              "sourceUvRect": [
+                0.5,
+                0.5,
+                0.75,
+                1.0
+              ],
+              "donorSourceTexelX": 9,
+              "donorSourceUvX": 0.59375
+            }
+          ]
+        },
+        {
+          "sourceMip": 6,
+          "width": 8,
+          "height": 8,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                3,
+                2,
+                8
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.375,
+                0.25,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.0625
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                1,
+                3,
+                4,
+                8
+              ],
+              "sourceUvRect": [
+                0.125,
+                0.375,
+                0.5,
+                1.0
+              ],
+              "donorSourceTexelX": 2,
+              "donorSourceUvX": 0.3125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                3,
+                3,
+                7,
+                8
+              ],
+              "sourceUvRect": [
+                0.375,
+                0.375,
+                0.875,
+                1.0
+              ],
+              "donorSourceTexelX": 4,
+              "donorSourceUvX": 0.5625
+            }
+          ]
+        },
+        {
+          "sourceMip": 7,
+          "width": 4,
+          "height": 4,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                1,
+                2,
+                4
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.25,
+                0.5,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                1,
+                3,
+                4
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.25,
+                0.75,
+                1.0
+              ],
+              "donorSourceTexelX": 1,
+              "donorSourceUvX": 0.375
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                1,
+                1,
+                4,
+                4
+              ],
+              "sourceUvRect": [
+                0.25,
+                0.25,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 2,
+              "donorSourceUvX": 0.625
+            }
+          ]
+        },
+        {
+          "sourceMip": 8,
+          "width": 2,
+          "height": 2,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                2,
+                2
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.25
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                2,
+                2
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.25
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                2,
+                2
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 1,
+              "donorSourceUvX": 0.75
+            }
+          ]
+        },
+        {
+          "sourceMip": 9,
+          "width": 1,
+          "height": 1,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.5
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.5
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.5
+            }
+          ]
+        }
+      ],
+      "paintEvidence": {
+        "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-units\\grating-paint-LOD2.json",
+        "sha256": "088573a9470d30b0f0e2fd1ca49e2339fb4378f1d906f7046361c31894c74c51"
+      }
+    },
+    {
+      "id": "ClarkStreet/walkway-LOD2",
+      "sourceCid": "e6fec7888fe4b238720d937662946820",
+      "sourceDigest": "cf1f446a1caf3a84a25e1744372f5d759c4ed47e30e4692aa95c938db44e3746",
+      "min": [
+        0.135009765625,
+        0.431884765625
+      ],
+      "max": [
+        0.2349853515625,
+        0.58935546875
+      ],
+      "physicalSize": [
+        2.89990234375,
+        4.57
+      ],
+      "repeatAxes": "V",
+      "sourceGradientSampling": false,
+      "evidence": {
+        "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\native-channel-extraction.json",
+        "sha256": "e4276bbd4cc6e1a174f71775778a2c5e84e052091cf8f67475c33183408fc869"
+      },
+      "descriptor": {
+        "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\e6fec7888fe4b238720d937662946820.Surface",
+        "sha256": "cf1f446a1caf3a84a25e1744372f5d759c4ed47e30e4692aa95c938db44e3746"
+      },
+      "channels": [
+        {
+          "name": "_BaseColorMap",
+          "cid": "7212f5168cf96651acaece9917117a20",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\2b6896ebed98bd32d1ad566a6fb6e1d538f073ca2fbeb977ce05dfbb88bffbd5.Texture",
+          "sha256": "2b6896ebed98bd32d1ad566a6fb6e1d538f073ca2fbeb977ce05dfbb88bffbd5",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_NormalMap",
+          "cid": "7212f5168cf96651acaece9917117a20",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\d4497435dec63d416e5c076cd2d3f2998c4a31a4fd4893d32fd108590a34b464.Texture",
+          "sha256": "d4497435dec63d416e5c076cd2d3f2998c4a31a4fd4893d32fd108590a34b464",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_MaskMap",
+          "cid": "7212f5168cf96651acaece9917117a20",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\8bb40516f471f70e5ccbd47c2c7701ff35e0a9497358f0b4b97fe4728b394a6c.Texture",
+          "sha256": "8bb40516f471f70e5ccbd47c2c7701ff35e0a9497358f0b4b97fe4728b394a6c",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_ControlMask",
+          "cid": "7212f5168cf96651acaece9917117a20",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\afdb3d1d2da3ededa74089341f7e233248813036cce504e5994ef4e5cac13780.Texture",
+          "sha256": "afdb3d1d2da3ededa74089341f7e233248813036cce504e5994ef4e5cac13780",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_EmissiveColorMap",
+          "cid": "7212f5168cf96651acaece9917117a20",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\4970104ff2e775f8d3d1519855dae3656419a3dab2deea552f1685f76cf8a19b.Texture",
+          "sha256": "4970104ff2e775f8d3d1519855dae3656419a3dab2deea552f1685f76cf8a19b",
+          "encoding": "BC7"
+        }
+      ]
+    },
+    {
+      "id": "ClarkStreet/fixed-asphalt-LOD2",
+      "sourceCid": "e6fec7888fe4b238720d937662946820",
+      "sourceDigest": "cf1f446a1caf3a84a25e1744372f5d759c4ed47e30e4692aa95c938db44e3746",
+      "min": [
+        0.64990234375,
+        0.51123046875
+      ],
+      "max": [
+        0.8955078125,
+        0.99169921875
+      ],
+      "physicalSize": [
+        6.300048828125,
+        12.30859375
+      ],
+      "repeatAxes": "None",
+      "sourceGradientSampling": false,
+      "evidence": {
+        "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\native-channel-extraction.json",
+        "sha256": "e4276bbd4cc6e1a174f71775778a2c5e84e052091cf8f67475c33183408fc869"
+      },
+      "descriptor": {
+        "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\e6fec7888fe4b238720d937662946820.Surface",
+        "sha256": "cf1f446a1caf3a84a25e1744372f5d759c4ed47e30e4692aa95c938db44e3746"
+      },
+      "channels": [
+        {
+          "name": "_BaseColorMap",
+          "cid": "7212f5168cf96651acaece9917117a20",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\2b6896ebed98bd32d1ad566a6fb6e1d538f073ca2fbeb977ce05dfbb88bffbd5.Texture",
+          "sha256": "2b6896ebed98bd32d1ad566a6fb6e1d538f073ca2fbeb977ce05dfbb88bffbd5",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_NormalMap",
+          "cid": "7212f5168cf96651acaece9917117a20",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\d4497435dec63d416e5c076cd2d3f2998c4a31a4fd4893d32fd108590a34b464.Texture",
+          "sha256": "d4497435dec63d416e5c076cd2d3f2998c4a31a4fd4893d32fd108590a34b464",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_MaskMap",
+          "cid": "7212f5168cf96651acaece9917117a20",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\8bb40516f471f70e5ccbd47c2c7701ff35e0a9497358f0b4b97fe4728b394a6c.Texture",
+          "sha256": "8bb40516f471f70e5ccbd47c2c7701ff35e0a9497358f0b4b97fe4728b394a6c",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_ControlMask",
+          "cid": "7212f5168cf96651acaece9917117a20",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\afdb3d1d2da3ededa74089341f7e233248813036cce504e5994ef4e5cac13780.Texture",
+          "sha256": "afdb3d1d2da3ededa74089341f7e233248813036cce504e5994ef4e5cac13780",
+          "encoding": "BC7"
+        },
+        {
+          "name": "_EmissiveColorMap",
+          "cid": "7212f5168cf96651acaece9917117a20",
+          "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\4970104ff2e775f8d3d1519855dae3656419a3dab2deea552f1685f76cf8a19b.Texture",
+          "sha256": "4970104ff2e775f8d3d1519855dae3656419a3dab2deea552f1685f76cf8a19b",
+          "encoding": "BC7"
+        }
+      ],
+      "paintMipRules": [
+        {
+          "sourceMip": 0,
+          "width": 512,
+          "height": 512,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                332,
+                260,
+                341,
+                509
+              ],
+              "sourceUvRect": [
+                0.6484375,
+                0.5078125,
+                0.666015625,
+                0.994140625
+              ],
+              "donorSourceTexelX": 342,
+              "donorSourceUvX": 0.6689453125
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                389,
+                260,
+                396,
+                509
+              ],
+              "sourceUvRect": [
+                0.759765625,
+                0.5078125,
+                0.7734375,
+                0.994140625
+              ],
+              "donorSourceTexelX": 386,
+              "donorSourceUvX": 0.7548828125
+            }
+          ]
+        },
+        {
+          "sourceMip": 1,
+          "width": 256,
+          "height": 256,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                165,
+                129,
+                171,
+                255
+              ],
+              "sourceUvRect": [
+                0.64453125,
+                0.50390625,
+                0.66796875,
+                0.99609375
+              ],
+              "donorSourceTexelX": 171,
+              "donorSourceUvX": 0.669921875
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                194,
+                129,
+                199,
+                255
+              ],
+              "sourceUvRect": [
+                0.7578125,
+                0.50390625,
+                0.77734375,
+                0.99609375
+              ],
+              "donorSourceTexelX": 193,
+              "donorSourceUvX": 0.755859375
+            }
+          ]
+        },
+        {
+          "sourceMip": 2,
+          "width": 128,
+          "height": 128,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                82,
+                64,
+                86,
+                128
+              ],
+              "sourceUvRect": [
+                0.640625,
+                0.5,
+                0.671875,
+                1.0
+              ],
+              "donorSourceTexelX": 85,
+              "donorSourceUvX": 0.66796875
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                96,
+                64,
+                100,
+                128
+              ],
+              "sourceUvRect": [
+                0.75,
+                0.5,
+                0.78125,
+                1.0
+              ],
+              "donorSourceTexelX": 96,
+              "donorSourceUvX": 0.75390625
+            }
+          ]
+        },
+        {
+          "sourceMip": 3,
+          "width": 64,
+          "height": 64,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                40,
+                31,
+                44,
+                64
+              ],
+              "sourceUvRect": [
+                0.625,
+                0.484375,
+                0.6875,
+                1.0
+              ],
+              "donorSourceTexelX": 42,
+              "donorSourceUvX": 0.6640625
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                47,
+                31,
+                51,
+                64
+              ],
+              "sourceUvRect": [
+                0.734375,
+                0.484375,
+                0.796875,
+                1.0
+              ],
+              "donorSourceTexelX": 48,
+              "donorSourceUvX": 0.7578125
+            }
+          ]
+        },
+        {
+          "sourceMip": 4,
+          "width": 32,
+          "height": 32,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                19,
+                15,
+                23,
+                32
+              ],
+              "sourceUvRect": [
+                0.59375,
+                0.46875,
+                0.71875,
+                1.0
+              ],
+              "donorSourceTexelX": 21,
+              "donorSourceUvX": 0.671875
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                23,
+                15,
+                26,
+                32
+              ],
+              "sourceUvRect": [
+                0.71875,
+                0.46875,
+                0.8125,
+                1.0
+              ],
+              "donorSourceTexelX": 24,
+              "donorSourceUvX": 0.765625
+            }
+          ]
+        },
+        {
+          "sourceMip": 5,
+          "width": 16,
+          "height": 16,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                9,
+                7,
+                12,
+                16
+              ],
+              "sourceUvRect": [
+                0.5625,
+                0.4375,
+                0.75,
+                1.0
+              ],
+              "donorSourceTexelX": 10,
+              "donorSourceUvX": 0.65625
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                11,
+                7,
+                14,
+                16
+              ],
+              "sourceUvRect": [
+                0.6875,
+                0.4375,
+                0.875,
+                1.0
+              ],
+              "donorSourceTexelX": 12,
+              "donorSourceUvX": 0.78125
+            }
+          ]
+        },
+        {
+          "sourceMip": 6,
+          "width": 8,
+          "height": 8,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                4,
+                3,
+                7,
+                8
+              ],
+              "sourceUvRect": [
+                0.5,
+                0.375,
+                0.875,
+                1.0
+              ],
+              "donorSourceTexelX": 5,
+              "donorSourceUvX": 0.6875
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                5,
+                3,
+                8,
+                8
+              ],
+              "sourceUvRect": [
+                0.625,
+                0.375,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 6,
+              "donorSourceUvX": 0.8125
+            }
+          ]
+        },
+        {
+          "sourceMip": 7,
+          "width": 4,
+          "height": 4,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                1,
+                1,
+                4,
+                4
+              ],
+              "sourceUvRect": [
+                0.25,
+                0.25,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 2,
+              "donorSourceUvX": 0.625
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                2,
+                1,
+                4,
+                4
+              ],
+              "sourceUvRect": [
+                0.5,
+                0.25,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 3,
+              "donorSourceUvX": 0.875
+            }
+          ]
+        },
+        {
+          "sourceMip": 8,
+          "width": 2,
+          "height": 2,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                2,
+                2
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 1,
+              "donorSourceUvX": 0.75
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                2,
+                2
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 1,
+              "donorSourceUvX": 0.75
+            }
+          ]
+        },
+        {
+          "sourceMip": 9,
+          "width": 1,
+          "height": 1,
+          "masks": [
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.5
+            },
+            {
+              "sourceTexelRectHalfOpen": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "sourceUvRect": [
+                0.0,
+                0.0,
+                1.0,
+                1.0
+              ],
+              "donorSourceTexelX": 0,
+              "donorSourceUvX": 0.5
+            }
+          ]
+        }
+      ],
+      "paintEvidence": {
+        "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-units\\fixed-asphalt-paint-LOD2.json",
+        "sha256": "cf9a35928537a3251811f79d3c1269adfbd073697223570441fb7cf7b1300132"
+      }
+    }
+  ]
+}

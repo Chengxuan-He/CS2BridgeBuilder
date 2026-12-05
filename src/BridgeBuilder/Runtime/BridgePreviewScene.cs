@@ -130,15 +130,31 @@ internal static partial class BridgePreviewScene
         try
         {
             var deckWidth = 0f;
+            var world = Unity.Entities.World.DefaultGameObjectInjectionWorld;
+            var leftHandTraffic = world.GetExistingSystemManaged<Game.City.CityConfigurationSystem>().leftHandTraffic;
+            var roadContext = session.RoadContext(deck);
+            var handedness = roadContext?.Handedness ?? BridgeRoadContext.CompositionHandedness(
+                world.EntityManager.GetComponentData<NetGeometryData>(
+                    world.GetExistingSystemManaged<PrefabSystem>().GetEntity(deck)).m_Flags, leftHandTraffic);
             using var objectCourse = new BridgePreviewObjectCourse();
             var courseSpans = new List<BridgePreviewObjectCourse.Snapshot>();
             foreach (var span in spans)
             {
-                var packed = composition.Compose(deck, span.Flags, out var packedData,
-                    selectedRoad: session.RoadContext(deck));
-                courseSpans.Add(objectCourse.Add(deck, session.RoadContext(deck), packed, packedData,
+                var packed = composition.Compose(deck, span.Flags | handedness, out var packedData,
+                    selectedRoad: roadContext);
+                courseSpans.Add(objectCourse.Add(deck, roadContext, packed, packedData,
                     span.Start, span.Length, elevation));
             }
+            if (deck.TryGet<NetSubObjects>(out var nodeObjects))
+                foreach (var item in nodeObjects.m_SubObjects ?? Array.Empty<NetSubObjectInfo>())
+                {
+                    if (item?.m_Object is not StaticObjectPrefab prefab || !prefab.TryGet<NetObject>(out var netObject)
+                        || item.m_RequireOutsideConnection || item.m_RequireOrphan || item.m_RequireDeadEnd
+                        || !HasNodePlacement(item.m_Placement)) continue;
+                    NetCompositionHelpers.GetRequirementFlags(netObject.m_SetCompositionState, out var flags, out _);
+                    if ((flags & CompositionFlags.nodeMask) == default(CompositionFlags)) continue;
+                    foreach (var position in Positions(item, spans)) objectCourse.StageNodeObject(position, prefab);
+                }
             await objectCourse.CalculateAsync(deck);
             for (var spanIndex = 0; spanIndex < spans.Count; spanIndex++)
             {
@@ -150,23 +166,26 @@ internal static partial class BridgePreviewScene
                 deckWidth = course.Network.m_ElevatedWidth;
                 // The visible network and its piece objects share the same native trimmed course.
                 Game.Rendering.BatchDataHelpers.CalculateEdgeParameters(course.Edge, false, out var edgeParameters);
-                if (!draws.AddNativeComposition(pieces, data, edgeParameters, course.Edge.m_Bounds, transform, elevation)) return false;
+                if (!await draws.AddNativeCompositionAsync(pieces, data, edgeParameters, course.Edge.m_Bounds, transform, elevation)) return false;
                 Game.Rendering.BatchDataHelpers.CalculateNodeParameters(course.Start, course.StartData, out var startParameters);
-                if (!draws.AddNativeComposition(course.StartPieces, course.StartData, startParameters, course.Start.m_Bounds, transform, elevation)) return false;
+                if (!await draws.AddNativeCompositionAsync(course.StartPieces, course.StartData, startParameters, course.Start.m_Bounds, transform, elevation,
+                    spanIndex == 0 ? spans[spanIndex].Start : (float?)null, reverseCap: true)) return false;
                 Game.Rendering.BatchDataHelpers.CalculateNodeParameters(course.End, course.EndData, out var endParameters);
-                if (!draws.AddNativeComposition(course.EndPieces, course.EndData, endParameters, course.End.m_Bounds, transform, elevation)) return false;
+                if (!await draws.AddNativeCompositionAsync(course.EndPieces, course.EndData, endParameters, course.End.m_Bounds, transform, elevation,
+                    spanIndex == spans.Count-1 ? spans[spanIndex].Start+spans[spanIndex].Length : (float?)null)) return false;
             }
             await GenerationWork.Next("preview native course lanes");
-            var leftHandTraffic = Unity.Entities.World.DefaultGameObjectInjectionWorld
-                .GetExistingSystemManaged<Game.City.CityConfigurationSystem>().leftHandTraffic;
-            if (!await draws.AddLanesAsync(objectCourse.Lanes(leftHandTraffic), leftHandTraffic, transform, elevation)) return false;
+            if (!await draws.AddLanesAsync(objectCourse.Lanes(leftHandTraffic), leftHandTraffic, transform, elevation,
+                new Unity.Mathematics.float2(spans.Min(s=>s.Start),spans.Max(s=>s.Start+s.Length)))) return false;
             if (!await AddPieceObjectsAsync(objectCourse, transform, elevation, draws)) return false;
             if (deck.TryGet<NetSubObjects>(out var objects))
             {
                 foreach (var item in objects.m_SubObjects ?? Array.Empty<NetSubObjectInfo>())
                 {
                     if (item?.m_Object is not ObjectGeometryPrefab geometry) continue;
-                    if (item.m_RequireOutsideConnection || item.m_RequireOrphan) continue;
+                    // All presentation boundaries have connected continuation context.
+                    // Native SubObjectSystem excludes dead-end-only objects here too.
+                    if (item.m_RequireOutsideConnection || item.m_RequireOrphan || item.m_RequireDeadEnd) continue;
                     if (crossingEnds != null && geometry.Has<MoveableBridge>()) continue;
                     if (IsNodeMetadataOnly(geometry)) continue;
                     var replacements = Resolve(geometry, session, draws, deckWidth, elevation + item.m_Position.y);
@@ -240,9 +259,7 @@ internal static partial class BridgePreviewScene
             !prefab.Has<PillarObject>() &&
             (!prefab.TryGet<ObjectSubObjects>(out var children) ||
                 children.m_SubObjects != null && children.m_SubObjects.Length == 0) &&
-            prefab.TryGet<NetObject>(out var net) && net.active &&
-            net.m_SetCompositionState != null && net.m_SetCompositionState.Length == 1 &&
-            net.m_SetCompositionState[0] == NetPieceRequirements.Node;
+            prefab.TryGet<NetObject>(out var net) && net.active;
     }
 
     private static List<(ObjectGeometryPrefab Prefab, float Offset)> Resolve(ObjectGeometryPrefab prefab,
@@ -328,14 +345,19 @@ internal static partial class BridgePreviewScene
                     if (fixedMatch) positions.Add(span.Start + span.Length * 0.5f); break;
                 case NetObjectPlacement.EdgeStartFixedSegment:
                 case NetObjectPlacement.EdgeStartOrNodeFixedSegment:
-                case NetObjectPlacement.NodeBeforeFixedSegment:
                     if (fixedMatch) positions.Add(span.Start); break;
+                case NetObjectPlacement.NodeBeforeFixedSegment:
+                    if (fixedMatch && !spans.Any(previous => previous.Start + previous.Length == span.Start &&
+                        previous.FixedIndex == span.FixedIndex)) positions.Add(span.Start); break;
                 case NetObjectPlacement.EdgeEndFixedSegment:
                 case NetObjectPlacement.EdgeEndOrNodeFixedSegment:
-                case NetObjectPlacement.NodeAfterFixedSegment:
                     if (fixedMatch) positions.Add(span.Start + span.Length); break;
+                case NetObjectPlacement.NodeAfterFixedSegment:
+                    if (fixedMatch && !spans.Any(next => next.Start == span.Start + span.Length &&
+                        next.FixedIndex == span.FixedIndex)) positions.Add(span.Start + span.Length); break;
                 case NetObjectPlacement.NodeBetweenFixedSegment:
-                    if (fixedMatch && span.Start != 0f) positions.Add(span.Start); break;
+                    if (fixedMatch && spans.Any(previous => previous.Start + previous.Length == span.Start &&
+                        previous.FixedIndex == span.FixedIndex)) positions.Add(span.Start); break;
                 case NetObjectPlacement.EdgeEndsFixedSegment:
                 case NetObjectPlacement.EdgeEndsOrNodeFixedSegment:
                     if (fixedMatch) { positions.Add(span.Start); positions.Add(span.Start + span.Length); } break;
@@ -349,4 +371,11 @@ internal static partial class BridgePreviewScene
         }
         return positions.OrderBy(value => value);
     }
+
+    private static bool HasNodePlacement(NetObjectPlacement placement) => placement is
+        NetObjectPlacement.Node or NetObjectPlacement.EdgeEndsOrNode or
+        NetObjectPlacement.NotWaterwayCrossingNode or NetObjectPlacement.NotWaterwayCrossingEdgeEndsOrNode or
+        NetObjectPlacement.NodeBeforeFixedSegment or NetObjectPlacement.NodeBetweenFixedSegment or
+        NetObjectPlacement.NodeAfterFixedSegment or NetObjectPlacement.EdgeStartOrNodeFixedSegment or
+        NetObjectPlacement.EdgeEndOrNodeFixedSegment or NetObjectPlacement.EdgeEndsOrNodeFixedSegment;
 }

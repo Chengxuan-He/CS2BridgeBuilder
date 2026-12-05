@@ -1,0 +1,688 @@
+{
+  "archiveSha256": "c25192cf278662e3471edeb27d95c054a84430723eeebe0f608e14814e78f9c7",
+  "sources": [
+    {
+      "entry": "VancouverTrussBridgePillar_LOD2_fadc6b18448a9f77ad899c39d31dced9.Geometry",
+      "sha256": "58c85e76b4188d78ba2da786d807b9f483f56712f0b8ddecc90f3da6a1e04f8b",
+      "bytes": 30763
+    },
+    {
+      "entry": "VancouverTrussBridgePillar_LOD1_4c4eb08be0f1e9ebc47402aca9a959ba.Geometry",
+      "sha256": "4b2acccece1131a06698ec952af55b75457bfb6eea5a7ddf21b43ca10f5355aa",
+      "bytes": 44045
+    },
+    {
+      "entry": "VancouverTrussBridge_LOD2_828d67e771b4438ff9ea6f89be38c964.Geometry",
+      "sha256": "a9ed68239fc1e0a40ca096a3b65a84df63961149210c320451d28e369bd20be6",
+      "bytes": 32512
+    },
+    {
+      "entry": "VancouverTrussBridge_LOD1_908c911488c6df01f1420ec10c32301c.Geometry",
+      "sha256": "9c1a9016192f9890cf558725c6c221f328fed885172fd616f9062c40f86e11ec",
+      "bytes": 30840
+    },
+    {
+      "entry": "VancouverTrussBridge_15ab1107c1cad61afeacc45fb5515f00.Geometry",
+      "sha256": "07f770b738c08b04e03351c7f1e5435231e825745de9cf7da040152ca8ddb8a6",
+      "bytes": 49779
+    },
+    {
+      "entry": "VancouverTrussBridgePillar_7f6f56018a8b7b7b41fe6742cf85cdc7.Geometry",
+      "sha256": "cec4d530a4841739baa00be04fbb74a370392a056b6d8f7ae021927d87c14b17",
+      "bytes": 86704
+    }
+  ],
+  "parts": [
+    {
+      "part": 0,
+      "lod": 0,
+      "source": "VancouverTrussBridge_15ab1107c1cad61afeacc45fb5515f00_0.npz",
+      "sourceTriangles": 3164,
+      "outputTriangles": 3164,
+      "sourceVertices": 5621,
+      "outputVertices": 5629,
+      "roles": [
+        {
+          "id": 0,
+          "name": "left",
+          "scale": 0.0,
+          "offset": -1.0,
+          "triangles": 1298
+        },
+        {
+          "id": 1,
+          "name": "right",
+          "scale": 0.0,
+          "offset": 1.0,
+          "triangles": 1298
+        },
+        {
+          "id": 2,
+          "name": "longitudinal2",
+          "scale": 0.0,
+          "offset": 0.0,
+          "triangles": 36
+        },
+        {
+          "id": 3,
+          "name": "diagonal3",
+          "scale": 0.10836265509669568,
+          "offset": -0.0,
+          "triangles": 36
+        },
+        {
+          "id": 4,
+          "name": "diagonal4",
+          "scale": 0.10851768446151808,
+          "offset": -0.0,
+          "triangles": 36
+        },
+        {
+          "id": 5,
+          "name": "diagonal5",
+          "scale": 0.10857809352136572,
+          "offset": -0.0,
+          "triangles": 36
+        },
+        {
+          "id": 6,
+          "name": "diagonal6",
+          "scale": 0.10985945713979187,
+          "offset": -0.01126488574187319,
+          "triangles": 36
+        },
+        {
+          "id": 7,
+          "name": "longitudinal7",
+          "scale": 0.0,
+          "offset": 0.0,
+          "triangles": 36
+        },
+        {
+          "id": 8,
+          "name": "diagonal8",
+          "scale": 0.10985945713979187,
+          "offset": -0.01126488574187319,
+          "triangles": 36
+        },
+        {
+          "id": 9,
+          "name": "diagonal9",
+          "scale": 0.10857809352136572,
+          "offset": -0.0,
+          "triangles": 36
+        },
+        {
+          "id": 10,
+          "name": "diagonal10",
+          "scale": 0.10851768446151808,
+          "offset": -0.0,
+          "triangles": 36
+        },
+        {
+          "id": 11,
+          "name": "diagonal11",
+          "scale": 0.10836265509669568,
+          "offset": -0.0,
+          "triangles": 36
+        },
+        {
+          "id": 12,
+          "name": "tie12",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 16
+        },
+        {
+          "id": 13,
+          "name": "tie13",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 24
+        },
+        {
+          "id": 14,
+          "name": "tie14",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 24
+        },
+        {
+          "id": 15,
+          "name": "tie15",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 24
+        },
+        {
+          "id": 16,
+          "name": "tie16",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 32
+        },
+        {
+          "id": 17,
+          "name": "tie17",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 24
+        },
+        {
+          "id": 18,
+          "name": "tie18",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 24
+        },
+        {
+          "id": 19,
+          "name": "tie19",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 24
+        },
+        {
+          "id": 20,
+          "name": "tie20",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 16
+        }
+      ],
+      "min": [
+        -9.60009765625,
+        -4.440892098500626e-16,
+        -29.824951171875
+      ],
+      "max": [
+        9.60009765625,
+        11.0,
+        29.824951171875
+      ]
+    },
+    {
+      "part": 0,
+      "lod": 1,
+      "source": "VancouverTrussBridge_LOD1_908c911488c6df01f1420ec10c32301c_0.npz",
+      "sourceTriangles": 2030,
+      "outputTriangles": 2030,
+      "sourceVertices": 3204,
+      "outputVertices": 3210,
+      "roles": [
+        {
+          "id": 0,
+          "name": "left",
+          "scale": 0.0,
+          "offset": -1.0,
+          "triangles": 858
+        },
+        {
+          "id": 1,
+          "name": "right",
+          "scale": 0.0,
+          "offset": 1.0,
+          "triangles": 851
+        },
+        {
+          "id": 2,
+          "name": "longitudinal2",
+          "scale": 0.0,
+          "offset": 0.0,
+          "triangles": 28
+        },
+        {
+          "id": 3,
+          "name": "diagonal3",
+          "scale": 0.10836265509669568,
+          "offset": -0.0,
+          "triangles": 20
+        },
+        {
+          "id": 4,
+          "name": "diagonal4",
+          "scale": 0.10851768446151808,
+          "offset": -0.0,
+          "triangles": 20
+        },
+        {
+          "id": 5,
+          "name": "diagonal5",
+          "scale": 0.10857809352136572,
+          "offset": -0.0,
+          "triangles": 20
+        },
+        {
+          "id": 6,
+          "name": "diagonal6",
+          "scale": 0.10985945713979187,
+          "offset": -0.01126488574187319,
+          "triangles": 20
+        },
+        {
+          "id": 7,
+          "name": "longitudinal7",
+          "scale": 0.0,
+          "offset": 0.0,
+          "triangles": 28
+        },
+        {
+          "id": 8,
+          "name": "diagonal8",
+          "scale": 0.10985945713979187,
+          "offset": -0.01126488574187319,
+          "triangles": 20
+        },
+        {
+          "id": 9,
+          "name": "diagonal9",
+          "scale": 0.10857809352136572,
+          "offset": -0.0,
+          "triangles": 20
+        },
+        {
+          "id": 10,
+          "name": "diagonal10",
+          "scale": 0.10851768446151808,
+          "offset": -0.0,
+          "triangles": 20
+        },
+        {
+          "id": 11,
+          "name": "diagonal11",
+          "scale": 0.10836265509669568,
+          "offset": -0.0,
+          "triangles": 20
+        },
+        {
+          "id": 12,
+          "name": "tie12",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 8
+        },
+        {
+          "id": 13,
+          "name": "tie13",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 12
+        },
+        {
+          "id": 14,
+          "name": "tie14",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 10
+        },
+        {
+          "id": 15,
+          "name": "tie15",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 11
+        },
+        {
+          "id": 16,
+          "name": "tie16",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 24
+        },
+        {
+          "id": 17,
+          "name": "tie17",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 12
+        },
+        {
+          "id": 18,
+          "name": "tie18",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 10
+        },
+        {
+          "id": 19,
+          "name": "tie19",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 10
+        },
+        {
+          "id": 20,
+          "name": "tie20",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 8
+        }
+      ],
+      "min": [
+        -9.60009765625,
+        -4.440892098500626e-16,
+        -29.824951171875
+      ],
+      "max": [
+        9.60009765625,
+        11.0,
+        29.824951171875
+      ]
+    },
+    {
+      "part": 0,
+      "lod": 2,
+      "source": "VancouverTrussBridge_LOD2_828d67e771b4438ff9ea6f89be38c964_0.npz",
+      "sourceTriangles": 1138,
+      "outputTriangles": 1138,
+      "sourceVertices": 2702,
+      "outputVertices": 2706,
+      "roles": [
+        {
+          "id": 0,
+          "name": "left",
+          "scale": 0.0,
+          "offset": -1.0,
+          "triangles": 464
+        },
+        {
+          "id": 1,
+          "name": "right",
+          "scale": 0.0,
+          "offset": 1.0,
+          "triangles": 464
+        },
+        {
+          "id": 2,
+          "name": "longitudinal2",
+          "scale": 0.0,
+          "offset": 0.0,
+          "triangles": 12
+        },
+        {
+          "id": 3,
+          "name": "diagonal3",
+          "scale": 0.10836265509669568,
+          "offset": -0.0,
+          "triangles": 6
+        },
+        {
+          "id": 4,
+          "name": "diagonal4",
+          "scale": 0.10851768446151808,
+          "offset": -0.0,
+          "triangles": 6
+        },
+        {
+          "id": 5,
+          "name": "diagonal5",
+          "scale": 0.10857809352136572,
+          "offset": -0.0,
+          "triangles": 6
+        },
+        {
+          "id": 6,
+          "name": "diagonal6",
+          "scale": 0.10985945713979187,
+          "offset": -0.01126488574187319,
+          "triangles": 6
+        },
+        {
+          "id": 7,
+          "name": "longitudinal7",
+          "scale": 0.0,
+          "offset": 0.0,
+          "triangles": 12
+        },
+        {
+          "id": 8,
+          "name": "diagonal8",
+          "scale": 0.10985945713979187,
+          "offset": -0.01126488574187319,
+          "triangles": 6
+        },
+        {
+          "id": 9,
+          "name": "diagonal9",
+          "scale": 0.10857809352136572,
+          "offset": -0.0,
+          "triangles": 6
+        },
+        {
+          "id": 10,
+          "name": "diagonal10",
+          "scale": 0.10851768446151808,
+          "offset": -0.0,
+          "triangles": 6
+        },
+        {
+          "id": 11,
+          "name": "diagonal11",
+          "scale": 0.10836265509669568,
+          "offset": -0.0,
+          "triangles": 6
+        },
+        {
+          "id": 12,
+          "name": "tie12",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 12
+        },
+        {
+          "id": 13,
+          "name": "tie13",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 13
+        },
+        {
+          "id": 14,
+          "name": "tie14",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 16
+        },
+        {
+          "id": 15,
+          "name": "tie15",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 13
+        },
+        {
+          "id": 16,
+          "name": "tie16",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 28
+        },
+        {
+          "id": 17,
+          "name": "tie17",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 16
+        },
+        {
+          "id": 18,
+          "name": "tie18",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 14
+        },
+        {
+          "id": 19,
+          "name": "tie19",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 14
+        },
+        {
+          "id": 20,
+          "name": "tie20",
+          "scale": 0.1111111119389534,
+          "offset": -0.0,
+          "triangles": 12
+        }
+      ],
+      "min": [
+        -9.60009765625,
+        0.0,
+        -29.824951171875
+      ],
+      "max": [
+        9.60009765625,
+        11.04638671875,
+        29.824951171875
+      ]
+    },
+    {
+      "part": 1,
+      "lod": 0,
+      "source": "VancouverTrussBridgePillar_7f6f56018a8b7b7b41fe6742cf85cdc7_0.npz",
+      "sourceTriangles": 3162,
+      "outputTriangles": 3162,
+      "sourceVertices": 7634,
+      "outputVertices": 7734,
+      "roles": [
+        {
+          "id": 0,
+          "name": "left",
+          "scale": 0.0,
+          "offset": -1.0,
+          "triangles": 1194
+        },
+        {
+          "id": 1,
+          "name": "right",
+          "scale": 0.0,
+          "offset": 1.0,
+          "triangles": 1194
+        },
+        {
+          "id": 2,
+          "name": "foundation",
+          "scale": 0.07178786396980286,
+          "offset": -0.0,
+          "triangles": 64
+        },
+        {
+          "id": 3,
+          "name": "portal_crossbeam",
+          "scale": 0.11172635853290558,
+          "offset": -0.0,
+          "triangles": 710
+        }
+      ],
+      "min": [
+        -14.31005859375,
+        -41.01373291015625,
+        -5.34014892578125
+      ],
+      "max": [
+        14.31005859375,
+        13.24609375,
+        5.329864501953125
+      ]
+    },
+    {
+      "part": 1,
+      "lod": 1,
+      "source": "VancouverTrussBridgePillar_LOD1_4c4eb08be0f1e9ebc47402aca9a959ba_0.npz",
+      "sourceTriangles": 2518,
+      "outputTriangles": 2518,
+      "sourceVertices": 3940,
+      "outputVertices": 4222,
+      "roles": [
+        {
+          "id": 0,
+          "name": "left",
+          "scale": 0.0,
+          "offset": -1.0,
+          "triangles": 958
+        },
+        {
+          "id": 1,
+          "name": "right",
+          "scale": 0.0,
+          "offset": 1.0,
+          "triangles": 959
+        },
+        {
+          "id": 2,
+          "name": "foundation",
+          "scale": 0.07178786396980286,
+          "offset": -0.0,
+          "triangles": 38
+        },
+        {
+          "id": 3,
+          "name": "portal_crossbeam",
+          "scale": 0.11172635853290558,
+          "offset": -0.0,
+          "triangles": 563
+        }
+      ],
+      "min": [
+        -14.31005859375,
+        -41.01373291015625,
+        -5.34014892578125
+      ],
+      "max": [
+        14.31005859375,
+        13.24609375,
+        5.329864501953125
+      ]
+    },
+    {
+      "part": 1,
+      "lod": 2,
+      "source": "VancouverTrussBridgePillar_LOD2_fadc6b18448a9f77ad899c39d31dced9_0.npz",
+      "sourceTriangles": 916,
+      "outputTriangles": 916,
+      "sourceVertices": 2412,
+      "outputVertices": 2420,
+      "roles": [
+        {
+          "id": 0,
+          "name": "left",
+          "scale": 0.0,
+          "offset": -1.0,
+          "triangles": 347
+        },
+        {
+          "id": 1,
+          "name": "right",
+          "scale": 0.0,
+          "offset": 1.0,
+          "triangles": 343
+        },
+        {
+          "id": 2,
+          "name": "foundation",
+          "scale": 0.07178786396980286,
+          "offset": -0.0,
+          "triangles": 18
+        },
+        {
+          "id": 3,
+          "name": "portal_crossbeam",
+          "scale": 0.11172635853290558,
+          "offset": -0.0,
+          "triangles": 208
+        }
+      ],
+      "min": [
+        -14.347900390625,
+        -41.01703643798828,
+        -5.264553070068359
+      ],
+      "max": [
+        14.347900390625,
+        13.43359375,
+        5.254913330078125
+      ]
+    }
+  ]
+}

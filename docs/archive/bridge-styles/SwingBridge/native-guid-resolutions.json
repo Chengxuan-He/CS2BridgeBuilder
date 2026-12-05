@@ -1,0 +1,1147 @@
+[
+  {
+    "guid": "1239dee54354f354dbc47d2e5d5ead47",
+    "value": [
+      0,
+      123525
+    ],
+    "name": "TransportationTrain",
+    "type": "UIAssetCategoryPrefab",
+    "graph": {
+      "name": "TransportationTrain",
+      "type": "UIAssetCategoryPrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 6643777536
+        },
+        "m_Name": "TransportationTrain",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 26876
+          }
+        ],
+        "m_Menu": {
+          "m_FileID": 0,
+          "m_PathID": 123546
+        }
+      },
+      "references": [
+        [
+          "ptr",
+          ".components[0]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 26876
+          }
+        ],
+        [
+          "ptr",
+          ".m_Menu",
+          {
+            "m_FileID": 0,
+            "m_PathID": 123546
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "guid": "29c94efd3e9d25d4fae82711a36cc753",
+    "value": [
+      0,
+      121958
+    ],
+    "name": "Transportation",
+    "type": "ServicePrefab",
+    "graph": {
+      "name": "Transportation",
+      "type": "ServicePrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 61220061184
+        },
+        "m_Name": "Transportation",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 162552
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 20556
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 191128
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 21552
+          }
+        ],
+        "m_CityResources": [
+          8
+        ],
+        "m_Service": 11,
+        "m_BudgetAdjustable": 1
+      },
+      "references": [
+        [
+          "ptr",
+          ".components[0]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 162552
+          }
+        ],
+        [
+          "ptr",
+          ".components[1]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 20556
+          }
+        ],
+        [
+          "ptr",
+          ".components[2]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 191128
+          }
+        ],
+        [
+          "ptr",
+          ".components[3]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 21552
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "guid": "5476a999a7f0d464a8fcdcc5dd64b681",
+    "value": [
+      0,
+      118641
+    ],
+    "name": "LiftBridge02 Track Section 4",
+    "type": "NetSectionPrefab",
+    "graph": {
+      "name": "LiftBridge02 Track Section 4",
+      "type": "NetSectionPrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 47731179520
+        },
+        "m_Name": "LiftBridge02 Track Section 4",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 57623
+          }
+        ],
+        "m_SubSections": [
+          {
+            "m_Section": {
+              "m_FileID": 0,
+              "m_PathID": 121127
+            },
+            "m_RequireAll": [
+              1
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              80
+            ]
+          }
+        ],
+        "m_Pieces": [
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 79515
+            },
+            "m_RequireAll": [],
+            "m_RequireAny": [],
+            "m_RequireNone": [],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 79501
+            },
+            "m_RequireAll": [],
+            "m_RequireAny": [],
+            "m_RequireNone": [],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          }
+        ]
+      },
+      "references": [
+        [
+          "ptr",
+          ".components[0]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 57623
+          }
+        ],
+        [
+          "ptr",
+          ".m_SubSections[0].m_Section",
+          {
+            "m_FileID": 0,
+            "m_PathID": 121127
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[0].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 79515
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[1].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 79501
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "guid": "612a99e6e10396a4496952140cc3aae3",
+    "value": [
+      0,
+      118822
+    ],
+    "name": "BridgesAndPorts",
+    "type": "ContentPrefab",
+    "graph": {
+      "name": "BridgesAndPorts",
+      "type": "ContentPrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 80648077312
+        },
+        "m_Name": "BridgesAndPorts",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 127909
+          }
+        ]
+      },
+      "references": [
+        [
+          "ptr",
+          ".components[0]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 127909
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "guid": "6aeda606879ff9146b474dd4871f38ba",
+    "value": [
+      0,
+      118639
+    ],
+    "name": "LiftBridge02 Shoulder 1",
+    "type": "NetSectionPrefab",
+    "graph": {
+      "name": "LiftBridge02 Shoulder 1",
+      "type": "NetSectionPrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 47731179520
+        },
+        "m_Name": "LiftBridge02 Shoulder 1",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 18673
+          }
+        ],
+        "m_SubSections": [
+          {
+            "m_Section": {
+              "m_FileID": 0,
+              "m_PathID": 121125
+            },
+            "m_RequireAll": [
+              1
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              80
+            ]
+          }
+        ],
+        "m_Pieces": [
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 79507
+            },
+            "m_RequireAll": [],
+            "m_RequireAny": [],
+            "m_RequireNone": [],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 79504
+            },
+            "m_RequireAll": [],
+            "m_RequireAny": [],
+            "m_RequireNone": [],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          }
+        ]
+      },
+      "references": [
+        [
+          "ptr",
+          ".components[0]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 18673
+          }
+        ],
+        [
+          "ptr",
+          ".m_SubSections[0].m_Section",
+          {
+            "m_FileID": 0,
+            "m_PathID": 121125
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[0].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 79507
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[1].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 79504
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "guid": "8f85dbd26119fd9419c1aa358af57f67",
+    "value": [
+      0,
+      121949
+    ],
+    "name": "TransportationTrain",
+    "type": "FeaturePrefab",
+    "graph": {
+      "name": "TransportationTrain",
+      "type": "FeaturePrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 36859543552
+        },
+        "m_Name": "TransportationTrain",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 7132
+          }
+        ]
+      },
+      "references": [
+        [
+          "ptr",
+          ".components[0]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 7132
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "guid": "8f9cc20814b66464ca0ba9a98e0a05dd",
+    "value": [
+      0,
+      118640
+    ],
+    "name": "LiftBridge02 Side 0.3",
+    "type": "NetSectionPrefab",
+    "graph": {
+      "name": "LiftBridge02 Side 0.3",
+      "type": "NetSectionPrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 47731179520
+        },
+        "m_Name": "LiftBridge02 Side 0.3",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 188243
+          }
+        ],
+        "m_SubSections": [
+          {
+            "m_Section": {
+              "m_FileID": 0,
+              "m_PathID": 121126
+            },
+            "m_RequireAll": [
+              1
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              80
+            ]
+          }
+        ],
+        "m_Pieces": [
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 79510
+            },
+            "m_RequireAll": [],
+            "m_RequireAny": [],
+            "m_RequireNone": [],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          }
+        ]
+      },
+      "references": [
+        [
+          "ptr",
+          ".components[0]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 188243
+          }
+        ],
+        [
+          "ptr",
+          ".m_SubSections[0].m_Section",
+          {
+            "m_FileID": 0,
+            "m_PathID": 121126
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[0].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 79510
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "guid": "9a14ad31acf07944d9c7f620c694fa40",
+    "value": [
+      0,
+      118792
+    ],
+    "name": "LiftBridge02NetPillar",
+    "type": "StaticObjectPrefab",
+    "graph": {
+      "name": "LiftBridge02NetPillar",
+      "type": "StaticObjectPrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 37597741056
+        },
+        "m_Name": "LiftBridge02NetPillar",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 7267
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 57208
+          }
+        ],
+        "m_Meshes": [
+          {
+            "m_Mesh": {
+              "m_FileID": 0,
+              "m_PathID": 79708
+            },
+            "m_Position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            },
+            "m_RequireState": 0
+          },
+          {
+            "m_Mesh": {
+              "m_FileID": 0,
+              "m_PathID": 79702
+            },
+            "m_Position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            },
+            "m_RequireState": 0
+          },
+          {
+            "m_Mesh": {
+              "m_FileID": 0,
+              "m_PathID": 79705
+            },
+            "m_Position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            },
+            "m_RequireState": 0
+          }
+        ],
+        "m_Circular": 0
+      },
+      "references": [
+        [
+          "ptr",
+          ".components[0]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 7267
+          }
+        ],
+        [
+          "ptr",
+          ".components[1]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 57208
+          }
+        ],
+        [
+          "ptr",
+          ".m_Meshes[0].m_Mesh",
+          {
+            "m_FileID": 0,
+            "m_PathID": 79708
+          }
+        ],
+        [
+          "ptr",
+          ".m_Meshes[1].m_Mesh",
+          {
+            "m_FileID": 0,
+            "m_PathID": 79702
+          }
+        ],
+        [
+          "ptr",
+          ".m_Meshes[2].m_Mesh",
+          {
+            "m_FileID": 0,
+            "m_PathID": 79705
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "guid": "9f2f4904df7042e41ab45352a22c4588",
+    "value": [
+      0,
+      79858
+    ],
+    "name": "BridgesAndPorts_AssetPack",
+    "type": "AssetPackPrefab",
+    "graph": {
+      "name": "BridgesAndPorts_AssetPack",
+      "type": "AssetPackPrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 67377299456
+        },
+        "m_Name": "BridgesAndPorts_AssetPack",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 140198
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 161181
+          }
+        ]
+      },
+      "references": [
+        [
+          "ptr",
+          ".components[0]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 140198
+          }
+        ],
+        [
+          "ptr",
+          ".components[1]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 161181
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "guid": "c187e944a715816469efdc2fa6faaeff",
+    "value": [
+      0,
+      121124
+    ],
+    "name": "Train Median 0",
+    "type": "NetSectionPrefab",
+    "graph": {
+      "name": "Train Median 0",
+      "type": "NetSectionPrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 47731179520
+        },
+        "m_Name": "Train Median 0",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [],
+        "m_SubSections": [],
+        "m_Pieces": [
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 121102
+            },
+            "m_RequireAll": [
+              1,
+              5
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 121093
+            },
+            "m_RequireAll": [
+              1,
+              5,
+              11
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              15,
+              16
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 121118
+            },
+            "m_RequireAll": [
+              1,
+              5,
+              12
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              15,
+              16
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          }
+        ]
+      },
+      "references": [
+        [
+          "ptr",
+          ".m_Pieces[0].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 121102
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[1].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 121093
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[2].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 121118
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "guid": "cf2614d84a8e6194d9995efbdcd56c0f",
+    "value": [
+      0,
+      121847
+    ],
+    "name": "Train Outside Connection - Twoway",
+    "type": "MarkerObjectPrefab",
+    "graph": {
+      "name": "Train Outside Connection - Twoway",
+      "type": "MarkerObjectPrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 56371445760
+        },
+        "m_Name": "Train Outside Connection - Twoway",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 7052
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 132778
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 11868
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 66384
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 22711
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 160509
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 5239
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 13275
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 143358
+          }
+        ],
+        "m_Mesh": {
+          "m_FileID": 0,
+          "m_PathID": 121846
+        },
+        "m_Circular": 0
+      },
+      "references": [
+        [
+          "ptr",
+          ".components[0]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 7052
+          }
+        ],
+        [
+          "ptr",
+          ".components[1]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 132778
+          }
+        ],
+        [
+          "ptr",
+          ".components[2]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 11868
+          }
+        ],
+        [
+          "ptr",
+          ".components[3]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 66384
+          }
+        ],
+        [
+          "ptr",
+          ".components[4]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 22711
+          }
+        ],
+        [
+          "ptr",
+          ".components[5]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 160509
+          }
+        ],
+        [
+          "ptr",
+          ".components[6]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 5239
+          }
+        ],
+        [
+          "ptr",
+          ".components[7]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 13275
+          }
+        ],
+        [
+          "ptr",
+          ".components[8]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 143358
+          }
+        ],
+        [
+          "ptr",
+          ".m_Mesh",
+          {
+            "m_FileID": 0,
+            "m_PathID": 121846
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "guid": "da433ea9371e47e43bcb1e752aeeed4d",
+    "value": [
+      0,
+      120459
+    ],
+    "name": "Bridge",
+    "type": "AggregateNetPrefab",
+    "graph": {
+      "name": "Bridge",
+      "type": "AggregateNetPrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 112709337088
+        },
+        "m_Name": "Bridge",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 162752
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 45732
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 156464
+          }
+        ]
+      },
+      "references": [
+        [
+          "ptr",
+          ".components[0]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 162752
+          }
+        ],
+        [
+          "ptr",
+          ".components[1]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 45732
+          }
+        ],
+        [
+          "ptr",
+          ".components[2]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 156464
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "guid": "f091daeace22fc94e9884dca1d6a08bd",
+    "value": [
+      0,
+      119861
+    ],
+    "name": "LiftBridgeWorkingSFX",
+    "type": "EffectPrefab",
+    "graph": {
+      "name": "LiftBridgeWorkingSFX",
+      "type": "EffectPrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 81839259648
+        },
+        "m_Name": "LiftBridgeWorkingSFX",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 151820
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 41678
+          }
+        ],
+        "m_Conditions": {
+          "m_RequiredFlags": 4194304,
+          "m_ForbiddenFlags": 0,
+          "m_IntensityFlags": 0
+        },
+        "m_DisableDistanceCulling": 0
+      },
+      "references": [
+        [
+          "ptr",
+          ".components[0]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 151820
+          }
+        ],
+        [
+          "ptr",
+          ".components[1]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 41678
+          }
+        ]
+      ]
+    }
+  }
+]

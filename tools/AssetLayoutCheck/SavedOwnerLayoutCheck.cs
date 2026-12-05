@@ -23,7 +23,13 @@ internal static class SavedOwnerLayoutCheck
                 File.Copy(BridgeFileAccess.Native(path),BridgeFileAccess.Native(dest));
             }
             string Digest(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(BridgeFileAccess.Native(path))));
-            var before=BridgeFileAccess.EnumerateFiles(into).ToDictionary(p=>p,Digest,StringComparer.OrdinalIgnoreCase);
+            Dictionary<string,string> Manifest()=>BridgeFileAccess.EnumerateFiles(into)
+                .ToDictionary(p=>p,Digest,StringComparer.OrdinalIgnoreCase);
+            bool Equal(Dictionary<string,string> a,Dictionary<string,string> b)=>a.Count==b.Count
+                && a.All(p=>b.TryGetValue(p.Key,out var hash)&&hash==p.Value);
+            void SaveManifest(string stage,Dictionary<string,string> values)=>File.WriteAllText(
+                Path.Combine(target,owner+"-"+stage+".json"),JsonSerializer.Serialize(values,new JsonSerializerOptions{WriteIndented=true}));
+            var before=Manifest(); SaveManifest("before",before);
             var index=before.Keys.Where(p=>p.EndsWith(".cid",StringComparison.OrdinalIgnoreCase))
                 .GroupBy(p=>BridgeFileAccess.ReadText(p).Trim(),StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(g=>g.Key,g=>g.First()[..^4],StringComparer.OrdinalIgnoreCase);
@@ -39,13 +45,19 @@ internal static class SavedOwnerLayoutCheck
                 PrefabPath,new[]{root},cid=>{lookups++;return index.GetValueOrDefault(cid);},paths);
             if(!names)throw new Exception("Name migration: "+owner+": "+error);
             bool layout=BridgeAssetLayout.Run(target,new[]{owner},backup,PrefabPath,out var changed,out error,paths);
-            bool identical=before.All(p=>File.Exists(BridgeFileAccess.Native(p.Key))&&Digest(p.Key)==p.Value);
+            var after=Manifest(); SaveManifest("after",after);
+            bool identical=Equal(before,after);
             if(!layout)failed++;
             else
             {
                 if(renamed.Count!=0||changed.Count!=0||!identical)throw new Exception("Healthy actual owner changed: "+owner);
+                if(!BridgeLegacyNames.Run(target,new[]{owner},backup,out renamed,out error,
+                    PrefabPath,new[]{root},cid=>index.GetValueOrDefault(cid),paths)||renamed.Count!=0)
+                    throw new Exception("Second name pass not idempotent: "+owner+": "+error);
                 if(!BridgeAssetLayout.Run(target,new[]{owner},backup,PrefabPath,out changed,out error,paths)||changed.Count!=0)
                     throw new Exception("Second pass not idempotent: "+owner+": "+error);
+                var repeat=Manifest(); SaveManifest("repeat",repeat);
+                if(!Equal(after,repeat))throw new Exception("Second pass added, removed or changed files: "+owner);
             }
             records.Add(new{owner,files=before.Count,names,layout,identical,lookups,error});total+=before.Count;
             Console.WriteLine($"OWNER {owner} files={before.Count} nameLookups={lookups} layout={layout} exactOriginals={identical} error={error}");

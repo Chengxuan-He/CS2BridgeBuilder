@@ -108,6 +108,9 @@ internal static class MovableLaneMidMips
             BridgeAssetInfo.OwnedDirectory(owner, "Appearance/MidMips/" + target.id.guid), tag, EscapeStrategy.None));
         assets.Add(result);
         using (var output = result.GetWriteStream()) output.Write(payload, 0, payload.Length);
+        // The provisional Surface-ID folder isolates the native write; persisted
+        // caches use their own CID, exactly like composed caches and self-check.
+        BridgePrefabPersistence.RelocateGenerated(result, owner, "Appearance/MidMips");
         if(BridgeRoadGeneration.CurrentDependencies is {} populated && !populated.Material(target,new[]{result})){error=populated.ResolutionError;return false;}
         streaming.MarkVTAssetsDirty();
         streaming.RefreshVT(database);

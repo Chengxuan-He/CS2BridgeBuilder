@@ -1,0 +1,54 @@
+[
+  {
+    "style": "ArchedTruss",
+    "unchangedResources": 21,
+    "originRebase": "exact binary32 subtraction by10 atall3LOD",
+    "parameters": [
+      15.4364013671875,
+      21.24267578125,
+      141.3125,
+      34.2109375,
+      21.0556640625,
+      0.8799999952316284,
+      0.7721999287605286,
+      0.5720000267028809,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -10.0,
+      -11.72021484375
+    ]
+  },
+  {
+    "style": "ArchedTrussHollow",
+    "unchangedResources": 21,
+    "originRebase": "exact binary32 subtraction by10 atall3LOD",
+    "parameters": [
+      18.0,
+      19.2001953125,
+      57.5,
+      -0.5,
+      0.5,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -10.0,
+      -11.000000953674316
+    ]
+  }
+]

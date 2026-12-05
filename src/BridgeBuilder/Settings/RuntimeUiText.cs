@@ -16,6 +16,10 @@ internal static class RuntimeUiText
 
     private static readonly Dictionary<string, string[]> Entries = new(StringComparer.Ordinal)
     {
+        ["AppearanceFailed"] = new[]
+        {
+            "Could not save bridge colors. See the BridgeBuilder log.", "无法保存桥梁颜色。请查看 BridgeBuilder 日志。", "無法儲存橋梁顏色。請查看 BridgeBuilder 記錄。", "Brückenfarben konnten nicht gespeichert werden. Siehe BridgeBuilder-Protokoll.", "No se pudieron guardar los colores del puente. Consulta el registro de BridgeBuilder.", "Impossible d’enregistrer les couleurs du pont. Consultez le journal BridgeBuilder.", "Impossibile salvare i colori del ponte. Consulta il registro di BridgeBuilder.", "橋の色を保存できませんでした。BridgeBuilder のログを確認してください。", "교량 색상을 저장하지 못했습니다. BridgeBuilder 로그를 확인하세요.", "Nie można zapisać kolorów mostu. Sprawdź dziennik BridgeBuilder.", "Não foi possível salvar as cores da ponte. Consulte o registro do BridgeBuilder.", "Не удалось сохранить цвета моста. См. журнал BridgeBuilder."
+        },
         ["BrowseDirectory"] = new[]
         {
             "Choose folder…", "选择目录…", "選擇目錄…", "Ordner auswählen…", "Elegir carpeta…", "Choisir un dossier…", "Scegli cartella…", "フォルダーを選択…", "폴더 선택…", "Wybierz folder…", "Escolher pasta…", "Выбрать папку…"
@@ -527,6 +531,10 @@ internal static class RuntimeUiText
         ["FamilyBascule"] = new[]
         {
             "Bascule bridges", "开合桥", "開合橋", "Klappbrücken", "Puentes basculantes", "Ponts basculants", "Ponti basculanti", "跳ね橋", "도개교", "Mosty zwodzone", "Pontes basculantes", "Раскрывающиеся мосты"
+        },
+        ["FamilySwing"] = new[]
+        {
+            "Swing bridges", "平旋桥", "平旋橋", "Drehbrücken", "Puentes giratorios", "Ponts tournants", "Ponti girevoli", "旋回橋", "선회교", "Mosty obrotowe", "Pontes giratórias", "Поворотные мосты"
         },
         ["FamilyLift"] = new[]
         {

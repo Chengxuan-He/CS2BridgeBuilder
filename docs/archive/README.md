@@ -6,6 +6,8 @@ Historical package-gate and owner-ceiling statements describe the policy at the 
 
 ## Audits and measurements
 
+- [Source appearance channels and native panel transitions](audits/appearance-source-channels-20261122.md)
+
 - [Custom shader authoring and loading inspection](audits/custom-shader-authoring-and-loading.md)
 
 - [Native LOD formula source record](audits/native-lod-formula-sources.md)
@@ -76,6 +78,18 @@ Historical package-gate and owner-ceiling statements describe the policy at the 
 
 ## Incident investigations
 
+- [Preview caps on open native beam domains](incidents/preview-cap-open-domains-20261125.md)
+
+- [Invisible-network preview native lane import](incidents/invisible-preview-native-lanes-20261125.md)
+
+- [Parisian and Artdeco assembly investigation](incidents/parisian-artdeco-assembly.md)
+
+- [Cohtml card width and palette anchoring](incidents/cohtml-card-width-and-palette-anchor.md)
+
+- [Parisian packed VT failure and appearance scrollbars](incidents/parisian-vt-appearance-scrollbars.md)
+
+- [Imported Prefab color authority and original-object investigation](incidents/imported-prefab-color-authority.md)
+
 - [Portable migration metadata preservation](incidents/portable-migration-metadata.md)
 - [Preview composition packing and boundary objects](incidents/preview-composition-packing.md)
 - [Road Builder card icon fallback](incidents/road-builder-card-icons.md)
@@ -99,6 +113,10 @@ Historical package-gate and owner-ceiling statements describe the policy at the 
 - [Title recovery and save cleanup separation](incidents/title-recovery-2026-10-02.md)
 
 ## Implementation and acceptance checkpoints
+
+- [Self-check idempotence verification, 2026-12-06](implementation/self-check-idempotence-20261206.md): candidate-scoped isolated checks and two cold native inspections for both railway and RoadBuilder-road fixtures.
+
+- [Truss repairs and non-Network double-deck integration](implementation/truss-fixes-20261121.md)
 
 - [Shared movable-material integration record](implementation/shared-material-integration-20261028.md)
 
@@ -138,3 +156,6 @@ Historical package-gate and owner-ceiling statements describe the policy at the 
 - [Bridge management verification](audits/bridge-management-verification.md)
 
 - [OnLoad program startup null-reference investigation](incidents/onload-program-startup-null-reference.md)
+
+- [Burrard portal connection and combined arched decks](implementation/burrard-connection-20261121.md)
+- [Gameplay-driven native truss composition and lower-bearing repair](implementation/truss-gameplay-repair-20261121.md)

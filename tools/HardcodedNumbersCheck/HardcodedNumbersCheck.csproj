@@ -1,1 +1,10 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><SkipStructureSource>true</SkipStructureSource></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/BridgeBuilder/Bridges/HardcodedNumbers.cs" Link="HardcodedNumbers.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/GenerationParameters.cs" Link="GenerationParameters.cs" />
+    <EmbeddedResource Include="../../assets/HardcodedNumbers/**/*.bin" WithCulture="false">
+      <LogicalName>BridgeBuilder.Numbers.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

@@ -20,7 +20,7 @@ internal sealed partial class TowerFactory
                 input.Partition!, input.RenderBounds, input.RoadToObject, input.Structure, input.Skeleton,
                 input.Lanes, input.ClosedWorld, input.AppearancePageSize, input.TexelsPerMeter,
                 input.RoadPartitions, input.LanePartitions, input.RoadTrianglePartitions,
-                input.ExtraStructure, input.AdditionalStructures, decks);
+                input.ExtraStructure, input.AdditionalStructures, decks, input.ClosedSkinInverse);
         }
         return result;
     }
@@ -152,6 +152,8 @@ internal sealed partial class TowerFactory
                         render = lods[Math.Min(lod - 1, lods.Length - 1)];
                     var transform = Matrix4x4.TRS(position, facing, Vector3.one) * visual.Transform *
                         Matrix4x4.TRS(info.m_Position, info.m_Rotation, Vector3.one);
+                    if (levels[lod].ClosedSkinInverse != null)
+                        transform = levels[lod].ClosedSkinInverse![mount.Value] * transform;
                     Mesh[]? meshes = null;
                     try
                     {
@@ -187,7 +189,7 @@ internal sealed partial class TowerFactory
                 input.Partition!, input.RenderBounds, input.RoadToObject, input.Structure, input.Skeleton,
                 input.Lanes, input.ClosedWorld, input.AppearancePageSize, input.TexelsPerMeter,
                 input.RoadPartitions, input.LanePartitions, input.RoadTrianglePartitions,
-                input.ExtraStructure, additions[lod], input.Decals);
+                input.ExtraStructure, additions[lod], input.Decals, input.ClosedSkinInverse);
         }
         return result;
     }

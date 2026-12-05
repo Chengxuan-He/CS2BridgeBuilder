@@ -12,8 +12,8 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('--output',type=Path,default=ROOT/'artifacts/agent-material-env/Lift02/source-rebuild');parser.add_argument('--game',type=Path,default=Path('D:/Program Files (x86)/Steam/steamapps/common/Cities Skylines II/Cities2_Data'));args=parser.parse_args()
     inputs=args.output/'inputs';reports=args.output/'reports';inputs.mkdir(parents=True,exist_ok=True);reports.mkdir(parents=True,exist_ok=True)
     references=defaultdict(list);render_records=[]
-    for filename in ['Lift02SourceRenders.cs','Lift02PillarSources.cs']:
-        text=(ROOT/'src/BridgeBuilder/Bridges/Types/Lift02'/filename).read_text()
+    for filename in ['Types/Lift02/Lift02SourceRenders.cs','Common/Native/LiftBridge02NetPillar/Lift02PillarSources.g.cs']:
+        text=(ROOT/'src/BridgeBuilder/Bridges'/filename).read_text()
         for name,geometry,values in re.findall(r'Create\("([^"]+)", "([a-f0-9]+)", new\[\] \{ ([^}]+)',text):
             surfaces=re.findall(r'"([a-f0-9]{32})"',values);render_records.append(dict(render=name,geometryCid=geometry,surfaceCids=surfaces))
             for slot,cid in enumerate(surfaces):references[cid].append(dict(render=name,mesh=slot))

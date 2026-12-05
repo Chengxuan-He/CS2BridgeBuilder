@@ -1,0 +1,11 @@
+{
+  "archiveSha256": "af848dd9ab0a9c93327008d5f4ae0aeb42b0e64a55adfa5731e69d12d46389a1",
+  "geometry": {
+    "4thStBridgePillar_LOD1_7331f72f1365c677a2dec481f1f09ada.Geometry": "60836c73ad86949e46171cf09e58a29df0d06f2d7c3aaa1ee3a5f1a662556149",
+    "4thStBridgePillar_9a37cd1d4d60121e69f0c01954bb59ff.Geometry": "60836c73ad86949e46171cf09e58a29df0d06f2d7c3aaa1ee3a5f1a662556149",
+    "4thStBridgeDeck_c553a60caa3457d60b0910342e3700fe.Geometry": "9752e9778f17cbe43dcec4c1b9e73167fe8de73043e5d5479ad605bc2120fb40",
+    "4thStBridgeDeck_LOD1_921e66d1b2d2eb1622a10e4655ee305e.Geometry": "9752e9778f17cbe43dcec4c1b9e73167fe8de73043e5d5479ad605bc2120fb40",
+    "4thStBridgeDeck_LOD2_51053a340df4baace09f32ac0e93a5fd.Geometry": "84ce7e137ba48ca0e9e144ca8479e77730455c07327a95b35e767c262247af41",
+    "4thStBridgePillar_LOD2_ee438134ae1225af6d08697034678995.Geometry": "978bb9c71ebcca1a8e99608c58d4640afa31203d7f069749eb303ef98e30fafb"
+  }
+}

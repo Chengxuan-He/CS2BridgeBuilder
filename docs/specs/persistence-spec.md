@@ -618,7 +618,46 @@ These checks do not establish in-game billing or unlock behavior. Human acceptan
 single- and double-deck placement, locked/unlocked requirements, save/load, and a cold start with
 Bridge Builder enabled while required native content remains installed.
 
+## Generated asset colors
+
+The [bridge color UI](ui-spec.md#bridge-component-color-editing) distinguishes transient preview
+state, a creation draft and a committed management edit. The native ColorProperties component in
+the generated owner's ImportedData Prefab is the sole persistent authority for its asset palette.
+Read that component by native type and active state, independently of its editor/component name.
+Do not maintain a second palette in mod JSON, UI state or runtime color snapshots. UI drafts and
+render adapters may hold temporary state but must derive committed colors from the owned Prefab.
+Persist the whole-bridge palette and its customization/reset state through the existing
+owned serialization lifecycle; do not invent a second bridge registry or make the management
+panel's lifetime a loading dependency. A creation action includes the committed draft in its first
+save. A management native edit commit updates the selected asset without changing its identity,
+geometry, road arrangement, source resources or unrelated assets.
+
+Apply a committed asset palette to all existing placements and future placements of that same
+generated asset, including its owned structural parts and relevant LODs. Do not propagate by style
+name or source CID to independently generated assets, and do not mutate shared source materials.
+Persist the principal structure's original palette as the uniform bridge default so Reset restores
+that same palette across all eligible structural parts. Palette edits are state updates, not a reason to
+regenerate appearance resources or geometry.
+
+Retain committed colors across city save/load, mod-enabled cold loading, management reopening,
+new placement, and export/import of the owner's asset graph. Export includes committed state,
+not a transient preview draft. A failed commit must not publish success or leave a partially
+updated owner; retain the previous committed state through the existing save error handling.
+Native map-instance customization retains its native enable/reset semantics. On an explicit
+management commit, reconcile the selected owner's instance override state with the committed
+bridge palette so every instance visibly reflects the asset edit. Existing overrides must not
+prevent that requested update. Preserve unrelated objects, other owners and their native customizations;
+this requirement does not authorize a global override reset.
+
+Verify two placements of one asset, a newly placed instance, and a second asset of the same style.
+Exercise whole-bridge edits and Reset, cancellation before commit, commit failure, reload and export
+roundtrip. Confirm unchanged identity/geometry/resource dependencies and no cross-owner changes.
+Include existing instance overrides when verifying asset-wide propagation; a preview image or
+one updated instance does not prove that all placements received the committed palette.
+
 ## Recorded persistence evidence
+
+Native per-instance bridge colors follow the [instance-color persistence requirements](material-spec.md#native-bridge-instance-colors).
 
 The [one-time identity migration](../archive/audits/bridge-identity-migration.md), [dependency verification](../archive/audits/dependency-persistence-verification.md), and [resource-loading observations](../archive/audits/resource-loading-order.md) retain their original historical scope and do not establish current native acceptance.
 

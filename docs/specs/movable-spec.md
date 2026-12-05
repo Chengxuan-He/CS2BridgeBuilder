@@ -1056,6 +1056,29 @@ Do not use hard/hashed cutout or rescale mip alpha to stand in for continuous so
 
 ## Common motion, stacking, visibility and underside
 
+Retain selected-road native underside and side surfaces unless the measured mechanism
+actually replaces those physical faces. A rail-and-sleeper prototype without a continuous
+slab is not a replacement for a selected road's bottom or side layers. Carry retained
+surfaces through the same native material conversion, motion binding and LOD path as
+the selected road; do not substitute preview-only caps or double-sided top materials.
+
+SwingBridge replaces the selected road's deep supporting beams with a solid plate of
+measured thickness. Construct its underside, lateral closures and both terminal closures
+against the actual selected road and sidewalk body boundaries, retaining the existing
+running surfaces as its top without overlapping replacement faces. Preserve genuine
+openings and independent native railings; a whole Side layer is not a plate boundary.
+Use SwingBridge's measured structural datum and corresponding source material mapping,
+not another bridge's dimensions. Bind the complete plate to the moving deck at every
+LOD, through the shared preview, creation and persistence path. This authorized structural
+replacement does not alter the general underside rule for other styles.
+
+The SwingBridge operator house, its platform and connected railing/support vertices
+use `x' = x + sign(x) * d` in the closed bridge frame, where `d` is the selected-road
+half-width difference and `sign(0) = 0`. Apply the mapping to vertices, not just the
+object origin; retain their original vertical coordinates and motion ownership.
+Use the corresponding measured membership at every LOD, including platforms joined
+into another source mesh. Preserve original material and UV mapping semantics.
+
 Ordinary moving meshes and retained decals must use the corresponding deck's native motion
 module and current motion sample. Ordinary nested mesh attachments are included: hierarchy
 alone is not permission to retain a historical transform follower. Fixed parts remain fixed.

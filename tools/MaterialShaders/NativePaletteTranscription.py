@@ -46,7 +46,7 @@ def signature(assembly, heading):
     return [m.groups() for m in re.finditer(r'^//\s+(\w+)\s+(\d+)\s+([xyzw]+)\s+(\d+)\s+(\w+)\s+(float|uint|int)\s*', block, re.M)]
 
 
-def transcribe(assembly, material_register, base_texture, mask_texture, control_register, inject=True):
+def transcribe(assembly, material_register, base_texture, mask_texture, control_register, inject=True, instance_palette=None):
     declarations, body, resources = [], [], {}
     inputs, outputs = signature(assembly, 'Input'), signature(assembly, 'Output')
     assembly = re.sub(r'dcl_immediateConstantBuffer\s*\{(.*?)\}\s*\n(?=dcl_)',
@@ -65,6 +65,8 @@ def transcribe(assembly, material_register, base_texture, mask_texture, control_
             index, size = map(int, re.search(r'CB(\d+)\[(\d+)\]', line).groups())
             if index == material_register:
                 size = max(size, 68)
+            if instance_palette and index == instance_palette['metadata']:
+                size = max(size, 5)
             declarations.append(f'cbuffer BBNative{index}:register(b{index}) {{ uint4 cb{index}[{size}]; }};')
             continue
         if line.startswith('dcl_resource_texture'):
@@ -181,7 +183,8 @@ def transcribe(assembly, material_register, base_texture, mask_texture, control_
             if inject and resource in (base_texture, mask_texture) and not alpha_only:
                 if not op.startswith('sample_b') or sw != 'xyzw': raise ValueError('Unexpected palette sample: '+line)
                 hits[resource == mask_texture] += 1
-                sample = f'BBPalette({sample},bbControl.SampleBias({a[2]},{coordinate},({f(3)}).x).rgb,{"true" if resource == mask_texture else "false"})'
+                instance = '' if not instance_palette else f",cb{instance_palette['visibility']}[v{instance_palette['input']}.x].x"
+                sample = f'BBPalette({sample},bbControl.SampleBias({a[2]},{coordinate},({f(3)}).x).rgb,{"true" if resource == mask_texture else "false"}{instance})'
             expression = f'asuint({sample}).{sw}'
         else:
             raise ValueError('Unsupported instruction: '+line)
@@ -201,8 +204,19 @@ def transcribe(assembly, material_register, base_texture, mask_texture, control_
     if inject and tint_hits != 1: raise ValueError(('base tint stage count', tint_hits))
     if inject:
         declarations.append(f'Texture2D<float4> bbControl:register(t{control_register});')
-        declarations.append(f'''float4 BBPalette(float4 value,float3 control,bool mask) {{
+        instance_argument = ',uint instance' if instance_palette else ''
+        override = ''
+        if instance_palette:
+            declarations.append(f'''float4 BBInstancePalette(uint metadata,uint instance) {{
+uint address=(metadata&0x7fffffffu)+((metadata&0x80000000u)!=0?instance*16u:0u);
+return asfloat(t{instance_palette['data']}.Load4(address)); }}''')
+            override = f'''float4 ca=BBInstancePalette(cb{instance_palette['metadata']}[4].x,instance);
+float4 cb=BBInstancePalette(cb{instance_palette['metadata']}[4].y,instance);
+float4 cc=BBInstancePalette(cb{instance_palette['metadata']}[4].z,instance);
+if(ca.w!=0)a.rgb=ca.rgb;if(cb.w!=0)b.rgb=cb.rgb;if(cc.w!=0)c.rgb=cc.rgb;'''
+        declarations.append(f'''float4 BBPalette(float4 value,float3 control,bool mask{instance_argument}) {{
 float4 a=asfloat(cb{material_register}[65]), b=asfloat(cb{material_register}[66]), c=asfloat(cb{material_register}[67]);
+{override}
 float rg=control.x+control.y, rgb=rg+control.z;
 float4 mixed=a+control.y*rg*(b-a);mixed+=control.z*rgb*(c-mixed);
 float4 factor=1+min(rgb,1)*(mixed-1);

@@ -39,6 +39,30 @@ foreach (var (id, name, road, width) in new[] {
     Check(style.IsInstalled && ReferenceEquals(style.Select(width + 8, !road).Variant, variant), "Availability and selection recover");
 }
 var dualSource = new BridgePrototypeSource();
+var hollow = new BridgeStyleVariant("TrussBridgeHollow", true, "icon", dualSource,
+    18f, 19.2001953125f, -10f, linkEndOffsets: true);
+Check(hollow.IsRecorded && hollow.IsDoubleDeck && hollow.LinkEndOffsets,
+    "Non-Network double deck carries explicit recorded native linkage");
+Check(hollow.LowerDeck!.m_Position.y == -10f && hollow.RoadWidth == 18f,
+    "Non-Network default deck datum and measured width without live donor");
+var arched = new BridgeStyleVariant("PittTrussBridge", true, "icon", dualSource,
+    15.4364013671875f, 21.24267578125f, -10f, linkEndOffsets: true);
+var archedStyle = new BridgeStyle("ArchedTrussDouble", "ArchedTrussDouble", () => "Arched");
+archedStyle.Add(arched);
+Check(arched.IsRecorded && arched.LowerDeck!.m_Position.y == -10f && arched.LinkEndOffsets,
+    "Arched native recorded arrangement is independent of a donor");
+Check(archedStyle.Select(22.5f, true).Variant == null &&
+    ReferenceEquals(archedStyle.Select(22.5f, true, doubleDeck: true).Variant, arched),
+    "Arched measured variant admits only double-deck construction");
+var singleArch = new BridgeStyle("ArchedTruss", "ArchedTruss", () => "Single arch");
+var singleArchVariant = new BridgeStyleVariant("PittTrussBridge", true, "icon", dualSource,
+    15.4364013671875f, 21.24267578125f);
+singleArch.Add(singleArchVariant);
+Check(ReferenceEquals(singleArch.Select(22.5f, true).Variant, singleArchVariant)
+    && singleArch.Select(22.5f, true, doubleDeck: true).Variant == null,
+    "Original standalone Pitt remains a single-deck measured style");
+Check(!new BridgeStyleVariant("single", true, "icon", dualSource, 18f, 20f).LinkEndOffsets,
+    "Existing single recorded variants retain default linkage");
 var dual = new BridgeStyleVariant("LiftBridge03", true, "Media/Game/Icons/LiftBridge03.svg", dualSource, -10f);
 var dualStyle = new BridgeStyle("Lift03", "Lift03", () => "Localized dual deck", 0);
 dualStyle.Add(dual);

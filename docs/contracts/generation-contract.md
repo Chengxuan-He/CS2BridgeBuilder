@@ -53,29 +53,7 @@ Use measured hardcoded prototypes, memberships, numerical `.bin` resources and c
 The common request-to-result sequence applies to explicit generator routes. Prototype discovery entries and double-deck variants are not additional generator routes. The earlier route count is retained in the [workflow scope record](../archive/audits/generation-workflow-scope-record.md). The sequence describes execution boundaries, not a promise that
 all work is asynchronous or that native initialization establishes visual correctness.
 
-```mermaid
-flowchart TD
-    Request["Panel selection or queued Create request"] --> Kind{"Request kind"}
-    Kind -->|Existing bridge preview| Borrow["Borrow saved prefab graph by identity"]
-    Kind -->|New preview or Create| Files["Worker: read and hash requested style files"]
-    Files --> Resume["OnUpdate: completed snapshot resumes main thread"]
-    Resume --> Identity{"New preview or Create"}
-    Identity -->|Preview| Temp["Temporary preview identity"]
-    Identity -->|Create| Owner["Reserve new owner UUID"]
-    Temp --> Context["Resolve elevated context once per selected network"]
-    Owner --> Context
-    Context --> Compose["Clone and run style generator; assemble all LODs"]
-    Compose --> Result{"Preview or permanent result"}
-    Result -->|Preview| Private["Retain private result and captured road context"]
-    Borrow --> Render["Build preview scene and render current revision"]
-    Private --> Render
-    Result -->|Create| Save["Save owned prefab graph; persist native dependencies"]
-    Save --> Register["Register prefabs; await scheduled native initialization"]
-    Register --> Ready{"Native initialization ready"}
-    Ready -->|Yes| Commit["Commit asset metadata and record export"]
-    Commit --> UI["Refresh catalogue; optionally activate placement tool"]
-    Ready -->|No| Failed["Report failure; defer owner recovery to restart"]
-```
+See the [request lifecycle workflow](../specs/generation-spec.md#request-lifecycle-workflow) for the corresponding sequence.
 
 ### Request scheduling and file preparation
 

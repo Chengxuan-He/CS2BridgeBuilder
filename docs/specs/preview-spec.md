@@ -48,6 +48,63 @@ flowchart TD
 - Search, filters and locale changes must not regenerate an unchanged bridge. Keep identity keys
   unlocalized; use the project's localization system for visible labels and dialogs.
 
+## Color-only preview refresh
+
+```mermaid
+flowchart TD
+A[Selected bridge and retained preview scene] --> B[Native whole-bridge color edit creates draft revision]
+B --> C[Update existing palette and render state]
+C --> D[Rerender retained scene]
+D --> E{Same selection and newer than displayed frame?}
+E -->|Yes| F[Decode back image and atomically replace retained front]
+E -->|No| G[Discard stale image]
+F --> J{Newer color pending?}
+J -->|Yes| C
+B --> H[Native edit commit]
+H --> I[Creation draft or management asset persistence]
+```
+
+[Bridge color controls](ui-spec.md#bridge-component-color-editing) have a color-only refresh
+path separate from initial geometry assembly. Once the preview is assembled, changing a color
+updates its existing palette/render state and rerenders that scene in real time. Preserve the
+camera, framing, geometry, renderer and material resources. Do not call bridge generation,
+rebuild meshes or topology, create or clone materials, extract textures, compile shaders or
+regenerate assets for a color-only change. Initial ordinary scene assembly retains its existing
+authorized resource realization; this is not a prohibition on preparing the first preview.
+
+Publish the selected bridge's editable palette before geometry assembly completes. Appearance
+selection is not an image-readiness event. Preserve current draft edits throughout pending
+generation and apply the latest draft when the initial scene is rendered; neither a completed
+generator nor a late previous-selection result may replace it with source defaults.
+
+Keep geometry/selection identity separate from monotonically ordered appearance revisions.
+Every native picker change requests a live redraw; closing the picker is a separate commit, not
+the trigger for preview. Coalesce pending samples to the latest palette while a capture is busy,
+then start that pending palette promptly. Publish completed frames during a continuous drag even
+when newer samples are pending, in monotonically increasing rendered-revision order for the same
+selection. Never let an older completion replace a newer displayed frame. Strict equality with
+the newest pending sample must not starve intermediate display. Retain the front image unchanged
+until the back image has completed GPU rendering and UI decoding, then swap atomically. A color
+edit must not clear the image, replace it with a spinner or expose an undecoded replacement.
+Keep a replacement image hidden until both decoding and its final viewport position/dimensions
+are ready. The first visible image must not pass through a default-size or misplaced layout.
+Presentation-window readiness follows the [UI first-visible-frame rule](ui-spec.md#bridge-component-color-editing).
+Retain resources until outstanding draws finish.
+A genuine geometry, selection or world change still follows normal cancellation and disposal.
+
+Management borrows the saved graph read-only for preview. Its preview color state is private and
+must not mutate borrowed materials or persist a transient picker sample. Native edit commit is a
+separate [asset persistence operation](persistence-spec.md#generated-asset-colors); it is not a
+side effect of rendering. Creation keeps the draft until a creation action consumes it. Neither
+path invents a custom Save control. Copy and Reset use the bridge's current and principal-structure original palettes, not an image-derived estimate.
+
+Verify rapid edits with deliberately out-of-order completion, selection changes and closing during
+a draw. Record unchanged geometry/material identities and camera state, zero generator/material
+creation/clone/texture/compiler calls for repeated color edits, and the latest displayed revision.
+Check native object and non-DOTS network shader consumers, all eligible structural parts,
+material slots, structural nodes and LODs while unrelated parts and saved preview inputs remain
+unchanged. Offline state checks do not establish native picker responsiveness or in-game pixels.
+
 <a id="preview-3-complete-bridge-assembly"></a>
 
 ## Complete bridge assembly
@@ -101,6 +158,9 @@ composition and endpoint geometry are calculated. Do not draw continuation road 
 those surfaces in camera bounds. Boundary object occurrences follow the visible-domain rule below.
 Keep the visible span's real native node/edge transforms, structural node
 pieces, supports and attachments; removing all node geometry or node objects is not a valid fix.
+Do not create surplus internal nodes or duplicate their geometry merely to assemble the preview.
+Internal nodes must correspond to actual required native span or mechanism boundaries; shared
+boundaries retain one node identity and only their required native geometry occurrences.
 This presentation topology does not modify the generated prefab, the city or saved bridge assets.
 
 Use one longitudinal placement and visible-domain convention for the selected road surface,
@@ -191,6 +251,47 @@ Do not hide a generation defect with preview-only replacement geometry, depth ad
 material substitution or omitted components. A correct preview must not conceal an incorrect
 persisted bridge. Conversely, diagnose preview-only failures independently from saved geometry.
 
+### Presentation beam cross-section caps
+
+At both outer presentation ends, add temporary solid cross-section faces only within the actual
+road-deck beam profile, including railway, subway, tram, pathway and mixed selected networks.
+Eligibility follows their actual composed beam, not a road-name or network-type whitelist.
+This is a scoped presentation exception to the geometry-fidelity rule
+above, not a repair or replacement of generated bridge structure. Derive the profile from the
+selected road's actual composed geometry at that cut, retaining beam thickness, sidewalk contours,
+asymmetry and genuine voids. Do not substitute an envelope rectangle or fill arch openings,
+railing gaps, median openings or spaces between supports. Native layer labels alone do not
+establish that an arbitrary disconnected face belongs to the solid beam.
+An attached railing or other boundary branch must not suppress an otherwise closed beam
+cross-section. Preserve real gaps between separate track-support beams and overhead wires.
+When native surface and bottom sheets terminate at the same lateral coordinate, close that
+beam boundary independently at its evidenced top and bottom endpoints. Never bridge a lateral
+gap between different sheet domains. Retraced open branches are not bounded faces; cross-section
+acceptance must check the final indexed triangle areas, not merely a nonzero strip count.
+
+Prefer compatible native end faces when their actual geometry and material protocol match the
+presentation cut. Otherwise construct only the evidenced beam cross-section. Reuse the corresponding
+beam material, source textures and physical sampling density; preserve its native vertex and
+rendering protocol. No new UI control or bridge-name-specific cap recipe is required. Apply the
+same common path to both ends, supported deck arrangements and corresponding rendered LODs.
+
+Caps create no extra nodes, spans, supports or continuation road surfaces. They are private draw
+resources, never added to the generated prefab, city network, saved owner or exported asset graph.
+Include their actual visible geometry in the existing centred framing calculation. Dispose them
+with the preview on cancellation, replacement and closure after outstanding rendering has finished.
+Verify the actual selected-road cross-section, orientation, void preservation, material mapping,
+both ends and isolation from permanent output; a successful build is not visual acceptance.
+
+### Lane geometry at presentation boundaries
+
+Rails, sleepers and other selected-network lane visuals must end within the same presentation
+domain as their supporting road or track surface. Connected continuation context must not draw
+the outward half of an endpoint node lane. Apply the common boundary rule independently to
+both ends and both deck directions; preserve native interior lanes, track layout, materials,
+sampling and supported overhead supply. Do not extend the deck, add nodes, hide entire tracks
+or alter generated/saved lane topology to conceal a preview overrun. Presentation clipping is
+private preview geometry and must not change the source mesh or native city rendering.
+
 <a id="preview-7-rendering-framing-and-performance"></a>
 
 ## Rendering, framing and performance
@@ -205,6 +306,9 @@ flowchart TD
 
 - Frame the complete bridge with its open moving parts and both ends visible. Include attachments
   and deformed bounds; normalized network bounds are insufficient. Do not crop required geometry.
+  Centre the complete visible bridge in both viewport axes. Frame actual rendered geometry in
+  the camera basis; invisible continuation context and unused native bounds must not displace
+  its centre. Preserve genuine asymmetry without moving individual structural parts for framing.
 - Use an isolated presentation scene and camera, with a transparent background and readable colors.
   Preserve translucent and cutout surfaces; do not use color-key transparency or repaint materials.
 - Preview lighting must be independent of the city. The existing independent-shadow requirement

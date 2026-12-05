@@ -29,8 +29,8 @@ internal sealed class Draw03BridgeGenerator : MovableBridgeGeneratorBase<Movable
         return new RenderSources(sources.Roots, sources);
     }
 
-    protected override MovableStraightSample SampleRoad(string owner, Entity selectedRoad, RenderPrefab[] roots, ContentPrefab content, float halfDelta, RandomSeed seed) => Draw03RoadSampling.Create(owner, selectedRoad, roots, content, halfDelta, seed, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side);
-    protected override System.Threading.Tasks.Task<MovableStraightSample> SampleRoadAsync(string owner, Entity selectedRoad, RenderPrefab[] roots, ContentPrefab content, float halfDelta, RandomSeed seed) => Draw03RoadSampling.CreateAsync(owner, selectedRoad, roots, content, halfDelta, seed, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side);
+    protected override MovableStraightSample SampleRoad(string owner, Entity selectedRoad, RenderPrefab[] roots, ContentPrefab? content, float halfDelta, RandomSeed seed) => Draw03RoadSampling.Create(owner, selectedRoad, roots, content!, halfDelta, seed, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side);
+    protected override System.Threading.Tasks.Task<MovableStraightSample> SampleRoadAsync(string owner, Entity selectedRoad, RenderPrefab[] roots, ContentPrefab? content, float halfDelta, RandomSeed seed) => Draw03RoadSampling.CreateAsync(owner, selectedRoad, roots, content!, halfDelta, seed, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side);
     protected override async System.Threading.Tasks.Task<RenderPrefab?> BuildMechanismAsync(TowerFactory factory, string owner, MovableStraightSample road, RenderPrefab[] nativeLevels, float halfDelta, MovableRoadMaterial material)
     {
         var layout = new MovableSelectedRoadLayout(road.Road, road.RoadToObject, "Draw03");
@@ -45,14 +45,14 @@ internal sealed class Draw03BridgeGenerator : MovableBridgeGeneratorBase<Movable
         return await Draw03RenderAssembly.CreateMechanismAsync(factory, owner + " Mechanism", levels, halfDelta, layout);
     }
 
-    protected override async System.Threading.Tasks.Task AssembleBridgeAsync(NetGeometryPrefab target, TowerFactory factory, RenderPrefab[] roots, ContentPrefab content, float halfDelta, MovableStraightSample road, RenderPrefab moving)
+    protected override async System.Threading.Tasks.Task AssembleBridgeAsync(NetGeometryPrefab target, TowerFactory factory, RenderPrefab[] roots, ContentPrefab? content, float halfDelta, MovableStraightSample road, RenderPrefab moving)
     {
         var column = await Draw03SupportAssembly.CreateAsync(factory, target.name + " Column", roots[Numeric_Types_Draw03_Draw03BridgeGenerator_cs.Values.I32[0]], false, halfDelta) ?? throw new InvalidOperationException("Draw03 support render graph creation failed.");
         var footing = await Draw03SupportAssembly.CreateAsync(factory, target.name + " Footing", roots[Numeric_Types_Draw03_Draw03BridgeGenerator_cs.Values.I32[1]], true, halfDelta) ?? throw new InvalidOperationException("Draw03 footing render graph creation failed.");
-        var mechanism = await Draw03ObjectAssembly.CreateAsync(factory, target.name, target.name + " Moving Object", moving, column, footing, content, halfDelta, road);
+        var mechanism = await Draw03ObjectAssembly.CreateAsync(factory, target.name, target.name + " Moving Object", moving, column, footing, content!, halfDelta, road);
         if(mechanism==null)return;
-        var pillar = await Draw03PillarAssembly.CreateAsync(factory, target.name + " Pillar", factory.ResolveOriginal<RenderPrefab>("Default_Base Mesh"), content, halfDelta) ?? throw new InvalidOperationException("Draw03 ordinary pillar creation failed.");
-        await Draw03ApproachAssembly.ApplyAsync(target, factory, content, halfDelta);
+        var pillar = await Draw03PillarAssembly.CreateAsync(factory, target.name + " Pillar", factory.ResolveOriginal<RenderPrefab>("Default_Base Mesh"), content!, halfDelta) ?? throw new InvalidOperationException("Draw03 ordinary pillar creation failed.");
+        await Draw03ApproachAssembly.ApplyAsync(target, factory, content!, halfDelta);
         Draw03NetworkAssembly.Apply(target, factory, pillar, mechanism);
     }
 }

@@ -1,0 +1,30 @@
+{
+  "owner": "b7923a0cd-a267-49c2-9f55-ac83cdae517c",
+  "style": "DIYTruss",
+  "road": "r10f81fc0-7603-440d-ad80-7912c2c6e72a-76561199197854251",
+  "roadWidth": 22.5,
+  "sourceMod": "136135_2",
+  "gameDllSha256": "F076DF4B70AA0F21A80345E03A052CA2273BC6754F41DAB7E63D837837A43745",
+  "records": [
+    {
+      "file": "VancouverTrussBridgePillar_dd33ae1f4c4c03b9056d31627662bf4c.Prefab",
+      "sha256": "78b0868ca28424063373af51231abc50b63832c57fe30c7d0624af1b2ca2cf2c",
+      "bytes": 6500
+    },
+    {
+      "file": "DIYTrussPortal.Prefab",
+      "sha256": "7bc820b67231aa1327799537458cbfe0ccf4430460b705be4f4c3deb0f009513",
+      "bytes": 3841
+    },
+    {
+      "file": "DIYTruss-1-LOD0.Prefab",
+      "sha256": "d0b40a49ef2ff75bb3f2e687d250b6bf576c095159df4d7befda876a0dafdf85",
+      "bytes": 8704
+    },
+    {
+      "file": "DIYTruss-0-LOD0.Prefab",
+      "sha256": "25e691cfc8c5123815afd2f96aeebe484b6e9b61a953f9a0d279285e6bae6031",
+      "bytes": 15352
+    }
+  ]
+}

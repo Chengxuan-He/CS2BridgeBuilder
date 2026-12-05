@@ -2,13 +2,17 @@
  * Cities: Skylines II UI Module
  * Id: BridgeBuilder
  * Author: BridgeBuilder
- * Version: 26.11.20
+ * Version: 26.12.6
  * Dependencies:
  */
 const React = window.React;
 const ui = window["cs2/ui"];
 const api = window["cs2/api"];
 const modding = window["cs2/modding"];
+const NativeTransitionCoordinator = modding.getModule("game-ui/common/animations/transition-coordinator.tsx", "TransitionCoordinator");
+const NativeClassNameTransition = modding.getModule("game-ui/common/animations/class-name-transition.tsx", "ClassNameTransition");
+const nativePanelTransition = modding.getModule("game-ui/common/panel/themes/panel-transition.module.scss", "classes");
+const nativePanelTheme = modding.getModule("game-ui/common/panel/panel.module.scss", "classes");
 const NativePickerBackdrop = modding.getModule("game-ui/common/panel/panel-backdrop.tsx", "PanelBackdrop");
 const NativePickerFocusRoot = modding.getModule("game-ui/common/focus/focus-root.tsx", "FocusRoot");
 const NativePickerNavigation = modding.getModule("game-ui/common/focus/auto-navigation-scope.tsx", "AutoNavigationScope");
@@ -124,7 +128,10 @@ function useText() {
 }
 
 const trigger = (name, ...args) => api.trigger(MOD, name, ...args);
-const h = React.createElement;
+// Style only Bridge Builder's own DOM buttons. Native fields, pickers and
+// toolbars keep the game's button dimensions, interaction states and themes.
+const h = (type, props, ...children) => React.createElement(type, type === "button"
+    ? { ...props, className: `bb-button ${props?.className || ""}` } : props, ...children);
 const fallbackIcon = "coui://bridgebuilderui/BridgeBuilder.svg";
 
 // Cohtml needs the game's scrollbar, not only browser overflow styling.
@@ -259,7 +266,114 @@ function Card({ item, selected, onSelect, subtitle }) {
     subtitle ? h("small", { title: subtitle }, subtitle) : null);
 }
 
+const layoutReports = new WeakMap();
+function reportLayout(kind, element, parent) {
+    // Bounded capture for the reported Cohtml-only layout fault, not a validator.
+    const count = layoutReports.get(element) || 0;
+    if (count >= 3) return;
+    layoutReports.set(element, count + 1);
+    const box = node => {
+        const r = node.getBoundingClientRect();
+        const css = window.getComputedStyle(node);
+        return { x: r.left, y: r.top, width: r.width, height: r.height, clientWidth: node.clientWidth, offsetWidth: node.offsetWidth,
+            style: node.getAttribute("style"), position: css.position, overflow: css.overflow, fontSize: css.fontSize };
+    };
+    console.info("[BridgeBuilder.Layout] " + JSON.stringify({ kind, parent: box(parent), element: box(element),
+        cards: kind === "cards" ? Array.from(element.children).filter(cell => cell.firstElementChild).slice(0, 3)
+            .map(cell => ({ cell: box(cell), button: box(cell.firstElementChild),
+                title: box(cell.firstElementChild.querySelector(".bb-card-name")) })) : undefined }));
+}
+
+const presentationReports = new WeakMap();
+function tracePresentation(kind, element) {
+    // One bounded opening/image handoff trace per element. Observe existing UI;
+    // do not validate it or change rendering based on these observations.
+    if (!element || presentationReports.has(element)) return () => {};
+    presentationReports.set(element, true);
+    let frame = 0, tick = 0;
+    const samples = [];
+    let reported = false;
+    const flush = reason => { if (!reported) { reported = true; console.info("[BridgeBuilder.Presentation] " + JSON.stringify({ kind, reason, samples })); } };
+    const read = node => {
+        const css = window.getComputedStyle(node), r = node.getBoundingClientRect();
+        return { className: node.className, x: r.left, y: r.top, width: r.width, height: r.height,
+            opacity: css.opacity, visibility: css.visibility, transform: css.transform,
+            complete: node.tagName === "IMG" ? node.complete : undefined };
+    };
+    const sample = () => {
+        samples.push({ tick: tick++, time: performance.now(), element: read(element),
+            children: Array.from(element.children).slice(0, 3).map(read) });
+        if (tick < 24) frame = requestAnimationFrame(sample);
+        else flush("completed");
+    };
+    frame = requestAnimationFrame(sample);
+    return () => { cancelAnimationFrame(frame); flush("disposed-or-replaced"); };
+}
+
+function sizeCardGrid(grid) {
+    // Read the engine-resolved CSS unit instead of interpreting computed font
+    // size strings. Keep all placement in the same local pixel coordinates.
+    const marker = grid.querySelector(".bb-grid-measure");
+    const gap = marker.offsetWidth;
+    const rowGap = marker.offsetHeight;
+    const slotWidth = Math.max(0, Math.floor(grid.clientWidth / 3));
+    const margin = gap / 2;
+    const width = Math.max(0, slotWidth - 2 * margin);
+    const cells = Array.from(grid.children).filter(cell => cell.classList.contains("bb-card-cell"));
+    let rowHeight = 0;
+    for (const cell of cells) {
+        if (cell.style.width !== `${slotWidth}px`) grid.style.visibility = "hidden";
+        cell.style.width = `${slotWidth}px`;
+        const button = cell.firstElementChild;
+        if (!button) continue;
+        button.style.width = `${width}px`;
+        button.style.marginLeft = `${margin}px`;
+        button.style.marginRight = `${margin}px`;
+        const viewport = button.querySelector(".bb-card-name");
+        viewport.style.width = `${width}px`;
+        const area = viewport.firstElementChild;
+        area.style.width = `${width * .84}px`;
+        area.style.marginLeft = `${width * .08}px`;
+        area.style.marginRight = "0px";
+        rowHeight = Math.max(rowHeight, button.offsetHeight);
+    }
+    cells.forEach((cell, index) => {
+        cell.style.left = `${index % 3 * slotWidth}px`;
+        cell.style.top = `${Math.floor(index / 3) * (rowHeight + rowGap)}px`;
+        cell.style.height = `${rowHeight}px`;
+    });
+    grid.style.height = `${Math.ceil(cells.length / 3) * (rowHeight + rowGap)}px`;
+    // Readiness is a UI layout phase: native layout may trail style writes.
+    return width > 0 && cells.every((cell, index) =>
+        Math.abs(cell.offsetLeft - index % 3 * slotWidth) <= 1 &&
+        Math.abs(cell.offsetWidth - slotWidth) <= 1 &&
+        (!cell.firstElementChild || (Math.abs(cell.firstElementChild.offsetWidth - width) <= 1 &&
+            Math.abs(cell.firstElementChild.offsetLeft - margin) <= 1)));
+}
+
 function CardGrid({ items, selectedId, onSelect, emptyText }) {
+    const gridRef = React.useRef(null);
+    const scheduleLayout = React.useRef(null);
+    React.useLayoutEffect(() => { scheduleLayout.current?.(); });
+    React.useLayoutEffect(() => {
+        const grid = gridRef.current;
+        if (!grid) return;
+        let frame = 0, settling = 0, stable = 0;
+        const settle = () => {
+            if (sizeCardGrid(grid)) stable++; else stable = 0;
+            if (stable >= 2) { grid.style.visibility = "visible"; reportLayout("cards", grid, grid.parentElement); }
+            else if (--settling > 0) frame = requestAnimationFrame(settle);
+        };
+        const schedule = () => {
+            cancelAnimationFrame(frame); settling = 8; stable = 0;
+            sizeCardGrid(grid); frame = requestAnimationFrame(settle);
+        };
+        scheduleLayout.current = schedule;
+        const observer = typeof window.ResizeObserver === "function" ? new window.ResizeObserver(schedule) : null;
+        observer?.observe(grid); observer?.observe(grid.querySelector(".bb-grid-measure"));
+        window.addEventListener("resize", schedule); schedule();
+        return () => { scheduleLayout.current = null; cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener("resize", schedule); };
+    }, [!!items.length]);
     const loading = api.useValue(catalogLoadingBinding);
     const t = useText();
     // Only a cold catalogue replaces content with a spinner. A background refresh
@@ -269,20 +383,17 @@ function CardGrid({ items, selectedId, onSelect, emptyText }) {
     if (!published.current) return h("div", { className: "bb-list-loading", role: "status", "aria-label": t("Scanning"), "aria-busy": true },
         h("div", { className: "bb-spinner", "aria-hidden": true }));
     if (!items.length) return h("div", { className: "bb-empty" }, emptyText);
-    // Keep every card under the same parent so reordering across rows preserves
-    // its DOM/image/focus. Explicit breaks give exactly three flex cells per row
-    // without measuring the scroll viewport or depending on percentage cell widths.
-    const cells = [];
+    // Stable sibling keys preserve card/image/focus across row changes. Native
+    // virtual lists also place cells explicitly rather than relying on flex gaps.
+    const cells = [h("div", { className: "bb-grid-measure", key: "measure", "aria-hidden": true })];
     for (let index = 0; index < Math.ceil(items.length / 3) * 3; index++) {
-        if (index && index % 3 === 0)
-            cells.push(h("div", { className: "bb-card-break", key: `break:${index}`, "aria-hidden": true }));
         const item = items[index];
         cells.push(h("div", { className: "bb-card-cell", key: item ? `item:${item.id || item.prefabName}` : `empty:${index}`,
             "aria-hidden": item ? undefined : true }, item ?
             h(Card, { item, selected: (item.id || item.prefabName) === selectedId,
                 onSelect, subtitle: item.networkType ? t("Type" + item.networkType) : item.source || "" }) : null));
     }
-    return h("div", { className: "bb-grid", "aria-busy": loading }, cells);
+    return h("div", { ref: gridRef, className: "bb-grid", "aria-busy": loading }, cells);
 }
 
 function matchesSearch(query, ...values) {
@@ -375,15 +486,22 @@ function ModelPreview({ upperId = "", lowerId = "", styleId = "", prefabName = "
     const loading = api.useValue(previewLoadingBinding);
     const resultKey = api.useValue(previewKeyBinding);
     const [imageError, setImageError] = React.useState(false);
-    const [loadedImage, setLoadedImage] = React.useState("");
+    const [front, setFront] = React.useState(0);
+    const [frames, setFrames] = React.useState([{ key: "", image: "" }, { key: "", image: "" }]);
+    const pendingFrame = React.useRef(null);
+    const framesRef = React.useRef(frames);
+    framesRef.current = frames;
     const [imageSize, setImageSize] = React.useState({ width: 0, height: 0 });
     const frameRef = React.useRef(null);
     const [physicalWidth, setPhysicalWidth] = React.useState(0);
+    const [viewportReady, setViewportReady] = React.useState(false);
+    React.useEffect(() => image ? tracePresentation("preview-image", frameRef.current) : undefined, [image]);
     React.useEffect(() => setImageError(false), [image]);
     React.useEffect(() => {
-        let frame = null;
+        let frame = null, previous = "", remaining = 0;
         const measure = () => {
-            const width = frameRef.current?.getBoundingClientRect().width;
+            const element = frameRef.current;
+            const width = element?.getBoundingClientRect().width;
             if (!(width > 0)) { setPhysicalWidth(0); return; }
             // Cohtml resolves absolute percentage heights against the content
             // box, not the padding box. Give both frame and image a REAL height;
@@ -392,14 +510,18 @@ function ModelPreview({ upperId = "", lowerId = "", styleId = "", prefabName = "
             setPhysicalWidth(Math.max(64, Math.min(2048, Math.ceil(width * ratio / 2) * 2)));
             setImageSize(previous => previous.width === width ? previous :
                 { width, height: width * 512 / 1024 });
+            const geometry = [element.offsetLeft, element.offsetTop, element.offsetWidth, element.offsetHeight].join("/");
+            if (geometry === previous && element.offsetHeight > 0) setViewportReady(true);
+            previous = geometry;
         };
         const scheduleMeasure = () => {
             if (frame !== null) cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(() => {
+            remaining = 8; previous = "";
+            const settle = () => {
                 measure();
-                // Cohtml layout reads can lag the DOM update by one frame.
-                frame = requestAnimationFrame(() => { frame = null; measure(); });
-            });
+                frame = --remaining > 0 ? requestAnimationFrame(settle) : null;
+            };
+            frame = requestAnimationFrame(settle);
         };
         const observer = typeof window.ResizeObserver === "function"
             ? new window.ResizeObserver(scheduleMeasure) : null;
@@ -411,45 +533,235 @@ function ModelPreview({ upperId = "", lowerId = "", styleId = "", prefabName = "
             window.removeEventListener("resize", scheduleMeasure);
             observer?.disconnect();
         };
-    }, [image, ready]);
+    }, [ready]);
     React.useEffect(() => {
         if (!physicalWidth) return;
         const timer = setTimeout(() => trigger("PreviewViewportWidth", String(physicalWidth)), 150);
         return () => clearTimeout(timer);
     }, [physicalWidth]);
-    const hasViewport = physicalWidth > 0;
     const key = prefabName ? `existing\n${prefabName}` : `${upperId}\n${lowerId}\n${styleId}\n${lowerDeckOpposite ? "opposite" : "same"}`;
     React.useEffect(() => {
-        // Invalidate the old render immediately; debounce only the expensive build.
+        // Publish selection/palette immediately. The backend owns asynchronous
+        // geometry; measured viewport updates can resize its retained renderer.
         trigger("ClearPreview");
-        const timer = ready && hasViewport ? setTimeout(() => prefabName
+        if (ready) prefabName
             ? trigger("PreviewExistingBridge", prefabName)
             : trigger("PreviewBridge", { upperDeckId: upperId, lowerDeckId: lowerId, styleId,
-                displayName: "", lowerDeckOpposite }), 250) : null;
+                displayName: "", lowerDeckOpposite, appearance: "" });
         return () => {
-            if (timer !== null) clearTimeout(timer);
             trigger("ClearPreview");
         };
-    }, [upperId, lowerId, styleId, prefabName, lowerDeckOpposite, ready, hasViewport]);
+    }, [upperId, lowerId, styleId, prefabName, lowerDeckOpposite, ready]);
+    const selectionRef = React.useRef(key);
+    selectionRef.current = key;
     const current = ready && resultKey === key;
-    const imageReady = current && !!image && loadedImage === image && imageSize.width > 0;
+    const imageReady = ready && frames[front].key === key && !!frames[front].image && imageSize.width > 0 && viewportReady;
+    React.useEffect(() => {
+        if (!current || !image || pendingFrame.current !== null || frames[front].image === image) return;
+        const back = 1 - front;
+        pendingFrame.current = back;
+        setFrames(previous => previous.map((value, index) => index === back ? { key, image } : value));
+    }, [image, current, key, front, frames]);
+    React.useEffect(() => {
+        pendingFrame.current = null;
+        setFrames([{ key: "", image: "" }, { key: "", image: "" }]);
+    }, [key]);
     // No text (including a broken image's alt text) is drawn in the frame.
     // Failures stop the spinner; error dialogs and logging are handled by the backend.
     const failure = !current ? "" : imageError ? t("PreviewImageFailed") : !loading && !image ? status : "";
-    const spinning = ready && !failure && (!current || loading || !imageReady);
+    const spinning = ready && !failure && !imageReady;
     return h("div", { className: "bb-preview bb-model-preview" },
         h("div", { className: "bb-preview-image", ref: frameRef, "aria-label": t("PreviewAlt"), "aria-busy": spinning,
             style: imageSize.width > 0 ? { height: `${imageSize.height}px` } : undefined },
-            current && image && !imageError && imageSize.width > 0 ? h("img", {
-                src: image, width: 1024, height: 512, alt: "",
-                style: { width: `${imageSize.width}px`, height: `${imageSize.height}px` },
-                onLoad: () => setLoadedImage(image),
-                onError: () => { setImageError(true); trigger("PreviewImageFailed", resultKey, image); } }) : null,
+            frames.map((frame, index) => frame.image && frame.key === key && imageSize.width > 0 ? h("img", {
+                key: index, src: frame.image, width: 1024, height: 512, alt: "",
+                style: { width: `${imageSize.width}px`, height: `${imageSize.height}px`,
+                    position: "absolute", top: 0, left: 0, opacity: imageReady && index === front ? 1 : 0 },
+                onLoad: () => {
+                    if (selectionRef.current !== frame.key || pendingFrame.current !== index || framesRef.current[index].image !== frame.image) return;
+                    pendingFrame.current = null; setFront(index);
+                },
+                onError: () => {
+                    if (selectionRef.current !== frame.key || pendingFrame.current !== index || framesRef.current[index].image !== frame.image) return;
+                    pendingFrame.current = null; setImageError(true);
+                    trigger("PreviewImageFailed", frame.key, frame.image);
+                } }) : null),
             spinning ? h("div", { className: "bb-preview-loading", role: "status", "aria-label": t("PreviewDisplaying") },
                 h("div", { className: "bb-spinner", "aria-hidden": true })) : null));
 }
 
+const NativeColorField = modding.getModule("game-ui/common/input/color-picker/color-field/color-field.tsx", "ColorCustomizeField");
+const NativeAppearanceSection = modding.getModule("game-ui/game/components/selected-info-panel/shared-components/info-section/info-section-foldout.tsx", "InfoSectionFoldout");
+const NativeAppearanceRow = modding.getModule("game-ui/game/components/selected-info-panel/shared-components/info-row/info-row.tsx", "InfoRow");
+const NativeAppearanceButton = modding.getModule("game-ui/common/input/button/icon-button.tsx", "IconButton");
+const NativeAppearanceFocusDisabled = modding.getModule("game-ui/common/focus/focus-disabled.tsx", "FocusDisabled");
+const NativeAppearanceLabeledButton = modding.getModule("game-ui/common/input/button/labeled-icon-button.tsx", "LabeledIconButton");
+const NativeAppearanceTooltip = modding.getModule("game-ui/common/tooltip/tooltip.tsx", "Tooltip");
+const nativeAppearanceTheme = modding.getModule("game-ui/game/components/selected-info-panel/selected-info-sections/visual-customize-section/visual-customize-section.module.scss", "classes");
+const appearanceBinding = api.bindValue(MOD, "Appearance", "{}");
+const appearancePresetsBinding = api.bindValue(MOD, "AppearancePresets", "{\"palettes\":[]}");
+let appearanceClipboard = null;
+
+function BridgeAppearance(props) {
+    const encoded = api.useValue(appearanceBinding);
+    const open = api.useValue(panelOpenBinding);
+    const snapshot = React.useMemo(() => JSON.parse(encoded), [encoded]);
+    const visible = open && !!snapshot.channels && snapshot.key === props.selectionKey;
+    const retained = React.useRef(null);
+    // Management is an in-flow editor: no transition or retained exit snapshot.
+    if (!props.attached) return visible ? h(BridgeAppearanceContent, { ...props, snapshot }) : null;
+    if (visible) retained.current = snapshot;
+    return h(NativeTransitionCoordinator, { in: visible, skipInitial: false },
+        retained.current ? h(BridgeAppearanceContent, { ...props, active: visible, snapshot: retained.current }) : null);
+}
+
+function positionAppearancePanel(panel) {
+    // The containing block starts inside its border; offsetWidth includes its
+    // complete outer width and ignores the child's native entrance transform.
+    const parent = panel.parentElement;
+    panel.style.left = `${-panel.offsetWidth - parent.offsetWidth * .05 - parent.clientLeft}px`;
+    panel.style.top = `${-parent.clientTop}px`;
+}
+
+function BridgeAppearanceContent({ selectionKey, attached = false, active = true, onDraft = () => {}, snapshot }) {
+    const encoded = JSON.stringify(snapshot);
+    const presetsEncoded = api.useValue(appearancePresetsBinding);
+    const presets = React.useMemo(() => JSON.parse(presetsEncoded).palettes || [], [presetsEncoded]);
+    const { translate } = window["cs2/l10n"].useLocalization();
+    const [colors, setColors] = React.useState(snapshot.colors || []);
+    const [clipboard, setClipboard] = React.useState(appearanceClipboard);
+    const appearanceRef = React.useRef(null);
+    const contentRef = React.useRef(null);
+    const [contentHeight, setContentHeight] = React.useState(0);
+    const [positioned, setPositioned] = React.useState(false);
+    const [positionedKey, setPositionedKey] = React.useState(null);
+    const ready = positioned && positionedKey === snapshot.key && snapshot.key === selectionKey;
+    const [placement, setPlacement] = React.useState({ left: "0px", top: "0px" });
+    const [foldoutRevision, setFoldoutRevision] = React.useState(0);
+    React.useEffect(() => tracePresentation(attached ? "appearance-create" : "appearance-manage", appearanceRef.current), []);
+    React.useLayoutEffect(() => {
+        setPositioned(false);
+        setPositionedKey(null);
+        if (!attached || !active || !appearanceRef.current || !contentRef.current) return;
+        let frame = null, previous = "", remaining = 8, cancelled = false;
+        const measure = () => {
+            if (cancelled) return;
+            const panel = appearanceRef.current;
+            const padding = window.getComputedStyle(panel);
+            positionAppearancePanel(panel);
+            const left = panel.style.left, top = panel.style.top;
+            setPlacement(value => value.left === left && value.top === top ? value : { left, top });
+            const available = panel.parentElement.clientHeight - parseFloat(padding.paddingTop) - parseFloat(padding.paddingBottom);
+            setContentHeight(Math.min(contentRef.current.offsetHeight, available));
+            const geometry = [panel.offsetLeft, panel.offsetTop, panel.offsetWidth, panel.offsetHeight,
+                contentRef.current.offsetHeight].join("/");
+            if (geometry === previous && panel.offsetWidth > 0 && contentRef.current.offsetHeight > 0) {
+                setPositionedKey(snapshot.key);
+                setPositioned(true);
+            }
+            previous = geometry;
+        };
+        const settle = () => { measure(); if (--remaining > 0) frame = requestAnimationFrame(settle); else frame = null; };
+        const schedule = () => { if (cancelled) return; if (frame !== null) cancelAnimationFrame(frame); previous = ""; remaining = 8; frame = requestAnimationFrame(settle); };
+        const observer = typeof window.ResizeObserver === "function" ? new window.ResizeObserver(schedule) : null;
+        observer?.observe(contentRef.current); observer?.observe(appearanceRef.current.parentElement);
+        window.addEventListener("resize", schedule); measure(); schedule();
+        const report = setTimeout(() => reportLayout("appearance", appearanceRef.current, appearanceRef.current.parentElement), 350);
+        return () => { cancelled = true; clearTimeout(report); if (frame !== null) cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener("resize", schedule); };
+    }, [attached, active, selectionKey, snapshot.key, presets.length, foldoutRevision]);
+    const sequence = React.useRef(0);
+    const dirty = React.useRef(false);
+    const latest = React.useRef(colors);
+    React.useLayoutEffect(() => {
+        sequence.current = 0; dirty.current = false;
+        latest.current = snapshot.colors || []; setColors(latest.current);
+    }, [snapshot.key, snapshot.selection]);
+    React.useLayoutEffect(() => {
+        if (!dirty.current && snapshot.sequence >= sequence.current) {
+            latest.current = snapshot.colors || []; setColors(latest.current); onDraft(snapshot);
+        }
+    }, [encoded]);
+    const text = key => translate(`SelectedInfoPanel.${key}`);
+    const send = (palette, commit, reset = false) => {
+        if (!reset) onDraft({ ...snapshot, colors: palette });
+        trigger("EditAppearance", JSON.stringify({ key: snapshot.key, selection: snapshot.selection,
+            sequence: ++sequence.current, colors: palette, commit, reset }));
+    };
+    const change = (index, value) => {
+        const palette = latest.current.map((color, at) => at === index ? { ...value, a: color.a } : color);
+        latest.current = palette; dirty.current = true; setColors(palette); send(palette, false);
+    };
+    const finish = () => {
+        if (!dirty.current) return;
+        dirty.current = false; send(latest.current, true);
+    };
+    const icon = (name, action, tooltip, disabled = false) => h(NativeAppearanceTooltip, { tooltip },
+        h(NativeAppearanceButton, { src: `Media/Game/Icons/NewUI/${name}.svg`, tinted: true,
+            className: nativeAppearanceTheme.actionButton, theme: nativeAppearanceTheme,
+            onSelect: action, disabled }));
+    const content = h("div", { ref: appearanceRef,
+        className: attached ? "bb-appearance bb-appearance-attached" : "bb-appearance bb-appearance-embedded",
+        style: attached ? { ...placement, visibility: ready ? "visible" : "hidden" } : undefined },
+        h(ScrollArea, { className: "bb-appearance-scroll", filterKey: selectionKey,
+            style: attached ? { height: `${contentHeight}px`, flex: "0 0 auto" } : undefined },
+        h("div", { ref: contentRef, className: `bb-appearance-content ${nativePanelTheme.content}` },
+        h(NativeAppearanceSection, { initialExpanded: true, expandFromContent: true, disableFocus: true,
+            onToggleExpanded: () => setFoldoutRevision(value => value + 1),
+            header: h(NativeAppearanceFocusDisabled, null, h(NativeAppearanceRow, { uppercase: true, left: text("VISUAL_CUSTOMIZATION") })) },
+            h(NativePickerNavigation, null, h("div", { className: "bb-appearance-colors" }, colors.map((color, index) =>
+                h(NativeAppearanceTooltip, {
+                    key: index, tooltip: text(["COLOR_PRIMARY", "COLOR_SECONDARY", "COLOR_TERTIARY"][index]) }, h("div", { className: nativeAppearanceTheme.meshColorContainer },
+                    h("img", { src: `Media/Game/Icons/NewUI/Building_${["Primary", "Secondary", "Tertiary"][index]}Color.svg` }), h(NativeColorField, {
+                    className: nativeAppearanceTheme.meshColorField,
+                    value: color, onChange: value => change(index, value),
+                    onOpenPicker: () => { dirty.current = false; }, onClosePicker: finish
+                })))))),
+            h(NativePickerNavigation, null, h("div", { className: `bb-appearance-tools ${nativeAppearanceTheme.globalPaletteContainer}` },
+                h(NativeAppearanceLabeledButton, { src: "Media/Game/Icons/NewUI/Palette_Button.svg", tinted: true,
+                    theme: nativeAppearanceTheme, className: nativeAppearanceTheme.addButton, disabled: presets.length >= 10,
+                    onSelect: () => trigger("SaveAppearancePreset", JSON.stringify({
+                    key: snapshot.key, selection: snapshot.selection, colors: latest.current
+                })) }, text("COLOR_NEW_PALETTE")),
+                icon("Copy_Button2", () => {
+                    appearanceClipboard = latest.current.map(color => ({ ...color }));
+                    setClipboard(appearanceClipboard);
+                }, text("COLOR_COPY")),
+                icon("Paste_Button2", () => {
+                    const palette = clipboard.map((color, index) => ({ ...color, a: latest.current[index].a }));
+                    latest.current = palette; setColors(palette); dirty.current = false; send(palette, true);
+                }, text("COLOR_PASTE"), !clipboard),
+                icon("Reset_Button", () => { dirty.current = false; send(latest.current, true, true); },
+                    text("COLOR_RESET_TOOLTIP"), !snapshot.overridden))),
+            presets.map((preset, index) => h("div", { key: index, className: "bb-appearance-preset" },
+                h("div", { className: "bb-appearance-colors" }, preset.colors.map((color, channel) =>
+                    h(NativeColorField, {
+                        key: channel, className: nativeAppearanceTheme.colorField, value: color,
+                        onOpenPicker: () => {}, onClosePicker: () => {},
+                        onChange: value => trigger("EditAppearancePreset", JSON.stringify({
+                            key: snapshot.key, selection: snapshot.selection, index, channel,
+                            color: { ...value, a: color.a } }))
+                    }))),
+                h("div", { className: "bb-appearance-tools" },
+                    icon("Palette_Button", () => {
+                        const palette = preset.colors.map((color, channel) => ({ ...color, a: latest.current[channel].a }));
+                        latest.current = palette; dirty.current = false; setColors(palette); send(palette, true);
+                    }, translate("Common.SELECT")),
+                    icon("Delete_Button", () => trigger("DeleteAppearancePreset", JSON.stringify({
+                        key: snapshot.key, selection: snapshot.selection, index
+                    })), text("DELETE")))))))));
+    // The measurement mount remains invisible. Start a fresh native entrance
+    // only after actual geometry settles, retaining its measured coordinates in
+    // props so the transition mount cannot return to a default position. This
+    // key changes once, never for a palette sample or same-window selection.
+    return attached ? h(NativeClassNameTransition, {
+        key: ready ? "positioned" : "measuring",
+        styles: ready ? nativePanelTransition : undefined
+    }, content) : content;
+}
+
 function CreateView({ decks, styles, draft, onSaveDraft = () => {} }) {
+    const appearance = api.useValue(appearanceBinding);
+    const appearanceDraft = React.useRef(null);
     const t = useText();
     const [doubleDeck, setDoubleDeck] = React.useState(draft?.doubleDeck ?? false);
     const [upperId, setUpperId] = React.useState(draft?.upperId ?? "");
@@ -496,7 +808,8 @@ function CreateView({ decks, styles, draft, onSaveDraft = () => {} }) {
         if (!upperId || !styleId || (doubleDeck && !lowerId)) return;
         trigger(buildAfterCreate ? "CreateAndBuildBridge" : "CreateBridge", {
             upperDeckId: upperId, lowerDeckId: doubleDeck ? lowerId : "", styleId, lowerDeckOpposite,
-            displayName: displayName.trim() || defaultName
+            displayName: displayName.trim() || defaultName,
+            appearance: JSON.stringify(appearanceDraft.current || JSON.parse(appearance))
         });
     };
 
@@ -507,6 +820,7 @@ function CreateView({ decks, styles, draft, onSaveDraft = () => {} }) {
             doubleDeck ? h(NetworkPicker, { key: "lower", decks, selectedId: lowerId, onOpenRoadBuilder: openRoadBuilder,
                 onSelect: item => setLowerId(item.id), title: t("LowerPicker") }) : null),
         h("section", { className: "bb-right" },
+            h(BridgeAppearance, { attached: true, onDraft: value => { appearanceDraft.current = value; }, selectionKey: upperId + '\n' + (doubleDeck ? lowerId : '') + '\n' + styleId + '\n' + (lowerDeckOpposite ? 'opposite' : 'same') }),
             h(ModelPreview, { upperId, lowerId: doubleDeck ? lowerId : "", styleId, lowerDeckOpposite,
                 ready: !!selectedStyle && !!selectedUpper && (!doubleDeck || !!lowerId) }),
             h("div", { className: "bb-mode-tabs" },
@@ -584,7 +898,8 @@ function ManageView({ bridges, styles = [] }) {
             h(ModelPreview, { prefabName: selected.prefabName, ready: !!selected.prefabName }),
             h("label", null, t("DisplayName")),
             h(NativeTextInput, { ...textInputProps, value: name, maxLength: 250,
-                placeholder: t("DisplayName"), onChange: rename })) :
+                placeholder: t("DisplayName"), onChange: rename }),
+            h(BridgeAppearance, { selectionKey: 'existing\n' + selected.prefabName })) :
             h("div", { className: "bb-empty" }, t("SelectBridge"))),
             selected ? h("div", { className: "bb-actions" },
                 h("button", { className: "bb-primary", disabled: !selected.available,
@@ -659,16 +974,17 @@ function Panel() {
     const [view, setView] = React.useState("create");
     // Panel stays mounted when closed; retain the handoff draft while Road Builder is open.
     const [draft, setDraft] = React.useState(null);
-    if (!open) return null;
-
-    return h("div", { className: "bb-panel" },
+    // Only creation has an appearance exit transition; management closes immediately.
+    return h(NativeTransitionCoordinator, { in: open },
+        h(NativeClassNameTransition, { enterDuration: 0, exitDuration: view === "create" ? 150 : 0 },
+        h("div", { className: open ? "bb-panel" : "bb-panel bb-panel-closing" },
         h("header", { className: "bb-header" },
             h("div", { className: "bb-title" }, h("span", { className: "bb-white-icon", "aria-hidden": true }), h("span", null, title)),
             h("nav", null,
                 h("button", { title: t("CreateTab"), className: view === "create" ? "bb-active" : "", onClick: () => setView("create") }, t("CreateTab")),
                 h("button", { title: t("ManageTab"), className: view === "manage" ? "bb-active" : "", onClick: () => setView("manage") }, t("ManageTab"))),
             h("button", { className: "bb-close", title: t("Close"), "aria-label": t("Close"), onClick: () => trigger("TogglePanel") }, "×")),
-        view === "create" ? h(CreateView, { decks, styles, draft, onSaveDraft: setDraft }) : h(ManageView, { bridges, styles }));
+        view === "create" ? h(CreateView, { decks, styles, draft, onSaveDraft: setDraft }) : h(ManageView, { bridges, styles }))));
 }
 
 function ToolbarButton() {

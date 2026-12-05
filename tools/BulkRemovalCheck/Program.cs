@@ -136,5 +136,22 @@ try {
  BridgeDeferredRemoval.Stop();BridgeDeferredRemoval.Initialize("");
  Check(!BridgeDeferredRemoval.Pending(owner),"normal initialization does not interpret old tickets");
  Check(Directory.Exists(legacyDir.FullName)&&File.Exists(Path.Combine(legacyInbox.FullName,owner+".ticket")),"uninterpreted historical files remain unchanged");
+ var failed="b66666666-2222-3333-4444-555555555555";
+ var absent="b77777777-2222-3333-4444-555555555555";
+ var healthy="b88888888-2222-3333-4444-555555555555";
+ var failedDir=Path.Combine(imported,failed);
+ Directory.CreateDirectory(failedDir);
+ File.WriteAllText(Path.Combine(failedDir,"Mechanism.Geometry"),"partial");
+ Directory.CreateDirectory(Path.Combine(imported,healthy,"Prefabs"));
+ File.WriteAllText(Path.Combine(imported,healthy,"Prefabs","Bridge.Prefab"),"keep");
+ BridgeDeferredRemoval.MarkFailedCreation(absent);
+ Check(!Directory.Exists(Path.Combine(imported,absent)) && !BridgeDeletionIntent.Contains(sandbox,absent),"absent output untouched");
+ BridgeDeferredRemoval.DiscoverIncompleteCreations();
+ Check(File.Exists(Path.Combine(failedDir,BridgeDeletionIntent.Marker)) && BridgeDeferredRemoval.Pending(failed) && BridgeDeferredRemoval.IsSilent(failed),"geometry-only output silently queued");
+ Check(!BridgeDeletionIntent.Contains(sandbox,healthy),"healthy prefab preserved");
+ BridgeDeferredRemoval.DiscoverIncompleteCreations();
+ Check(File.Exists(Path.Combine(failedDir,"Mechanism.Geometry")),"discovery does not delete payloads");
+ BridgeDeferredRemoval.MarkFailedCreation(healthy);
+ Check(BridgeDeletionIntent.Contains(sandbox,healthy) && BridgeDeferredRemoval.IsSilent(healthy),"explicit creation failure queued even with prefab output");
  Console.WriteLine("PASS same-process city/menu, confirmation, partial failure, index barrier, save notification, duplicate request, prior ticket, actual files and indices verified.");
 } finally {BridgeBulkRemoval.Stop();BridgeDeferredRemoval.Stop();}

@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "sourceArchiveSha256": "1466e2fbf9716e46d17a376d833a75e43d0e8cddab5329255ca5bb01ae83749b",
+  "recipes": [
+    {
+      "resource": "assets/HardcodedNumbers/ClarkStreet/Types_ClarkStreet_Structure.bin",
+      "sha256": "809c1741beaaf845d1c50114b2a07cd2aa545335bcca81b438c9c27cb6a106fc",
+      "reproducedByteIdentical": true
+    },
+    {
+      "resource": "assets/HardcodedNumbers/ClarkStreet/Types_ClarkStreet_Appearance.bin",
+      "sha256": "b93faf5072e90f4fae700763f736dea9f7f790200fc6170df1e66b05489d8599",
+      "reproducedByteIdentical": true
+    }
+  ],
+  "decoding": [
+    {
+      "source": "ChicagoDrawBridge_LOD1_53c5170bc6616e7549365fcfca12b21f.Geometry",
+      "sha256": "dce07ffb86d1fbac98cd21d3f303bcdf0c484194c0dabc1abe6d359756f29f0d",
+      "components": 248,
+      "vertices": 105124,
+      "triangles": 37884
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD2_d0250d756eee86cc97dbb7edf139dc90.Geometry",
+      "sha256": "d2df9bc94e29eec8590089fe344db2a2404c5461819f972e23af26b258b52e62",
+      "components": 24,
+      "vertices": 10741,
+      "triangles": 3631
+    },
+    {
+      "source": "ChicagoDrawBridge_fb3bc70287300ec9d1635618ead4caae.Geometry",
+      "sha256": "b201334ab8f3d3fc2b56221a46123233edbd445c42e9b263ab942bc1d90a946e",
+      "components": 248,
+      "vertices": 105122,
+      "triangles": 37884
+    }
+  ],
+  "note": "Fresh source decode and exact-position component reconstruction produced byte-identical packaged Structure and Appearance recipes; NPZ container compression differs while decoded array values are identical."
+}

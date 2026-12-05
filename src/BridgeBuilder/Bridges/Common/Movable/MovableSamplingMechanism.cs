@@ -15,8 +15,8 @@ internal sealed class MovableSamplingMechanism : IDisposable
     private readonly List<PrefabBase> _owned = new();
 
     internal MovableSamplingMechanism(string owner, IReadOnlyList<RenderPrefab> sources,
-        ContentPrefab content, float halfWidthDelta, IReadOnlyList<string> names,
-        Func<RenderPrefab[], ObjectMeshInfo[]> meshes, Action<StaticObjectPrefab, ContentPrefab> applyComponents)
+        ContentPrefab? content, float halfWidthDelta, IReadOnlyList<string> names,
+        Func<RenderPrefab[], ObjectMeshInfo[]> meshes, Action<StaticObjectPrefab, ContentPrefab?> applyComponents)
     {
         var imported = Path.Combine(Application.persistentDataPath, "ImportedData");
         var copies = new Dictionary<RenderPrefab, RenderPrefab>();

@@ -36,7 +36,7 @@ publication and native game acceptance; retain those evidence limits for each en
 | --- | --- | --- | --- | --- |
 | Skeletal | `BoneDecal` — existing | `assets/MaterialPrograms/BoneDecal.bundle` | Movable running-surface decals requiring the mechanism's current skeleton sample, original alpha and PBR. | Native compatible fixed decals and the explicit native attachment exceptions retain their native path. |
 | Skeletal | `WorldLayeredPbr` — existing | `assets/MaterialPrograms/WorldLayeredPbr.bundle` | Movable running surfaces requiring independent base/world-coordinate layers and native blends on the mechanism. | Compatible original native materials or a complete authorized native representation need no custom replacement. |
-| Network | `NetworkPalette` — implemented; native game visual acceptance pending | `assets/MaterialPrograms/NetworkPalette.bundle` | Native network conversion whose source palette/ControlMask/PBR semantics are absent from the compatible target native shader. Preserve source fragment behavior with the actual network vertex/instance protocol. | Compatible native shaders and evidenced white/default-white identity inputs remain native; inspect every source instead of assigning this program to all non-Network bridges. |
+| Network | `NetworkPalette` — implemented; native game visual acceptance pending | `assets/MaterialPrograms/NetworkPalette.bundle` | Native network conversion whose source palette/ControlMask/PBR semantics are absent from the compatible target native shader. Preserve source fragment behavior with the actual network vertex/instance protocol. | Compatible native shaders remain native. White/default-white identity inputs may require this program for [native bridge instance colors](material-spec.md#native-bridge-instance-colors) when the actual source has effective editable channels; inspect every source instead of assigning this program to all non-Network bridges. |
 
 Maintain this table when introducing or retiring a program. Record its source/target consumer
 evidence, required passes/variants, native alternative and actual implementation status. It does
@@ -185,6 +185,8 @@ The following steps define the common loading operation and the new-generation s
    diagnosed failure to the caller. Do not publish false success, silently bind an incompatible
    native material, bake textures, compile a fallback or persist program files under an owner.
    This requires no unrelated generator API redesign or runtime internal-result validation.
+   Unsupported source material properties follow the [WARNING-only omission policy](material-spec.md#unsupported-material-properties),
+   not this native registration failure path; supported program features remain enabled.
 
 Verify repeated registration, foreign hash collisions, missing packaged programs, actual native
 failure cleanup, OnLoad registration including discovered owner Surface variants, the game-load
@@ -231,3 +233,4 @@ actual independent animation, instance color and emissive attachments deliberate
 existing native attachment path under movable contract section 19. Derived utility-network
 rendering still requires its functional native consumers. Native utility topology and native light
 positioning are not replaced by a per-frame Bridge Builder synchronizer.
+

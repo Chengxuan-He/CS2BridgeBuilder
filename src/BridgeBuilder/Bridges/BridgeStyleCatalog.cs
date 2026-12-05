@@ -1,4 +1,4 @@
-using BridgeBuilder.Settings;
+﻿using BridgeBuilder.Settings;
 using CS2Mods.Shared;
 using CS2Mods.Shared.Infrastructure;
 using Game.Prefabs;
@@ -123,6 +123,28 @@ internal static class BridgeStyleCatalog
         // These fixed generators reconstruct their network and geometry plans from measured data.
         // An available native resource supplies provenance; the original network is not needed.
         var resources = PrefabCatalog.GetAll(prefabSystem).ToArray();
+        AddRecordedFixed("ClarkStreet", true, ClarkStreetMetadata.NativeName, ClarkStreetMetadata.AnchorName,
+            ClarkStreetMetadata.Icon, ClarkStreetMetadata.RoadWidth, ClarkStreetMetadata.StructureWidth);
+        AddRecordedFixed("SwingBridge", false, SwingBridgeMetadata.NativeName, SwingBridgeMetadata.AnchorName,
+            SwingBridgeMetadata.Icon, SwingBridgeMetadata.RoadWidth, SwingBridgeMetadata.StructureWidth);
+        AddRecordedFixed("DIYArtDecoOlympic", true, DIYArtDecoOlympicConstruction.NativeName, DIYArtDecoOlympicConstruction.ResourceAnchorName,
+            DIYArtDecoOlympicConstruction.Icon, DIYArtDecoOlympicConstruction.RoadWidth, DIYArtDecoOlympicConstruction.StructureWidth);
+        AddRecordedFixed("DIYArtDecoFourthStreet", true, DIYArtDecoFourthStreetConstruction.NativeName, DIYArtDecoFourthStreetConstruction.ResourceAnchorName,
+            DIYArtDecoFourthStreetConstruction.Icon, DIYArtDecoFourthStreetConstruction.RoadWidth, DIYArtDecoFourthStreetConstruction.StructureWidth);
+        AddRecordedFixed("DIYTruss", true, DIYTrussConstruction.NativeName, DIYTrussConstruction.ResourceAnchorName,
+            DIYTrussConstruction.Icon, DIYTrussConstruction.RoadWidth, DIYTrussConstruction.StructureWidth);
+        AddRecordedFixed("DIYTrussApproach", true, DIYTrussApproachConstruction.NativeName, DIYTrussApproachConstruction.ResourceAnchorName,
+            DIYTrussApproachConstruction.Icon, DIYTrussApproachConstruction.RoadWidth, DIYTrussApproachConstruction.StructureWidth);
+        AddRecordedFixed("DIYParisian", true, DIYParisianConstruction.NativeName, DIYParisianConstruction.ResourceAnchorName,
+            DIYParisianConstruction.Icon, DIYParisianConstruction.RoadWidth, DIYParisianConstruction.StructureWidth);
+        AddRecordedFixed("ArchedTruss", true, ArchedTrussConstruction.NativeName, ArchedTrussConstruction.ResourceAnchorName,
+            ArchedTrussConstruction.Icon, ArchedTrussConstruction.RoadWidth, ArchedTrussConstruction.StructureWidth);
+        AddRecordedFixed("ArchedTrussDouble", true, ArchedTrussDoubleConstruction.NativeName, ArchedTrussDoubleConstruction.ResourceAnchorName,
+            ArchedTrussDoubleConstruction.Icon, ArchedTrussDoubleConstruction.RoadWidth, ArchedTrussDoubleConstruction.StructureWidth,
+            ArchedTrussDoubleConstruction.AuxiliaryHeight, linkEndOffsets: true);
+        AddRecordedFixed("ArchedTrussHollow", true, ArchedTrussHollowConstruction.NativeName, ArchedTrussHollowConstruction.ResourceAnchorName,
+            ArchedTrussHollowConstruction.Icon, ArchedTrussHollowConstruction.RoadWidth, ArchedTrussHollowConstruction.StructureWidth,
+            ArchedTrussHollowConstruction.AuxiliaryHeight, linkEndOffsets: true);
         AddRecordedFixed("GOViaduct", true, GOViaductConstruction.NativeName, GOViaductConstruction.ResourceAnchorName,
             GOViaductConstruction.Icon, GOViaductConstruction.RoadWidth, GOViaductConstruction.StructureWidth);
         AddRecordedFixed("Nanpu", true, NanpuConstruction.NativeName, NanpuConstruction.ResourceAnchorName,
@@ -137,11 +159,12 @@ internal static class BridgeStyleCatalog
             ArcPedestrianConstruction.Icon, ArcPedestrianConstruction.RoadWidth, ArcPedestrianConstruction.StructureWidth);
         AddRecordedFixed("CoveredPedestrian", false, CoveredPedestrianConstruction.NativeName, CoveredPedestrianConstruction.ResourceAnchorName,
             CoveredPedestrianConstruction.Icon, CoveredPedestrianConstruction.RoadWidth, CoveredPedestrianConstruction.StructureWidth);
-        void AddRecordedFixed(string id, bool road, string name, string anchorName, string icon, float roadWidth, float structureWidth)
+        void AddRecordedFixed(string id, bool road, string name, string anchorName, string icon, float roadWidth, float structureWidth,
+            float? auxiliaryHeight = null, bool linkEndOffsets = false)
         {
             var anchor = resources.FirstOrDefault(prefab => prefab.name == anchorName);
             if (anchor == null) return;
-            byId[id].Add(new BridgeStyleVariant(name, road, icon, BridgePrototypeSource.Inspect(anchor), roadWidth, structureWidth));
+            byId[id].Add(new BridgeStyleVariant(name, road, icon, BridgePrototypeSource.Inspect(anchor), roadWidth, structureWidth, auxiliaryHeight, linkEndOffsets));
             recorded.Add(id);
         }
 

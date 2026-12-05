@@ -6,6 +6,9 @@ internal static class MovableUvCatalogue
 {
     internal static HardcodedNumbers? Load(string key) => key switch
     {
+        "UvDomain_ChicagoDrawBridge_LOD1_Mesh_0" => HardcodedNumbers.Load("UvDomain_ChicagoDrawBridge_LOD1_Mesh_0"),
+        "UvDomain_ChicagoDrawBridge_LOD2_Mesh_0" => HardcodedNumbers.Load("UvDomain_ChicagoDrawBridge_LOD2_Mesh_0"),
+        "UvDomain_ChicagoDrawBridge_Mesh_0" => HardcodedNumbers.Load("UvDomain_ChicagoDrawBridge_Mesh_0"),
         "UvDomain_DrawBridge01Bottom300cm_Mesh_0" => HardcodedNumbers.Load("UvDomain_DrawBridge01Bottom300cm_Mesh_0"),
         "UvDomain_DrawBridge01BottomEdge350cm_Mesh_0" => HardcodedNumbers.Load("UvDomain_DrawBridge01BottomEdge350cm_Mesh_0"),
         "UvDomain_DrawBridge01BottomEdgeNode350cm_Mesh_0" => HardcodedNumbers.Load("UvDomain_DrawBridge01BottomEdgeNode350cm_Mesh_0"),

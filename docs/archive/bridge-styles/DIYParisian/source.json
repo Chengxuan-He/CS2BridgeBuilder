@@ -1,0 +1,15 @@
+{
+  "retrieved": "2026-11-21",
+  "officialUrl": "https://mods.paradoxplaza.com/mods/135754/Windows",
+  "modId": 135754,
+  "version": "4",
+  "title": "DIY Parisian / European Arch Bridge Kit",
+  "author": "joergeske",
+  "publishedDescription": "This my first asset, it is a simple Parisian style stone arch bridge prop kit. It includes 2 props, a short & a long span. **This is not a network!**\n\n1.  Find them under road services or by searching in Find It.\n2.  Using Move It grab and move the pieces into place, I recommend aligning them with the move it align rotation tools and simply aligning either to each other or the road segment you are working on, and aligning them vertically with the align to object height tool.\n3.  Finally place your road over the top, you can either delete the pillars or in my opinion the easier way is just to drag out a very short length of the network you are using then using Move It grab the nodes and drag them over the bridge sections you placed in the previous steps so that there is one node at either end of your bridge, then align the nodes heights to each other and raise them till they are above the bridge pieces.\n\nHave fun with them!",
+  "descriptionUnits": "No dimensional numbers or units published. Short and long are span variants.",
+  "apiSnapshotSHA256": "0a48801f17d112ceb69906c910a36dbe16f99ab40152b215c126d38a4a510b36",
+  "sourceArchiveBytes": 28567266,
+  "sourceArchiveSHA256": "4023c3ac8e6350ee7aa1b0d224e07854a6c8320d70d93ae08b66f3e9b985d59f",
+  "canonicalRecipe": "Long",
+  "shortVariant": "Measured and inventoried only; not independently selectable or selected by road width."
+}

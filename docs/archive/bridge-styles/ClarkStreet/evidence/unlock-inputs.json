@@ -1,0 +1,211 @@
+{
+  "archiveSha256": "1466e2fbf9716e46d17a376d833a75e43d0e8cddab5329255ca5bb01ae83749b",
+  "rootSha256": "fe4d59e631511c8de86341fb9ae5f7e752a385476f5a0787e3a07677e8137898",
+  "nativeMapSha256": "20e6f251e5ff113eac11750eb1f6fbdcdfd8e18133f0c4956e645536194da74a",
+  "ignoreDependencies": false,
+  "Dependencies": [
+    {
+      "guid": "bc7450fe8a28cbe4c85deca204fabe12",
+      "type": "NetSectionPrefab",
+      "name": "Road Side 0"
+    },
+    {
+      "guid": "bc7450fe8a28cbe4c85deca204fabe12",
+      "type": "NetSectionPrefab",
+      "name": "Road Side 0"
+    },
+    {
+      "guid": "bc7450fe8a28cbe4c85deca204fabe12",
+      "type": "NetSectionPrefab",
+      "name": "Road Side 0"
+    },
+    {
+      "guid": "2cb1d7e77ef1eb64089bf82132816334",
+      "type": "NetSectionPrefab",
+      "name": "Sidewalk 3.5"
+    },
+    {
+      "guid": "2cb1d7e77ef1eb64089bf82132816334",
+      "type": "NetSectionPrefab",
+      "name": "Sidewalk 3.5"
+    },
+    {
+      "guid": "2cb1d7e77ef1eb64089bf82132816334",
+      "type": "NetSectionPrefab",
+      "name": "Sidewalk 3.5"
+    },
+    {
+      "guid": "9e3cf90a9e10fc2488b0e288cbd15cf1",
+      "type": "NetSectionPrefab",
+      "name": "Car Drive Section 3"
+    },
+    {
+      "guid": "9e3cf90a9e10fc2488b0e288cbd15cf1",
+      "type": "NetSectionPrefab",
+      "name": "Car Drive Section 3"
+    },
+    {
+      "guid": "9e3cf90a9e10fc2488b0e288cbd15cf1",
+      "type": "NetSectionPrefab",
+      "name": "Car Drive Section 3"
+    },
+    {
+      "guid": "cdd7e9c271d101c4aa206a821456fe4c",
+      "type": "NetSectionPrefab",
+      "name": "Car Drive Section 3 - Transport Tram Option"
+    },
+    {
+      "guid": "cdd7e9c271d101c4aa206a821456fe4c",
+      "type": "NetSectionPrefab",
+      "name": "Car Drive Section 3 - Transport Tram Option"
+    },
+    {
+      "guid": "cdd7e9c271d101c4aa206a821456fe4c",
+      "type": "NetSectionPrefab",
+      "name": "Car Drive Section 3 - Transport Tram Option"
+    },
+    {
+      "guid": "9c06c8c6137c2674c9e5e648ee1420c5",
+      "type": "NetSectionPrefab",
+      "name": "Road Median 0"
+    },
+    {
+      "guid": "9c06c8c6137c2674c9e5e648ee1420c5",
+      "type": "NetSectionPrefab",
+      "name": "Road Median 0"
+    },
+    {
+      "guid": "9c06c8c6137c2674c9e5e648ee1420c5",
+      "type": "NetSectionPrefab",
+      "name": "Road Median 0"
+    },
+    {
+      "guid": "cdd7e9c271d101c4aa206a821456fe4c",
+      "type": "NetSectionPrefab",
+      "name": "Car Drive Section 3 - Transport Tram Option"
+    },
+    {
+      "guid": "cdd7e9c271d101c4aa206a821456fe4c",
+      "type": "NetSectionPrefab",
+      "name": "Car Drive Section 3 - Transport Tram Option"
+    },
+    {
+      "guid": "cdd7e9c271d101c4aa206a821456fe4c",
+      "type": "NetSectionPrefab",
+      "name": "Car Drive Section 3 - Transport Tram Option"
+    },
+    {
+      "guid": "9e3cf90a9e10fc2488b0e288cbd15cf1",
+      "type": "NetSectionPrefab",
+      "name": "Car Drive Section 3"
+    },
+    {
+      "guid": "9e3cf90a9e10fc2488b0e288cbd15cf1",
+      "type": "NetSectionPrefab",
+      "name": "Car Drive Section 3"
+    },
+    {
+      "guid": "9e3cf90a9e10fc2488b0e288cbd15cf1",
+      "type": "NetSectionPrefab",
+      "name": "Car Drive Section 3"
+    },
+    {
+      "guid": "2cb1d7e77ef1eb64089bf82132816334",
+      "type": "NetSectionPrefab",
+      "name": "Sidewalk 3.5"
+    },
+    {
+      "guid": "2cb1d7e77ef1eb64089bf82132816334",
+      "type": "NetSectionPrefab",
+      "name": "Sidewalk 3.5"
+    },
+    {
+      "guid": "2cb1d7e77ef1eb64089bf82132816334",
+      "type": "NetSectionPrefab",
+      "name": "Sidewalk 3.5"
+    },
+    {
+      "guid": "bc7450fe8a28cbe4c85deca204fabe12",
+      "type": "NetSectionPrefab",
+      "name": "Road Side 0"
+    },
+    {
+      "guid": "bc7450fe8a28cbe4c85deca204fabe12",
+      "type": "NetSectionPrefab",
+      "name": "Road Side 0"
+    },
+    {
+      "guid": "bc7450fe8a28cbe4c85deca204fabe12",
+      "type": "NetSectionPrefab",
+      "name": "Road Side 0"
+    },
+    {
+      "guid": "da433ea9371e47e43bcb1e752aeeed4d",
+      "type": "AggregateNetPrefab",
+      "name": "Bridge"
+    },
+    {
+      "guid": "18382f0f8042c204ab112a5f54483b0b",
+      "type": "ZoneBlockPrefab",
+      "name": "Zone Block"
+    },
+    {
+      "guid": "d4d220e637b0a2743b798fced877190d",
+      "type": "ServicePrefab",
+      "name": "Roads"
+    },
+    {
+      "guid": "3592fa4f6f1f7b6499408879cdec97f6",
+      "type": "NetSectionPrefab",
+      "name": "Sewage Pipe Section 1.5"
+    },
+    {
+      "guid": "f8300f08c8652004f9ea238c3c8a109a",
+      "type": "NetSectionPrefab",
+      "name": "Pipeline Spacing Section 1"
+    },
+    {
+      "guid": "a8db8a5bd3190c1438bef98c26cbe366",
+      "type": "NetSectionPrefab",
+      "name": "Ground Cable Section 1"
+    },
+    {
+      "guid": "f8300f08c8652004f9ea238c3c8a109a",
+      "type": "NetSectionPrefab",
+      "name": "Pipeline Spacing Section 1"
+    },
+    {
+      "guid": "c6c8045a598682c4a881724c9bb67ea7",
+      "type": "NetSectionPrefab",
+      "name": "Water Pipe Section 1"
+    },
+    {
+      "guid": "f8300f08c8652004f9ea238c3c8a109a",
+      "type": "NetSectionPrefab",
+      "name": "Pipeline Spacing Section 1"
+    },
+    {
+      "guid": "6b00ef9b34f5e2f4aa6125dc722b11ba",
+      "type": "NetSectionPrefab",
+      "name": "Stormwater Pipe Section 1.5"
+    },
+    {
+      "guid": "2dc7049c49c195c418c57e187ef8be29",
+      "type": "UIAssetCategoryPrefab",
+      "name": "RoadsMediumRoads"
+    }
+  ],
+  "RequireAll": [
+    {
+      "guid": "b108f8e735031c948949cce67276ea47",
+      "type": "DevTreeNodePrefab",
+      "name": "BasicRoadServiceNode"
+    },
+    {
+      "guid": "9af2c85bf8f3400438a82523ed61b8a4",
+      "type": "FeaturePrefab",
+      "name": "IntroListCompleted"
+    }
+  ],
+  "RequireAny": []
+}

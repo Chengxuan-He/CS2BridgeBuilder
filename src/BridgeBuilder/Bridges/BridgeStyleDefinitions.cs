@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -89,7 +89,7 @@ internal static class BridgeStyleDefinitions
     /// </summary>
     internal const string Default = "Suspension";
     // Independent native mechanisms, not aliases. Admission does not imply a connected generator.
-    internal static bool IsMovable(string? id) => id is "Draw01" or "Draw02" or "Draw03" or "Lift01" or "Lift02" or "Lift03" or "Lift04" or "Lift05" or "PedestrianDraw01" or "PedestrianDraw02";
+    internal static bool IsMovable(string? id) => id is "ClarkStreet" or "SwingBridge" or "Draw01" or "Draw02" or "Draw03" or "Lift01" or "Lift02" or "Lift03" or "Lift04" or "Lift05" or "PedestrianDraw01" or "PedestrianDraw02";
     internal static string Family(string id) => id switch
     {
         "Suspension" or "SuspensionDouble" or "Suspension01" or "Suspension02" or "SuspensionGolden"
@@ -97,10 +97,12 @@ internal static class BridgeStyleDefinitions
         "CableStayed" or "Extradosed01" or "Extradosed02" or "Extradosed03" or "ExtradosedLarge" or "Nanpu" => "CableStayed",
         "TrussArch" or "TrussArch01" or "TrussArch02" or "TrussArch03" or "TiedArch" or "GOViaduct" or "Lupu" => "Arch",
         "WoodenCovered" or "CoveredWood" or "CoveredPedestrian" => "Covered",
-        "ArcPedestrian" => "Arch",
+        "DIYArtDecoOlympic" or "DIYArtDecoFourthStreet" or "ArcPedestrian" or "DIYParisian" or "ArchedTruss" or "ArchedTrussDouble" or "DIYTruss" => "Arch",
+        "ArchedTrussHollow" or "DIYTrussApproach" => "Viaduct",
         "ArtDecoViaduct" or "TrussViaduct" => "Viaduct",
-        "Draw01" or "Draw02" or "Draw03" or "PedestrianDraw01" or "PedestrianDraw02" => "Bascule",
+        "ClarkStreet" or "Draw01" or "Draw02" or "Draw03" or "PedestrianDraw01" or "PedestrianDraw02" => "Bascule",
         "Lift01" or "Lift02" or "Lift03" or "Lift04" or "Lift05" => "Lift",
+        "SwingBridge" => "Swing",
     };
 
     internal static bool CanList(string? id) => IsMovable(id) || CanGenerate(id);
@@ -111,6 +113,7 @@ internal static class BridgeStyleDefinitions
     // Adding a definition, translation or donor alone must not enable generation.
     private static readonly HashSet<string> ImplementedStyles = new(StringComparer.Ordinal)
     {
+        "DIYArtDecoOlympic", "DIYArtDecoFourthStreet", "DIYParisian", "ArchedTruss", "ArchedTrussDouble", "ArchedTrussHollow", "DIYTruss", "DIYTrussApproach",
         "GOViaduct",
         "Nanpu", "Lupu",
         "ArtDecoViaduct",
@@ -162,6 +165,8 @@ internal static class BridgeStyleDefinitions
     internal static bool SupportsDeckMode(string? styleId, bool doubleDeck) => styleId switch
     {
         "ArtDecoViaduct" or "TrussViaduct" or "ArcPedestrian" or "CoveredPedestrian" or "GOViaduct" or "Nanpu" or "Lupu" => !doubleDeck,
+        "DIYArtDecoOlympic" or "DIYArtDecoFourthStreet" or "DIYParisian" or "DIYTruss" or "DIYTrussApproach" or "ArchedTruss" => !doubleDeck,
+        "ArchedTrussDouble" or "ArchedTrussHollow" => doubleDeck,
         "GoldenGate" => !doubleDeck,
         "GoldenGateDouble" => doubleDeck,
         "Lift03" => doubleDeck,
@@ -224,7 +229,7 @@ internal static class BridgeStyleDefinitions
     /// the same named bridge, so leaving its original aggregate in place gives it an unrelated street,
     /// road or track name.
     /// </summary>
-    internal static bool CarriedDeckUsesBridgeAggregate(string? styleId, bool carriedIsRoad) => styleId is "Extradosed01" or "Lift03" || (styleId == "GoldenGateDouble" && carriedIsRoad);
+    internal static bool CarriedDeckUsesBridgeAggregate(string? styleId, bool carriedIsRoad) => styleId is "Extradosed01" or "Lift03" or "ArchedTrussDouble" or "ArchedTrussHollow" || (styleId == "GoldenGateDouble" && carriedIsRoad);
     /// <summary>
     /// Order matters: the first matching entry wins, so the narrower patterns come first. Without
     /// that, "PedestrianDrawBridge01" would be filed under the road-carrying bascule bridges.
@@ -242,6 +247,16 @@ internal static class BridgeStyleDefinitions
     /// </summary>
     internal static IReadOnlyList<BridgeStyleDefinition> All => GenerationParameters.Get<IReadOnlyList<BridgeStyleDefinition>>("BridgeBuilder.Bridges.BridgeStyleDefinitions.All", () => new[]
     {
+        new BridgeStyleDefinition("ClarkStreet", "Clark Street Bascule Bridge", 0),
+        new BridgeStyleDefinition("SwingBridge", "Swing Draw Bridge", 0),
+        new BridgeStyleDefinition("DIYArtDecoOlympic", "Olympic Art Deco Bridge", 0),
+        new BridgeStyleDefinition("DIYArtDecoFourthStreet", "Fourth Street Art Deco Bridge", 0),
+        new BridgeStyleDefinition("DIYTruss", "Burrard Street Truss Arch Bridge", 0),
+        new BridgeStyleDefinition("DIYTrussApproach", "Burrard Street Approach Bridge", 0),
+        new BridgeStyleDefinition("DIYParisian", "Parisian Arch Bridge", 0),
+        new BridgeStyleDefinition("ArchedTruss", "Generic Arched Truss Bridge", 0),
+        new BridgeStyleDefinition("ArchedTrussDouble", "Generic Double-Deck Arched Truss Bridge", 0),
+        new BridgeStyleDefinition("ArchedTrussHollow", "Generic Through Truss Bridge", 0),
         // These recorded constructions do not select a portal tower by clearance.
         new BridgeStyleDefinition("ArtDecoViaduct", "Art Deco Viaduct", 0, "artdecoviaduct"),
         new BridgeStyleDefinition("TrussViaduct", "Truss Viaduct", 0, "trussviaduct"),

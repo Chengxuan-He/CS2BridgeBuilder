@@ -10,13 +10,19 @@ internal sealed class MovablePaintDeck
     internal readonly Pose RoadToObject;
     internal readonly MovableRoadGeometry.Partition Partition;
     internal readonly IReadOnlyList<MovableRoadGeometry.Triangle> Receivers;
+    internal readonly bool BoundToReceivers;
+    internal readonly IReadOnlyList<MovableRoadGeometry.Triangle>? ProjectionStops;
 
     internal MovablePaintDeck(IReadOnlyList<MovableLaneVisuals.Batch> batches, Pose roadToObject,
-        MovableRoadGeometry.Partition partition, IReadOnlyList<MovableRoadGeometry.Triangle> receivers)
+        MovableRoadGeometry.Partition partition, IReadOnlyList<MovableRoadGeometry.Triangle> receivers,
+        bool boundToReceivers = false,
+        IReadOnlyList<MovableRoadGeometry.Triangle>? projectionStops = null)
     {
         Batches = batches;
         RoadToObject = roadToObject;
         Partition = partition;
         Receivers = receivers;
+        BoundToReceivers = boundToReceivers;
+        ProjectionStops = projectionStops;
     }
 }

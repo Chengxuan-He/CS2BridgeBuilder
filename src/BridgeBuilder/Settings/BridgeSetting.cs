@@ -21,7 +21,7 @@ namespace BridgeBuilder.Settings;
 /// One bridge is built at a time, from two explicitly chosen decks. That is not a simplification of a
 /// batch flow, it is the shape the job actually has: a bridge is a pairing - this deck on top, that
 /// one underneath, in this style - and there is no sensible way to apply one pairing to a list of
-/// roads. The road exporter next door is the batch tool; this one is a bench.
+/// roads.
 /// </summary>
 [FileLocation("ModsSettings/BridgeBuilder/BridgeBuilder")]
 [SettingsUITabOrder(OptionsTab)]

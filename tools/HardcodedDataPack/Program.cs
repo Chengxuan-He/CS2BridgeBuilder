@@ -52,6 +52,17 @@ if (args.Contains("--check"))
                 .Select(l => l.Token.ValueText)
                 .Where(n => n.StartsWith("Types_", StringComparison.Ordinal) ||
                     n.StartsWith("NativeUvCharts_", StringComparison.Ordinal)));
+        // Literal switch expressions passed directly to Load carry the same finite
+        // resource declaration as a local key; never infer concatenated runtime keys.
+        names.AddRange(CSharpSyntaxTree.ParseText(text).GetRoot().DescendantNodes()
+            .OfType<InvocationExpressionSyntax>()
+            .Where(call => call.Expression.ToString() == "HardcodedNumbers.Load")
+            .SelectMany(call => call.ArgumentList.Arguments)
+            .Where(argument => argument.Expression is SwitchExpressionSyntax)
+            .SelectMany(argument => argument.Expression.DescendantNodes().OfType<LiteralExpressionSyntax>())
+            .Where(literal => literal.IsKind(SyntaxKind.StringLiteralExpression))
+            .Select(literal => literal.Token.ValueText)
+            .Where(name => name.StartsWith("Types_", StringComparison.Ordinal)));
         foreach (string name in names.Distinct())
         {
             var path = ResourceFiles.PathFor(output, name);
@@ -102,7 +113,9 @@ var references = File.ReadAllLines(response).Select(l => l.Trim('"'))
 var compilation = CSharpCompilation.Create("NumericMigration", trees.Values, references,
     new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true));
 var reports = new List<object>();
-foreach (var file in files)
+var selectedFiles = args.Where(a => a.StartsWith("--file=", StringComparison.Ordinal))
+    .Select(a => Path.GetFullPath(Path.Combine(root, a[7..]))).ToHashSet(StringComparer.OrdinalIgnoreCase);
+foreach (var file in files.Where(file => selectedFiles.Count == 0 || selectedFiles.Contains(file)))
 {
     var original = originals[file];
     if (original.Contains("// Embedded numerical arrays:")) continue;

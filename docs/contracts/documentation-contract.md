@@ -152,9 +152,7 @@ defines environment ownership, isolated permission/mapping fixtures and truthful
 
 ## Generation workflow
 
-[Bridge generation workflow](generation-contract.md) explains request scheduling, fixed
-and movable generation, double-deck branches, offline inputs, preview, persistence and cleanup
-with workflow diagrams. Read its lifecycle obligations with the paired behavioral specification.
+[Bridge generation workflows](../specs/generation-spec.md#generation-workflow) describe fixed and movable composition, preview, persistence and cleanup. The [generation contract](generation-contract.md) defines their lifecycle obligations.
 
 <a id="contract-index-implementation-records"></a>
 

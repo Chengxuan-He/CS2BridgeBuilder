@@ -1,0 +1,80 @@
+{
+  "checks": [
+    {
+      "lod": 0,
+      "sourceWidthIdentityMaxError": 1.9073486328125e-06,
+      "allWidthSeamMaxError": 0.0,
+      "uprightSlopeSeamMaxError": 0.0,
+      "tiltedEndpointNegativeControlError": 1.5545938346619834,
+      "slopes": [
+        -0.2,
+        0,
+        0.2
+      ],
+      "widths": [
+        0,
+        -8,
+        10,
+        20.03125,
+        32,
+        64
+      ],
+      "composedCurveLengths": [
+        16,
+        41.51953125,
+        80
+      ]
+    },
+    {
+      "lod": 1,
+      "sourceWidthIdentityMaxError": 1.9073486328125e-06,
+      "allWidthSeamMaxError": 0.0,
+      "uprightSlopeSeamMaxError": 0.0,
+      "tiltedEndpointNegativeControlError": 1.5545938346619834,
+      "slopes": [
+        -0.2,
+        0,
+        0.2
+      ],
+      "widths": [
+        0,
+        -8,
+        10,
+        20.03125,
+        32,
+        64
+      ],
+      "composedCurveLengths": [
+        16,
+        41.51953125,
+        80
+      ]
+    },
+    {
+      "lod": 2,
+      "sourceWidthIdentityMaxError": 1.9073486328125e-06,
+      "allWidthSeamMaxError": 0.0,
+      "uprightSlopeSeamMaxError": 0.0,
+      "tiltedEndpointNegativeControlError": 1.555169793925324,
+      "slopes": [
+        -0.2,
+        0,
+        0.2
+      ],
+      "widths": [
+        0,
+        -8,
+        10,
+        20.03125,
+        32,
+        64
+      ],
+      "composedCurveLengths": [
+        16,
+        41.51953125,
+        80
+      ]
+    }
+  ],
+  "scope": "Offline detached recipe identity, straight composed-endpoint algebra and evidenced vertical-height shader rule only; no actual native course job, game rendering, placement, collision, persistence or cold-load acceptance."
+}

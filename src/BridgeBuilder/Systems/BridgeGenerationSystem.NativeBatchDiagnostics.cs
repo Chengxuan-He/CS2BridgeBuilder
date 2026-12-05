@@ -21,8 +21,14 @@ public partial class BridgeGenerationSystem
         {
             if (batches.GetBatch(i) is not CustomBatch batch) continue;
             var material = batch.material;
-            if (material == null || !material.HasProperty("_BaseColorMap") ||
-                !(material.GetTexture("_BaseColorMap")?.name.Contains("[ImportedData/" + request.owner + "/") ?? false)) continue;
+            if (material == null) continue;
+            bool selectedOwner = material.name.Contains(request.owner) ||
+                (batch.mesh?.name.Contains(request.owner) ?? false) ||
+                (_prefabSystem.TryGetPrefab<Game.Prefabs.RenderPrefab>(batch.sourceMeshEntity, out var source) &&
+                 source.name.Contains(request.owner)) ||
+                (material.HasProperty("_BaseColorMap") &&
+                 (material.GetTexture("_BaseColorMap")?.name.Contains("[ImportedData/" + request.owner + "/") ?? false));
+            if (!selectedOwner) continue;
             var mesh = batch.mesh;
             var record = new NativeBatchRecord { batch = i, group = batch.groupIndex,
                 batchIndex = batch.batchIndex, submesh = batch.subMeshIndex,

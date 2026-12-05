@@ -1,6 +1,7 @@
+param([string]$OutputDirectory)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-$out = Join-Path $repo 'work/source-dependency-20261116/admission'
+$out = if ($OutputDirectory) { [IO.Path]::GetFullPath($OutputDirectory) } else { Join-Path $repo 'work/source-dependency-20261116/admission' }
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 # Compile the actual entrypoint prefixes, stopping immediately before generation.
 # Native geometry is intentionally outside this managed admission test.
@@ -50,12 +51,12 @@ static class BridgePreparedMaterials {
 class Program {
  static void Main(){int count=0;
  foreach(bool preview in new[]{false,true})
- foreach(string style in new[]{"Suspension","GOViaduct","Nanpu","Lupu","Draw01","GoldenGate","GoldenGateDouble","ArtDecoViaduct"})
+ foreach(string style in new[]{"Suspension","GOViaduct","Nanpu","Lupu","Draw01","GoldenGate","GoldenGateDouble","ArtDecoViaduct","DIYArtDecoFourthStreet","DIYArtDecoOlympic","DIYTruss","DIYParisian","ArchedTruss","ArchedTrussHollow","ClarkStreet","SwingBridge"})
  foreach(bool available in new[]{false,true}) {
    BridgeStyleCatalog.Value=new Style{Id=style,IsInstalled=available};
    BridgePreparedMaterials.RequestFiles=null; BridgeRuntimeRequests.Error=null;
    var system=new SystemUnderTest();system.Run(preview,new BridgeRuntimeRequest{StyleId=style});
-   bool prepared=available&&style=="Draw01";
+   bool prepared=available&&BridgeStyleDefinitions.IsMovable(style);
    if(system.Reads!=(prepared?1:0)||system.Reached!=(available&&!prepared?1:0))throw new Exception("Admission "+style);
    if(!available&&system.Error==null&&BridgeRuntimeRequests.Error==null)throw new Exception("Missing failure");
    if(prepared){BridgeStyleCatalog.Value.IsInstalled=false;BridgePreparedMaterials.RequestFiles=new();system.Resume!();

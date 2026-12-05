@@ -1,0 +1,120 @@
+{
+  "archive": "EuroArchBridgeShort_0bbb13d911fa932ef0c4799209aa6f79.cok",
+  "sha256": "4023c3ac8e6350ee7aa1b0d224e07854a6c8320d70d93ae08b66f3e9b985d59f",
+  "meshes": [
+    {
+      "entry": "EuroArchBridgeShort_LOD2_39b44633dee632df08abe262cff58a8d.Geometry",
+      "slot": 0,
+      "sha256": "06a6a519243ed1c42893811409bfc5efac657e0023746690eaaa392476e56834",
+      "vertices": 1084,
+      "triangles": 694,
+      "bounds": [
+        [
+          -12.249267578125,
+          2.384185791015625e-06,
+          -16.578125
+        ],
+        [
+          12.249267578125,
+          20.0,
+          16.576171875
+        ]
+      ]
+    },
+    {
+      "entry": "EuroArchBridgeShort_aabb946eac57e9f490bda3c4c6f9fe21.Geometry",
+      "slot": 0,
+      "sha256": "715fc877fe42b8d1607960791692bdf097d31073bbc465670c6819fb87c0db8b",
+      "vertices": 3502,
+      "triangles": 1652,
+      "bounds": [
+        [
+          -12.249267578125,
+          2.384185791015625e-06,
+          -16.5625
+        ],
+        [
+          12.249267578125,
+          20.0,
+          16.5625
+        ]
+      ]
+    },
+    {
+      "entry": "EuroArchBridgeLong_LOD2_e06c746c62aa86f5329b6ac950f80e5b.Geometry",
+      "slot": 0,
+      "sha256": "5795da9509944a63e586421c73bebbd9a90eca488edc3b45b699677a3ad7ce52",
+      "vertices": 1096,
+      "triangles": 696,
+      "bounds": [
+        [
+          -12.249267578125,
+          2.384185791015625e-06,
+          -22.99267578125
+        ],
+        [
+          12.249267578125,
+          20.0,
+          23.00146484375
+        ]
+      ]
+    },
+    {
+      "entry": "EuroArchBridgeLong_LOD1_7215072ef46f3537973d015e3f2b729c.Geometry",
+      "slot": 0,
+      "sha256": "8663648c8831bf809ffaf341846bed9004c6e293977f5a69dedd8f1e89fa56bf",
+      "vertices": 3480,
+      "triangles": 1652,
+      "bounds": [
+        [
+          -12.249267578125,
+          2.384185791015625e-06,
+          -22.99267578125
+        ],
+        [
+          12.249267578125,
+          20.0,
+          23.00146484375
+        ]
+      ]
+    },
+    {
+      "entry": "EuroArchBridgeLong_f15d410058fc01c272edca55d38c8c34.Geometry",
+      "slot": 0,
+      "sha256": "8663648c8831bf809ffaf341846bed9004c6e293977f5a69dedd8f1e89fa56bf",
+      "vertices": 3480,
+      "triangles": 1652,
+      "bounds": [
+        [
+          -12.249267578125,
+          2.384185791015625e-06,
+          -22.99267578125
+        ],
+        [
+          12.249267578125,
+          20.0,
+          23.00146484375
+        ]
+      ]
+    },
+    {
+      "entry": "EuroArchBridgeShort_LOD1_abaca7ee9fe869e69f60b6a70bf92fc1.Geometry",
+      "slot": 0,
+      "sha256": "715fc877fe42b8d1607960791692bdf097d31073bbc465670c6819fb87c0db8b",
+      "vertices": 3502,
+      "triangles": 1652,
+      "bounds": [
+        [
+          -12.249267578125,
+          2.384185791015625e-06,
+          -16.5625
+        ],
+        [
+          12.249267578125,
+          20.0,
+          16.5625
+        ]
+      ]
+    }
+  ]
+}

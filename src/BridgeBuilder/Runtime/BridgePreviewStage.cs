@@ -22,6 +22,7 @@ internal sealed class BridgePreviewStage : IDisposable
     private Scene _scene;
     private GameObject _root = null!;
     private readonly List<Renderer> _renderers = new();
+    private readonly Dictionary<(Mesh, Matrix4x4), Renderer> _drawRenderers = new();
     private readonly List<Light> _lights = new();
     private bool _disposed;
     internal Vector3 Origin => _root.transform.position;
@@ -31,7 +32,9 @@ internal sealed class BridgePreviewStage : IDisposable
 
     internal async System.Threading.Tasks.Task InitializeAsync(string prefix, Camera camera, BridgePreviewDrawList draws)
     {
-        _scene = SceneManager.CreateScene(prefix + "_preview_scene");
+        // Scene unloading completes asynchronously. A new capture of the same
+        // saved owner must not reuse the name of a scene still being unloaded.
+        _scene = SceneManager.CreateScene(prefix + "_preview_scene_" + Guid.NewGuid().ToString("N"));
         _root = new GameObject(prefix + "_bridge_segment")
         { hideFlags = HideFlags.HideAndDontSave, layer = Layer };
         // Isolate through the preview scene and rendering layer.
@@ -86,6 +89,7 @@ internal sealed class BridgePreviewStage : IDisposable
             renderer.lightProbeUsage = LightProbeUsage.Off;
             renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
             _renderers.Add(renderer);
+            _drawRenderers.Add(group.Key, renderer);
         }
 
         // Neutral daylight presentation, independent of the city's time/weather.
@@ -109,6 +113,14 @@ internal sealed class BridgePreviewStage : IDisposable
         AddLight(prefix + "_ambient_top", new Vector3(90f, 0f, 0f), AmbientFillLux, false, draws.Bounds);
         AddLight(prefix + "_ambient_bottom", new Vector3(-90f, 0f, 0f), AmbientFillLux, false, draws.Bounds);
         SetVisible(true);
+    }
+
+    // SetPropertyBlock copies values. Reapply the retained blocks when only the
+    // palette changes; renderer, mesh, material and camera identities stay intact.
+    internal void RefreshProperties(BridgePreviewDrawList draws)
+    {
+        foreach (var draw in draws.Draws)
+            _drawRenderers[(draw.Mesh, draw.Transform)].SetPropertyBlock(draw.Properties);
     }
 
     internal void MoveToScene(GameObject obj) => SceneManager.MoveGameObjectToScene(obj, _scene);

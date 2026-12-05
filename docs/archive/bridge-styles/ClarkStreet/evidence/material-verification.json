@@ -1,0 +1,2076 @@
+{
+  "status": "PASS_NATIVE_PAYLOAD_DECODE",
+  "textures": [
+    {
+      "unit": "ClarkStreet/grating-LOD0",
+      "channel": "_BaseColorMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\2b771053f7e8fde4da08cedf9ebeacc8.Texture",
+      "sha256": "b27701357f8edf4ead80ecfde9ebca8cd51c599c96d7f637ca25489894bd4d08",
+      "mips": [
+        {
+          "level": 0,
+          "width": 5192,
+          "height": 1648,
+          "sha256": "10c0b0f8b7780ec3e8d32e6131abca38eb0ac943b6013760d890990e3d928922"
+        },
+        {
+          "level": 1,
+          "width": 2596,
+          "height": 824,
+          "sha256": "b01075fcdd379b7061362ddc0e68f5ca7087b3b8761faa4dc64bda52327aab2c"
+        },
+        {
+          "level": 2,
+          "width": 1298,
+          "height": 412,
+          "sha256": "7966d56cb136ec04054837aa58f8422f44bd7c6a84d7f05d3fd3a1d53f3adb57"
+        },
+        {
+          "level": 3,
+          "width": 649,
+          "height": 206,
+          "sha256": "9b7759d06c91c199a3f92e4eda2d25a592814906c30c77bc499751a05834a6f7"
+        },
+        {
+          "level": 4,
+          "width": 324,
+          "height": 103,
+          "sha256": "d91450f3af9c1ad0d945956f6ae5fa7f3684af641ff3dee5272c762f87988064"
+        },
+        {
+          "level": 5,
+          "width": 162,
+          "height": 51,
+          "sha256": "cc6f5140f9b14853a83a5ef582dda63df2eb301fd8722c456d598a30f432a5f0"
+        },
+        {
+          "level": 6,
+          "width": 81,
+          "height": 25,
+          "sha256": "4f8612c8db3bac954c56208dada1ba9fe1e82758b3830aac37a9d1c620c9f5f1"
+        },
+        {
+          "level": 7,
+          "width": 40,
+          "height": 12,
+          "sha256": "433f88e7f8f0290e4082010d664bd8f66e5208ec207d98770d8ece3be54df982"
+        },
+        {
+          "level": 8,
+          "width": 20,
+          "height": 6,
+          "sha256": "208839591621f2415d14eae7524f50f41cde95eb53aa9b7060359d21cc3c4c0c"
+        },
+        {
+          "level": 9,
+          "width": 10,
+          "height": 3,
+          "sha256": "328a8053fa315db4fd2df5f3eaa8d6ca5eb1952a5602133d07366a5c9a01e0ca"
+        },
+        {
+          "level": 10,
+          "width": 5,
+          "height": 1,
+          "sha256": "de2a4c225783e28d6ab4698041fdc54621763315de594a99fee29524add53db6"
+        },
+        {
+          "level": 11,
+          "width": 2,
+          "height": 1,
+          "sha256": "14a96c0b6d3f5369d0e8cde8d2b0c7a67ab4efaa4f65d2e6a0088e57e1320705"
+        },
+        {
+          "level": 12,
+          "width": 1,
+          "height": 1,
+          "sha256": "5fde6885be4891e17f544a00c8b472d46a5573122c6804f162a5408666585bc1"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/grating-LOD0",
+      "channel": "_ControlMask",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\24439624e47a5d51bd8a267964043ade.Texture",
+      "sha256": "423469424ea7d515dba862974640a3edc4cd8e2d03309be009e0b0cb9dfb864e",
+      "mips": [
+        {
+          "level": 0,
+          "width": 5192,
+          "height": 1648,
+          "sha256": "322de8215e0716cb7e1851ace1f8bdbdc44d4e0a8b52c346f149d184870fce30"
+        },
+        {
+          "level": 1,
+          "width": 2596,
+          "height": 824,
+          "sha256": "b2c9b4078acc6a7feb77fb3781f5f76a9c773fcc198b4056c29c567e061164e4"
+        },
+        {
+          "level": 2,
+          "width": 1298,
+          "height": 412,
+          "sha256": "8faabe0b9327a49c8ac0e94e0468b8c4a3fe5b6331bf92008d623d22fe0562cc"
+        },
+        {
+          "level": 3,
+          "width": 649,
+          "height": 206,
+          "sha256": "f71d651ead13d7c94d076ef6820cef13dee205cc02da287f1f85250007594cb8"
+        },
+        {
+          "level": 4,
+          "width": 324,
+          "height": 103,
+          "sha256": "7808de10352e96be45e189adfda3843675992fcd174e1dd0a52000bcef43e7fc"
+        },
+        {
+          "level": 5,
+          "width": 162,
+          "height": 51,
+          "sha256": "ac8f2d3f36ff8e63671ddc81a062129619e5d89af2e4be46abf8f68dbb9c7d54"
+        },
+        {
+          "level": 6,
+          "width": 81,
+          "height": 25,
+          "sha256": "7a927d968e77cbb06b44a8c1fe5600b8f076b2a7dc96b6348b741173e321c80d"
+        },
+        {
+          "level": 7,
+          "width": 40,
+          "height": 12,
+          "sha256": "58253c8bb4665a9e62039092e64d035339ba496bef31cc568f11bde4e5269e47"
+        },
+        {
+          "level": 8,
+          "width": 20,
+          "height": 6,
+          "sha256": "e53887a5882b40c3e56ad5d5f3e436df4aaf2be25192558c40161b1dd18bc7cf"
+        },
+        {
+          "level": 9,
+          "width": 10,
+          "height": 3,
+          "sha256": "a08feb0bd8ce4b1e435ae620ec2d9993413113f03986ffb2a6585b3e14976f08"
+        },
+        {
+          "level": 10,
+          "width": 5,
+          "height": 1,
+          "sha256": "9159856944dac4fbbc5724c772cb87671d0987e4da88b2d6a6498a28078484f9"
+        },
+        {
+          "level": 11,
+          "width": 2,
+          "height": 1,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        },
+        {
+          "level": 12,
+          "width": 1,
+          "height": 1,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/grating-LOD0",
+      "channel": "_EmissiveColorMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\969f947ca478bba952036a4771d1ab52.Texture",
+      "sha256": "69f949c74a87bb9a2530a674171dba25eb0d94ce0b25c49d5ebc115b08f2379f",
+      "mips": [
+        {
+          "level": 0,
+          "width": 5192,
+          "height": 1648,
+          "sha256": "322de8215e0716cb7e1851ace1f8bdbdc44d4e0a8b52c346f149d184870fce30"
+        },
+        {
+          "level": 1,
+          "width": 2596,
+          "height": 824,
+          "sha256": "b2c9b4078acc6a7feb77fb3781f5f76a9c773fcc198b4056c29c567e061164e4"
+        },
+        {
+          "level": 2,
+          "width": 1298,
+          "height": 412,
+          "sha256": "8faabe0b9327a49c8ac0e94e0468b8c4a3fe5b6331bf92008d623d22fe0562cc"
+        },
+        {
+          "level": 3,
+          "width": 649,
+          "height": 206,
+          "sha256": "f71d651ead13d7c94d076ef6820cef13dee205cc02da287f1f85250007594cb8"
+        },
+        {
+          "level": 4,
+          "width": 324,
+          "height": 103,
+          "sha256": "7808de10352e96be45e189adfda3843675992fcd174e1dd0a52000bcef43e7fc"
+        },
+        {
+          "level": 5,
+          "width": 162,
+          "height": 51,
+          "sha256": "ac8f2d3f36ff8e63671ddc81a062129619e5d89af2e4be46abf8f68dbb9c7d54"
+        },
+        {
+          "level": 6,
+          "width": 81,
+          "height": 25,
+          "sha256": "7a927d968e77cbb06b44a8c1fe5600b8f076b2a7dc96b6348b741173e321c80d"
+        },
+        {
+          "level": 7,
+          "width": 40,
+          "height": 12,
+          "sha256": "58253c8bb4665a9e62039092e64d035339ba496bef31cc568f11bde4e5269e47"
+        },
+        {
+          "level": 8,
+          "width": 20,
+          "height": 6,
+          "sha256": "e53887a5882b40c3e56ad5d5f3e436df4aaf2be25192558c40161b1dd18bc7cf"
+        },
+        {
+          "level": 9,
+          "width": 10,
+          "height": 3,
+          "sha256": "a08feb0bd8ce4b1e435ae620ec2d9993413113f03986ffb2a6585b3e14976f08"
+        },
+        {
+          "level": 10,
+          "width": 5,
+          "height": 1,
+          "sha256": "9159856944dac4fbbc5724c772cb87671d0987e4da88b2d6a6498a28078484f9"
+        },
+        {
+          "level": 11,
+          "width": 2,
+          "height": 1,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        },
+        {
+          "level": 12,
+          "width": 1,
+          "height": 1,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/grating-LOD0",
+      "channel": "_MaskMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\d13f9d72f72a23d59054b15446a9bc9f.Texture",
+      "sha256": "1df3d9277fa2325d09451b45649acbf9cdb58b9b3cdf858194f7504c2e87d4bc",
+      "mips": [
+        {
+          "level": 0,
+          "width": 5192,
+          "height": 1648,
+          "sha256": "1705b5f1734361004a55260647d930ee75a3a962a7a8b12c0710d0cd5f1b51be"
+        },
+        {
+          "level": 1,
+          "width": 2596,
+          "height": 824,
+          "sha256": "04b158f708ee5a948e8e67b8168d7d2c290dfb88d5576d3ecfe330cc81078321"
+        },
+        {
+          "level": 2,
+          "width": 1298,
+          "height": 412,
+          "sha256": "47025613cd640efc572f696174ab82031337141da0e935e518e742a277d1d82e"
+        },
+        {
+          "level": 3,
+          "width": 649,
+          "height": 206,
+          "sha256": "af74eeb5338308b9a3df0743c146d2762f88cad46390aabc5859ee216ce7da1b"
+        },
+        {
+          "level": 4,
+          "width": 324,
+          "height": 103,
+          "sha256": "a627ba9cab24b9901214e044c2de5b6c748fdef14e76979a98a5f97cfa30fca2"
+        },
+        {
+          "level": 5,
+          "width": 162,
+          "height": 51,
+          "sha256": "f34af1556be2428a37b2ea296c4ddabeac2dc68ec3ce512470c28fbe8e454b22"
+        },
+        {
+          "level": 6,
+          "width": 81,
+          "height": 25,
+          "sha256": "98a28e7ec187a36902db706366920fd75e4abea0f1690d24517dcb0cf68260dc"
+        },
+        {
+          "level": 7,
+          "width": 40,
+          "height": 12,
+          "sha256": "521a431950e7d26acdd30cc060257e8a6478b412b4401bfed414e12a0fe3a0b3"
+        },
+        {
+          "level": 8,
+          "width": 20,
+          "height": 6,
+          "sha256": "46d6f0e35036ca12cf39df09553e51bf4cad280691333f2ba03584222cdc9cbd"
+        },
+        {
+          "level": 9,
+          "width": 10,
+          "height": 3,
+          "sha256": "5e1527891e0c92fccc7c8b47c1eea08a286a08cecf110160d00fdd82d14a8396"
+        },
+        {
+          "level": 10,
+          "width": 5,
+          "height": 1,
+          "sha256": "d34d7034325d22a14dad9f1de12150604f7f2ddb9a8381048ad41226d00e6341"
+        },
+        {
+          "level": 11,
+          "width": 2,
+          "height": 1,
+          "sha256": "399d23b7fb8a2bdce1094951159bd8f03c3b728e42fbeda0aa3a2be3b0fea53b"
+        },
+        {
+          "level": 12,
+          "width": 1,
+          "height": 1,
+          "sha256": "399d23b7fb8a2bdce1094951159bd8f03c3b728e42fbeda0aa3a2be3b0fea53b"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/grating-LOD0",
+      "channel": "_NormalMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\0f9f7a047b7d98497356ae9873771c89.Texture",
+      "sha256": "f0f9a740b7d789943765ea893777c198d7dbb2d17c80567cc412fef86140894f",
+      "mips": [
+        {
+          "level": 0,
+          "width": 5192,
+          "height": 1648,
+          "sha256": "f9b46d489c1b7093ca6d3fff40b25e515db4ee547e0a24a3983bb719eeceb8e4"
+        },
+        {
+          "level": 1,
+          "width": 2596,
+          "height": 824,
+          "sha256": "fa0db4bab82cfb7b920297ac9b507e1bfd829c698e528954e6d61ab69704fcda"
+        },
+        {
+          "level": 2,
+          "width": 1298,
+          "height": 412,
+          "sha256": "851fc466c621714199bce7fd36b6ab89835be7257a54ec685b228f9cc8b6955b"
+        },
+        {
+          "level": 3,
+          "width": 649,
+          "height": 206,
+          "sha256": "517407dabd8651f611bcfbfeb6cb810f1da336b6ffe9c2326cfcf830ed5c222b"
+        },
+        {
+          "level": 4,
+          "width": 324,
+          "height": 103,
+          "sha256": "627d6e68bbff9511808941df95bf1861f45ea22498403a53249612ed6f428ebe"
+        },
+        {
+          "level": 5,
+          "width": 162,
+          "height": 51,
+          "sha256": "ad5b568a2911dda4374a55e6aa680e44da3e0e7eccc65086bc903c5a4feae395"
+        },
+        {
+          "level": 6,
+          "width": 81,
+          "height": 25,
+          "sha256": "0413ba037e908bcad4bb20c85711e71298a943a3784154b323b52c062856a84a"
+        },
+        {
+          "level": 7,
+          "width": 40,
+          "height": 12,
+          "sha256": "a2d8c1e882a3251f0352a4421b16ce6e743352a948ee98782a11a04d023f5f63"
+        },
+        {
+          "level": 8,
+          "width": 20,
+          "height": 6,
+          "sha256": "39cb090bc1a9e12eae31d7979539347a91e587df85458d84437af0f669cb1e36"
+        },
+        {
+          "level": 9,
+          "width": 10,
+          "height": 3,
+          "sha256": "92f2883ba24846f00a4368b5466588d06b9277ac852f054c999694fb20a7086e"
+        },
+        {
+          "level": 10,
+          "width": 5,
+          "height": 1,
+          "sha256": "5df9c321dc739cd82711022416a02e25629ce87fd98181ea98720b5a8ae08dda"
+        },
+        {
+          "level": 11,
+          "width": 2,
+          "height": 1,
+          "sha256": "219089760000627ca6ed2a5217585fcfda6f9a03b2959ef27a2ef5177cff9c68"
+        },
+        {
+          "level": 12,
+          "width": 1,
+          "height": 1,
+          "sha256": "219089760000627ca6ed2a5217585fcfda6f9a03b2959ef27a2ef5177cff9c68"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/walkway-LOD0",
+      "channel": "_BaseColorMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\64bb2cb5b4fd09e580313bb294ba656e.Texture",
+      "sha256": "46bbc25b4bdf905e0813b32b49ab56e67901a7f9c09a0bea9db4e069a9884eb4",
+      "mips": [
+        {
+          "level": 0,
+          "width": 824,
+          "height": 648,
+          "sha256": "066f51ecf782da603e7f9ba3a97056b6be2a31423d785ff01850cbb69b2c4e24"
+        },
+        {
+          "level": 1,
+          "width": 412,
+          "height": 324,
+          "sha256": "d90c170fe11d919ae50f0325396e1932fe8a0bb798111080f5443710d2f12256"
+        },
+        {
+          "level": 2,
+          "width": 206,
+          "height": 162,
+          "sha256": "74fbd136366d4f7082cb1be0e416b11358ad22b6e1be5ca2f8b484e936f9e514"
+        },
+        {
+          "level": 3,
+          "width": 103,
+          "height": 81,
+          "sha256": "3b75af7ef8715244b9997ae0e19866d032a476b312ff02b737c0a7edf4e49b96"
+        },
+        {
+          "level": 4,
+          "width": 51,
+          "height": 40,
+          "sha256": "77a1e48bc74d18b4dbf0820b9b41618d916ebc4bad4da2b54f24bf4a4c3407cd"
+        },
+        {
+          "level": 5,
+          "width": 25,
+          "height": 20,
+          "sha256": "849801225201cce2ddcb4650607c9af5cc51d642bb83d3000b3b919d6856c885"
+        },
+        {
+          "level": 6,
+          "width": 12,
+          "height": 10,
+          "sha256": "712d82c9fce610438e8081b9dca57475f7772809755fe548b370a094034c1334"
+        },
+        {
+          "level": 7,
+          "width": 6,
+          "height": 5,
+          "sha256": "465e4333530f6ddb528f1444e900c6e7687f804218905842dc683c004a050a15"
+        },
+        {
+          "level": 8,
+          "width": 3,
+          "height": 2,
+          "sha256": "68cc3fda234bd29dc1370488ab61a4918e971c43a06c816bf6bc6c1a2978eb03"
+        },
+        {
+          "level": 9,
+          "width": 1,
+          "height": 1,
+          "sha256": "76f91860c2c0f79f8fdd70858e0eac64eff42fa8461d0230aaa4c0ca8e32dd88"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/walkway-LOD0",
+      "channel": "_ControlMask",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\379822032c4f433da836c3f8f0e57766.Texture",
+      "sha256": "73892230c2f434d38a633c8f0f5e7766836fd4913132f7c2e26879c477884e1a",
+      "mips": [
+        {
+          "level": 0,
+          "width": 824,
+          "height": 648,
+          "sha256": "d421f7956d350ed8abb0b059de30576cc991abc60548e1d869697087336d8aec"
+        },
+        {
+          "level": 1,
+          "width": 412,
+          "height": 324,
+          "sha256": "199e678f2d1f32366b7e82c75f22e1fd6858f83793963be35c6f9d94e3030533"
+        },
+        {
+          "level": 2,
+          "width": 206,
+          "height": 162,
+          "sha256": "a6eb3caaf7d989c95613f60873664ca6a72e8688b10c6bb82bb89eaf119aed4d"
+        },
+        {
+          "level": 3,
+          "width": 103,
+          "height": 81,
+          "sha256": "bf7db89278c464daf5c3d920f9772b713914dd3eb08c519945f9fbc860c8d242"
+        },
+        {
+          "level": 4,
+          "width": 51,
+          "height": 40,
+          "sha256": "b10a74de8736c24ad405943aae5003b4789cf94df0f5c10b056748fb64618c91"
+        },
+        {
+          "level": 5,
+          "width": 25,
+          "height": 20,
+          "sha256": "c47def43f575e9a25251d0d3e0be2b91c1f65d9fa059f44c543993f84e3c3b1a"
+        },
+        {
+          "level": 6,
+          "width": 12,
+          "height": 10,
+          "sha256": "ad9292c1aa811b8926ada728617ed0ebb5d59aef6b79fe766b415953660dc92e"
+        },
+        {
+          "level": 7,
+          "width": 6,
+          "height": 5,
+          "sha256": "428c10c435267f609fc7944e617a1d65581036a7ae75c928bb6132fbe6ffe3a4"
+        },
+        {
+          "level": 8,
+          "width": 3,
+          "height": 2,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        },
+        {
+          "level": 9,
+          "width": 1,
+          "height": 1,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/walkway-LOD0",
+      "channel": "_EmissiveColorMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\6ea2e169c8bd5fe9b9261ab31c2b979d.Texture",
+      "sha256": "e62a1e968cdbf59e9b62a13bc1b279d9f618a64873d6abe664914c4b90606df8",
+      "mips": [
+        {
+          "level": 0,
+          "width": 824,
+          "height": 648,
+          "sha256": "d421f7956d350ed8abb0b059de30576cc991abc60548e1d869697087336d8aec"
+        },
+        {
+          "level": 1,
+          "width": 412,
+          "height": 324,
+          "sha256": "199e678f2d1f32366b7e82c75f22e1fd6858f83793963be35c6f9d94e3030533"
+        },
+        {
+          "level": 2,
+          "width": 206,
+          "height": 162,
+          "sha256": "a6eb3caaf7d989c95613f60873664ca6a72e8688b10c6bb82bb89eaf119aed4d"
+        },
+        {
+          "level": 3,
+          "width": 103,
+          "height": 81,
+          "sha256": "bf7db89278c464daf5c3d920f9772b713914dd3eb08c519945f9fbc860c8d242"
+        },
+        {
+          "level": 4,
+          "width": 51,
+          "height": 40,
+          "sha256": "b10a74de8736c24ad405943aae5003b4789cf94df0f5c10b056748fb64618c91"
+        },
+        {
+          "level": 5,
+          "width": 25,
+          "height": 20,
+          "sha256": "c47def43f575e9a25251d0d3e0be2b91c1f65d9fa059f44c543993f84e3c3b1a"
+        },
+        {
+          "level": 6,
+          "width": 12,
+          "height": 10,
+          "sha256": "ad9292c1aa811b8926ada728617ed0ebb5d59aef6b79fe766b415953660dc92e"
+        },
+        {
+          "level": 7,
+          "width": 6,
+          "height": 5,
+          "sha256": "428c10c435267f609fc7944e617a1d65581036a7ae75c928bb6132fbe6ffe3a4"
+        },
+        {
+          "level": 8,
+          "width": 3,
+          "height": 2,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        },
+        {
+          "level": 9,
+          "width": 1,
+          "height": 1,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/walkway-LOD0",
+      "channel": "_MaskMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\1306637a3c1164a4d5ac3955f0b0e533.Texture",
+      "sha256": "316036a7c311464a5dca93550f0b5e334078ebf68615fbf31c8e1cd05cd24d11",
+      "mips": [
+        {
+          "level": 0,
+          "width": 824,
+          "height": 648,
+          "sha256": "78e2f89e8789528929e4b38cc2c5d7e79e7497fc450296f12c8a6d056c0b7446"
+        },
+        {
+          "level": 1,
+          "width": 412,
+          "height": 324,
+          "sha256": "868d20464d5a3dfe8a44364c3ad01a168bd4ceffaa25eb0b8936a87a82692b11"
+        },
+        {
+          "level": 2,
+          "width": 206,
+          "height": 162,
+          "sha256": "63a03b37c014dd3ad883a287c0b971b5dede38eeb94ba2cff5b99d9582234f3f"
+        },
+        {
+          "level": 3,
+          "width": 103,
+          "height": 81,
+          "sha256": "7bdbb5172de7107787a31fa43343d0f3188a4b47dd22dfa97d6e58d812a4f686"
+        },
+        {
+          "level": 4,
+          "width": 51,
+          "height": 40,
+          "sha256": "40a108bd955d659a4df0d045399291ee8779cb48c82b6371d181cb65ed310dbf"
+        },
+        {
+          "level": 5,
+          "width": 25,
+          "height": 20,
+          "sha256": "f9e4621079e2c0373088f3ef92673d4c3bb545a74cf5c63f495cd18fba95da73"
+        },
+        {
+          "level": 6,
+          "width": 12,
+          "height": 10,
+          "sha256": "2ea5ea59b980816df2cd28e65910f314fe5f4f0000498e997f0c69351c175caf"
+        },
+        {
+          "level": 7,
+          "width": 6,
+          "height": 5,
+          "sha256": "c0626064e4ccef676239a8cb9918817ee0ea402e60813bcd8919aed0bea3d633"
+        },
+        {
+          "level": 8,
+          "width": 3,
+          "height": 2,
+          "sha256": "399d23b7fb8a2bdce1094951159bd8f03c3b728e42fbeda0aa3a2be3b0fea53b"
+        },
+        {
+          "level": 9,
+          "width": 1,
+          "height": 1,
+          "sha256": "399d23b7fb8a2bdce1094951159bd8f03c3b728e42fbeda0aa3a2be3b0fea53b"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/walkway-LOD0",
+      "channel": "_NormalMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\6883c1beb40b7a68a18e2e8bb1867b15.Texture",
+      "sha256": "86381ceb4bb0a7861ae8e2b81b68b7519b26823a6b7872d14872508031c04ffb",
+      "mips": [
+        {
+          "level": 0,
+          "width": 824,
+          "height": 648,
+          "sha256": "ec8571f24145230180ae831d1e0972056dfb8a8d4bdf22d90ba299931099eb1a"
+        },
+        {
+          "level": 1,
+          "width": 412,
+          "height": 324,
+          "sha256": "91927f0e57271dc17e4de304fa4888dfe1cddb99c35eb6d956130c225b793d52"
+        },
+        {
+          "level": 2,
+          "width": 206,
+          "height": 162,
+          "sha256": "932d788d7aa1e3eefdb2b7e59974306e91b1cd5bc0ab557c97df7298f28164ff"
+        },
+        {
+          "level": 3,
+          "width": 103,
+          "height": 81,
+          "sha256": "96cc9b59f0f5194f7bf80332a276166a57fbb967820e37184dd4d3431abf9c25"
+        },
+        {
+          "level": 4,
+          "width": 51,
+          "height": 40,
+          "sha256": "c2c01e12a0352f14f96599c67c54279a3bf5edd0fc7f5a02ad74f9c6abc4e7d5"
+        },
+        {
+          "level": 5,
+          "width": 25,
+          "height": 20,
+          "sha256": "38ec74bd671d59527e1935b24abb35cd0918553c2441581976d4089638e97860"
+        },
+        {
+          "level": 6,
+          "width": 12,
+          "height": 10,
+          "sha256": "f8f1d7183f4606b0c5559942dc1f7e5a141af2ab3d937fc0a054f318124d00c4"
+        },
+        {
+          "level": 7,
+          "width": 6,
+          "height": 5,
+          "sha256": "5ae34636af9d37f17e9abef0836fa2007a3f3622653f691c736e3cd2dd5faf24"
+        },
+        {
+          "level": 8,
+          "width": 3,
+          "height": 2,
+          "sha256": "eccbe169011379d7d5aa5b6c9cca43db74bd3dce08f5824f4e1208cec67c69d7"
+        },
+        {
+          "level": 9,
+          "width": 1,
+          "height": 1,
+          "sha256": "219089760000627ca6ed2a5217585fcfda6f9a03b2959ef27a2ef5177cff9c68"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/fixed-asphalt-LOD0",
+      "channel": "_BaseColorMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\8ee81af128f5acf4b9928a5be6919ac8.Texture",
+      "sha256": "e88ea11f825fca4f9b29a8b56e19a98c195aa510f36c9becc45ab42a7f36b12f",
+      "mips": [
+        {
+          "level": 0,
+          "width": 2016,
+          "height": 3936,
+          "sha256": "2df55a38b8b8d135a8dd747a524f3278b112afe6e39d384e1ec3aa590f2368db"
+        },
+        {
+          "level": 1,
+          "width": 1008,
+          "height": 1968,
+          "sha256": "7b2c152a3ba2e2675727cc664fb896a7fbdef3894933c409da950cec6b7dad31"
+        },
+        {
+          "level": 2,
+          "width": 504,
+          "height": 984,
+          "sha256": "7f8793486251dd3e08fbae50a4014a9a8fc236922bf3a332c645a6a70ccaf2f5"
+        },
+        {
+          "level": 3,
+          "width": 252,
+          "height": 492,
+          "sha256": "be2cdb87c90aae533a3da054075d810874242297a377dd0b685d86d4a4b824fd"
+        },
+        {
+          "level": 4,
+          "width": 126,
+          "height": 246,
+          "sha256": "4816e82b0ad9adcab6f2c64671040f5b8ce501c291e5b1da3eee690fabcbc3b6"
+        },
+        {
+          "level": 5,
+          "width": 63,
+          "height": 123,
+          "sha256": "386419a8cf051a3480be4865b436514e5446e7c8866a646e0fa59b682f429ac5"
+        },
+        {
+          "level": 6,
+          "width": 31,
+          "height": 61,
+          "sha256": "08c332a9d133ae2c40c72e8d30c72222450d375a3060e9e0def80e03d541657a"
+        },
+        {
+          "level": 7,
+          "width": 15,
+          "height": 30,
+          "sha256": "8592b873ad7e0b8c9a48fa27dd6098622c4bdfa3ceaf88044d41d24dd0e5e1e9"
+        },
+        {
+          "level": 8,
+          "width": 7,
+          "height": 15,
+          "sha256": "7aa8a4e4f6178450d4c3541a29651725e071a1dae540e8653bf3731323d8fcbc"
+        },
+        {
+          "level": 9,
+          "width": 3,
+          "height": 7,
+          "sha256": "4020141f17812761ab880d293971926dae15f82c419963105880931adac9ff0a"
+        },
+        {
+          "level": 10,
+          "width": 1,
+          "height": 3,
+          "sha256": "14d6680d67d2b62b2406f427f7c7f2ce18c80f1f5613b123094320ff7d210222"
+        },
+        {
+          "level": 11,
+          "width": 1,
+          "height": 1,
+          "sha256": "da8182a977ea45c3fa6210700389cb782ce7663ed5c691666afbcd68fae6730e"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/fixed-asphalt-LOD0",
+      "channel": "_ControlMask",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\f6dc8615993c9e46e5c97cf2a0565195.Texture",
+      "sha256": "6fcd685199c3e9645e9cc72f0a651559c7e3bcbd35c79af22e593bf4ecb39f19",
+      "mips": [
+        {
+          "level": 0,
+          "width": 2016,
+          "height": 3936,
+          "sha256": "54680170de3192efca628f35805de8417e85c9972c17195c8d5cece7be72077b"
+        },
+        {
+          "level": 1,
+          "width": 1008,
+          "height": 1968,
+          "sha256": "ffc6411b1b968bc6e359a9752999b364983cb49f2e414bed0832ee905903bb47"
+        },
+        {
+          "level": 2,
+          "width": 504,
+          "height": 984,
+          "sha256": "38669f353ee7e61cb70001d195a9c01908d776617a848392ae7096f69d955fd1"
+        },
+        {
+          "level": 3,
+          "width": 252,
+          "height": 492,
+          "sha256": "23a47b43a64d9657189fca12575af0781963c53d6f9c9f133ab23ecc28409f79"
+        },
+        {
+          "level": 4,
+          "width": 126,
+          "height": 246,
+          "sha256": "0618a156ff1d293f6372ffc9c258269dbbd14d6de06aa228e5309274d9e9eb7b"
+        },
+        {
+          "level": 5,
+          "width": 63,
+          "height": 123,
+          "sha256": "813c84dedaab8fd9ec107150cd8e13628a847f3fbfdcc9684dd73f389b93b010"
+        },
+        {
+          "level": 6,
+          "width": 31,
+          "height": 61,
+          "sha256": "76c7374bf5a3ac46469aee2d178e2d444c7268b781247404b25f871050690d98"
+        },
+        {
+          "level": 7,
+          "width": 15,
+          "height": 30,
+          "sha256": "02f52d6e37580fd41e47aa737b4ef8f95a08d97012ed18f2f5a9bc886d3ece73"
+        },
+        {
+          "level": 8,
+          "width": 7,
+          "height": 15,
+          "sha256": "02d67bc3c21e5f12d61050178b338f15b61371536a4731327cc2888423b05dbe"
+        },
+        {
+          "level": 9,
+          "width": 3,
+          "height": 7,
+          "sha256": "9159856944dac4fbbc5724c772cb87671d0987e4da88b2d6a6498a28078484f9"
+        },
+        {
+          "level": 10,
+          "width": 1,
+          "height": 3,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        },
+        {
+          "level": 11,
+          "width": 1,
+          "height": 1,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/fixed-asphalt-LOD0",
+      "channel": "_EmissiveColorMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\c713f234b56bf12fa2ec3c63aafefa16.Texture",
+      "sha256": "7c312f435bb61ff22acec336aaefaf6127155b47ad6982c9a648b16454635afc",
+      "mips": [
+        {
+          "level": 0,
+          "width": 2016,
+          "height": 3936,
+          "sha256": "54680170de3192efca628f35805de8417e85c9972c17195c8d5cece7be72077b"
+        },
+        {
+          "level": 1,
+          "width": 1008,
+          "height": 1968,
+          "sha256": "ffc6411b1b968bc6e359a9752999b364983cb49f2e414bed0832ee905903bb47"
+        },
+        {
+          "level": 2,
+          "width": 504,
+          "height": 984,
+          "sha256": "38669f353ee7e61cb70001d195a9c01908d776617a848392ae7096f69d955fd1"
+        },
+        {
+          "level": 3,
+          "width": 252,
+          "height": 492,
+          "sha256": "23a47b43a64d9657189fca12575af0781963c53d6f9c9f133ab23ecc28409f79"
+        },
+        {
+          "level": 4,
+          "width": 126,
+          "height": 246,
+          "sha256": "0618a156ff1d293f6372ffc9c258269dbbd14d6de06aa228e5309274d9e9eb7b"
+        },
+        {
+          "level": 5,
+          "width": 63,
+          "height": 123,
+          "sha256": "813c84dedaab8fd9ec107150cd8e13628a847f3fbfdcc9684dd73f389b93b010"
+        },
+        {
+          "level": 6,
+          "width": 31,
+          "height": 61,
+          "sha256": "76c7374bf5a3ac46469aee2d178e2d444c7268b781247404b25f871050690d98"
+        },
+        {
+          "level": 7,
+          "width": 15,
+          "height": 30,
+          "sha256": "02f52d6e37580fd41e47aa737b4ef8f95a08d97012ed18f2f5a9bc886d3ece73"
+        },
+        {
+          "level": 8,
+          "width": 7,
+          "height": 15,
+          "sha256": "02d67bc3c21e5f12d61050178b338f15b61371536a4731327cc2888423b05dbe"
+        },
+        {
+          "level": 9,
+          "width": 3,
+          "height": 7,
+          "sha256": "9159856944dac4fbbc5724c772cb87671d0987e4da88b2d6a6498a28078484f9"
+        },
+        {
+          "level": 10,
+          "width": 1,
+          "height": 3,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        },
+        {
+          "level": 11,
+          "width": 1,
+          "height": 1,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/fixed-asphalt-LOD0",
+      "channel": "_MaskMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\c28a1d06fc22e18fbc3997b8865d80d7.Texture",
+      "sha256": "2ca8d160cf221ef8cb93798b68d5087da026a6b1e6f9064bfc0ee6f267021fb4",
+      "mips": [
+        {
+          "level": 0,
+          "width": 2016,
+          "height": 3936,
+          "sha256": "d15d32e40bb9e1183581d9c7800b8bbf2cfcbb8e1c26b3ef8a2a04f5f375392e"
+        },
+        {
+          "level": 1,
+          "width": 1008,
+          "height": 1968,
+          "sha256": "d7c564c75876b78a3f6a02f1c4044cddc79b457a098d57575ef85363e0321db8"
+        },
+        {
+          "level": 2,
+          "width": 504,
+          "height": 984,
+          "sha256": "3ade7a638bb44604ead57c234d05aa1c83a8637a61f6b990fc05d38f60bc4a63"
+        },
+        {
+          "level": 3,
+          "width": 252,
+          "height": 492,
+          "sha256": "845e13012d41e54ab3fba1e2bdcb5bd4ee384ccd4762e6ab09320c8a8478990e"
+        },
+        {
+          "level": 4,
+          "width": 126,
+          "height": 246,
+          "sha256": "3f4e4eeb4be6a525f420b38de4ea06f8664af36ae56e2b98e373939172ba497e"
+        },
+        {
+          "level": 5,
+          "width": 63,
+          "height": 123,
+          "sha256": "b1a1fa002e670dd09a9f2c37e7835b36e0b5f0da37beda871e97bca9cbab9e76"
+        },
+        {
+          "level": 6,
+          "width": 31,
+          "height": 61,
+          "sha256": "31e5f4142d5da492652c042353bf8ce6b9fa2306b0c74a21da0d3a07dbfa0dbe"
+        },
+        {
+          "level": 7,
+          "width": 15,
+          "height": 30,
+          "sha256": "3afce0a010d4e8b855b33e3a4965ec194db3de077f65f15d5624cdd065412746"
+        },
+        {
+          "level": 8,
+          "width": 7,
+          "height": 15,
+          "sha256": "808ec8d23c87a7ce3d86135b323412dd02ea470e455aa7f6e1bb897a59c81b42"
+        },
+        {
+          "level": 9,
+          "width": 3,
+          "height": 7,
+          "sha256": "d34d7034325d22a14dad9f1de12150604f7f2ddb9a8381048ad41226d00e6341"
+        },
+        {
+          "level": 10,
+          "width": 1,
+          "height": 3,
+          "sha256": "399d23b7fb8a2bdce1094951159bd8f03c3b728e42fbeda0aa3a2be3b0fea53b"
+        },
+        {
+          "level": 11,
+          "width": 1,
+          "height": 1,
+          "sha256": "399d23b7fb8a2bdce1094951159bd8f03c3b728e42fbeda0aa3a2be3b0fea53b"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/fixed-asphalt-LOD0",
+      "channel": "_NormalMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\b3e8c9b3550a572474f8dc61ab8ac999.Texture",
+      "sha256": "3b8e9c3b55a07542478fcd16baa89c9918c08af60a4ab86434b9829098fa688e",
+      "mips": [
+        {
+          "level": 0,
+          "width": 2016,
+          "height": 3936,
+          "sha256": "0eaa53f2493f2dc4b477b980e73d75dc9f2a38050c2e74b536fc8b645e70824c"
+        },
+        {
+          "level": 1,
+          "width": 1008,
+          "height": 1968,
+          "sha256": "3a69e5c6a1f5914af7cb67d9edc6a6ff03dba482bb6bcc155709c0492bc9a70b"
+        },
+        {
+          "level": 2,
+          "width": 504,
+          "height": 984,
+          "sha256": "7643539aac6f786b61ff9521b92670ad0f8a91bbb4be1599b9e2222c94d86c15"
+        },
+        {
+          "level": 3,
+          "width": 252,
+          "height": 492,
+          "sha256": "b8602f31f2e6fe3d63445b817e69d3ed477ea3432807f7b5347bbab91fb9b62a"
+        },
+        {
+          "level": 4,
+          "width": 126,
+          "height": 246,
+          "sha256": "80c236ea4fce9542203bfe1ab35cb770460270a1c6d0c7415852b564fa03aa70"
+        },
+        {
+          "level": 5,
+          "width": 63,
+          "height": 123,
+          "sha256": "55d7fce92652e4e36c0c2265d72d2812d463d953f63ddea4b9bf4e581f4e890c"
+        },
+        {
+          "level": 6,
+          "width": 31,
+          "height": 61,
+          "sha256": "79690bec98f43a8d326bddc99569cd33e5c14f4255652c19659052ca7eb4b969"
+        },
+        {
+          "level": 7,
+          "width": 15,
+          "height": 30,
+          "sha256": "5d51618f91103b7a2fb72b62aca31dc5c188ab8fdde22c746357d2a99bfbfa1a"
+        },
+        {
+          "level": 8,
+          "width": 7,
+          "height": 15,
+          "sha256": "05f97c926f75a68daebb7d620245722a8fad2557aaec481ff7a81b208ddbf818"
+        },
+        {
+          "level": 9,
+          "width": 3,
+          "height": 7,
+          "sha256": "5df9c321dc739cd82711022416a02e25629ce87fd98181ea98720b5a8ae08dda"
+        },
+        {
+          "level": 10,
+          "width": 1,
+          "height": 3,
+          "sha256": "219089760000627ca6ed2a5217585fcfda6f9a03b2959ef27a2ef5177cff9c68"
+        },
+        {
+          "level": 11,
+          "width": 1,
+          "height": 1,
+          "sha256": "219089760000627ca6ed2a5217585fcfda6f9a03b2959ef27a2ef5177cff9c68"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/grating-LOD2",
+      "channel": "_BaseColorMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\b3dc19da80e660ac6979191f1666e0e5.Texture",
+      "sha256": "3bcd91ad086e06ca969791f161660e5e9c31377d5c6c31d3b289e8e14b8c34ec",
+      "mips": [
+        {
+          "level": 0,
+          "width": 656,
+          "height": 208,
+          "sha256": "123b54d896f9f2b05fa61d3a3e0cfe1c5c6386c57ccaa5ef64a1fb43b45f7c66"
+        },
+        {
+          "level": 1,
+          "width": 328,
+          "height": 104,
+          "sha256": "60f02efeefe799d41f97527a39521c7eb25e8f0c590a4cdda21ca6b40d069f7b"
+        },
+        {
+          "level": 2,
+          "width": 164,
+          "height": 52,
+          "sha256": "0eaeda48e1c8e32d34c3b92fbca53357255b79354421536e4bf883b6f199497c"
+        },
+        {
+          "level": 3,
+          "width": 82,
+          "height": 26,
+          "sha256": "93f6d22cf1143e31c9f064bce746028aaae3ba1ea0ab7ae73fc91043989d825a"
+        },
+        {
+          "level": 4,
+          "width": 41,
+          "height": 13,
+          "sha256": "bddf13bb6549a0ea8f6d8ed2afe68138596b3c5968eda186a8db6553122b2b24"
+        },
+        {
+          "level": 5,
+          "width": 20,
+          "height": 6,
+          "sha256": "34a1af9cfdbbf6252d246e4249646a67ce99cece8867eb0c0fb54658068d7821"
+        },
+        {
+          "level": 6,
+          "width": 10,
+          "height": 3,
+          "sha256": "160ed817c8a8790864c55250cc2dbb397b7afadb8e3f58e00750d2f3e4e5f610"
+        },
+        {
+          "level": 7,
+          "width": 5,
+          "height": 1,
+          "sha256": "b5d278c9e199f15141888140239a124ad7c1a0a75b49e73ae0a3380469d3ea35"
+        },
+        {
+          "level": 8,
+          "width": 2,
+          "height": 1,
+          "sha256": "0a42cc6f14656d56a72da0f31d468ecce8937d89ae8990a03fdd60d64368fb27"
+        },
+        {
+          "level": 9,
+          "width": 1,
+          "height": 1,
+          "sha256": "e3265d1382425e0b055ed25c5685217de66d2ebbe043fab0eb9f374fe7fe88fb"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/grating-LOD2",
+      "channel": "_ControlMask",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\6bc696a54d847a222acbb173fedff606.Texture",
+      "sha256": "b66c695ad448a722a2bc1b37effd6f60efc48f7c41d355ee01e2fc24921c85ad",
+      "mips": [
+        {
+          "level": 0,
+          "width": 656,
+          "height": 208,
+          "sha256": "4c290f58cd4f412295bd12be2f8b6ce75cb11ece178609dadeb051276b30bbf0"
+        },
+        {
+          "level": 1,
+          "width": 328,
+          "height": 104,
+          "sha256": "a6eb3caaf7d989c95613f60873664ca6a72e8688b10c6bb82bb89eaf119aed4d"
+        },
+        {
+          "level": 2,
+          "width": 164,
+          "height": 52,
+          "sha256": "ac8f2d3f36ff8e63671ddc81a062129619e5d89af2e4be46abf8f68dbb9c7d54"
+        },
+        {
+          "level": 3,
+          "width": 82,
+          "height": 26,
+          "sha256": "7a927d968e77cbb06b44a8c1fe5600b8f076b2a7dc96b6348b741173e321c80d"
+        },
+        {
+          "level": 4,
+          "width": 41,
+          "height": 13,
+          "sha256": "cbe129b810c7036bdd35065277587a46100980c8355b35951cdae0e0699137a9"
+        },
+        {
+          "level": 5,
+          "width": 20,
+          "height": 6,
+          "sha256": "e53887a5882b40c3e56ad5d5f3e436df4aaf2be25192558c40161b1dd18bc7cf"
+        },
+        {
+          "level": 6,
+          "width": 10,
+          "height": 3,
+          "sha256": "a08feb0bd8ce4b1e435ae620ec2d9993413113f03986ffb2a6585b3e14976f08"
+        },
+        {
+          "level": 7,
+          "width": 5,
+          "height": 1,
+          "sha256": "9159856944dac4fbbc5724c772cb87671d0987e4da88b2d6a6498a28078484f9"
+        },
+        {
+          "level": 8,
+          "width": 2,
+          "height": 1,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        },
+        {
+          "level": 9,
+          "width": 1,
+          "height": 1,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/grating-LOD2",
+      "channel": "_EmissiveColorMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\abfaebc2539aefb40b570bb00ce6d58a.Texture",
+      "sha256": "baafbe2c35a9fe4bb075b00bc06e5da897dad8ac8ca60649422460633aef5dc9",
+      "mips": [
+        {
+          "level": 0,
+          "width": 656,
+          "height": 208,
+          "sha256": "4c290f58cd4f412295bd12be2f8b6ce75cb11ece178609dadeb051276b30bbf0"
+        },
+        {
+          "level": 1,
+          "width": 328,
+          "height": 104,
+          "sha256": "a6eb3caaf7d989c95613f60873664ca6a72e8688b10c6bb82bb89eaf119aed4d"
+        },
+        {
+          "level": 2,
+          "width": 164,
+          "height": 52,
+          "sha256": "ac8f2d3f36ff8e63671ddc81a062129619e5d89af2e4be46abf8f68dbb9c7d54"
+        },
+        {
+          "level": 3,
+          "width": 82,
+          "height": 26,
+          "sha256": "7a927d968e77cbb06b44a8c1fe5600b8f076b2a7dc96b6348b741173e321c80d"
+        },
+        {
+          "level": 4,
+          "width": 41,
+          "height": 13,
+          "sha256": "cbe129b810c7036bdd35065277587a46100980c8355b35951cdae0e0699137a9"
+        },
+        {
+          "level": 5,
+          "width": 20,
+          "height": 6,
+          "sha256": "e53887a5882b40c3e56ad5d5f3e436df4aaf2be25192558c40161b1dd18bc7cf"
+        },
+        {
+          "level": 6,
+          "width": 10,
+          "height": 3,
+          "sha256": "a08feb0bd8ce4b1e435ae620ec2d9993413113f03986ffb2a6585b3e14976f08"
+        },
+        {
+          "level": 7,
+          "width": 5,
+          "height": 1,
+          "sha256": "9159856944dac4fbbc5724c772cb87671d0987e4da88b2d6a6498a28078484f9"
+        },
+        {
+          "level": 8,
+          "width": 2,
+          "height": 1,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        },
+        {
+          "level": 9,
+          "width": 1,
+          "height": 1,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/grating-LOD2",
+      "channel": "_MaskMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\79fda91683a117574e4da4ee2cda3a11.Texture",
+      "sha256": "97df9a61381a7175e4d44aeec2ada311d3102400686f937bdae6fcb5bd72a037",
+      "mips": [
+        {
+          "level": 0,
+          "width": 656,
+          "height": 208,
+          "sha256": "daa4141dbe2ff04fff728e7382d1ca5cc1047bcdf6154dfb81b9efefbcb7b930"
+        },
+        {
+          "level": 1,
+          "width": 328,
+          "height": 104,
+          "sha256": "63a03b37c014dd3ad883a287c0b971b5dede38eeb94ba2cff5b99d9582234f3f"
+        },
+        {
+          "level": 2,
+          "width": 164,
+          "height": 52,
+          "sha256": "f34af1556be2428a37b2ea296c4ddabeac2dc68ec3ce512470c28fbe8e454b22"
+        },
+        {
+          "level": 3,
+          "width": 82,
+          "height": 26,
+          "sha256": "98a28e7ec187a36902db706366920fd75e4abea0f1690d24517dcb0cf68260dc"
+        },
+        {
+          "level": 4,
+          "width": 41,
+          "height": 13,
+          "sha256": "9cea8190f44c07890f986d3a77cfe7d99ae18dc6eb9377e27b2ce23484ef66a2"
+        },
+        {
+          "level": 5,
+          "width": 20,
+          "height": 6,
+          "sha256": "46d6f0e35036ca12cf39df09553e51bf4cad280691333f2ba03584222cdc9cbd"
+        },
+        {
+          "level": 6,
+          "width": 10,
+          "height": 3,
+          "sha256": "5e1527891e0c92fccc7c8b47c1eea08a286a08cecf110160d00fdd82d14a8396"
+        },
+        {
+          "level": 7,
+          "width": 5,
+          "height": 1,
+          "sha256": "d34d7034325d22a14dad9f1de12150604f7f2ddb9a8381048ad41226d00e6341"
+        },
+        {
+          "level": 8,
+          "width": 2,
+          "height": 1,
+          "sha256": "399d23b7fb8a2bdce1094951159bd8f03c3b728e42fbeda0aa3a2be3b0fea53b"
+        },
+        {
+          "level": 9,
+          "width": 1,
+          "height": 1,
+          "sha256": "399d23b7fb8a2bdce1094951159bd8f03c3b728e42fbeda0aa3a2be3b0fea53b"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/grating-LOD2",
+      "channel": "_NormalMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\bfc1e9e0515d23c4d72f4392d818c28d.Texture",
+      "sha256": "fb1c9e0e15d5324c7df234298d812cd8ff8d023594f182d1455bad67d037b4f6",
+      "mips": [
+        {
+          "level": 0,
+          "width": 656,
+          "height": 208,
+          "sha256": "f0906c339a5d7e85f9a4252f7ca98ef8198522bcb4bd032895ef5d198f5bec59"
+        },
+        {
+          "level": 1,
+          "width": 328,
+          "height": 104,
+          "sha256": "e4b479b9ac2eaaec01a4b3e38bdfe519355b4e61f6351d70f5fbf92bc9410ac6"
+        },
+        {
+          "level": 2,
+          "width": 164,
+          "height": 52,
+          "sha256": "d44b1e31a934351859f5a9ab4f314cec36fb5f6782c1d32899cfd486ef84863c"
+        },
+        {
+          "level": 3,
+          "width": 82,
+          "height": 26,
+          "sha256": "bc392a8e341bb98027daa20a92844b8c7281d810d25d8198e78cb82fc654c6dd"
+        },
+        {
+          "level": 4,
+          "width": 41,
+          "height": 13,
+          "sha256": "73d32faa28e33dff2363526019337669edc737f978d4970073b92271657cb7c0"
+        },
+        {
+          "level": 5,
+          "width": 20,
+          "height": 6,
+          "sha256": "6b37c78cb020ebf80ddc7f30219a0caa0c1f6f0c00af1c74313b523ae8ade286"
+        },
+        {
+          "level": 6,
+          "width": 10,
+          "height": 3,
+          "sha256": "64c90f35ec5cd6cbcea11a5b0955ddb6a2e31681d71d6296c64787a3929410ce"
+        },
+        {
+          "level": 7,
+          "width": 5,
+          "height": 1,
+          "sha256": "ed4d14ee8740690dc897df49657a6bb6ac716ef04c6054017cd1b1f6b65d4af0"
+        },
+        {
+          "level": 8,
+          "width": 2,
+          "height": 1,
+          "sha256": "51b19e1998809d8f3950d10f569816a40461f04aac055e9d6f372032ca200900"
+        },
+        {
+          "level": 9,
+          "width": 1,
+          "height": 1,
+          "sha256": "51b19e1998809d8f3950d10f569816a40461f04aac055e9d6f372032ca200900"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/walkway-LOD2",
+      "channel": "_BaseColorMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\74dd1f327ac1a1ce564624507669028e.Texture",
+      "sha256": "47ddf123a71c1aec65644205679620e88774a4cd63b8b65d30e67bf43794ca6f",
+      "mips": [
+        {
+          "level": 0,
+          "width": 104,
+          "height": 84,
+          "sha256": "456a3d678b553635805a4184e7f3a5ef201d364a5d731b12050ebd1762145496"
+        },
+        {
+          "level": 1,
+          "width": 52,
+          "height": 42,
+          "sha256": "b2211c8a40ebfd3e559a76426ce2e8a004251714b3d8a01f2df49cc435c819dd"
+        },
+        {
+          "level": 2,
+          "width": 26,
+          "height": 21,
+          "sha256": "9cd70f2b814d1d536b21ba5c9c9a3f6df0703ebc82b4440fa2393deace123a98"
+        },
+        {
+          "level": 3,
+          "width": 13,
+          "height": 10,
+          "sha256": "d41f9c14fb266a4ab974f7e3d30683a06961d751c6904b79ef326d6df1e6974a"
+        },
+        {
+          "level": 4,
+          "width": 6,
+          "height": 5,
+          "sha256": "337fe950dbdddeebd7c926205715f1019b2ec3b74477c8e6bb23e548fbd2cd75"
+        },
+        {
+          "level": 5,
+          "width": 3,
+          "height": 2,
+          "sha256": "3efe8799ea84c09850d9dfdfc57489318630f8b2aaaaf2f05e6a20fa21e9e0ed"
+        },
+        {
+          "level": 6,
+          "width": 1,
+          "height": 1,
+          "sha256": "fa2d52f6457f58b4f16b738eae6a006fcb662ce6463132c0c1022555916b2c89"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/walkway-LOD2",
+      "channel": "_ControlMask",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\9701358d3f2f752d82fd5803c5fcd335.Texture",
+      "sha256": "791053d8f3f257d228df85305ccf3d53f4315a9decf47759ff12f2916be193ab",
+      "mips": [
+        {
+          "level": 0,
+          "width": 104,
+          "height": 84,
+          "sha256": "bf7db89278c464daf5c3d920f9772b713914dd3eb08c519945f9fbc860c8d242"
+        },
+        {
+          "level": 1,
+          "width": 52,
+          "height": 42,
+          "sha256": "48c6ea8c8b649945188c191d9267af4cf483543ae3b0ecf661b053687b879b43"
+        },
+        {
+          "level": 2,
+          "width": 26,
+          "height": 21,
+          "sha256": "92e451f8b86580ec72a35b498562bd45e092f60a75eed2ce441e680d226225d8"
+        },
+        {
+          "level": 3,
+          "width": 13,
+          "height": 10,
+          "sha256": "ecbce137273a6ec0cc0ba51f6fa514569940f1cf049b403d404601b362738241"
+        },
+        {
+          "level": 4,
+          "width": 6,
+          "height": 5,
+          "sha256": "428c10c435267f609fc7944e617a1d65581036a7ae75c928bb6132fbe6ffe3a4"
+        },
+        {
+          "level": 5,
+          "width": 3,
+          "height": 2,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        },
+        {
+          "level": 6,
+          "width": 1,
+          "height": 1,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/walkway-LOD2",
+      "channel": "_EmissiveColorMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\11ed052ffbd48f196ad2230971d8d5a2.Texture",
+      "sha256": "11de50f2bf4df891a62d3290178d5d2a1846cfedbaff0437dc1b29e8d6934607",
+      "mips": [
+        {
+          "level": 0,
+          "width": 104,
+          "height": 84,
+          "sha256": "bf7db89278c464daf5c3d920f9772b713914dd3eb08c519945f9fbc860c8d242"
+        },
+        {
+          "level": 1,
+          "width": 52,
+          "height": 42,
+          "sha256": "48c6ea8c8b649945188c191d9267af4cf483543ae3b0ecf661b053687b879b43"
+        },
+        {
+          "level": 2,
+          "width": 26,
+          "height": 21,
+          "sha256": "92e451f8b86580ec72a35b498562bd45e092f60a75eed2ce441e680d226225d8"
+        },
+        {
+          "level": 3,
+          "width": 13,
+          "height": 10,
+          "sha256": "ecbce137273a6ec0cc0ba51f6fa514569940f1cf049b403d404601b362738241"
+        },
+        {
+          "level": 4,
+          "width": 6,
+          "height": 5,
+          "sha256": "428c10c435267f609fc7944e617a1d65581036a7ae75c928bb6132fbe6ffe3a4"
+        },
+        {
+          "level": 5,
+          "width": 3,
+          "height": 2,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        },
+        {
+          "level": 6,
+          "width": 1,
+          "height": 1,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/walkway-LOD2",
+      "channel": "_MaskMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\ef41ab993c4c1af59c44747280348c2a.Texture",
+      "sha256": "fe14ba99c3c4a15fc94447270843c8a27fe38cc7297e73ad67c6b18179d1418a",
+      "mips": [
+        {
+          "level": 0,
+          "width": 104,
+          "height": 84,
+          "sha256": "7bdbb5172de7107787a31fa43343d0f3188a4b47dd22dfa97d6e58d812a4f686"
+        },
+        {
+          "level": 1,
+          "width": 52,
+          "height": 42,
+          "sha256": "f05a9a7ce1f2bbfa9e9c8e119aae969431494ae7f7b999b4efea89c03f132c4d"
+        },
+        {
+          "level": 2,
+          "width": 26,
+          "height": 21,
+          "sha256": "91d90602d3c1dd418e5ca49d2df06e0626ef18ec6cc969b84304aec928f54255"
+        },
+        {
+          "level": 3,
+          "width": 13,
+          "height": 10,
+          "sha256": "912d3a6dff04529c01c47f22400500eb54d79331148905f02b3dd6e8f41ae493"
+        },
+        {
+          "level": 4,
+          "width": 6,
+          "height": 5,
+          "sha256": "c0626064e4ccef676239a8cb9918817ee0ea402e60813bcd8919aed0bea3d633"
+        },
+        {
+          "level": 5,
+          "width": 3,
+          "height": 2,
+          "sha256": "399d23b7fb8a2bdce1094951159bd8f03c3b728e42fbeda0aa3a2be3b0fea53b"
+        },
+        {
+          "level": 6,
+          "width": 1,
+          "height": 1,
+          "sha256": "399d23b7fb8a2bdce1094951159bd8f03c3b728e42fbeda0aa3a2be3b0fea53b"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/walkway-LOD2",
+      "channel": "_NormalMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\d1be413eb86fa8ae48c46d6d27d55701.Texture",
+      "sha256": "1deb14e38bf68aea844cd6d6725d751066ae7365d955d48522c7b7f0947a8f4d",
+      "mips": [
+        {
+          "level": 0,
+          "width": 104,
+          "height": 84,
+          "sha256": "a976e91d9029dacf7df02b0259fc720f3a2b9493b3db798bfa00abfeaa1f9a64"
+        },
+        {
+          "level": 1,
+          "width": 52,
+          "height": 42,
+          "sha256": "0df83c0895b710ffdd965b6541dc6f80dd20134b72742f3422fcc14110f28bda"
+        },
+        {
+          "level": 2,
+          "width": 26,
+          "height": 21,
+          "sha256": "47bb21ef8526f78e3db34903de969879ea091afe353f69ef67f392e1037ed844"
+        },
+        {
+          "level": 3,
+          "width": 13,
+          "height": 10,
+          "sha256": "d20ecfd02da9f3a27b4b53067f4d4f2b3b00f4efeb3cbeb5198e77d35056ebfb"
+        },
+        {
+          "level": 4,
+          "width": 6,
+          "height": 5,
+          "sha256": "2222d133fbfe370eaa10b06d20aba9d9d853cf08aa8e251a62863eadf921c98e"
+        },
+        {
+          "level": 5,
+          "width": 3,
+          "height": 2,
+          "sha256": "8db6894ae99db0c24373cabd2a3409880618011bbf3aa21499aa7a32ccf53e6e"
+        },
+        {
+          "level": 6,
+          "width": 1,
+          "height": 1,
+          "sha256": "219089760000627ca6ed2a5217585fcfda6f9a03b2959ef27a2ef5177cff9c68"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/fixed-asphalt-LOD2",
+      "channel": "_BaseColorMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\3ad9da01446a0eb96a5a18dc0dfe0432.Texture",
+      "sha256": "a39dad1044a6e09ba6a581cdd0ef4023842156b9a5a56b19697ef175b3620761",
+      "mips": [
+        {
+          "level": 0,
+          "width": 256,
+          "height": 496,
+          "sha256": "f04c3ece07ebe1aaa796067afd01e6a73c7bbff0b03b64ee32a92ed978cc3bc1"
+        },
+        {
+          "level": 1,
+          "width": 128,
+          "height": 248,
+          "sha256": "c644a5190dc09fda4413bb7804011662c41b25a64a23fc7c0a20a5375f11e95d"
+        },
+        {
+          "level": 2,
+          "width": 64,
+          "height": 124,
+          "sha256": "15654baecc857fee53ac6667b683bf07eea3c0900b541e722d58c11b53f08b02"
+        },
+        {
+          "level": 3,
+          "width": 32,
+          "height": 62,
+          "sha256": "f32586a44c5cf89a641110547ed233c22d83659e7f92522447357d4a4b4305a2"
+        },
+        {
+          "level": 4,
+          "width": 16,
+          "height": 31,
+          "sha256": "c92f6ed82552335418d66db61e7da72397f3540ed23da8eb744ee2c3cebd9008"
+        },
+        {
+          "level": 5,
+          "width": 8,
+          "height": 15,
+          "sha256": "8aba17a2c71498c40e2f9e001c31eab2cd64367b1264180414c617410277cfd2"
+        },
+        {
+          "level": 6,
+          "width": 4,
+          "height": 7,
+          "sha256": "a9b65304caea8341b243b94752ca02265a008ec300936eda9e7474b6346c149f"
+        },
+        {
+          "level": 7,
+          "width": 2,
+          "height": 3,
+          "sha256": "dc49fc7c2be1c929e769bd06ec736883b0db699ce67050b88c372be88c2935e0"
+        },
+        {
+          "level": 8,
+          "width": 1,
+          "height": 1,
+          "sha256": "85c95b60556e341c7c2eec41110938fd427c6eef9a8f878032a669ce0ad131a6"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/fixed-asphalt-LOD2",
+      "channel": "_ControlMask",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\aff696c53aa87bed1a99b3ea9b130dec.Texture",
+      "sha256": "fa6f695ca38ab7dea1993baeb931d0ce0a241da945a7d7649006c80e07728fa6",
+      "mips": [
+        {
+          "level": 0,
+          "width": 256,
+          "height": 496,
+          "sha256": "10e9ebc5e9aa5815540e33a2a1f3f13be4eff3155e868f19017c051d2cec6e6e"
+        },
+        {
+          "level": 1,
+          "width": 128,
+          "height": 248,
+          "sha256": "0618a156ff1d293f6372ffc9c258269dbbd14d6de06aa228e5309274d9e9eb7b"
+        },
+        {
+          "level": 2,
+          "width": 64,
+          "height": 124,
+          "sha256": "813c84dedaab8fd9ec107150cd8e13628a847f3fbfdcc9684dd73f389b93b010"
+        },
+        {
+          "level": 3,
+          "width": 32,
+          "height": 62,
+          "sha256": "76c7374bf5a3ac46469aee2d178e2d444c7268b781247404b25f871050690d98"
+        },
+        {
+          "level": 4,
+          "width": 16,
+          "height": 31,
+          "sha256": "02f52d6e37580fd41e47aa737b4ef8f95a08d97012ed18f2f5a9bc886d3ece73"
+        },
+        {
+          "level": 5,
+          "width": 8,
+          "height": 15,
+          "sha256": "02d67bc3c21e5f12d61050178b338f15b61371536a4731327cc2888423b05dbe"
+        },
+        {
+          "level": 6,
+          "width": 4,
+          "height": 7,
+          "sha256": "9159856944dac4fbbc5724c772cb87671d0987e4da88b2d6a6498a28078484f9"
+        },
+        {
+          "level": 7,
+          "width": 2,
+          "height": 3,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        },
+        {
+          "level": 8,
+          "width": 1,
+          "height": 1,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/fixed-asphalt-LOD2",
+      "channel": "_EmissiveColorMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\32127099bfb61a06e144315ab2ad2d4e.Texture",
+      "sha256": "23210799fb6ba1601e4413a52bdad2e419796afa16a34494c72577c770752eba",
+      "mips": [
+        {
+          "level": 0,
+          "width": 256,
+          "height": 496,
+          "sha256": "10e9ebc5e9aa5815540e33a2a1f3f13be4eff3155e868f19017c051d2cec6e6e"
+        },
+        {
+          "level": 1,
+          "width": 128,
+          "height": 248,
+          "sha256": "0618a156ff1d293f6372ffc9c258269dbbd14d6de06aa228e5309274d9e9eb7b"
+        },
+        {
+          "level": 2,
+          "width": 64,
+          "height": 124,
+          "sha256": "813c84dedaab8fd9ec107150cd8e13628a847f3fbfdcc9684dd73f389b93b010"
+        },
+        {
+          "level": 3,
+          "width": 32,
+          "height": 62,
+          "sha256": "76c7374bf5a3ac46469aee2d178e2d444c7268b781247404b25f871050690d98"
+        },
+        {
+          "level": 4,
+          "width": 16,
+          "height": 31,
+          "sha256": "02f52d6e37580fd41e47aa737b4ef8f95a08d97012ed18f2f5a9bc886d3ece73"
+        },
+        {
+          "level": 5,
+          "width": 8,
+          "height": 15,
+          "sha256": "02d67bc3c21e5f12d61050178b338f15b61371536a4731327cc2888423b05dbe"
+        },
+        {
+          "level": 6,
+          "width": 4,
+          "height": 7,
+          "sha256": "9159856944dac4fbbc5724c772cb87671d0987e4da88b2d6a6498a28078484f9"
+        },
+        {
+          "level": 7,
+          "width": 2,
+          "height": 3,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        },
+        {
+          "level": 8,
+          "width": 1,
+          "height": 1,
+          "sha256": "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/fixed-asphalt-LOD2",
+      "channel": "_MaskMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\6d852c5248c5c9245da27c85a6e58aad.Texture",
+      "sha256": "d658c225845c9c42d52ac7586a5ea8dace148dfe004e9c93833ea03a9591f8c1",
+      "mips": [
+        {
+          "level": 0,
+          "width": 256,
+          "height": 496,
+          "sha256": "7e9e46d4887d5add53b1394a4dffa8274535c1046340451efc711f6742c3f282"
+        },
+        {
+          "level": 1,
+          "width": 128,
+          "height": 248,
+          "sha256": "3f4e4eeb4be6a525f420b38de4ea06f8664af36ae56e2b98e373939172ba497e"
+        },
+        {
+          "level": 2,
+          "width": 64,
+          "height": 124,
+          "sha256": "b1a1fa002e670dd09a9f2c37e7835b36e0b5f0da37beda871e97bca9cbab9e76"
+        },
+        {
+          "level": 3,
+          "width": 32,
+          "height": 62,
+          "sha256": "31e5f4142d5da492652c042353bf8ce6b9fa2306b0c74a21da0d3a07dbfa0dbe"
+        },
+        {
+          "level": 4,
+          "width": 16,
+          "height": 31,
+          "sha256": "3afce0a010d4e8b855b33e3a4965ec194db3de077f65f15d5624cdd065412746"
+        },
+        {
+          "level": 5,
+          "width": 8,
+          "height": 15,
+          "sha256": "808ec8d23c87a7ce3d86135b323412dd02ea470e455aa7f6e1bb897a59c81b42"
+        },
+        {
+          "level": 6,
+          "width": 4,
+          "height": 7,
+          "sha256": "d34d7034325d22a14dad9f1de12150604f7f2ddb9a8381048ad41226d00e6341"
+        },
+        {
+          "level": 7,
+          "width": 2,
+          "height": 3,
+          "sha256": "399d23b7fb8a2bdce1094951159bd8f03c3b728e42fbeda0aa3a2be3b0fea53b"
+        },
+        {
+          "level": 8,
+          "width": 1,
+          "height": 1,
+          "sha256": "399d23b7fb8a2bdce1094951159bd8f03c3b728e42fbeda0aa3a2be3b0fea53b"
+        }
+      ]
+    },
+    {
+      "unit": "ClarkStreet/fixed-asphalt-LOD2",
+      "channel": "_NormalMap",
+      "path": "work\\six-bridges\\clark\\material-units\\output-v2\\ClarkStreet\\Shared\\b1843d49d1181040680c1f9c4b64a4e1.Texture",
+      "sha256": "1b48d3941d81010486c0f1c9b4464a1e2696e57a6547b6673243e6daa71e6486",
+      "mips": [
+        {
+          "level": 0,
+          "width": 256,
+          "height": 496,
+          "sha256": "375fd46f1c18bb0b7f95c9a2c0a04a80e467ee5fdc78d55aed284f915a20a1d0"
+        },
+        {
+          "level": 1,
+          "width": 128,
+          "height": 248,
+          "sha256": "2d914048a250a4f7d4edc423cf6e4525468788b05fc00fee39f665339f2073d5"
+        },
+        {
+          "level": 2,
+          "width": 64,
+          "height": 124,
+          "sha256": "f999161dd67ef3904a90e42a149862c0c94ea45014f99cfc7d25bd20dfbffae1"
+        },
+        {
+          "level": 3,
+          "width": 32,
+          "height": 62,
+          "sha256": "64ad71ba7c73dab095ecbd1ea95836ec61ae7fb306bbd8aef183e01bd26b119d"
+        },
+        {
+          "level": 4,
+          "width": 16,
+          "height": 31,
+          "sha256": "7c9fc8179f940793e3cf0929858fa6abd6b848471c6ce3aa74547997e51977d6"
+        },
+        {
+          "level": 5,
+          "width": 8,
+          "height": 15,
+          "sha256": "6d4c3c06370ad6e58206e1dc6fb2a99f622e1c22b04dcb73d572151a8b31b3e4"
+        },
+        {
+          "level": 6,
+          "width": 4,
+          "height": 7,
+          "sha256": "ed4d14ee8740690dc897df49657a6bb6ac716ef04c6054017cd1b1f6b65d4af0"
+        },
+        {
+          "level": 7,
+          "width": 2,
+          "height": 3,
+          "sha256": "15dd4b067deb7d2a5a9d814bf0350669f3ac665347f70ea4a67378cda23ac299"
+        },
+        {
+          "level": 8,
+          "width": 1,
+          "height": 1,
+          "sha256": "51b19e1998809d8f3950d10f569816a40461f04aac055e9d6f372032ca200900"
+        }
+      ]
+    }
+  ],
+  "limitation": "Payload closure, mip completeness and bounded visual previews; not in-game acceptance or full anisotropic equivalence."
+}

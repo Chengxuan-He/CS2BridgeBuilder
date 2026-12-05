@@ -22,6 +22,11 @@ internal static class NativeVtMipPyramid
         {
             int at = 26 + stack * 40, width = I(at), height = I(at + 4), count = I(at + 8);
             int high = checked(498 + I(at + 16)), start = I(at + 20), layers = I(at + 24);
+            // Native packed surfaces retain unallocated stacks with -1 dimensions/count
+            // and no present layers. They have no tile-offset entries or texture payload.
+            if (width == -1 && height == -1 && count == -1 && layers >= 0 && layers <= 4 &&
+                !Enumerable.Range(0, layers).Any(layer => surface[106 + stack * 192 + layer * 48] != 0))
+                continue;
             if (width != height || width < tile || width % tile != 0 || layers < 0 || layers > 4 || count < 1)
                 throw new InvalidDataException("Unsupported native VT layer dimensions.");
             var offsets = new int[count];

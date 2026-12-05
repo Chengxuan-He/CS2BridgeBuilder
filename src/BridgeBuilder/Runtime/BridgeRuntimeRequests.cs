@@ -10,6 +10,7 @@ internal enum BridgeRuntimeAction
     Activate,
     Rename,
     Delete,
+    Appearance,
 }
 
 internal sealed class BridgeRuntimeRequest
@@ -23,6 +24,8 @@ internal sealed class BridgeRuntimeRequest
     internal string UpperDeckId { get; set; } = string.Empty;
     internal string LowerDeckId { get; set; } = string.Empty;
     internal string StyleId { get; set; } = string.Empty;
+    internal Game.Rendering.ColorSet? Palette { get; set; }
+    internal int AppearanceRevision { get; set; }
 }
 
 /// <summary>Moves UI requests onto the PrefabUpdate system without exposing mutable prefab state to JS.</summary>

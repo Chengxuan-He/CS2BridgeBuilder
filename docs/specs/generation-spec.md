@@ -235,8 +235,8 @@ These nodes have specific meanings:
 - Selected-road decals retain each original source's texture channels, alpha and evaluated
   texture-area UVs. Clip each occurrence to existing receivers and bind their bones;
   keep separate overlapping sources and deduplicate only one occurrence's segments.
-  A derived native hashed-alpha object Surface represents coverage, with explicit
-  differences from DBuffer channel blending. There is no name filter, unknown-source
+  The authorized direct-skeleton decal Surface retains continuous source alpha and native
+  DBuffer channel blending. There is no name filter, unknown-source
   white ribbon or constant white/yellow Paint replacement.
   Draw01 attaches paint through its object assembly; do not infer a universal paint call order
   inside road preparation. Fixed native approaches remain separate from moving receivers.
@@ -1181,6 +1181,10 @@ Tower-to-cable sizing is permitted only where that section is the recorded outer
 
 ## A double deck bridge is built from a double deck archetype, or not at all
 
+Non-Network double-deck sources follow the scoped [traffic and separation requirements](non-network-spec.md#double-deck-traffic-and-separation).
+Their measured immutable virtual arrangement supplies the native auxiliary relationship;
+the existing-native-archetype selection and fixed-separation rules below apply outside that scope.
+
 Two decks is not one deck with a road hung underneath it. A double deck archetype's towers, portals and
 cables are drawn around two levels at one particular separation and on one particular side; take a
 single deck bridge, hang a second net below it and you have two structures that were never designed to
@@ -1314,6 +1318,21 @@ including nested tower replacements, and verify that their bridge-specific light
 non-width fields match. Compilation is not evidence of a lighting match. Final validation is a human
 in-game comparison at night in near and far views; the Agent must not open or control the game.
 
+<a id="generation-preserve-default-bridge-placement-height"></a>
+
+## Preserve default bridge placement height
+
+Unless the user explicitly requests a change to placement height, changing the default bridge
+placement height is prohibited at all times. Preserve the selected network's native default and
+automatic placement heights on land and water, including `Bridge.m_ElevationOnWater` and the
+resulting native placement data. This applies to preview, generation, persistence and subsequent
+placement, including repairs and bridge-specific construction paths.
+
+Do not raise or lower the default placement height as a workaround for structural water contact,
+clearance errors or other construction failures. A request to change the relative height of a deck
+and its bridge structure authorizes that relative geometry change only; it does not implicitly
+authorize changing the bridge's default placement height.
+
 <a id="generation-structural-parts-must-not-block-placement-in-water"></a>
 
 ## Structural parts must not block placement in water
@@ -1325,15 +1344,39 @@ ends. Preserve those parts and their required placement; do not omit geometry or
 to avoid the blocker. Apply this requirement consistently to generated and persisted placement
 behavior, independently of the visual LOD selected.
 
-The constituent road/track network meshes retain their actual native water-placement rules.
+The constituent road/track network meshes retain their actual native water-placement rules and
+[default bridge placement height](#generation-preserve-default-bridge-placement-height).
 Do not globally suppress `InWater`, change the selected network's water rules or bypass other
 legitimate native construction constraints. Establish the relevant native placement behavior
 from game implementation evidence before changing fields; this requirement does not prescribe
 an unevidenced flag or enum value. This is a scoped exception to archetype placement preservation.
 
 Water-placement permission must preserve structural collision identity and native shipping-lane
-collision/network clearance. For non-Network supports, apply the [structural collision and navigable-clearance rules](non-network-spec.md#structural-collision-identity-and-navigable-clearance);
+collision/network clearance, subject only to the explicit authored network-envelope exception below.
+For non-Network supports, apply the [structural collision and navigable-clearance rules](non-network-spec.md#structural-collision-identity-and-navigable-clearance);
 do not disable those native constraints to repair InWater rejection.
+
+### Authored network height range and render bounds
+
+Native `NetPiecePrefab.m_HeightRange` is an authored network envelope, distinct from the actual
+indexed mesh/submesh bounds and `RenderPrefab` bounds. It need not enclose every rendered structural
+vertex when the evidenced native representation separates these purposes. Keep actual render bounds
+derived from the retained geometry; never falsify them to change placement behavior.
+
+For `DIYArtDecoOlympic`, the user authorizes the arch piece's authored height range to cover
+`[0, 1]` metres relative to its existing road-bearing placement datum, while retaining the complete
+arch geometry, all LODs, support objects and actual render bounds. Preserve the existing placement
+offset and the selected network's own height ranges and water rules. This is a scoped exception
+to preserving the former full-depth network envelope, not a permission to alter other bridge styles.
+
+This range participates in native water validation, network collision/clearance, generated node/edge
+spatial bounds and their culling, and composition LOD calculations. Its change therefore changes
+those native envelope semantics; do not describe
+it as a water-only override or claim unchanged full-depth network collision. Do not compensate
+by changing default placement height, suppressing validation, adding a runtime validation patch,
+or reverse-solving LOD bias. Preserve structural object collision and other native constraints.
+Acceptance must record the resulting collision/clearance, network spatial bounds/culling and LOD behavior separately from geometry
+preservation and water placement, including the limits of any offline-only evidence.
 
 Acceptance must distinguish structural water contact from road/track water contact: structural
 parts alone must not block construction, while the selected network's native water restrictions
@@ -1771,6 +1814,9 @@ This is a general contract routing requirement, not a movable-bridge-only rule.
 
 ## Shared affine execution rules
 
+Color-capable structural output and existing placed assets follow the
+[native instance-color specification](material-spec.md#native-bridge-instance-colors) without changing structural geometry or selected-road appearance.
+
 Related requirements: [Documentation Contract](../contracts/documentation-contract.md#contract-index-specialist-contracts), [Material Spec](material-spec.md#contract-index-specialist-contracts-part-2), [Documentation Contract](../contracts/documentation-contract.md#contract-index-specialist-contracts-part-3), [Documentation Contract](../contracts/documentation-contract.md#contract-index-specialist-contracts-part-5).
 
 The [CPU affine geometry execution rules](generation-spec.md#generation-cpu-affine-geometry-execution)
@@ -1779,3 +1825,84 @@ storage, independent numerical batches, native API thread boundaries and verific
 The [contributor generation step](../guides/adding-bridge-styles-with-coding-agents.md#affine-matrix-generation-step)
 connects these requirements to extraction, regeneration and runtime assembly.
 
+
+## Request lifecycle workflow
+
+This workflow implements the obligations in the [generation contract](../contracts/generation-contract.md).
+
+```mermaid
+flowchart TD
+    Request["Panel selection or queued Create request"] --> Kind{"Request kind"}
+    Kind -->|Existing bridge preview| Borrow["Borrow saved prefab graph by identity"]
+    Kind -->|New preview or Create| Files["Worker: read and hash requested style files"]
+    Files --> Resume["OnUpdate: completed snapshot resumes main thread"]
+    Resume --> Identity{"New preview or Create"}
+    Identity -->|Preview| Temp["Temporary preview identity"]
+    Identity -->|Create| Owner["Reserve new owner UUID"]
+    Temp --> Context["Resolve elevated context once per selected network"]
+    Owner --> Context
+    Context --> Compose["Clone and run style generator; assemble all LODs"]
+    Compose --> Result{"Preview or permanent result"}
+    Result -->|Preview| Private["Retain private result and captured road context"]
+    Borrow --> Render["Build preview scene and render current revision"]
+    Private --> Render
+    Result -->|Create| Save["Save owned prefab graph; persist native dependencies"]
+    Save --> Register["Register prefabs; await scheduled native initialization"]
+    Register --> Ready{"Native initialization ready"}
+    Ready -->|Yes| Commit["Commit asset metadata and record export"]
+    Commit --> UI["Refresh catalogue; optionally activate placement tool"]
+    Ready -->|No| Failed["Report failure; defer owner recovery to restart"]
+```
+
+## Style contribution workflow
+
+The source representation and motion branches converge on the existing generation path.
+Human acceptance precedes local delivery; publication requires explicit authorization.
+
+```mermaid
+flowchart TD
+    A[Prepare a local checkout] --> B[Choose a suitable working branch]
+    B --> C[Tell your agent the bridge source and desired design]
+    C --> D{Source representation?}
+    D -- Native Network --> N[Measure the existing network archetype]
+    D -- Static object or other non-Network --> V[Record source parameters and complete object graph]
+    V --> W[Prepare an immutable virtual-prototype recipe offline]
+    W --> X[Check spans, supports, endpoints and all LODs]
+    N --> E[Implement through the existing style generation path]
+    X --> E
+    E --> M{Moving structure?}
+    M -- Yes --> O[Integrate native motion under the movable contract]
+    M -- No --> P[Integrate UI, preview and independent persistence]
+    O --> P
+    P --> Q[Build and deploy after the user closes the game]
+    Q --> F[User starts the game and tests the generated bridge]
+    F --> G{Acceptance checks pass?}
+    G -- No --> H[Share logs, screenshots and reproduction steps with the agent]
+    H --> E
+    G -- Yes --> I[Review changes and deliver locally or as a patch]
+    I -. Optional with explicit authorization .-> J[Publish a fork branch and open a pull request]
+```
+
+## Public composition workflow
+
+This workflow summarizes the corresponding detailed generation requirements above.
+
+```mermaid
+flowchart TD
+    Context["Resolve one elevated context per selected network"] --> Measure["Measure road and footways; choose prototype arrangement"]
+    Measure --> Clone["Clone main network; clone auxiliary now if the mechanism needs both"]
+    Clone --> Family{"Fixed or movable style"}
+    Family -->|Fixed| Fixed["Select measured variant; apply native behavior; derive overhead parts, props and fitted towers at every LOD"]
+    Family -->|Movable| Sample["Sample actual road, lanes and source materials in the closed pose"]
+    Sample --> Bind["For each LOD: assign physical bones and appearance parts"]
+    Bind --> Match{"Actual source and prototype part correspond"}
+    Match -->|Yes| Material["Bind measured original-density PBR and UV mapping; use prepared resources where available"]
+    Match -->|No| Original["Retain Original through its supported native representation"]
+    Material --> Structure["Apply measured structural memberships, coordinate transforms, frames and face recipes"]
+    Original --> Structure
+    Structure --> Render["Build native structure, road and lane models; group complete LODs with stable part ownership"]
+    Render --> Mechanism["Assemble skeleton, supports, moving objects, fixed bases and network sections; attach intended paint"]
+    Mechanism --> Auxiliary["Verify coordinated auxiliary or attach requested second deck"]
+    Fixed --> Auxiliary
+    Auxiliary --> Result["Collect owned graph: temporary preview or permanent save and publication"]
+```

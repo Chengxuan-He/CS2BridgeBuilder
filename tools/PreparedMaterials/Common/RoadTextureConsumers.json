@@ -2922,5 +2922,161 @@
       "_MaskMap": "af1272d3d6aad28452eb06e8fb65dcf7",
       "_NormalMap": "7d30dce636b4a0ae660102a821f26419"
     }
+  },
+  {
+    "style": "ClarkStreet",
+    "path": "Road/NativeAsphalt.Surface",
+    "role": "Road",
+    "consumer": "Native compatibility road descriptor and original neutral control",
+    "surfaceSha256": "26223d0cca8f272b7dc0c97fa7a2fa23d0bb46aa31fd32db05de7d5159c29119",
+    "local": {}
+  },
+  {
+    "style": "SwingBridge",
+    "path": "Road/NativeAsphalt.Surface",
+    "role": "Road",
+    "consumer": "Native compatibility road descriptor and original neutral control",
+    "surfaceSha256": "26223d0cca8f272b7dc0c97fa7a2fa23d0bb46aa31fd32db05de7d5159c29119",
+    "local": {}
+  },
+  {
+    "style": "ClarkStreet",
+    "path": "RepeatUnits/12300ce128702a18ae0014059f90482bef18cfb511c72e2698c0f9a769e9f57e/Repeat.Surface",
+    "role": "Road",
+    "consumer": "ClarkStreetAppearance.Create measured running-surface unit",
+    "surfaceSha256": "9849792791deb449cd15d7b712808e9c74f377e8d4c53a2b2bdd6dc60151b2ae",
+    "local": {
+      "_BaseColorMap": "2b771053f7e8fde4da08cedf9ebeacc8",
+      "_ControlMask": "24439624e47a5d51bd8a267964043ade",
+      "_EmissiveColorMap": "969f947ca478bba952036a4771d1ab52",
+      "_MaskMap": "d13f9d72f72a23d59054b15446a9bc9f",
+      "_NormalMap": "0f9f7a047b7d98497356ae9873771c89"
+    }
+  },
+  {
+    "style": "ClarkStreet",
+    "path": "RepeatUnits/5cbff9f7e8d6bed251f972d59351cd55e411d924e94bd193e2ce836e75a1e78c/Repeat.Surface",
+    "role": "Road",
+    "consumer": "ClarkStreetAppearance.Create measured running-surface unit",
+    "surfaceSha256": "47539656a51f80fed2011c4cfc214767154c87ee3588212e58885a8fb5334c5b",
+    "local": {
+      "_BaseColorMap": "64bb2cb5b4fd09e580313bb294ba656e",
+      "_ControlMask": "379822032c4f433da836c3f8f0e57766",
+      "_EmissiveColorMap": "6ea2e169c8bd5fe9b9261ab31c2b979d",
+      "_MaskMap": "1306637a3c1164a4d5ac3955f0b0e533",
+      "_NormalMap": "6883c1beb40b7a68a18e2e8bb1867b15"
+    }
+  },
+  {
+    "style": "ClarkStreet",
+    "path": "RepeatUnits/79b023c8f5518295cd67f3dd9005038ed5f3b9182f9fe974d6a9f575af901032/Repeat.Surface",
+    "role": "Road",
+    "consumer": "ClarkStreetAppearance.Create measured running-surface unit",
+    "surfaceSha256": "1957bb80118c7f4f31d4fecac6f517a728804d079268576462c92b8035c4e0de",
+    "local": {
+      "_BaseColorMap": "8ee81af128f5acf4b9928a5be6919ac8",
+      "_ControlMask": "f6dc8615993c9e46e5c97cf2a0565195",
+      "_EmissiveColorMap": "c713f234b56bf12fa2ec3c63aafefa16",
+      "_MaskMap": "c28a1d06fc22e18fbc3997b8865d80d7",
+      "_NormalMap": "b3e8c9b3550a572474f8dc61ab8ac999"
+    }
+  },
+  {
+    "style": "ClarkStreet",
+    "path": "RepeatUnits/f90c2c3d362839cd253b8212d2516550dd5ef5545925ab5485b729ca49fba560/Repeat.Surface",
+    "role": "Road",
+    "consumer": "ClarkStreetAppearance.Create measured running-surface unit",
+    "surfaceSha256": "481dba6e0635a34180f61a02886cdd4a6d32d8267c491e5c56a9394c270cba0f",
+    "local": {
+      "_BaseColorMap": "b3dc19da80e660ac6979191f1666e0e5",
+      "_ControlMask": "6bc696a54d847a222acbb173fedff606",
+      "_EmissiveColorMap": "abfaebc2539aefb40b570bb00ce6d58a",
+      "_MaskMap": "79fda91683a117574e4da4ee2cda3a11",
+      "_NormalMap": "bfc1e9e0515d23c4d72f4392d818c28d"
+    }
+  },
+  {
+    "style": "ClarkStreet",
+    "path": "RepeatUnits/eab4f45dfb51cf4523ab94808c5d6e35c3d1d572745ba6e838a35a9ff7794dce/Repeat.Surface",
+    "role": "Road",
+    "consumer": "ClarkStreetAppearance.Create measured running-surface unit",
+    "surfaceSha256": "8d0c72cb0d5c92e7722193d8bf1a0a3d57a5a38ca52ffd15431902ec75c5f165",
+    "local": {
+      "_BaseColorMap": "74dd1f327ac1a1ce564624507669028e",
+      "_ControlMask": "9701358d3f2f752d82fd5803c5fcd335",
+      "_EmissiveColorMap": "11ed052ffbd48f196ad2230971d8d5a2",
+      "_MaskMap": "ef41ab993c4c1af59c44747280348c2a",
+      "_NormalMap": "d1be413eb86fa8ae48c46d6d27d55701"
+    }
+  },
+  {
+    "style": "ClarkStreet",
+    "path": "RepeatUnits/d920395eacc238415bf5901fb41749079aa13c18c73e14e1ab2034e965b1858f/Repeat.Surface",
+    "role": "Road",
+    "consumer": "ClarkStreetAppearance.Create measured running-surface unit",
+    "surfaceSha256": "8f19f6d620c6d625984f798e2f71d7360dc246b47c185e9db2122e3747408589",
+    "local": {
+      "_BaseColorMap": "3ad9da01446a0eb96a5a18dc0dfe0432",
+      "_ControlMask": "aff696c53aa87bed1a99b3ea9b130dec",
+      "_EmissiveColorMap": "32127099bfb61a06e144315ab2ad2d4e",
+      "_MaskMap": "6d852c5248c5c9245da27c85a6e58aad",
+      "_NormalMap": "b1843d49d1181040680c1f9c4b64a4e1"
+    }
+  },
+  {
+    "style": "ClarkStreet",
+    "path": "RepeatUnits/75a3a2e1f254663b3d86672b8131af3bd992f59df350f0a9b7f9bf0378b2c09c/Repeat.Surface",
+    "role": "Road",
+    "consumer": "ClarkStreetAppearance.Create kind 0/2 authored two-axis grating",
+    "surfaceSha256": "75a3a2e1f254663b3d86672b8131af3bd992f59df350f0a9b7f9bf0378b2c09c",
+    "local": {
+      "_BaseColorMap": "56616b3019965a4e770aa0cfa6fb9af9",
+      "_NormalMap": "b21916314d7e040209f7f09925f66638",
+      "_MaskMap": "c3e2a28fa4e0923e2ecf7bbe4803d37a",
+      "_ControlMask": "3746c52a84e2ecbd36cc53c16a9db146",
+      "_EmissiveColorMap": "7e475a8c62b3c58ed28dd04151d11f69"
+    }
+  },
+  {
+    "style": "ClarkStreet",
+    "path": "RepeatUnits/0f4bc29ca7d5368ddb0b4e830cbbde7d92ffa18a0d4dc31840b0cad4452b74cc/Repeat.Surface",
+    "role": "Road",
+    "consumer": "ClarkStreetAppearance.Create kind 0/2 authored two-axis grating",
+    "surfaceSha256": "0f4bc29ca7d5368ddb0b4e830cbbde7d92ffa18a0d4dc31840b0cad4452b74cc",
+    "local": {
+      "_BaseColorMap": "886e08cee30498e389edae580da68f1c",
+      "_NormalMap": "426d86877edb8ff16459293914c3574d",
+      "_MaskMap": "2b692e692a26b2dfb0d135deafd8001a",
+      "_ControlMask": "ed039916762c3d2c317e4acc24f10aa0",
+      "_EmissiveColorMap": "e2d0215cad9cc7cd0c541920ed88981a"
+    }
+  },
+  {
+    "style": "ClarkStreet",
+    "path": "RepeatUnits/9b7750638acf826259f9e69fd7487ed433934a7f12a750d1f2d778c4de81290f/Repeat.Surface",
+    "role": "Road",
+    "consumer": "Fixed running-cap asphalt; source-density two-axis authored repeat, LOD 0 (near shared with middle); PreparedAsphalt.py reviewed donor and five-channel graph.",
+    "surfaceSha256": "9b7750638acf826259f9e69fd7487ed433934a7f12a750d1f2d778c4de81290f",
+    "local": {
+      "_BaseColorMap": "4745cb6b180983394dc35261fcaf284b",
+      "_NormalMap": "f2925f9e00091671a640f3ce3b21495d",
+      "_MaskMap": "1e02cd37e85415c1c9d4866e72167160",
+      "_ControlMask": "90cf28ad68e95790964640c5b78bed85",
+      "_EmissiveColorMap": "f7db0a7629afd659c6a1af8c96bd4abc"
+    }
+  },
+  {
+    "style": "ClarkStreet",
+    "path": "RepeatUnits/1a63dbb239ca3da43c118dc2c5f620b140fc709802a1d42ce743d3e2079c1725/Repeat.Surface",
+    "role": "Road",
+    "consumer": "Fixed running-cap asphalt; source-density two-axis authored repeat, LOD 2 (near shared with middle); PreparedAsphalt.py reviewed donor and five-channel graph.",
+    "surfaceSha256": "1a63dbb239ca3da43c118dc2c5f620b140fc709802a1d42ce743d3e2079c1725",
+    "local": {
+      "_BaseColorMap": "e0ffe3b520f3e2237fa4743b7480b140",
+      "_NormalMap": "a3e7ffa5f4f364cc357460eb066cddfd",
+      "_MaskMap": "4bf67c96189172f2e2d030178152fceb",
+      "_ControlMask": "b0622cfb015aac0365d39d73a5882948",
+      "_EmissiveColorMap": "45090ceb13626508009225a43bab7569"
+    }
   }
 ]

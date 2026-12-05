@@ -1,0 +1,24 @@
+{
+  "gameAssemblySha256": "f076df4b70aa0f21a80345e03a052ca2273bc6754f41dab7e63d837837a43745",
+  "python": "3.13.3 (tags/v3.13.3:6280bb5, Apr  8 2025, 14:47:33) [MSC v.1943 64 bit (AMD64)]",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "canonicalEvidence": {
+    "native-components.json": "49672101fd055268dd69a65c127c5b1872233970eea9bdf2cc7b01a127f08d82",
+    "closed-pose-matrices.json": "1af9db6d69990518c1e3f3e072d97709c07f2e9e05f9c04ca1349a120d6480d5",
+    "parts.json": "0cb369639d14a4cc4cf3ed3dc882a056939aa17e4fd4ccfcee38de8bc6acd587",
+    "width-evidence.json": "97b14df7441c9ae61755df28532a4a8d0dff5e192eedc5a9615f64556f666003",
+    "reproduction.json": "b8d02ad46cda382bb069fb0ce066ee46a5872183985ba4fbd6ec8303f25c43b6",
+    "native-guid-resolutions.json": "ef96c9b3b13f216e8bc707949446c44ff602f8f9b2afbc82c038f4a597033214",
+    "native-recursive-closure.json": "6b02036ca395314d2d6289f88a27aa25f744bd3da12fd3f2629347e26d9aaf0a",
+    "source-resource-closure.json": "f8649877f6bf78a6951c5a5b2f995814f8653b64763fcc32a33c4ff630c351ed",
+    "geometry-summary.json": "dd2b96aca44d5b698dae046cef436bff8c04308f72c84d3f56b8dc26fc77aa92",
+    "production-coordinate-verification.json": "ea8b7c2e7b58f934d5e094c2609046858fa36b4564636d99dc3273fded35443a",
+    "attachment-evidence.json": "1c0117e785ff368a5decc9030b84afe7d4b49b5d224afd6303b462a40d4d0e7d",
+    "attachment-roundtrip.json": "dfb8fdb0e92d1938edd14ef75cba3c7ec2aebf2de1229b3c041dd053a7df4123",
+    "catalogue-measurement.json": "8a5056a6012fdb60f527ba52515df4aec73c31b57b1749d2b550faa7568f69f9",
+    "native-consumer-evidence.json": "8b5f5257e72c3f0800bbb5d089336cc1cb1f3b81e6e505e0b74cefa339c17f06",
+    "current-native-map-verification.json": "3e750b8fe558e60dcb848bf3032da75accfa5186e74836a5ca277499321ae63c"
+  },
+  "independentReproductionBinaryEquality": true
+}

@@ -16,7 +16,8 @@ internal sealed partial class BridgeRoadWidthSystem : SystemBase
 
     internal float Read(NetGeometryPrefab road, ICollection<string>? breakdown,
         List<(string Name, float Width)>? allocations = null, bool extensions = false,
-        CompositionFlags? selectedFlags = null)
+        CompositionFlags? selectedFlags = null, System.Action<float>? lowerHeight = null,
+        System.Action<NetPiecePrefab>? observeSelectedPiece = null)
     {
         var prefabs = World.GetExistingSystemManaged<PrefabSystem>();
         if (prefabs == null || !prefabs.TryGetEntity(road, out var entity)
@@ -52,6 +53,7 @@ internal sealed partial class BridgeRoadWidthSystem : SystemBase
             foreach (var selectedPiece in probePieces.AsArray())
             {
                 var selectedPrefab = prefabs.GetPrefab<NetPiecePrefab>(selectedPiece.m_Piece);
+                observeSelectedPiece?.Invoke(selectedPrefab);
                 diagnostic.Add(string.Format(CultureInfo.InvariantCulture,
                     "  selected='{0}', entity={1}, serializedWidth={2:R}, nativeWidth={3:R}",
                     selectedPrefab.name, selectedPiece.m_Piece, selectedPrefab.m_Width,
@@ -112,6 +114,9 @@ internal sealed partial class BridgeRoadWidthSystem : SystemBase
         var data = new NetCompositionData { m_Flags = flags };
         NetCompositionHelpers.CalculateCompositionData(ref data, pieces.AsArray(), widths,
             GetComponentLookup<NetVertexMatchData>(true));
+        // Native selected-road envelope, including its authored section/piece offsets.
+        // This read precedes bridge-owned overhead/support generation.
+        lowerHeight?.Invoke(data.m_HeightRange.min);
         foreach (var piece in pieces.AsArray())
         {
             var source = prefabs.GetPrefab<NetPiecePrefab>(piece.m_Piece);

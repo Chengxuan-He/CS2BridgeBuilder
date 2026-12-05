@@ -1,0 +1,228 @@
+{
+  "testedProductionNumbers": "E:\\CS2BridgeBuilder\\assets\\HardcodedNumbers\\SwingBridge",
+  "nativeGameAcceptance": false,
+  "levels": [
+    {
+      "lod": 0,
+      "programSha256": "6e5e0c643905c02695cae3646202a36daea7b3ea586c7233f562c64bc185c18b",
+      "sourceVertices": 89453,
+      "sourceFaces": 32562,
+      "retainedFaces": 21586,
+      "removedTrackFaces": 10976,
+      "changedDirectionFrames": 6858,
+      "cases": [
+        {
+          "roadWidth": 0.1,
+          "minimumFrameDeterminant": 0.010004974124916032,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 2,
+          "minimumFrameDeterminant": 0.2000039899956694,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 3,
+          "minimumFrameDeterminant": 0.3000034634830176,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 6,
+          "minimumFrameDeterminant": 0.6000019472819941,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 10,
+          "minimumFrameDeterminant": 1.0,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": true,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 16,
+          "minimumFrameDeterminant": 0.999999999982486,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 32,
+          "minimumFrameDeterminant": 0.9999999404265772,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 48,
+          "minimumFrameDeterminant": 0.9999999403990674,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 96,
+          "minimumFrameDeterminant": 0.9999998807931292,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        }
+      ]
+    },
+    {
+      "lod": 1,
+      "programSha256": "c7ef2bd14450d19852c2c41c26c304d95a17fcbd8ce7ce67409700a213cb095d",
+      "sourceVertices": 72785,
+      "sourceFaces": 26365,
+      "retainedFaces": 17609,
+      "removedTrackFaces": 8756,
+      "changedDirectionFrames": 6148,
+      "cases": [
+        {
+          "roadWidth": 0.1,
+          "minimumFrameDeterminant": 0.010004974124916032,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 2,
+          "minimumFrameDeterminant": 0.2000039899956694,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 3,
+          "minimumFrameDeterminant": 0.3000034634830176,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 6,
+          "minimumFrameDeterminant": 0.6000019472819941,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 10,
+          "minimumFrameDeterminant": 1.0,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": true,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 16,
+          "minimumFrameDeterminant": 0.999999999982486,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 32,
+          "minimumFrameDeterminant": 0.9999999404265772,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 48,
+          "minimumFrameDeterminant": 0.9999999403990674,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 96,
+          "minimumFrameDeterminant": 0.9999998807931292,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        }
+      ]
+    },
+    {
+      "lod": 2,
+      "programSha256": "a91e4a365aadc1ff6818b2abc69c14d30d811fbfb2c1a0dfff078789432b3c50",
+      "sourceVertices": 3969,
+      "sourceFaces": 1365,
+      "retainedFaces": 1365,
+      "removedTrackFaces": 0,
+      "changedDirectionFrames": 1086,
+      "cases": [
+        {
+          "roadWidth": 0.1,
+          "minimumFrameDeterminant": 0.024793626321676625,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 2,
+          "minimumFrameDeterminant": 0.21195440468306123,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 3,
+          "minimumFrameDeterminant": 0.3104601038098575,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 6,
+          "minimumFrameDeterminant": 0.6059772322369025,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 10,
+          "minimumFrameDeterminant": 1.0,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": true,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 16,
+          "minimumFrameDeterminant": 1.001682639174322,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 32,
+          "minimumFrameDeterminant": 1.0061695577237229,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 48,
+          "minimumFrameDeterminant": 1.010656356689113,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        },
+        {
+          "roadWidth": 96,
+          "minimumFrameDeterminant": 1.024117112152376,
+          "reversedRetainedFaces": 0,
+          "sourceIdentity": false,
+          "programPositionAndFrameExact": true
+        }
+      ]
+    }
+  ]
+}

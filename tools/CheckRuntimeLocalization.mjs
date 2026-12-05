@@ -87,6 +87,21 @@ const context = vm.createContext({ window: {
         if (path === "game-ui/common/input/text/text-input.tsx" && name === "TextInput") return "input";
         if (path === "game-ui/common/input/toggle/checkbox/checkbox.tsx" && name === "Checkbox") return "native-checkbox";
         if (path === "game-ui/editor/widgets/item/editor-item.module.scss" && name === "classes") return { input: "native-input-theme" };
+        if (path === "game-ui/game/components/selected-info-panel/selected-info-sections/visual-customize-section/visual-customize-section.module.scss" && name === "classes") return {};
+        if (path === "game-ui/common/panel/themes/panel-transition.module.scss" && name === "classes") return {};
+        if (path === "game-ui/common/panel/panel.module.scss" && name === "classes") return {};
+        const appearance = {
+            "game-ui/common/animations/transition-coordinator.tsx": "TransitionCoordinator",
+            "game-ui/common/animations/class-name-transition.tsx": "ClassNameTransition",
+            "game-ui/common/focus/focus-disabled.tsx": "FocusDisabled",
+            "game-ui/common/input/button/labeled-icon-button.tsx": "LabeledIconButton",
+            "game-ui/common/input/color-picker/color-field/color-field.tsx": "ColorCustomizeField",
+            "game-ui/game/components/selected-info-panel/shared-components/info-section/info-section-foldout.tsx": "InfoSectionFoldout",
+            "game-ui/game/components/selected-info-panel/shared-components/info-row/info-row.tsx": "InfoRow",
+            "game-ui/common/input/button/icon-button.tsx": "IconButton",
+            "game-ui/common/tooltip/tooltip.tsx": "Tooltip"
+        };
+        if (appearance[path] === name) return "native-" + name;
         assert.fail(`Unexpected native module: ${path} / ${name}`);
     } },
     "cs2/api": {
@@ -147,7 +162,7 @@ for (let column = 0; column < locales.length; column++) {
             triggers = []; button.props.onClick();
             assert.deepEqual(JSON.parse(JSON.stringify(triggers)), [["BridgeBuilder", action, {
                 upperDeckId: kind, lowerDeckId: double ? "Road" : "", styleId: "style",
-                lowerDeckOpposite: true, displayName: custom
+                lowerDeckOpposite: true, displayName: custom, appearance: "{}"
             }]],
                 "Only enqueue the chosen action; closing/activation must wait for backend success");
         }
@@ -320,7 +335,7 @@ const failedPreview = render('ModelPreview({ upperId: "Road", styleId: "style", 
 assert(!failedPreview.some(n => n.props.className === "bb-spinner"));
 assert(!failedPreview.some(n => n.children.some(child => typeof child === "string" && child.length)));
 bindings.PreviewImage = "data:image/png;base64,test";
-state = [false, bindings.PreviewImage, { width: 1024, height: 512 }];
+state = [false, 0, [{key: bindings.PreviewKey, image: bindings.PreviewImage}, {key:"",image:""}], { width: 1024, height: 512 }, 1024, true];
 const readyPreview = render('ModelPreview({ upperId: "Road", styleId: "style", ready: true })');
 assert(readyPreview.some(n => n.type === "img" && n.props.alt === ""));
 assert(!readyPreview.some(n => n.props.className === "bb-spinner"));
@@ -344,11 +359,11 @@ for (const double of [false, true]) {
         assert.equal(triggers[0][2].lowerDeckOpposite, false);
         assert.equal(triggers[0][2].lowerDeckId, "Train");
     }
-    changed.find(n => n.props.className === "bb-direction-label").props.onClick();
+    changed.find(n => n.props.className?.split(" ").includes("bb-direction-label")).props.onClick();
     assert.equal(render('CreateView({ decks, styles, status: "" })')
         .find(n => n.type === "native-checkbox").props.checked, true, "Clicking the label must also toggle the checkbox");
 }
-assert(uiSource.includes('[upperId, lowerId, styleId, prefabName, lowerDeckOpposite, ready, hasViewport]'));
+assert(uiSource.includes('[upperId, lowerId, styleId, prefabName, lowerDeckOpposite, ready]'));
 console.log("PASS direction toggle, preview selection invalidation and immutable creation recipes");
 
 // Optional Road Builder handoff must preserve both decks and the player's name.
@@ -371,7 +386,7 @@ assert.equal(restored.find(n => n.type === "input").props.value, custom);
 state = [];
 triggers = [];
 const emptyPicker = render('NetworkPicker({ decks: [], title: "Networks", onOpenRoadBuilder: () => trigger("OpenRoadBuilder") })');
-emptyPicker.find(n => n.props.className === "bb-custom-road").props.onClick();
+emptyPicker.find(n => n.props.className?.split(" ").includes("bb-custom-road")).props.onClick();
 assert.deepEqual(triggers[0], ["BridgeBuilder", "OpenRoadBuilder"]);
 console.log("PASS Road Builder entry with empty catalogue and single/double-deck draft handoff");
 

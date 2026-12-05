@@ -221,8 +221,14 @@ internal static class MovableMaterialConversion
         UnityEngine.Material from, UnityEngine.Material to)
         // An override ignored by the source shader must not become a newly active
         // target-only property (for example an extra UV transform).
-        => values.Where(pair => from.HasProperty(pair.Key) || !to.HasProperty(pair.Key))
-            .ToDictionary(pair => pair.Key, pair => pair.Value);
+        => MovableMaterialProperties.Retain(values, name => name == BridgeNativeMaterialProgram.QueueProperty ||
+            (from.HasProperty(name) && to.HasProperty(name)), name => WarnOmitted(from, to, name));
+
+
+    private static void WarnOmitted(UnityEngine.Material from, UnityEngine.Material to, string property)
+    {
+        MovableMaterialProperties.WarnOnce(from.shader.name, to.shader.name, property, message => Mod.Log.Warn(message));
+    }
 
     internal static bool TryCopyDefaults(SurfaceAsset output,
         UnityEngine.Material from, UnityEngine.Material to, out string? error, bool evaluatedDecal = false)
@@ -246,8 +252,8 @@ internal static class MovableMaterialConversion
                 if (name == "_EmissiveColorLDR") continue;
                 if (name == "colossal_FlowOffset" && from.GetFloat(name) == 0 &&
                     (!output.floats.TryGetValue(name, out var flow) || flow == 0)) continue;
-                error = "Material representation incomplete: source property has no object semantic: " + name;
-                return false;
+                WarnOmitted(from, to, name);
+                continue;
             }
             switch (from.shader.GetPropertyType(i))
             {
@@ -263,7 +269,7 @@ internal static class MovableMaterialConversion
                 case UnityEngine.Rendering.ShaderPropertyType.Texture:
                     if (output.textures.ContainsKey(name) || from.GetTexture(name) == to.GetTexture(name)) break;
                     if (from.GetTexture(name) != null)
-                    { error = "Material representation incomplete: a differing source-template texture default has no serialized native identity: " + name; return false; }
+                    { WarnOmitted(from, to, name + " (source-template texture default has no native identity)"); break; }
                     textures[name] = null!; break;
             }
         }
@@ -273,7 +279,8 @@ internal static class MovableMaterialConversion
         keywords.Remove("COLOSSAL_GEOMETRY_DEFAULT"); keywords.Remove("COLOSSAL_GEOMETRY_TILING"); keywords.Remove("COLOSSAL_GEOMETRY_DILATED");
         foreach (var keyword in keywords)
             if (from.shader.keywordSpace.FindKeyword(keyword).isValid && !to.shader.keywordSpace.FindKeyword(keyword).isValid)
-            { error = "Material representation incomplete: native object shader lacks source appearance keyword: " + keyword; return false; }
+            { WarnOmitted(from, to, "keyword " + keyword); }
+        keywords.RemoveWhere(keyword => from.shader.keywordSpace.FindKeyword(keyword).isValid && !to.shader.keywordSpace.FindKeyword(keyword).isValid);
         keywords.Add("_TANGENTSPACE_OCTO"); output.UpdateKeywords(keywords);
         return true;
     }

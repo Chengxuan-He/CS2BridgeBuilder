@@ -15,6 +15,7 @@ internal static class ResourceFiles
         if(native.Success)return native.Groups[1].Value+native.Groups[2].Value;
         var uv=Regex.Match(name,@"^UvDomain_(PedestrianDraw|Draw|Lift)Bridge(\d{2})");
         if(uv.Success)return uv.Groups[1].Value+uv.Groups[2].Value;
+        if(name.StartsWith("UvDomain_ChicagoDrawBridge_", StringComparison.Ordinal))return "ClarkStreet";
         return name=="GoldenBridgeRailings_cs"?"SuspensionGolden":"Shared";
     }
     internal static string PathFor(string root,string name)=>Path.Combine(root,Category(name),name+".bin");

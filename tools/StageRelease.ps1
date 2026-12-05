@@ -23,9 +23,10 @@ if (-not $expectedAssemblyVersion) { $expectedAssemblyVersion = "$version.0" }
 if ($assemblyVersion -ne $expectedAssemblyVersion -or $uiVersion -ne $version -or $draft.Publish.ModVersion.Value -ne $version) {
     throw "Release versions differ: project=$version, assembly=$assemblyVersion, UI=$uiVersion, draft=$($draft.Publish.ModVersion.Value)"
 }
-$files = @('BridgeBuilder.dll', 'BridgeBuilder.pdb', '0Harmony.dll', 'Harmony-LICENSE.txt', 'BridgeBuilder.mjs', 'BridgeBuilder.css', 'BridgeBuilder.svg',
-    'BridgeNanpu.svg', 'BridgeLupu.svg', 'BridgeBuilderToolbar.svg', 'BridgeBuilderPack.svg', 'BridgeBuilderSearch.svg',
-    'BridgeBuilderFilter.svg', 'BridgeBuilderArrowDown.svg')
+$files = @('BridgeBuilder.dll', 'BridgeBuilder.pdb', '0Harmony.dll', 'Harmony-LICENSE.txt', 'BridgeBuilder.mjs', 'BridgeBuilder.css')
+# Use the project's declared packaged SVGs, not a stale manually maintained icon subset.
+$files += @($project.Project.ItemGroup.None | Where-Object { $_.CopyToOutputDirectory -and $_.Include -like '*.svg' } | ForEach-Object { Split-Path -Leaf $_.Include })
+$files = @($files | Select-Object -Unique)
 foreach ($file in $files) {
     if (-not (Test-Path -LiteralPath (Join-Path $output $file) -PathType Leaf)) { throw "Missing build output: $file" }
 }

@@ -29,11 +29,6 @@ internal static class BridgePreparedMaterials
     }
 
     private static string? _root;
-    internal static bool HasUnavailableRequirement(Game.Prefabs.PrefabBase prefab)
-    {
-        var prerequisite = prefab.GetComponent<Game.Prefabs.ContentPrerequisite>();
-        return prerequisite != null && !Bridges.BridgePrototypeSource.ContentAvailable(prerequisite.m_ContentPrerequisite);
-    }
     private static bool SourceAvailable(string styleId) => Bridges.BridgeStyleCatalog.Find(styleId)?.IsInstalled == true;
     // Main-thread request scope flows across its asynchronous continuations only.
     private static readonly System.Threading.AsyncLocal<BridgeMaterialFileSnapshot?> Files = new();

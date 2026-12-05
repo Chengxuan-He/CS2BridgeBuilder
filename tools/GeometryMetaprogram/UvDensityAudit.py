@@ -42,7 +42,7 @@ class NativeGeometry:
             fn = getattr(self.dll, name)
             fn.argtypes, fn.restype = args, result
 
-    def read(self, path, include_colors=False):
+    def read(self, path, include_colors=False, include_bones=False):
         raw = path.read_bytes()
         version, count, flags = struct.unpack_from('<HII', raw)
         if version != 1:
@@ -82,13 +82,16 @@ class NativeGeometry:
                 size = h[2 + attribute]
                 if not size:
                     continue
-                if attribute != 0 and not 4 <= attribute <= 11 and not (attribute == 3 and include_colors):
+                if attribute != 0 and not 4 <= attribute <= 11 and not (attribute == 3 and include_colors) and not (attribute == 13 and include_bones):
                     offset += size
                     continue
                 fmt = (h[0] >> (attribute * 4)) & 15
                 dim = ((h[1] >> (attribute * 2)) & 3) + 1
                 if attribute == 3 and fmt == 2:
                     mesh['color_bytes'] = np.frombuffer(block(size, h[18], dim), dtype='u1').reshape(-1, dim)
+                    continue
+                if attribute == 13 and fmt == 10:
+                    mesh['bone_indices'] = np.frombuffer(block(size, h[18], 4 * dim), dtype='<u4').reshape(-1, dim)
                     continue
                 if fmt not in (0, 1):
                     raise ValueError(f'Unmeasured coordinate format {fmt} at channel {attribute}: {path}')

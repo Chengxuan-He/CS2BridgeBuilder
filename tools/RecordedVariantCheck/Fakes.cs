@@ -21,7 +21,7 @@ namespace Game.Prefabs
     public class Section { public NetGeometryPrefab? m_Section; public Point m_Offset; }
     public class NetSubObjects { public SubObject[]? m_SubObjects; }
     public class SubObject { public ObjectPrefab? m_Object; public Point m_Position; }
-    public class AuxiliaryNets { public AuxiliaryNetInfo[]? m_AuxiliaryNets; }
+    public class AuxiliaryNets { public AuxiliaryNetInfo[]? m_AuxiliaryNets; public bool m_LinkEndOffsets; }
     public class AuxiliaryNetInfo { public Point m_Position; }
 }
 namespace BridgeBuilder.Bridges
@@ -44,7 +44,7 @@ namespace BridgeBuilder.Bridges
     }
     internal static class BridgeStyleDefinitions
     {
-        internal static bool SupportsDeckMode(string id, bool doubleDeck) => id == "Lift03" ? doubleDeck : !doubleDeck;
+        internal static bool SupportsDeckMode(string id, bool doubleDeck) => id is "Lift03" or "ArchedTrussDouble" or "ArchedTrussHollow" ? doubleDeck : !doubleDeck;
     }
     internal static class BridgeTowers
     {

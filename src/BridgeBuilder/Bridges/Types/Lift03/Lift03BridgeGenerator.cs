@@ -38,20 +38,20 @@ internal sealed class Lift03BridgeGenerator : MovableBridgeGeneratorBase<Lift03R
         return new RenderSources(sources.Roots, sources);
     }
 
-    protected override Lift03RoadSampling SampleRoad(string owner, Entity selectedRoad, RenderPrefab[] roots, ContentPrefab content, float halfDelta, RandomSeed seed)
+    protected override Lift03RoadSampling SampleRoad(string owner, Entity selectedRoad, RenderPrefab[] roots, ContentPrefab? content, float halfDelta, RandomSeed seed)
     {
         var prefabs = World.DefaultGameObjectInjectionWorld.GetExistingSystemManaged<PrefabSystem>();
         if (!prefabs.TryGetEntity(Lower.Source, out var auxiliary))
             throw new InvalidOperationException("Lift03 auxiliary road is not registered with the native prefab system.");
-        return Lift03RoadSampling.Create(owner, selectedRoad, auxiliary, roots, content, halfDelta, seed, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side, auxiliaryOpposite: Lower.Opposite);
+        return Lift03RoadSampling.Create(owner, selectedRoad, auxiliary, roots, content!, halfDelta, seed, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side, auxiliaryOpposite: Lower.Opposite);
     }
 
-    protected override System.Threading.Tasks.Task<Lift03RoadSampling> SampleRoadAsync(string owner, Entity selectedRoad, RenderPrefab[] roots, ContentPrefab content, float halfDelta, RandomSeed seed)
+    protected override System.Threading.Tasks.Task<Lift03RoadSampling> SampleRoadAsync(string owner, Entity selectedRoad, RenderPrefab[] roots, ContentPrefab? content, float halfDelta, RandomSeed seed)
     {
         var prefabs = World.DefaultGameObjectInjectionWorld.GetExistingSystemManaged<PrefabSystem>();
         if (!prefabs.TryGetEntity(Lower.Source, out var auxiliary))
             throw new InvalidOperationException("Lift03 auxiliary road is not registered with the native prefab system.");
-        return Lift03RoadSampling.CreateAsync(owner, selectedRoad, auxiliary, roots, content, halfDelta, seed, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side, auxiliaryOpposite: Lower.Opposite);
+        return Lift03RoadSampling.CreateAsync(owner, selectedRoad, auxiliary, roots, content!, halfDelta, seed, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side, auxiliaryOpposite: Lower.Opposite);
     }
 
     protected override async System.Threading.Tasks.Task<RenderPrefab?> BuildMechanismAsync(TowerFactory factory, string owner, Lift03RoadSampling road, RenderPrefab[] nativeLevels, float halfDelta, MovableRoadMaterial material)
@@ -84,17 +84,17 @@ internal sealed class Lift03BridgeGenerator : MovableBridgeGeneratorBase<Lift03R
         return await Lift03RenderAssembly.CreateMechanismAsync(factory, owner + " Mechanism", upper, lower, halfDelta, halfDelta, LowerDelta);
     }
 
-    protected override async System.Threading.Tasks.Task AssembleBridgeAsync(NetGeometryPrefab target, TowerFactory factory, RenderPrefab[] roots, ContentPrefab content, float halfDelta, Lift03RoadSampling road, RenderPrefab moving)
+    protected override async System.Threading.Tasks.Task AssembleBridgeAsync(NetGeometryPrefab target, TowerFactory factory, RenderPrefab[] roots, ContentPrefab? content, float halfDelta, Lift03RoadSampling road, RenderPrefab moving)
     {
         var delta = halfDelta;
         var column = await Lift03ColumnAssembly.CreateAsync(factory, target.name + " Column", roots[Numeric_Types_Lift03_Lift03BridgeGenerator_cs.Values.I32[0]], delta) ?? throw new InvalidOperationException("Lift03 support render graph creation failed.");
         var footing = await Lift03FootingAssembly.CreateAsync(factory, target.name + " Footing", roots[Numeric_Types_Lift03_Lift03BridgeGenerator_cs.Values.I32[1]], delta) ?? throw new InvalidOperationException("Lift03 footing render graph creation failed.");
-        var mechanism = await Lift03ObjectAssembly.CreateAsync(factory, target.name, target.name + " Moving Object", moving, column, footing, content, delta, road);
+        var mechanism = await Lift03ObjectAssembly.CreateAsync(factory, target.name, target.name + " Moving Object", moving, column, footing, content!, delta, road);
         if(mechanism==null)return;
-        using var pillarSources = new Lift03PillarSources(factory.ResolveOriginal<RenderPrefab>("Default_Base Mesh"), content);
-        var pillar = Lift03NetPillarAssembly.Create(factory, target.name + " Pillar", pillarSources, content, delta) ?? throw new InvalidOperationException("Lift03 ordinary pillar creation failed.");
+        using var pillarSources = new Lift03PillarSources(factory.ResolveOriginal<RenderPrefab>("Default_Base Mesh"), content!);
+        var pillar = Lift03NetPillarAssembly.Create(factory, target.name + " Pillar", pillarSources, content!, delta) ?? throw new InvalidOperationException("Lift03 ordinary pillar creation failed.");
         Lift03NetworkAssembly.Apply(target, Lower.Target, factory, pillar, mechanism, Lower.Opposite);
-        await Lift03ApproachAssembly.ApplyAsync(target, factory, content, delta);
+        await Lift03ApproachAssembly.ApplyAsync(target, factory, content!, delta);
     }
 }
 

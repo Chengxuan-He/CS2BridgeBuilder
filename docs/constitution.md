@@ -38,6 +38,10 @@ Backward compatibility is implemented exclusively by self-check migration from p
 published formats to the current format. Normal generation, loading, preview, rendering and UI
 consume only the current Bridge Builder format; they must not retain old-version adapters.
 Preserve healthy content and identities through persistent migration before normal use, subject to the scoped exception below.
+Compatibility means advancing existing assets through the required durable migration steps to
+the same current representation produced by generation. A transient material clone or other
+normal-runtime adaptation is not a substitute for that migration. Subsequent consumers use one
+current-format path, and a repeated inspection of migrated assets performs no further writes.
 
 Legacy bridges using Bridge Builder owner-persisted custom shader programs are explicitly outside backward compatibility, including previously published versions. Self-check alone identifies this obsolete protocol from concrete owned program payloads or serialized legacy program/template references and removes the affected owner through its existing backup/removal and restart flow. Do not migrate, restore or reinterpret those programs. Age, style, a missing mod program or an unrelated shader error is not sufficient evidence. Healthy noncustom bridges retain the ordinary additive migration and preservation policy. This exception grants no deletion authority to generation, preview, loading, export or UI operations.
 This does not promise compatibility

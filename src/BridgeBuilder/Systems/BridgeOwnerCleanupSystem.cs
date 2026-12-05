@@ -65,6 +65,7 @@ public partial class BridgeOwnerCleanupSystem : GameSystemBase
 
     protected override void OnUpdate()
     {
+        if (BridgeRenderDiagnosticSession.ReadOnlyAssets) return;
         if (!BridgeBulkRemoval.Update(FinishMapRemoval)) return;
         if(_retirements.Count!=0) foreach(var finished in _retirements.Keys.Where(o=>!BridgeDeferredRemoval.Pending(o)).ToArray())
             _retirements.Remove(finished);

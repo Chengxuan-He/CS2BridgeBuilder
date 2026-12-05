@@ -1,0 +1,76 @@
+{
+  "status": "PASS_OFFLINE_RECIPE",
+  "recipeSha256": "809c1741beaaf845d1c50114b2a07cd2aa545335bcca81b438c9c27cb6a106fc",
+  "levels": [
+    {
+      "lod": 0,
+      "sourceSha256": "99118715f855121ee121de2f78c3536af492312151ccfea72bea7ad837ae7060",
+      "vertices": 105122,
+      "triangles": 37884,
+      "retainedWholeTriangles": 37702,
+      "clippedPavingTriangles": 2,
+      "replacedUpperRoadTriangles": 180,
+      "sameBoneBoundaryVertices": 2,
+      "exactSourceCopies": 2175,
+      "widthDeltas": [
+        0,
+        3,
+        6
+      ],
+      "minimumFrameDeterminants": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "sourceIdentity": true,
+      "yzInvariant": true
+    },
+    {
+      "lod": 1,
+      "sourceSha256": "229149ea40468af70c4dd9dd57a133f42ce5440f241b95b834b32463dd4f76dd",
+      "vertices": 105124,
+      "triangles": 37884,
+      "retainedWholeTriangles": 37702,
+      "clippedPavingTriangles": 2,
+      "replacedUpperRoadTriangles": 180,
+      "sameBoneBoundaryVertices": 2,
+      "exactSourceCopies": 2175,
+      "widthDeltas": [
+        0,
+        3,
+        6
+      ],
+      "minimumFrameDeterminants": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "sourceIdentity": true,
+      "yzInvariant": true
+    },
+    {
+      "lod": 2,
+      "sourceSha256": "1821962c35af4d64adfe1c6b4f881139d45f97352a9a9cf0397c94e82e082d29",
+      "vertices": 10741,
+      "triangles": 3631,
+      "retainedWholeTriangles": 3462,
+      "clippedPavingTriangles": 27,
+      "replacedUpperRoadTriangles": 142,
+      "sameBoneBoundaryVertices": 55,
+      "exactSourceCopies": 165,
+      "widthDeltas": [
+        0,
+        3,
+        6
+      ],
+      "minimumFrameDeterminants": [
+        1.0,
+        1.3370107412338257,
+        1.6740214824676514
+      ],
+      "sourceIdentity": true,
+      "yzInvariant": true
+    }
+  ],
+  "limits": "Offline immutable recipe and source-identity checks; no assertion of support for arbitrary narrow widths, no game opening/traffic/save-load acceptance."
+}

@@ -1,0 +1,15 @@
+{
+  "roadWidth": 10,
+  "structureWidth": 13.705278110159528,
+  "domain": "Native LOD0 above-deck moving structure including one-sided maintenance catwalk; excludes below-deck bearing and fixed foundation",
+  "minimum": [
+    -6.408216013207499,
+    2.4427848672478974e-10,
+    -80.41812194087981
+  ],
+  "maximum": [
+    7.297062096952029,
+    21.200198038663608,
+    80.42037163413933
+  ]
+}

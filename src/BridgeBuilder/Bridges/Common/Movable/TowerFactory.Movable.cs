@@ -52,7 +52,8 @@ internal sealed partial class TowerFactory
     // final mechanism exists, so these effects are not left on a staging object.
     internal void AttachMovableRoadObjects(StaticObjectPrefab mechanism,
         IReadOnlyList<ObjectSubObjectInfo> placements, Pose roadToObject,
-        IReadOnlyList<MovableRoadGeometry.Partition> placementPartitions)
+        IReadOnlyList<MovableRoadGeometry.Partition> placementPartitions,
+        Matrix4x4[]? attachmentPoseAdjustments = null)
     {
         var created = new List<PrefabBase>();
         try
@@ -61,7 +62,8 @@ internal sealed partial class TowerFactory
                 mechanism.m_Meshes[0].m_Mesh.GetComponent<ProceduralAnimationProperties>());
             var bound = MovableRoadObjects.Bind(prepared.Placements, roadToObject,
                 prepared.Partitions, mechanism, _bridgeName, created, IsDirectRoadMesh, endSupportsPrepared: true,
-                nestedCarrier: placement => NestedRoadCarrier(placement, created));
+                nestedCarrier: placement => NestedRoadCarrier(placement, created),
+                attachmentPoseAdjustments: attachmentPoseAdjustments);
             var objects = mechanism.GetComponent<ObjectSubObjects>() ?? mechanism.AddComponent<ObjectSubObjects>();
             var combined = new List<ObjectSubObjectInfo>(objects.m_SubObjects ?? Array.Empty<ObjectSubObjectInfo>());
             combined.AddRange(bound);

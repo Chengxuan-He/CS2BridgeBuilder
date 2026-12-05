@@ -1,0 +1,31 @@
+{
+  "scope": "Native CalculateEdgeGeometryJob.Execute only, controlled 3-node/2-edge private ECS fixture; empty lane/crosswalk/piece buffers and no initialized donor registry",
+  "raw_output": "native-edge-fixture.txt",
+  "raw_sha256": "c2090c153e22a0bc599eeb0fe0f414bd549c29213e20246f5f54afdebd84d098",
+  "case_count": 48,
+  "width": 20.03125,
+  "raw_course_lengths_printed": [
+    29.5,
+    41.51953,
+    45.98535,
+    80.0
+  ],
+  "slopes": [
+    -0.2,
+    0,
+    0.2
+  ],
+  "node_offsets_printed": [
+    0,
+    2.23291
+  ],
+  "edges": [
+    0,
+    1
+  ],
+  "max_start_or_end_z_cut_at_printed_precision": 0,
+  "length_and_bounds_phases_executed": false,
+  "secondary_object_placement_executed": false,
+  "generated_graph_or_game_acceptance": false,
+  "teardown": "Output completed before TypeManager.DisposeNative/Shutdown NullReferenceException; Unity batch exit code 1. This is coordinate evidence, not a passing full integration test."
+}

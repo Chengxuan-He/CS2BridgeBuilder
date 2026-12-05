@@ -30,7 +30,7 @@ public sealed class Mod : IMod
 
     internal static BridgeSetting? Setting { get; private set; }
 
-    // Static for the same reason as in the road exporter: the game does not construct the mod class
+    // Static because the game does not construct the mod class
     // the ordinary way, so its instance field initializers never run and any instance state read at
     // load time comes back null.
     private static readonly Dictionary<string, BridgeLocaleSource> LocaleSources =
@@ -40,6 +40,8 @@ public sealed class Mod : IMod
 
     public void OnLoad(UpdateSystem updateSystem)
     {
+        Runtime.BridgeLoggingFallback.Start();
+        Runtime.BridgeRenderDiagnosticSession.Start();
         Runtime.BridgeInspectionPermissions.Start();
         if (!Runtime.BridgeInspectionPermissions.Ready) return;
         ModHost.Initialize(Id, "BridgeBuilder", Log);
@@ -80,6 +82,7 @@ public sealed class Mod : IMod
         // Re-entering PrefabSystem/PrefabInitializeSystem from inside PrefabUpdate duplicates
         // UIGroupElement entries (UIObject.LateInitialize appends without a uniqueness check).
         updateSystem.UpdateBefore<BridgeGenerationSystem>(SystemUpdatePhase.PrefabUpdate);
+        updateSystem.UpdateAfter<BridgeMovableReceiverInitializeSystem, Game.Prefabs.ObjectInitializeSystem>(SystemUpdatePhase.PrefabUpdate);
         // PrefabUpdate runs inside PrefabSystem, before the native unlock pass. Complete only
         // after that pass has settled newly registered dependency groups (also while paused).
         updateSystem.UpdateAfter<BridgePublicationSystem, Game.Prefabs.UnlockSystem>(SystemUpdatePhase.MainLoop);
@@ -90,6 +93,11 @@ public sealed class Mod : IMod
         updateSystem.UpdateBefore<BridgeOwnerCleanupSystem, Game.Prefabs.PrefabSystem>(SystemUpdatePhase.MainLoop);
         updateSystem.UpdateAt<BridgeStartupAssetSystem>(SystemUpdatePhase.UIUpdate);
         updateSystem.UpdateAt<BridgeRailSeamAuditSystem>(SystemUpdatePhase.UIUpdate);
+        updateSystem.UpdateAfter<BridgeNetworkColorSystem, Game.Rendering.MeshColorSystem>(SystemUpdatePhase.PreCulling);
+        updateSystem.UpdateBefore<BridgeNetworkColorAllocationSystem, Game.Rendering.BatchManagerSystem>(SystemUpdatePhase.Rendering);
+        updateSystem.UpdateAfter<BridgeNetworkColorUploadSystem, Game.Rendering.BatchDataSystem>(SystemUpdatePhase.Rendering);
+        // Register the three optional batch properties before native materials create batches.
+        World.DefaultGameObjectInjectionWorld.GetOrCreateSystemManaged<BridgeNetworkColorUploadSystem>();
         World.DefaultGameObjectInjectionWorld.GetOrCreateSystemManaged<BridgeStartupAssetSystem>().ScheduleInspectionAfterLoad();
     }
 
@@ -131,6 +139,7 @@ public sealed class Mod : IMod
         }
 
         Log.Info($"{Id} disposed");
+        Runtime.BridgeLoggingFallback.Stop();
     }
 
     private static string BuildStamp()
@@ -184,22 +193,25 @@ public sealed class Mod : IMod
         }
     }
 
-    internal static void ShowRecoveryMessage(string message)
+    internal static bool ShowRecoveryMessage(string message, bool requiresRestart)
     {
         try
         {
+            if (!requiresRestart) return TryShowMessage("Bridge Builder", message);
+            var bindings = GameManager.instance?.userInterface?.appBindings;
+            if (bindings == null) return false;
             var dialog = new ConfirmationDialog(
                 LocalizedString.Value(UiStringCatalog.Current.Title),
                 LocalizedString.Value(message),
                 LocalizedString.Value(RuntimeUiText.Get("RecoveryRestartLabel")), null, null);
-            GameManager.instance?.userInterface?.appBindings?.ShowConfirmationDialog(dialog, _ => { });
+            bindings.ShowConfirmationDialog(dialog, result => { if (result == 0) Runtime.BridgeGameRestart.Run(); });
+            return true;
         }
         catch (Exception exception) when (exception is not Runtime.BridgeRequiredFilePermissionException)
         {
             Runtime.BridgeInspectionLog.Error("Could not show bridge recovery dialog: " + exception);
+            return false;
         }
-        // The files have changed: request the existing relaunch immediately, never wait for dismissal.
-        Runtime.BridgeGameRestart.Run();
     }
 
     internal static void ShowMessage(string title, string message) => TryShowMessage(title, message);

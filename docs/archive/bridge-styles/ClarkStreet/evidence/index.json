@@ -1,0 +1,95 @@
+{
+  "scope": "Clark Street final source/geometry/material evidence; archived absolute authoring paths are provenance only. Reproduce with explicit paths using source-audit.md commands.",
+  "files": [
+    {
+      "file": "appearance-domains.json",
+      "sha256": "401f5c3c89b8a21687023be45d06ef6a1f480928c0b9f27e518178dca658eb02",
+      "bytes": 437
+    },
+    {
+      "file": "closure.json",
+      "sha256": "7cffe8b00e8d790b9d6ce967ba5fd3ab2b85491b7e37e85f01ede635c2c5759e",
+      "bytes": 29738
+    },
+    {
+      "file": "fixed-asphalt-paint-LOD0.json",
+      "sha256": "4617752fa5d5cf030b14bf989149d126ac9b984ed90536bf568b5922fbc5f853",
+      "bytes": 10860
+    },
+    {
+      "file": "fixed-asphalt-paint-LOD2.json",
+      "sha256": "cf9a35928537a3251811f79d3c1269adfbd073697223570441fb7cf7b1300132",
+      "bytes": 8231
+    },
+    {
+      "file": "geometry-verification.json",
+      "sha256": "c0bd3610f75f66bd5ae308ff8233f05af369f50fa13fbc91cd4c4dd3267345fe",
+      "bytes": 2088
+    },
+    {
+      "file": "grating-paint-LOD0.json",
+      "sha256": "59f756dc6b1aeef5efeeeb461097d9f062b1f454d03e0430841d9048fb274842",
+      "bytes": 15347
+    },
+    {
+      "file": "grating-paint-LOD2.json",
+      "sha256": "088573a9470d30b0f0e2fd1ca49e2339fb4378f1d906f7046361c31894c74c51",
+      "bytes": 11575
+    },
+    {
+      "file": "material-manifest.json",
+      "sha256": "33f9bf49fad56a3be33f410cd4dd0c758da4af8cd795d0efd1468fc8c4a408fa",
+      "bytes": 72288
+    },
+    {
+      "file": "material-report.json",
+      "sha256": "3e3dc237a00220544b36d36ab796a608322f467f75daa62cd6c582a7edf6766f",
+      "bytes": 122851
+    },
+    {
+      "file": "material-verification.json",
+      "sha256": "7f747c318ae23294ad6aaa8b4145cdddb1fd95660ec4c3999e21b0e3ef012d8f",
+      "bytes": 66187
+    },
+    {
+      "file": "native-guid-resolutions.json",
+      "sha256": "20e6f251e5ff113eac11750eb1f6fbdcdfd8e18133f0c4956e645536194da74a",
+      "bytes": 59179
+    },
+    {
+      "file": "native-network-closure.json",
+      "sha256": "7d894908f2e12302c32e5e76a5bc999e722387e557e4e9994a4d31190ff9c043",
+      "bytes": 60258
+    },
+    {
+      "file": "reproduction.json",
+      "sha256": "04064646947ffc5f33c3b05413bd63bf0e32b97ed5dfec873b39e09b5b24aaa6",
+      "bytes": 1625
+    },
+    {
+      "file": "source-channels-LOD0.json",
+      "sha256": "ec3d7246f84750141986c7e8e94907668a12ffa605caee8c18dce8598be5ee71",
+      "bytes": 11484
+    },
+    {
+      "file": "source-channels-LOD1.json",
+      "sha256": "4ecc6672d8bbedc041aa5efd3b4d24b1ad58f13afbd6b9fc1ad7a1a7a2a25f74",
+      "bytes": 11484
+    },
+    {
+      "file": "source-channels-LOD2.json",
+      "sha256": "e4276bbd4cc6e1a174f71775778a2c5e84e052091cf8f67475c33183408fc869",
+      "bytes": 10308
+    },
+    {
+      "file": "structure-identification.json",
+      "sha256": "410d95a1783841176b8b105cc11e6a51064a248a607692c5c3a2872c0e9c6d23",
+      "bytes": 166374
+    },
+    {
+      "file": "unit-previews.png",
+      "sha256": "84d67c8a01b4ebbd4d43837174ed4182822b924ecad2ec89e49a68bdef341f19",
+      "bytes": 133448
+    }
+  ]
+}

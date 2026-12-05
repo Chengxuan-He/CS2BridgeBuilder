@@ -17,8 +17,9 @@ Movable running-surface scope includes
 measured fixed running caps and intended road markings; tracks are included. Other components
 retain original prototype materials by default. The separate non-Network conversion below permits
 a mod-owned precompiled custom program only where the compatible native network shader cannot
-preserve required source appearance semantics. It does not authorize arbitrary structural
-recoloring or changing the selected native road's materials. Native Default, DefaultCutout and
+preserve required source appearance semantics. It does not authorize automatic structural
+recoloring or changing the selected native road's materials. Player-selected appearance follows
+the [native instance-color requirements](#native-bridge-instance-colors). Native Default, DefaultCutout and
 Glass are native shaders, not custom programs. Geometry adaptation alone grants no additional
 replacement permission. Read the complete [custom shader specification](custom-shader-spec.md)
 for the two classes, reuse order, program table and lifecycle requirements.
@@ -95,7 +96,8 @@ in the existing family/queue identity. Persist ordinary appearance inputs; do no
 copies. Retain native shaders when they already express the required behavior. A pure-white
 palette with every RGBA component equal to one is an identity bypass for the evidenced protocol;
 an empty palette qualifies only when the actual native producer supplies that default. Neither
-case needs a palette shader. Unknown valid sources require their own consumer evidence, not a
+case needs a palette shader for default appearance alone; interactive color support follows the
+[native instance-color specification](#native-bridge-instance-colors). Unknown valid sources require their own consumer evidence, not a
 style-name whitelist, assumed white palette or another source's shader recipe.
 
 Non-Network material conversion must not bake appearance at runtime: no per-pixel palette/color
@@ -127,6 +129,71 @@ evidence obligations, not runtime internal-result validation or new self-check/m
 
 The [native palette conversion audit](../archive/audits/native-palette-conversion.md) records a
 superseded baking experiment and its evidence limits; it supplies no current runtime permission or universal palette constants.
+
+## Native bridge instance colors
+
+Every bridge whose original structural model has effective native color-mask channels must
+support player-selected colors through the game's native **Custom Appearance** section when
+the player selects an already placed bridge network instance on the map. This native interaction
+must not require demolition, regeneration or a new asset. In addition, the
+[Bridge Builder color controls](ui-spec.md#bridge-component-color-editing) edit creation drafts
+and generated-asset palettes. Apply both eligible paths to existing owned assets as well as
+subsequent generation; their distinct selection and persistence scopes must remain explicit.
+
+Qualification follows actual source mask coverage and the rendering consumer. Retain the
+original mask, UVs, textures and all mips; do not invent channels for unmasked models. The native
+panel may expose its fixed three-color palette when only a subset of channels has visible mask
+coverage. Only the real channels affect appearance. A native shader must actually consume the
+selected instance data; adding a panel, component or unconsumed material property is insufficient.
+
+Before customization and after Reset, every eligible structural part uses the original palette
+of the explicitly identified principal structure as one uniform bridge palette. This user-directed
+palette choice does not replace textures, invent mask channels or alter non-colorable parts.
+User-selected RGB uses native complete-palette semantics: enabling customization applies the
+palette displayed by the one native box to every effective channel throughout the bridge,
+including a value explicitly set equal to the initial value. RGB
+must retain each source channel's authored alpha and its smoothness/coating semantics, unrelated
+PBR behavior, weather and infoview handling. Apply color in the proper native linear space once;
+never recolor texture pixels or change geometry. A default identity palette does not prevent
+using the compatible instance-color program when the source has effective editable channels.
+
+Native map customization belongs to its selected instance or native aggregate scope. It must not
+be promoted silently into an asset-wide edit. A committed management edit instead updates all
+instances of the selected generated owner under [asset color persistence](persistence-spec.md#generated-asset-colors).
+Neither path may alter shared source Prefabs or Surfaces, another generated owner, or the selected road's paving,
+markings or unrelated attachments. Respect native ownership: separately selectable objects and
+node supports may retain their own native customization. Do not race adjacent edges to assign
+one shared node's color. Any inherited scope must have an unambiguous native owner and preserve
+the source's external-color permissions.
+
+Use native instance-color data and native save serialization, including enable/reset state.
+Reloading a city and loading an existing healthy owned asset must restore the selected colors
+without rewriting its geometry or source assets. Mod-owned programs remain subject to the
+existing startup registration and independent owner-resource rules. An event-driven adapter
+may supply missing network instance properties using the native batch interfaces; it must not
+replace native geometry/animation, mutate the fixed native property table, or rescan every
+placed network continuously. Reapply instance properties when native batch allocation or LOD
+changes require it, including all rendered LODs and relevant passes.
+
+Native storage does not imply that the rendering adapter is optional. State the minimum enabled
+runtime dependency explicitly: native selection eligibility, instance-property upload and batch
+refresh may require the mod in addition to its shader. Keep these functions independent of the
+creation and management UI lifetimes, while accepting their explicitly scoped palette edits.
+Do not claim that disabling the mod preserves this feature
+unless a separately installed runtime provides the same verified consumer.
+
+Verify source qualification, actual material consumption, two independent instances, effective
+and absent channels, original alpha, native edits and Reset, LOD changes, native serialization
+and mod-enabled cold loading. Preserve selected-road appearance. Distinguish isolated shader,
+batch, UI and serialization checks from human acceptance in the actual placed-city scene;
+metadata, compilation or a newly generated preview alone do not prove this feature.
+
+Color-only UI edits reuse already realized rendering resources under the
+[preview refresh contract](preview-spec.md#color-only-preview-refresh). Initial ordinary assembly
+may perform its authorized material realization; a subsequent color change may not create or
+clone materials, extract textures, compile programs or regenerate assets. Update palette/render
+state rather than source textures or shared material defaults. Test uniform principal-structure defaults
+and Reset, all LODs, same-owner propagation and separate-owner isolation independently.
 
 ## Custom shader table
 
@@ -320,6 +387,16 @@ receiving native protocol can express them. Report any layer-selection, blend, w
 alpha/sorting, lighting or projection approximation; do not call it exact original reuse. Missing
 optional shader features are not corrupt assets. Do not blind-bind an incompatible network shader
 onto object vertices or replace source data with an empty success result.
+
+<a id="unsupported-material-properties"></a>
+
+Unsupported material properties are a non-blocking compatibility outcome. Remove each
+unsupported property from every typed output dictionary and omit its unsupported binding;
+do not merely omit copying a default while retaining a serialized override. Preserve supported
+properties, textures, geometry and rendering features. Emit a deduplicated WARNING in the
+technical log identifying the source/target shader and omitted property. Do not emit an ERROR,
+show a dialog or panel error, or stop preview, generation or export for this outcome. Actual
+resource IO, decoding, compilation and native API failures retain their failure contracts.
 
 Full original reuse and equivalent conversion still mean all required source appearance is
 retained. Compatibility output is explicitly a third, potentially lossy outcome. It may select

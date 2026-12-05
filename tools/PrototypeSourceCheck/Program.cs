@@ -144,6 +144,40 @@ foreach (var style in new[] { "GoldenGate", "GoldenGateDouble", "ArtDecoViaduct"
 
 Check(BridgeStyleSources.For("Grand").Length==0,"base has no synthetic source entry");
 Check(BridgeStyleSources.For("Lupu").SequenceEqual(new[]{"mod:151335"}),"single mod unaffected");
+foreach (var (style, mod) in new[] {
+    ("DIYArtDecoFourthStreet", "136168"), ("DIYArtDecoOlympic", "136168"),
+    ("DIYParisian", "135754"), ("DIYTruss", "136135"), ("DIYTrussApproach", "136135"),
+    ("ClarkStreet", "155250") })
+{
+    Check(BridgeStyleSources.For(style).SequenceEqual(new[] { "mod:" + mod }), "Exact standalone mod declaration: " + style);
+    var styleRequirements = BridgeStyleSources.For(style).Select(key => BridgePrototypeSource.Required(key, Array.Empty<PrefabBase>())).ToArray();
+    active.Active.Clear();
+    Check(!styleRequirements.All(source => source.IsAvailable), "Absent source rejected: " + style);
+    active.Active.Add(mod);
+    Check(styleRequirements.All(source => source.IsAvailable), "Standalone mod independent of DLC: " + style);
+}
+foreach (var style in new[] { "ArchedTruss", "ArchedTrussDouble", "ArchedTrussHollow" })
+{
+    Check(BridgeStyleSources.For(style).SequenceEqual(new[] { "mod:142603", "mod:136135" }), "Ordered arch and measured pier sources: " + style);
+    var structuralSources = BridgeStyleSources.For(style).Select(key => BridgePrototypeSource.Required(key, Array.Empty<PrefabBase>())).ToArray();
+    foreach (var archOn in new[] { false, true }) foreach (var pierOn in new[] { false, true })
+    {
+        active.Active.Clear();
+        if (archOn) active.Active.Add("142603");
+        if (pierOn) active.Active.Add("136135");
+        Check(structuralSources.All(source => source.IsAvailable) == (archOn && pierOn), "Both structural providers required: " + style);
+    }
+}
+Check(BridgeStyleSources.For("SwingBridge").SequenceEqual(new[] { "mod:153832", "content:BridgesAndPorts" }), "Swing ordered complete source set");
+dlc.isBuiltin = true;
+var swing = BridgeStyleSources.For("SwingBridge").Select(key => BridgePrototypeSource.Required(key, new PrefabBase[] { dlc })).ToArray();
+foreach (bool modOn in new[] { false, true }) foreach (bool contentOn in new[] { false, true }) foreach (bool databaseOn in new[] { false, true })
+{
+    active.Active.Clear(); if (modOn) active.Active.Add("153832"); dlc.Available = contentOn;
+    AssetDatabase.global.Databases.Clear();
+    if (databaseOn) AssetDatabase.global.Databases[dlc.name] = new NativeDatabase { dlcId = new DlcId(5) };
+    Check(swing.All(source => source.IsAvailable) == (modOn && contentOn && databaseOn), "Swing mod/content/native database requirements");
+}
 Console.WriteLine($"PASS {checks} prototype source checks (separate BXP IDs, shared category collision, DLC, inactive/stale/invalid metadata).");
 
 namespace Game.Prefabs
@@ -223,3 +257,4 @@ namespace BridgeBuilder.Bridges
 {
     public static class DeckCatalog { public static string DisplayNameOf(PrefabBase prefab) => prefab.name; }
 }
+

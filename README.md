@@ -171,15 +171,13 @@ Construction inputs are read-only after creation; changing them means creating a
 bridge. Confirm deletion in the management tab to remove that bridge and its placed instances.
 The settings action **Remove all bridges** removes local Bridge Builder bridges in the current session after confirmation. In a city or editor, it clears their placed instances first. See [Bridge deletion](docs/contracts/reading-map.md#bridge-deletion) for the single and bulk workflows.
 
-It is the parallel of Road Prefab Exporter (`../CS2RoadPrefabExporter`, a separate checkout) and shares its code — see
-[Layout](#layout).
+The build uses the reviewed shared-source snapshot included in this repository; see [Layout](#layout).
 
 ## One bridge at a time
 
 There is no batch mode, and that is not a simplification of one. A bridge is a **pairing** — this
 deck on top, that one underneath, in this style — and a pairing does not distribute over a list of
-roads. So the page asks for the two decks explicitly and builds exactly one bridge. The road exporter
-next door remains the batch tool.
+roads. The page asks for the decks explicitly and builds exactly one bridge.
 
 ## Naming and repeated creation
 
@@ -207,29 +205,7 @@ one context for each selected network and follows the archetype's main/auxiliary
 Fixed bridges retain the selected native road materials. Movable bridges also compose the road,
 mechanism and corresponding materials by physical part across all LODs.
 
-```mermaid
-flowchart TD
-    Request["Panel selection or queued Create request"] --> Kind{"Request kind"}
-    Kind -->|Existing bridge preview| Borrow["Borrow saved prefab graph by identity"]
-    Kind -->|New preview or Create| Files["Worker: read and hash requested style files"]
-    Files --> Resume["OnUpdate: completed snapshot resumes main thread"]
-    Resume --> Identity{"New preview or Create"}
-    Identity -->|Preview| Temp["Temporary preview identity"]
-    Identity -->|Create| Owner["Reserve new owner UUID"]
-    Temp --> Context["Resolve elevated context once per selected network"]
-    Owner --> Context
-    Context --> Compose["Clone and run style generator; assemble all LODs"]
-    Compose --> Result{"Preview or permanent result"}
-    Result -->|Preview| Private["Retain private result and captured road context"]
-    Borrow --> Render["Build preview scene and render current revision"]
-    Private --> Render
-    Result -->|Create| Save["Save owned prefab graph; persist native dependencies"]
-    Save --> Register["Register prefabs; await scheduled native initialization"]
-    Register --> Ready{"Native initialization ready"}
-    Ready -->|Yes| Commit["Commit asset metadata and record export"]
-    Commit --> UI["Refresh catalogue; optionally activate placement tool"]
-    Ready -->|No| Failed["Report failure; defer owner recovery to restart"]
-```
+See the [public request lifecycle](docs/specs/generation-spec.md#request-lifecycle-workflow).
 
 Create allocates its new UUID before generation and always builds again; it never commits a
 preview graph. Background preparation covers file I/O and hashing, not Unity/native registration
@@ -244,25 +220,7 @@ for scheduling, thread boundaries, persistence order, cancellation and cleanup.
 
 ### What generation actually builds
 
-```mermaid
-flowchart TD
-    Context["Resolve one elevated context per selected network"] --> Measure["Measure road and footways; choose prototype arrangement"]
-    Measure --> Clone["Clone main network; clone auxiliary now if the mechanism needs both"]
-    Clone --> Family{"Fixed or movable style"}
-    Family -->|Fixed| Fixed["Select measured variant; apply native behavior; derive overhead parts, props and fitted towers at every LOD"]
-    Family -->|Movable| Sample["Sample actual road, lanes and source materials in the closed pose"]
-    Sample --> Bind["For each LOD: assign physical bones and appearance parts"]
-    Bind --> Match{"Actual source and prototype part correspond"}
-    Match -->|Yes| Material["Bind measured original-density PBR and UV mapping; use prepared resources where available"]
-    Match -->|No| Original["Retain Original through its supported native representation"]
-    Material --> Structure["Apply measured structural memberships, coordinate transforms, frames and face recipes"]
-    Original --> Structure
-    Structure --> Render["Build native structure, road and lane models; group complete LODs with stable part ownership"]
-    Render --> Mechanism["Assemble skeleton, supports, moving objects, fixed bases and network sections; attach intended paint"]
-    Mechanism --> Auxiliary["Verify coordinated auxiliary or attach requested second deck"]
-    Fixed --> Auxiliary
-    Auxiliary --> Result["Collect owned graph: temporary preview or permanent save and publication"]
-```
+See the [public composition workflow](docs/specs/generation-spec.md#public-composition-workflow).
 
 The fixed and movable branches do different work: fixed roads keep their native surfaces and
 markings; movable roads are sampled and matched by actual physical part, not a bridge-wide
@@ -433,16 +391,18 @@ are still external build prerequisites; the shared snapshot alone does not pin t
 ## Layout
 
 ```
-CS2ModShared/               shared - discovery, cloning, asset IO, speed-limit correction, status model
-CS2RoadPrefabExporter/      exports Road Builder roads as plain roads, in batches
-CS2BridgeBuilder/            this repository
+src/BridgeBuilder/         bridge generation, runtime systems, settings and UI
+vendor/CS2ModShared/        pinned discovery, cloning, asset IO and status helpers
+assets/                    packaged generation resources and icons
+tools/                     build, verification and authoring tools
+tests/                     offline test sources
 ```
 
 The shared code is **compiled into** each mod rather than referenced as an assembly: its types are
 `internal`, and a CS2 mod ships as a single DLL. The one thing it needs from its host — an id, a log,
-a page-rebuild callback and the export naming policy — comes through `ModHost`.
+and a page-rebuild callback — comes through `ModHost`.
 
-The sibling projects describe the source family. This checkout builds from its own reviewed snapshot; see `vendor/CS2ModShared/README.md` for update instructions.
+This checkout builds from its own reviewed snapshot; see [snapshot update instructions](vendor/CS2ModShared/README.md).
 
 ### Source layout and checks
 
@@ -476,29 +436,7 @@ third-party asset compatibility.
 
 ### Contribution workflow
 
-```mermaid
-flowchart TD
-    A[Prepare a local checkout] --> B[Choose a suitable working branch]
-    B --> C[Tell your agent the bridge source and desired design]
-    C --> D{Source representation?}
-    D -- Native Network --> N[Measure the existing network archetype]
-    D -- Static object or other non-Network --> V[Record source parameters and complete object graph]
-    V --> W[Prepare an immutable virtual-prototype recipe offline]
-    W --> X[Check spans, supports, endpoints and all LODs]
-    N --> E[Implement through the existing style generation path]
-    X --> E
-    E --> M{Moving structure?}
-    M -- Yes --> O[Integrate native motion under the movable contract]
-    M -- No --> P[Integrate UI, preview and independent persistence]
-    O --> P
-    P --> Q[Build and deploy after the user closes the game]
-    Q --> F[User starts the game and tests the generated bridge]
-    F --> G{Acceptance checks pass?}
-    G -- No --> H[Share logs, screenshots and reproduction steps with the agent]
-    H --> E
-    G -- Yes --> I[Review changes and deliver locally or as a patch]
-    I -. Optional with explicit authorization .-> J[Publish a fork branch and open a pull request]
-```
+See the [style contribution workflow](docs/specs/generation-spec.md#style-contribution-workflow).
 
 The non-Network branch prepares construction data, not an intermediate playable network. Both
 branches join the same generation path; the player selects the actual road, track or pedestrian

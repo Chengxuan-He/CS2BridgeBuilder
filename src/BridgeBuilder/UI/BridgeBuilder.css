@@ -3,19 +3,19 @@
 .bb-toolbar.bb-open { background-color: var(--selectedColor); }
 /* Reserve the native top toolbar, the 130rem bottom toolbar/status area, and
    the right-side 46rem service buttons. Use game-scaled rem at every resolution. */
-.bb-panel { position: absolute; top: 80rem; bottom: 160rem; left: 40rem; right: 100rem; z-index: 1; display: flex; flex-direction: column; color: var(--textColor); background-color: transparent; border-radius: var(--panelRadius); box-shadow: none; overflow: visible; pointer-events: none; font-family: var(--fontFamily); font-size: var(--fontSizeM); }
+.bb-panel { position: absolute; top: 80rem; bottom: 160rem; left: 40rem; right: 100rem; display: flex; flex-direction: column; color: var(--textColor); background-color: transparent; border-radius: var(--panelRadius); box-shadow: none; overflow: visible; pointer-events: none; font-family: var(--fontFamily); font-size: var(--fontSizeM); }
 .bb-header { flex: 0 0 56rem; display: flex; align-items: center; padding: 0 16rem; background-color: var(--sectionHeaderColor); border-bottom: 1rem solid var(--dividerColor); }
 .bb-title { min-width: 0; display: flex; align-items: center; font-size: var(--fontSizeXL); margin-right: auto; }
 .bb-title img { width: 32rem; height: 32rem; margin-right: 10rem; }
 .bb-header nav { display: flex; margin: 0 12rem; }
 .bb-header nav button + button { margin-left: 4rem; }
-.bb-panel button { min-height: 36rem; padding: 6rem 12rem; border: 1rem solid var(--dividerColor); border-radius: var(--panelRadiusInner); color: var(--textColor); background-color: var(--sectionBackgroundColor); }
-.bb-panel button:hover { background-color: var(--hoverColorBright); }
-.bb-panel button:active { background-color: var(--activeColor); }
-.bb-panel button.bb-active, .bb-panel button.bb-primary { background-color: var(--selectedColor); }
-.bb-panel button.bb-active:hover, .bb-panel button.bb-primary:hover { background-color: var(--selectedColor-hover); }
-.bb-panel button:focus-visible { border-color: var(--focusedColor); }
-.bb-panel button:disabled { color: var(--textColorDisabled); background-color: var(--disabledColor); opacity: .5; }
+.bb-panel .bb-button { min-height: 36rem; padding: 6rem 12rem; border: 1rem solid var(--dividerColor); border-radius: var(--panelRadiusInner); color: var(--textColor); background-color: var(--sectionBackgroundColor); }
+.bb-panel .bb-button:hover { background-color: var(--hoverColorBright); }
+.bb-panel .bb-button:active { background-color: var(--activeColor); }
+.bb-panel .bb-button.bb-active, .bb-panel .bb-button.bb-primary { background-color: var(--selectedColor); }
+.bb-panel .bb-button.bb-active:hover, .bb-panel .bb-button.bb-primary:hover { background-color: var(--selectedColor-hover); }
+.bb-panel .bb-button:focus-visible { border-color: var(--focusedColor); }
+.bb-panel .bb-button:disabled { color: var(--textColorDisabled); background-color: var(--disabledColor); opacity: .5; }
 .bb-close { width: 36rem; padding: 0 !important; font-size: 26rem; }
 .bb-workspace, .bb-manage { min-height: 0; flex: 1; display: flex; padding: 16rem; overflow: hidden; }
 .bb-road-column, .bb-right { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
@@ -28,16 +28,18 @@
 .bb-scroll { position: absolute; top: 0; right: 0; bottom: 0; left: 0; height: 100%; --scrollbarThumbSize: 6rem; --scrollbarSize: 18rem; --scrollbarPadding: 18rem; }
 /* Native Scrollable puts its content first. Reserve both its custom track padding
    and its overflow viewport even when the track/thumb is hidden. */
-.bb-scroll.bb-scroll > div:first-child { padding-right: var(--scrollbarPadding); overflow-y: scroll; opacity: 1; }
-.bb-grid { display: flex; flex-direction: row; flex-wrap: wrap; padding: 2rem; }
-.bb-card-cell { box-sizing: border-box; display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; padding: 0 4rem; margin-bottom: 10rem; }
-.bb-card-break { flex: 0 0 auto; width: 100%; height: 0; }
-.bb-panel .bb-card { box-sizing: border-box; width: 100%; min-width: 0; margin: 0; min-height: 120rem; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8rem; overflow: hidden; background-color: var(--panelColorNormal); }
+.bb-scroll.bb-scroll > div:first-child { box-sizing: border-box; padding-right: var(--scrollbarPadding); overflow-y: scroll; opacity: 1; }
+.bb-grid { position: relative; min-width: 0; display: block; padding: 0; visibility: hidden; }
+.bb-grid-measure { position: absolute; width: 8rem; height: 10rem; visibility: hidden; pointer-events: none; }
+/* JS assigns explicit local-pixel widths and gaps. Zero horizontal padding and
+   borders make button and cell widths independent of Cohtml's box sizing/stretch. */
+.bb-card-cell { position: absolute; display: block; width: 0; min-width: 0; overflow: hidden; padding: 0; border: 0; margin: 0; }
+.bb-panel .bb-card { flex: 0 0 auto; align-self: flex-start; width: 0; min-width: 0; margin: 0; border: 0; min-height: 120rem; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8rem 0; overflow: hidden; background-color: var(--panelColorNormal); }
 .bb-panel .bb-card:hover { background-color: var(--selectableColor-hover); }
 .bb-panel .bb-card.bb-selected { border-color: var(--accentColorNormal); background-color: var(--selectedColor); }
 .bb-card img { height: 62rem; width: 62rem; flex-shrink: 0; margin-bottom: 6rem; }
 .bb-panel .bb-card { text-align: center; }
-.bb-card-name { display: block; --bb-name-fade: 8%; align-self: stretch; width: 100%; min-width: 0; overflow: hidden; white-space: nowrap; text-align: left; mask-image: linear-gradient(90deg, white 0%, white 92%, transparent 100%); }
+.bb-card-name { position: relative; display: block; --bb-name-fade: 8%; align-self: stretch; width: 100%; min-width: 0; overflow: hidden; white-space: nowrap; text-align: left; mask-image: linear-gradient(90deg, white 0%, white 92%, transparent 100%); }
 /* Center intrinsic short runs; a constrained long run fills the normal region
    and lays its overflowing glyphs out from the left before any JS measurement. */
 .bb-card-name-area { display: block; width: 84%; margin: 0 8%; overflow: visible; text-align: center; }
@@ -109,8 +111,8 @@
 .bb-actions { display: flex; flex-shrink: 0; margin-top: 12rem; }
 .bb-actions button { flex: 1 1 0; min-width: 0; }
 .bb-actions button + button { margin-left: 8rem; }
-.bb-panel button.bb-danger { color: var(--negativeColor); }
-.bb-panel button.bb-danger:hover { color: var(--textColor); background-color: var(--negativeColor); }
+.bb-panel .bb-button.bb-danger { color: var(--negativeColor); }
+.bb-panel .bb-button.bb-danger:hover { color: var(--textColor); background-color: var(--negativeColor); }
 @media (max-width: 1300px) { .bb-workspace, .bb-manage { padding: 10rem; } .bb-road-column { margin-right: 10rem; } }
 /* Game's app-container disables hit testing by default. Only the two panels
    opt back in; the gap between them must still let the player reach the map. */
@@ -155,3 +157,23 @@
 .bb-export-success-path { width: 100%; min-width: 0; white-space: pre-wrap; overflow-wrap: break-word; word-break: break-all; text-align: left; }
 
 .bb-export-folder-error { margin-top: 8rem; color: #ffb4ab; font-size: 14rem; text-align: left; white-space: pre-wrap; }
+
+/* Creation attaches beside its pane; management uses the remaining detail slot. */
+.bb-appearance { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; margin-top: 12rem; overflow: hidden; }
+/* The native scroller is absolutely positioned inside a flex slot. Its parent
+   must have a real height: max-height alone collapses this attached panel. */
+.bb-appearance-attached { position: absolute; right: auto; top: 0; width: 440rem; height: auto; max-height: 100%; box-sizing: border-box; margin: 0; padding: 12rem; background-color: var(--panelColorDark); border-radius: var(--panelRadius); pointer-events: auto; transform-origin: right top; }
+.bb-appearance-colors, .bb-appearance-tools { display: flex; align-items: center; }
+.bb-appearance-colors { flex-direction: row; flex-wrap: nowrap; margin-left: 15rem; margin-right: 15rem; }
+.bb-appearance-content { flex: 0 0 auto; padding: 0; }
+.bb-panel-closing, .bb-panel-closing * { pointer-events: none; }
+.bb-appearance .bb-appearance-tools { flex-direction: row; flex-wrap: nowrap; justify-content: flex-start; margin-top: 8rem; }
+.bb-appearance-tools > * { flex-shrink: 0; }
+.bb-manage-detail .bb-appearance-embedded { flex: 1 1 0; }
+.bb-appearance-scroll { min-height: 0; }
+/* Native Scrollable shows tracks whenever content overflows, even during a
+   transition. Hide its sibling tracks permanently here; keep its content/wheel. */
+.bb-appearance-scroll .bb-scroll { --scrollbarThumbSize: 0rem; --scrollbarSize: 0rem; --scrollbarPadding: 0rem; }
+.bb-appearance-scroll .bb-scroll.bb-scroll > div:first-child { padding-right: 0; }
+.bb-appearance-scroll .bb-scroll > div:not(:first-child) { display: none; }
+.bb-appearance-preset { margin-top: 12rem; }

@@ -1,0 +1,138 @@
+{
+  "pairs": {
+    "208": 118,
+    "209": 119,
+    "210": 120,
+    "211": 121,
+    "212": 122,
+    "213": 123,
+    "214": 126,
+    "215": 127,
+    "216": 124,
+    "217": 125,
+    "218": 128,
+    "219": 129,
+    "220": 130,
+    "221": 131,
+    "222": 132,
+    "223": 133,
+    "224": 134,
+    "225": 135,
+    "226": 136,
+    "227": 137,
+    "228": 138,
+    "229": 139,
+    "230": 140,
+    "231": 141,
+    "232": 142,
+    "233": 143,
+    "234": 144,
+    "235": 145,
+    "236": 146,
+    "237": 147,
+    "238": 148,
+    "239": 149,
+    "240": 150,
+    "241": 151,
+    "242": 152,
+    "243": 153,
+    "244": 154,
+    "245": 155,
+    "246": 156,
+    "247": 157
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "connectorVertices": 6720,
+      "tests": [
+        {
+          "width": 8.0,
+          "maximumCommonAffineResidual": 1.0697232744050211e-07
+        },
+        {
+          "width": 15.4364013671875,
+          "maximumCommonAffineResidual": 0.0
+        },
+        {
+          "width": 16.0,
+          "maximumCommonAffineResidual": 8.107343241192666e-09
+        },
+        {
+          "width": 22.5,
+          "maximumCommonAffineResidual": 1.0160957497618028e-07
+        },
+        {
+          "width": 32.0,
+          "maximumCommonAffineResidual": 2.3826668460458222e-07
+        },
+        {
+          "width": 48.0,
+          "maximumCommonAffineResidual": 4.6842602507979336e-07
+        }
+      ]
+    },
+    {
+      "lod": 1,
+      "connectorVertices": 5280,
+      "tests": [
+        {
+          "width": 8.0,
+          "maximumCommonAffineResidual": 1.05300158814714e-07
+        },
+        {
+          "width": 15.4364013671875,
+          "maximumCommonAffineResidual": 0.0
+        },
+        {
+          "width": 16.0,
+          "maximumCommonAffineResidual": 7.980609950664075e-09
+        },
+        {
+          "width": 22.5,
+          "maximumCommonAffineResidual": 1.0002123751462477e-07
+        },
+        {
+          "width": 32.0,
+          "maximumCommonAffineResidual": 2.3454214925777706e-07
+        },
+        {
+          "width": 48.0,
+          "maximumCommonAffineResidual": 4.6110368856489004e-07
+        }
+      ]
+    },
+    {
+      "lod": 2,
+      "connectorVertices": 138,
+      "tests": [
+        {
+          "width": 8.0,
+          "maximumCommonAffineResidual": 1.0847197007279874e-07
+        },
+        {
+          "width": 15.4364013671875,
+          "maximumCommonAffineResidual": 0.0
+        },
+        {
+          "width": 16.0,
+          "maximumCommonAffineResidual": 8.221000769026432e-09
+        },
+        {
+          "width": 22.5,
+          "maximumCommonAffineResidual": 1.030340381902306e-07
+        },
+        {
+          "width": 32.0,
+          "maximumCommonAffineResidual": 2.4160694067631994e-07
+        },
+        {
+          "width": 48.0,
+          "maximumCommonAffineResidual": 4.7499288058361344e-07
+        }
+      ]
+    }
+  ],
+  "meaning": "All connector and parent brace vertices obey the same affine map. Source contact vectors are transformed by that same map; no new relative displacement is introduced.",
+  "limit": "Offline source geometry and affine check; native preview, near/far and placed rendering not exercised."
+}

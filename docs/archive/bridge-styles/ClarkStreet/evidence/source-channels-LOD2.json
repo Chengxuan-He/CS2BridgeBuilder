@@ -1,0 +1,184 @@
+{
+  "status": "PASS",
+  "purpose": "authoring-input-only",
+  "sourcePackage": "C:\\Users\\admin\\AppData\\LocalLow\\Colossal Order\\Cities Skylines II\\.cache\\Mods\\pdx_mods\\155250_2\\ChicagoDrawBridgeRoad.cok",
+  "packageSha256": "1466e2fbf9716e46d17a376d833a75e43d0e8cddab5329255ca5bb01ae83749b",
+  "sourceCid": "e6fec7888fe4b238720d937662946820",
+  "lod": 2,
+  "descriptor": {
+    "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\e6fec7888fe4b238720d937662946820.Surface",
+    "sha256": "cf1f446a1caf3a84a25e1744372f5d759c4ed47e30e4692aa95c938db44e3746"
+  },
+  "channels": [
+    {
+      "name": "_BaseColorMap",
+      "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\2b6896ebed98bd32d1ad566a6fb6e1d538f073ca2fbeb977ce05dfbb88bffbd5.Texture",
+      "sha256": "2b6896ebed98bd32d1ad566a6fb6e1d538f073ca2fbeb977ce05dfbb88bffbd5",
+      "sourceCid": "7212f5168cf96651acaece9917117a20",
+      "sourceEntry": "StreamingData~/VT/ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.VTSurface",
+      "sourceSha256": "d909b71005d3df268d5c0571abc24a19427fdff7e5f643b13f0b5e3908f38cc0",
+      "mips": 10,
+      "format": 108,
+      "mipSha256": [
+        "c7f32b07bad80b13ce278bf2c57a7d09c4815bd7455edc3e2daf27c428e2fc0c",
+        "1523eb93ff4f971ee47c713db9e70d9a59c3f43e79cf9dc6438b1a739df7925e",
+        "b8ca79e2ceddcdb35375630d5fce34be99f390b2e0334f6c0233b35b1a47c1f7",
+        "4614aa98f589e15130ce8466272ad0bede6ce3934d1a66d370e657170da39e45",
+        "38ef14c9e82afaa16b2937bfeab1afec027b623f4c5b89f464ba7ff4b9148da6",
+        "2b756f9c0a58d7c93f3d3b6c8f6aa7f0cea1d064983941b76897ab5c53d48dad",
+        "485b81be59fb4710c0ac3551fcc1570244c8f30ef8bd279a609b1c5b483b27f5",
+        "1fac990e49c577af916d3d08b46845b46005a65e759e0bdc05fc1f1e94b42ef3",
+        "b677f341bb791f89ef2d949d9a7d343384def7675096e59363f7c9c236a8dcf3",
+        "e3265d1382425e0b055ed25c5685217de66d2ebbe043fab0eb9f374fe7fe88fb"
+      ],
+      "midSources": [
+        {
+          "archive": "work\\six-bridges\\clark\\material-inputs\\LOD2\\mid-cache\\Content\\Clark\\MidMips.cok",
+          "entry": "StreamingData~/TS512_MB3.MidMips",
+          "sha256PerMip": [
+            "1523eb93ff4f971ee47c713db9e70d9a59c3f43e79cf9dc6438b1a739df7925e",
+            "b8ca79e2ceddcdb35375630d5fce34be99f390b2e0334f6c0233b35b1a47c1f7",
+            "4614aa98f589e15130ce8466272ad0bede6ce3934d1a66d370e657170da39e45"
+          ]
+        }
+      ],
+      "cachedMidMipByteEqual": true
+    },
+    {
+      "name": "_NormalMap",
+      "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\d4497435dec63d416e5c076cd2d3f2998c4a31a4fd4893d32fd108590a34b464.Texture",
+      "sha256": "d4497435dec63d416e5c076cd2d3f2998c4a31a4fd4893d32fd108590a34b464",
+      "sourceCid": "7212f5168cf96651acaece9917117a20",
+      "sourceEntry": "StreamingData~/VT/ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.VTSurface",
+      "sourceSha256": "d909b71005d3df268d5c0571abc24a19427fdff7e5f643b13f0b5e3908f38cc0",
+      "mips": 10,
+      "format": 109,
+      "mipSha256": [
+        "340eda4eb9ba961cd382e3fa504d09f10f36291b87d06f5b85f7cac311f819d8",
+        "f09d4896f40ff6700c35ff3d303ad9a621ca78ae5db797bc9005ff0b8405df15",
+        "d783e18b3c7cd3e91660e373126044ab71234d5f950866acf60bd576a335c905",
+        "1467b297058b1663746a3578dcdbae61c9e160b4eb0fb89ebc4cce7f0751a6dc",
+        "c4563d55d2ad5ca4fd085623029800024715103e06c78819fdaba043359c56da",
+        "5ce9912239cce738ca3da3cc720071a466157769a8b92f99cea269338020a68b",
+        "7edd8750bc425cbadf3293eea33de820e0596627b29c1bb407587eafe19445ff",
+        "509c11f2203cec816b01d2f45e8a77e32c374e89aaa5503ee12ae3572ec203f1",
+        "e34e12bf526b9ec5881e523c5f924567508e5394936d53f94653acad9ccd7914",
+        "51b19e1998809d8f3950d10f569816a40461f04aac055e9d6f372032ca200900"
+      ],
+      "midSources": [
+        {
+          "archive": "work\\six-bridges\\clark\\material-inputs\\LOD2\\mid-cache\\Content\\Clark\\MidMips.cok",
+          "entry": "StreamingData~/TS512_MB3.MidMips",
+          "sha256PerMip": [
+            "f09d4896f40ff6700c35ff3d303ad9a621ca78ae5db797bc9005ff0b8405df15",
+            "d783e18b3c7cd3e91660e373126044ab71234d5f950866acf60bd576a335c905",
+            "1467b297058b1663746a3578dcdbae61c9e160b4eb0fb89ebc4cce7f0751a6dc"
+          ]
+        }
+      ],
+      "cachedMidMipByteEqual": true
+    },
+    {
+      "name": "_MaskMap",
+      "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\8bb40516f471f70e5ccbd47c2c7701ff35e0a9497358f0b4b97fe4728b394a6c.Texture",
+      "sha256": "8bb40516f471f70e5ccbd47c2c7701ff35e0a9497358f0b4b97fe4728b394a6c",
+      "sourceCid": "7212f5168cf96651acaece9917117a20",
+      "sourceEntry": "StreamingData~/VT/ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.VTSurface",
+      "sourceSha256": "d909b71005d3df268d5c0571abc24a19427fdff7e5f643b13f0b5e3908f38cc0",
+      "mips": 10,
+      "format": 109,
+      "mipSha256": [
+        "fe9ad219abd7a415df191ce3c7c86d0be30a9870c2c2b0bcaa41411d98a45b20",
+        "e1fe595e159c59823ca7f8516feb83e6efa2543ff6b57e89c3918f0448b66111",
+        "6bd81359681518f22189c1a5fdb5a3ee7fc12351619cabb771feb37a7d3a9f72",
+        "957392e5539bcc1fcf666c58537c98a4a1314a9ef8d2ae84d70d3499ded53862",
+        "0dd535e98fe0a796ac38df7d5d9c08b94a86f70083b6a6004366af9e8df86d75",
+        "596750c78c8838d9eaed29c782156083755dbc5e03bdf49e95bcee7fb187088b",
+        "c0626064e4ccef676239a8cb9918817ee0ea402e60813bcd8919aed0bea3d633",
+        "399d23b7fb8a2bdce1094951159bd8f03c3b728e42fbeda0aa3a2be3b0fea53b",
+        "399d23b7fb8a2bdce1094951159bd8f03c3b728e42fbeda0aa3a2be3b0fea53b",
+        "399d23b7fb8a2bdce1094951159bd8f03c3b728e42fbeda0aa3a2be3b0fea53b"
+      ],
+      "midSources": [
+        {
+          "archive": "work\\six-bridges\\clark\\material-inputs\\LOD2\\mid-cache\\Content\\Clark\\MidMips.cok",
+          "entry": "StreamingData~/TS512_MB3.MidMips",
+          "sha256PerMip": [
+            "e1fe595e159c59823ca7f8516feb83e6efa2543ff6b57e89c3918f0448b66111",
+            "6bd81359681518f22189c1a5fdb5a3ee7fc12351619cabb771feb37a7d3a9f72",
+            "957392e5539bcc1fcf666c58537c98a4a1314a9ef8d2ae84d70d3499ded53862"
+          ]
+        }
+      ],
+      "cachedMidMipByteEqual": true
+    },
+    {
+      "name": "_ControlMask",
+      "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\afdb3d1d2da3ededa74089341f7e233248813036cce504e5994ef4e5cac13780.Texture",
+      "sha256": "afdb3d1d2da3ededa74089341f7e233248813036cce504e5994ef4e5cac13780",
+      "sourceCid": "7212f5168cf96651acaece9917117a20",
+      "sourceEntry": "StreamingData~/VT/ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.VTSurface",
+      "sourceSha256": "d909b71005d3df268d5c0571abc24a19427fdff7e5f643b13f0b5e3908f38cc0",
+      "mips": 10,
+      "format": 109,
+      "mipSha256": [
+        "0ccfc135152e30ebc00b8c315b634312edeafdcaa6b51fe4a48127457542521d",
+        "7d1374cdcbb680365c28de459acd0a470f30117cbd6ca09c3cfcdd9aafe14c85",
+        "3f72a689b9544841cc848f6803f0d320d6a77683ed618fba052a27127a464027",
+        "a0b0b22c87c78881c95d432c6030ab3c5b562e97d2ff28e49d4b1a4f2e8042f3",
+        "a05c4cafe1a17882b2a98da2de50606b4bf33fe9aacfa4c7d4bf905e8d0ea959",
+        "f74f2edfb6bbf44c01184c545d2c532e835fca15648ad0a86686af823d5e3f97",
+        "428c10c435267f609fc7944e617a1d65581036a7ae75c928bb6132fbe6ffe3a4",
+        "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207",
+        "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207",
+        "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+      ],
+      "midSources": [
+        {
+          "archive": "work\\six-bridges\\clark\\material-inputs\\LOD2\\mid-cache\\Content\\Clark\\MidMips.cok",
+          "entry": "StreamingData~/TS512_MB3.MidMips",
+          "sha256PerMip": [
+            "7d1374cdcbb680365c28de459acd0a470f30117cbd6ca09c3cfcdd9aafe14c85",
+            "3f72a689b9544841cc848f6803f0d320d6a77683ed618fba052a27127a464027",
+            "a0b0b22c87c78881c95d432c6030ab3c5b562e97d2ff28e49d4b1a4f2e8042f3"
+          ]
+        }
+      ],
+      "cachedMidMipByteEqual": true
+    },
+    {
+      "name": "_EmissiveColorMap",
+      "path": "E:\\CS2BridgeBuilder\\work\\six-bridges\\clark\\material-inputs\\LOD2\\4970104ff2e775f8d3d1519855dae3656419a3dab2deea552f1685f76cf8a19b.Texture",
+      "sha256": "4970104ff2e775f8d3d1519855dae3656419a3dab2deea552f1685f76cf8a19b",
+      "sourceCid": "7212f5168cf96651acaece9917117a20",
+      "sourceEntry": "StreamingData~/VT/ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.VTSurface",
+      "sourceSha256": "d909b71005d3df268d5c0571abc24a19427fdff7e5f643b13f0b5e3908f38cc0",
+      "mips": 10,
+      "format": 108,
+      "mipSha256": [
+        "0ccfc135152e30ebc00b8c315b634312edeafdcaa6b51fe4a48127457542521d",
+        "7d1374cdcbb680365c28de459acd0a470f30117cbd6ca09c3cfcdd9aafe14c85",
+        "3f72a689b9544841cc848f6803f0d320d6a77683ed618fba052a27127a464027",
+        "a0b0b22c87c78881c95d432c6030ab3c5b562e97d2ff28e49d4b1a4f2e8042f3",
+        "a05c4cafe1a17882b2a98da2de50606b4bf33fe9aacfa4c7d4bf905e8d0ea959",
+        "f74f2edfb6bbf44c01184c545d2c532e835fca15648ad0a86686af823d5e3f97",
+        "428c10c435267f609fc7944e617a1d65581036a7ae75c928bb6132fbe6ffe3a4",
+        "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207",
+        "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207",
+        "80288d0d008562a52e08d7802790d0645cef65e89f58cb096cb26f4f3dcc5207"
+      ],
+      "midSources": [
+        {
+          "archive": "work\\six-bridges\\clark\\material-inputs\\LOD2\\mid-cache\\Content\\Clark\\MidMips.cok",
+          "entry": "StreamingData~/TS512_MB3.MidMips",
+          "sha256PerMip": [
+            "7d1374cdcbb680365c28de459acd0a470f30117cbd6ca09c3cfcdd9aafe14c85",
+            "3f72a689b9544841cc848f6803f0d320d6a77683ed618fba052a27127a464027",
+            "a0b0b22c87c78881c95d432c6030ab3c5b562e97d2ff28e49d4b1a4f2e8042f3"
+          ]
+        }
+      ],
+      "cachedMidMipByteEqual": true
+    }
+  ]
+}

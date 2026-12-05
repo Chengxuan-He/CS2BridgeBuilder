@@ -1,0 +1,112 @@
+[
+  {
+    "style": "FourthStreet",
+    "resourceCount": 99,
+    "resourceBytes": 1698720,
+    "lods": [
+      {
+        "lod": 0,
+        "instantiatedTriangles": 8700,
+        "parts": [
+          4772,
+          972,
+          18,
+          974,
+          972,
+          18,
+          974
+        ],
+        "maximumNondegenerateFrameResidual": 2.384185791015625e-07,
+        "preservedDegenerateFaces": 12
+      },
+      {
+        "lod": 1,
+        "instantiatedTriangles": 8700,
+        "parts": [
+          4772,
+          972,
+          18,
+          974,
+          972,
+          18,
+          974
+        ],
+        "maximumNondegenerateFrameResidual": 2.384185791015625e-07,
+        "preservedDegenerateFaces": 12
+      },
+      {
+        "lod": 2,
+        "instantiatedTriangles": 1358,
+        "parts": [
+          458,
+          220,
+          13,
+          217,
+          220,
+          13,
+          217
+        ],
+        "maximumNondegenerateFrameResidual": 2.384185791015625e-07,
+        "preservedDegenerateFaces": 0
+      }
+    ]
+  },
+  {
+    "style": "Olympic",
+    "resourceCount": 246,
+    "resourceBytes": 909592,
+    "lods": [
+      {
+        "lod": 0,
+        "instantiatedTriangles": 2420,
+        "parts": [
+          1660,
+          282,
+          45,
+          8,
+          45,
+          282,
+          45,
+          8,
+          45
+        ],
+        "maximumNondegenerateFrameResidual": 2.384185791015625e-07,
+        "preservedDegenerateFaces": 0
+      },
+      {
+        "lod": 1,
+        "instantiatedTriangles": 2064,
+        "parts": [
+          1336,
+          272,
+          39,
+          8,
+          43,
+          276,
+          43,
+          8,
+          39
+        ],
+        "maximumNondegenerateFrameResidual": 2.384185791015625e-07,
+        "preservedDegenerateFaces": 1
+      },
+      {
+        "lod": 2,
+        "instantiatedTriangles": 724,
+        "parts": [
+          446,
+          65,
+          31,
+          8,
+          35,
+          66,
+          34,
+          8,
+          31
+        ],
+        "maximumNondegenerateFrameResidual": 2.384185791015625e-07,
+        "preservedDegenerateFaces": 0
+      }
+    ]
+  }
+]

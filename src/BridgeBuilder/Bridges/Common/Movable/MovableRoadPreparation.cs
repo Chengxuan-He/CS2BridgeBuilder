@@ -36,8 +36,8 @@ internal static class MovableRoadPreparation
         Func<int, MovableRoadAppearance.Level>? appearanceForLod = null, bool combinePartitions = false,
         AssignedAppearance? assignedAppearance = null,
         Action<int, IReadOnlyList<MovableRoadAppearanceBinding>>? captureAppearance = null,
-        Func<int, MovableRoadAppearance.Type, MovableRoadAppearance.Level?>? appearanceForReceiver = null) =>
-        GenerationWork.Synchronous(() => PrepareAsync(sample, sources, halfDelta, closedWorld, material, carriageway, sidewalk, carriagewayAppearance, sidewalkAppearance, patches, boneCount, layout, appearanceForLod, combinePartitions, assignedAppearance, captureAppearance, appearanceForReceiver));
+        Func<int, MovableRoadAppearance.Type, MovableRoadAppearance.Level?>? appearanceForReceiver = null, bool[]? movingBoneMask = null, Matrix4x4[]? closedSkinInverse = null) =>
+        GenerationWork.Synchronous(() => PrepareAsync(sample, sources, halfDelta, closedWorld, material, carriageway, sidewalk, carriagewayAppearance, sidewalkAppearance, patches, boneCount, layout, appearanceForLod, combinePartitions, assignedAppearance, captureAppearance, appearanceForReceiver, movingBoneMask, closedSkinInverse));
 
     internal static System.Threading.Tasks.Task<MovableRoadAssets.Level[]?> PrepareAsync(MovableStraightSample sample,
         IReadOnlyList<RenderPrefab> sources, float halfDelta, Matrix4x4 closedWorld,
@@ -47,10 +47,10 @@ internal static class MovableRoadPreparation
         Func<int, MovableRoadAppearance.Level>? appearanceForLod = null, bool combinePartitions = false,
         AssignedAppearance? assignedAppearance = null,
         Action<int, IReadOnlyList<MovableRoadAppearanceBinding>>? captureAppearance = null,
-        Func<int, MovableRoadAppearance.Type, MovableRoadAppearance.Level?>? appearanceForReceiver = null)
+        Func<int, MovableRoadAppearance.Type, MovableRoadAppearance.Level?>? appearanceForReceiver = null, bool[]? movingBoneMask = null, Matrix4x4[]? closedSkinInverse = null)
         => PrepareAsync(sample.Road, sample.RoadToObject, sample.CompileLodAsync, sources, halfDelta,
             closedWorld, material, carriageway, sidewalk, carriagewayAppearance,
-            sidewalkAppearance, patches, boneCount, layout, appearanceForLod, combinePartitions, assignedAppearance, captureAppearance, appearanceForReceiver);
+            sidewalkAppearance, patches, boneCount, layout, appearanceForLod, combinePartitions, assignedAppearance, captureAppearance, appearanceForReceiver, movingBoneMask, closedSkinInverse);
 
     // A coordinated dual-network sample supplies a separate road frame and LOD
     // compiler for each deck. Never reuse the main deck's frame for the auxiliary.
@@ -63,8 +63,8 @@ internal static class MovableRoadPreparation
         Func<int, MovableRoadAppearance.Level>? appearanceForLod = null, bool combinePartitions = false,
         AssignedAppearance? assignedAppearance = null,
         Action<int, IReadOnlyList<MovableRoadAppearanceBinding>>? captureAppearance = null,
-        Func<int, MovableRoadAppearance.Type, MovableRoadAppearance.Level?>? appearanceForReceiver = null) =>
-        GenerationWork.Synchronous(() => PrepareAsync(road, pose, lod => System.Threading.Tasks.Task.FromResult(compileLod(lod)), sources, halfDelta, closedWorld, material, carriageway, sidewalk, carriagewayAppearance, sidewalkAppearance, patches, boneCount, layout, appearanceForLod, combinePartitions, assignedAppearance, captureAppearance, appearanceForReceiver));
+        Func<int, MovableRoadAppearance.Type, MovableRoadAppearance.Level?>? appearanceForReceiver = null, bool[]? movingBoneMask = null, Matrix4x4[]? closedSkinInverse = null) =>
+        GenerationWork.Synchronous(() => PrepareAsync(road, pose, lod => System.Threading.Tasks.Task.FromResult(compileLod(lod)), sources, halfDelta, closedWorld, material, carriageway, sidewalk, carriagewayAppearance, sidewalkAppearance, patches, boneCount, layout, appearanceForLod, combinePartitions, assignedAppearance, captureAppearance, appearanceForReceiver, movingBoneMask, closedSkinInverse));
 
     internal static async System.Threading.Tasks.Task<MovableRoadAssets.Level[]?> PrepareAsync(MovableClosedRoad.Result road,
         Pose pose, Func<int, System.Threading.Tasks.Task<MovableClosedRoad.Result>> compileLod,
@@ -75,7 +75,7 @@ internal static class MovableRoadPreparation
         Func<int, MovableRoadAppearance.Level>? appearanceForLod = null, bool combinePartitions = false,
         AssignedAppearance? assignedAppearance = null,
         Action<int, IReadOnlyList<MovableRoadAppearanceBinding>>? captureAppearance = null,
-        Func<int, MovableRoadAppearance.Type, MovableRoadAppearance.Level?>? appearanceForReceiver = null)
+        Func<int, MovableRoadAppearance.Type, MovableRoadAppearance.Level?>? appearanceForReceiver = null, bool[]? movingBoneMask = null, Matrix4x4[]? closedSkinInverse = null)
     {
         if(road.Error!=null){material.Fail("native-source",road.Error);return null;}
         var physicalByLod = new Dictionary<(int,int),Partition>[sources.Count];
@@ -101,7 +101,7 @@ internal static class MovableRoadPreparation
             foreach(var previous in canonicalPartitions)if(MovableRoadLodCache.Tree(previous,value))return previous;
             canonicalPartitions.Add(value);return value;
         }
-        var movingBones=sources[0].GetComponent<ProceduralAnimationProperties>().m_Bones.Select(b=>b.m_ConnectionID!=0).ToArray();
+        var movingBones=movingBoneMask ?? sources[0].GetComponent<ProceduralAnimationProperties>().m_Bones.Select(b=>b.m_ConnectionID!=0).ToArray();
         var conversionCache=new Dictionary<MovableClosedRoad.Result,bool[]>();
         for (var lod = 0; lod < sources.Count; lod++)
         {
@@ -176,6 +176,8 @@ internal static class MovableRoadPreparation
                 var levelSidewalk = familyLevel?.Sidewalk ?? sidewalkAppearance;
                 var levelAppearance = source.Sidewalks.Partitions(levelCarriageway, levelSidewalk);
                 var roles=source.Sidewalks;var surfaceCount=source.Surfaces.Length;var domainCount=familyPatches.Length;
+                var bindStarted = System.Diagnostics.Stopwatch.StartNew();
+                Mod.Log.Info($"Road appearance bind begin: lod={lod}; faces={familyTriangles.Length}; domains={domainCount}.");
                 var familyAssigned = await stageCache.Get("appearance-partition-bind",
                     new object[]{familyTriangles,Canonical(levelCarriageway),Canonical(levelSidewalk),domainCount,converted},
                     ()=>GenerationWork.Background("road appearance partition and bind",()=>
@@ -218,6 +220,7 @@ internal static class MovableRoadPreparation
                 }
                         return computed;
                     }));
+                Mod.Log.Info($"Road appearance bind end: lod={lod}; faces={familyAssigned.Length}; wallMs={bindStarted.Elapsed.TotalMilliseconds:F3}.");
                 var familyTypes = familyLevel?.SupportedTypes ?? Array.Empty<MovableRoadAppearance.Type>();
                 var domainOffset = checked((uint)allPatches.Count);
                 assignedGroups.Add((familyAssigned,domainOffset));
@@ -269,7 +272,7 @@ internal static class MovableRoadPreparation
         for (var lod = 0; lod < result.Length; lod++)
             result[lod] = new MovableRoadAssets.Level(sources[lod], visible[lod], surfaces[lod],
                 carriageway, bounds[lod], pose, lanes: lanes[lod], closedWorld: closedWorld,
-                roadTrianglePartitions: physicalByLod[lod], lanePartitions: lanePartitions);
+                roadTrianglePartitions: physicalByLod[lod], lanePartitions: lanePartitions, closedSkinInverse: closedSkinInverse);
         Mod.Log.Info("Selected-road preparation stages: "+stageCache.Report());
         return result;
     }

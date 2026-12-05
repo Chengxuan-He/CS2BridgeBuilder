@@ -33,6 +33,27 @@ internal sealed class BridgePreviewObjectCourse : IDisposable
     private readonly Dictionary<float, Entity> _nodes = new();
     private readonly List<Snapshot> _spans = new();
     private Entity _root;
+    private readonly Dictionary<StaticObjectPrefab, Entity> _nodeObjects = new();
+
+    // Native composition selection and fixed node extent read placed NetObject
+    // metadata, not the network's authoring NetSubObjects list.
+    internal void StageNodeObject(float station, StaticObjectPrefab prefab)
+    {
+        if (!_nodes.TryGetValue(station, out var node)) return;
+        var manager = _world.EntityManager;
+        if (!_nodeObjects.TryGetValue(prefab, out var reference))
+        {
+            reference = _imports.StageMechanism(prefab);
+            if (!prefab.Has<MoveableBridge>()) manager.RemoveComponent<MoveableBridgeData>(reference);
+            _nodeObjects.Add(prefab, reference);
+        }
+        var entity = manager.CreateEntity();
+        manager.AddComponentData(entity, new PrefabRef(reference));
+        manager.AddComponentData(entity, new Owner(node));
+        var buffer = manager.HasBuffer<Game.Objects.SubObject>(node)
+            ? manager.GetBuffer<Game.Objects.SubObject>(node) : manager.AddBuffer<Game.Objects.SubObject>(node);
+        buffer.Add(new Game.Objects.SubObject { m_SubObject = entity });
+    }
 
     internal BridgePreviewObjectCourse()
     { _imports = new MovableNetworkPrefabs(_world, "preview"); }
@@ -45,7 +66,15 @@ internal sealed class BridgePreviewObjectCourse : IDisposable
         foreach (var entry in pieces)
         {
             var piece = entry.UnpackedComposition;
-            if (registry.TryGetEntity(entry.Prefab, out var registered)) piece.m_Piece = _imports.Import(registered);
+            if (registry.TryGetEntity(entry.Prefab, out var registered))
+            {
+                // Import already carries the initialized native lanes and crosswalk, with
+                // references remapped to this world. Authoring objects are not a second
+                // registration authority for an already initialized network piece.
+                piece.m_Piece = _imports.Import(registered);
+                input.Add(piece);
+                continue;
+            }
             else
             {
                 piece.m_Piece = _imports.StageRender(entry.Prefab);
@@ -59,11 +88,11 @@ internal sealed class BridgePreviewObjectCourse : IDisposable
                 if (prefab.TryGet<MatchPieceVertices>(out var match)) match.Initialize(manager, piece.m_Piece);
             }
             var lanes = new List<NetPieceLane>();
-            if (entry.Prefab.TryGet<NetPieceLanes>(out var source))
+            if (entry.Prefab.TryGet<NetPieceLanes>(out var source) && source.active)
                 foreach (var lane in source.m_Lanes ?? Array.Empty<NetLaneInfo>())
                 {
                     if (lane?.m_Lane == null || !registry.TryGetEntity(lane.m_Lane, out var native))
-                        throw new InvalidOperationException("Preview object course has an unavailable lane prefab.");
+                        throw new InvalidOperationException($"Preview object course piece '{entry.Prefab.name}' has an unavailable lane prefab '{lane?.m_Lane?.name ?? "<null>"}'.");
                     lanes.Add(new NetPieceLane { m_Lane = _imports.Import(native), m_Position = lane.m_Position,
                         m_ExtraFlags = lane.m_FindAnchor ? LaneFlags.FindAnchor : 0 });
                 }
@@ -71,7 +100,7 @@ internal sealed class BridgePreviewObjectCourse : IDisposable
             buffer.Clear();
             foreach (var lane in lanes) buffer.Add(lane);
             if (buffer.Length > 1) buffer.AsNativeArray().Sort();
-            if (entry.Prefab.TryGet<NetPieceCrosswalk>(out var crosswalk))
+            if (entry.Prefab.TryGet<NetPieceCrosswalk>(out var crosswalk) && crosswalk.active)
             {
                 if (crosswalk.m_Lane == null || !registry.TryGetEntity(crosswalk.m_Lane, out var native))
                     throw new InvalidOperationException("Preview object course has an unavailable crosswalk lane.");
@@ -214,7 +243,7 @@ internal sealed class BridgePreviewObjectCourse : IDisposable
         await GenerationWork.Next("preview native object course composition");
         helper.InitializePreviewCompositions();
         await GenerationWork.Next("preview native object course geometry");
-        _world.GetOrCreateSystemManaged<MovableNetworkGeometry>().Calculate(environment.Terrain, true);
+        _world.GetOrCreateSystemManaged<MovableNetworkGeometry>().Calculate(environment.Terrain, true, straightPreview: true);
         await helper.FinishPreviewNetworkAsync(environment.Terrain, _imports.Import(environment.Theme), environment.LeftHandTraffic,
             _imports.ImportConfiguration(environment.BuildingConfiguration));
         foreach (var snapshot in _spans)

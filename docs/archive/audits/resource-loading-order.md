@@ -4,7 +4,7 @@ Retained evidence; its recorded observations do not certify current native or vi
 
 ## Scope
 
-This document assigns the responsibilities of observed resource loading order.
+This document records observed resource loading order and its evidential limits.
 
 ## Scope and evidence
 
@@ -23,19 +23,9 @@ This is an explanatory reference, not a project contract or a new recovery polic
 | Deferred subscribed content | Subscribed databases and deferred mod content were registered later. | Dependencies could become available only after their consumers had already failed initialization. |
 | Runtime-generated assets | Mods reconstructed assets from their saved configurations. | Some required roads or sections did not exist as registered runtime assets until this additional work completed. |
 
-The following diagram illustrates that observed order only. Mod initialization and database registration can interleave differently on another installation or launch; the diagram is not a universal ordering contract.
+The following summary describes that observed order only. Mod initialization and database registration can interleave differently on another installation or launch; the summary is not a universal ordering contract.
 
-```mermaid
-flowchart TD
-    A[Built-in resources and native mappings] --> B[ImportedData Prefabs deserialize]
-    B --> C[Native network Prefab initialization]
-    C --> D[Title screen becomes available]
-    D --> E[Deferred subscribed databases and mod content]
-    E --> F[Mods reconstruct runtime-generated assets]
-    B -. required external CID unavailable .-> X[Reference remains unresolved]
-    X -. may fail required initialization .-> C
-    F -. later availability cannot undo prior failure .-> Y[Repair persisted inputs for a future startup]
-```
+The recorded sequence was built-in resources, local Prefab deserialization, native network initialization, the title screen, deferred subscribed content, then runtime-generated assets. An unavailable external CID during deserialization could remain unresolved and fail required native initialization. Later reconstruction did not undo that earlier failure; persisted repair supplied inputs for a future startup.
 
 ## Distinct failure mechanisms
 
@@ -49,15 +39,7 @@ flowchart TD
 
 The persistence approach addresses the ordering risk by placing required external resources alongside each bridge before a later launch. Unchanged external dependencies retain their original CIDs and byte contents. Forward dependency traversal includes required transitive resources and native cache relations, stopping at built-in references. One owner keeps one copy of each required external CID; another owner keeps its own independent copy.
 
-```mermaid
-flowchart LR
-    A[Bridge owner A] --> AC[Local dependency copy: CID X]
-    B[Bridge owner B] --> BC[Independent local copy: CID X]
-    AC -. same identity may resolve to .-> R[Shared runtime asset object]
-    BC -. same identity may resolve to .-> R
-    A --> G[Built-in native references]
-    B --> G
-```
+Owner A and owner B each stored their own local copy of CID X and each retained built-in native references. Either copy of CID X could resolve to the same shared runtime asset object.
 
 Independent files do not imply independent runtime objects. The native database can resolve identical CIDs through a single registered asset and loaded material. Its current read path may point at one owner's copy even while another bridge uses the same object. Conversely, two independent files with the same CID are not two generated bridge identities.
 

@@ -1,0 +1,397 @@
+{
+  "sourceCid": "e6fec7888fe4b238720d937662946820",
+  "sourceMipRules": [
+    {
+      "sourceMip": 0,
+      "width": 512,
+      "height": 512,
+      "masks": [
+        {
+          "sourceTexelRectHalfOpen": [
+            332,
+            260,
+            341,
+            509
+          ],
+          "sourceUvRect": [
+            0.6484375,
+            0.5078125,
+            0.666015625,
+            0.994140625
+          ],
+          "donorSourceTexelX": 342,
+          "donorSourceUvX": 0.6689453125
+        },
+        {
+          "sourceTexelRectHalfOpen": [
+            389,
+            260,
+            396,
+            509
+          ],
+          "sourceUvRect": [
+            0.759765625,
+            0.5078125,
+            0.7734375,
+            0.994140625
+          ],
+          "donorSourceTexelX": 386,
+          "donorSourceUvX": 0.7548828125
+        }
+      ]
+    },
+    {
+      "sourceMip": 1,
+      "width": 256,
+      "height": 256,
+      "masks": [
+        {
+          "sourceTexelRectHalfOpen": [
+            165,
+            129,
+            171,
+            255
+          ],
+          "sourceUvRect": [
+            0.64453125,
+            0.50390625,
+            0.66796875,
+            0.99609375
+          ],
+          "donorSourceTexelX": 171,
+          "donorSourceUvX": 0.669921875
+        },
+        {
+          "sourceTexelRectHalfOpen": [
+            194,
+            129,
+            199,
+            255
+          ],
+          "sourceUvRect": [
+            0.7578125,
+            0.50390625,
+            0.77734375,
+            0.99609375
+          ],
+          "donorSourceTexelX": 193,
+          "donorSourceUvX": 0.755859375
+        }
+      ]
+    },
+    {
+      "sourceMip": 2,
+      "width": 128,
+      "height": 128,
+      "masks": [
+        {
+          "sourceTexelRectHalfOpen": [
+            82,
+            64,
+            86,
+            128
+          ],
+          "sourceUvRect": [
+            0.640625,
+            0.5,
+            0.671875,
+            1.0
+          ],
+          "donorSourceTexelX": 85,
+          "donorSourceUvX": 0.66796875
+        },
+        {
+          "sourceTexelRectHalfOpen": [
+            96,
+            64,
+            100,
+            128
+          ],
+          "sourceUvRect": [
+            0.75,
+            0.5,
+            0.78125,
+            1.0
+          ],
+          "donorSourceTexelX": 96,
+          "donorSourceUvX": 0.75390625
+        }
+      ]
+    },
+    {
+      "sourceMip": 3,
+      "width": 64,
+      "height": 64,
+      "masks": [
+        {
+          "sourceTexelRectHalfOpen": [
+            40,
+            31,
+            44,
+            64
+          ],
+          "sourceUvRect": [
+            0.625,
+            0.484375,
+            0.6875,
+            1.0
+          ],
+          "donorSourceTexelX": 42,
+          "donorSourceUvX": 0.6640625
+        },
+        {
+          "sourceTexelRectHalfOpen": [
+            47,
+            31,
+            51,
+            64
+          ],
+          "sourceUvRect": [
+            0.734375,
+            0.484375,
+            0.796875,
+            1.0
+          ],
+          "donorSourceTexelX": 48,
+          "donorSourceUvX": 0.7578125
+        }
+      ]
+    },
+    {
+      "sourceMip": 4,
+      "width": 32,
+      "height": 32,
+      "masks": [
+        {
+          "sourceTexelRectHalfOpen": [
+            19,
+            15,
+            23,
+            32
+          ],
+          "sourceUvRect": [
+            0.59375,
+            0.46875,
+            0.71875,
+            1.0
+          ],
+          "donorSourceTexelX": 21,
+          "donorSourceUvX": 0.671875
+        },
+        {
+          "sourceTexelRectHalfOpen": [
+            23,
+            15,
+            26,
+            32
+          ],
+          "sourceUvRect": [
+            0.71875,
+            0.46875,
+            0.8125,
+            1.0
+          ],
+          "donorSourceTexelX": 24,
+          "donorSourceUvX": 0.765625
+        }
+      ]
+    },
+    {
+      "sourceMip": 5,
+      "width": 16,
+      "height": 16,
+      "masks": [
+        {
+          "sourceTexelRectHalfOpen": [
+            9,
+            7,
+            12,
+            16
+          ],
+          "sourceUvRect": [
+            0.5625,
+            0.4375,
+            0.75,
+            1.0
+          ],
+          "donorSourceTexelX": 10,
+          "donorSourceUvX": 0.65625
+        },
+        {
+          "sourceTexelRectHalfOpen": [
+            11,
+            7,
+            14,
+            16
+          ],
+          "sourceUvRect": [
+            0.6875,
+            0.4375,
+            0.875,
+            1.0
+          ],
+          "donorSourceTexelX": 12,
+          "donorSourceUvX": 0.78125
+        }
+      ]
+    },
+    {
+      "sourceMip": 6,
+      "width": 8,
+      "height": 8,
+      "masks": [
+        {
+          "sourceTexelRectHalfOpen": [
+            4,
+            3,
+            7,
+            8
+          ],
+          "sourceUvRect": [
+            0.5,
+            0.375,
+            0.875,
+            1.0
+          ],
+          "donorSourceTexelX": 5,
+          "donorSourceUvX": 0.6875
+        },
+        {
+          "sourceTexelRectHalfOpen": [
+            5,
+            3,
+            8,
+            8
+          ],
+          "sourceUvRect": [
+            0.625,
+            0.375,
+            1.0,
+            1.0
+          ],
+          "donorSourceTexelX": 6,
+          "donorSourceUvX": 0.8125
+        }
+      ]
+    },
+    {
+      "sourceMip": 7,
+      "width": 4,
+      "height": 4,
+      "masks": [
+        {
+          "sourceTexelRectHalfOpen": [
+            1,
+            1,
+            4,
+            4
+          ],
+          "sourceUvRect": [
+            0.25,
+            0.25,
+            1.0,
+            1.0
+          ],
+          "donorSourceTexelX": 2,
+          "donorSourceUvX": 0.625
+        },
+        {
+          "sourceTexelRectHalfOpen": [
+            2,
+            1,
+            4,
+            4
+          ],
+          "sourceUvRect": [
+            0.5,
+            0.25,
+            1.0,
+            1.0
+          ],
+          "donorSourceTexelX": 3,
+          "donorSourceUvX": 0.875
+        }
+      ]
+    },
+    {
+      "sourceMip": 8,
+      "width": 2,
+      "height": 2,
+      "masks": [
+        {
+          "sourceTexelRectHalfOpen": [
+            0,
+            0,
+            2,
+            2
+          ],
+          "sourceUvRect": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "donorSourceTexelX": 1,
+          "donorSourceUvX": 0.75
+        },
+        {
+          "sourceTexelRectHalfOpen": [
+            0,
+            0,
+            2,
+            2
+          ],
+          "sourceUvRect": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "donorSourceTexelX": 1,
+          "donorSourceUvX": 0.75
+        }
+      ]
+    },
+    {
+      "sourceMip": 9,
+      "width": 1,
+      "height": 1,
+      "masks": [
+        {
+          "sourceTexelRectHalfOpen": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "sourceUvRect": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "donorSourceTexelX": 0,
+          "donorSourceUvX": 0.5
+        },
+        {
+          "sourceTexelRectHalfOpen": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "sourceUvRect": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "donorSourceTexelX": 0,
+          "donorSourceUvX": 0.5
+        }
+      ]
+    }
+  ],
+  "operation": "Replace measured yellow/white road stripe samples with same-chart unpainted grating columns, preserve source V; Control unchanged.",
+  "limitation": "Authoring composition, not reconstruction of unknown hidden texels; full filtered output verification remains required."
+}

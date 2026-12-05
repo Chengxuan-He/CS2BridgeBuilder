@@ -1,0 +1,110 @@
+{
+  "Mod": {
+    "LongDescription": "3 Piece set of concrete artdeco bridges based on the 4th street and Olympic bridges over the Los Angeles River. Works great over a concrete river, as a highway viaduct, or over a natural river. **This is not a network!**\n\n1.  Find them under road services or by searching in Find It.\n2.  Using Move It grab and move the pieces into place, I recommend aligning them with the move it align rotation tools and simply aligning either to each other or the road segment you are working on, and aligning them vertically with the align to object height tool.\n3.  Then place your rail or road over the top, you can either delete the pillars or in my opinion the easier way is just to drag out a very short length of the network you are using then using Move It grab the nodes and drag them over the bridge sections you placed in the previous steps so that there is one node at either end of your bridge, then align the nodes heights to each other and raise them till they are above the bridge pieces.\n\nHave fun with them! Can\u0027t wait to see what you create!",
+    "Disclosure": null,
+    "Background": "transparent",
+    "ForumLinks": [
+      "https://forum.paradoxplaza.com/forum/threads/parisian-european-arch-bridges.1903846/?_gl=1*1ulkflj*_gcl_au*MjIzMjI5NjQxLjE3NjgxNTA5MzY.*_ga*MTQ3MzA4MTIzMi4xNzY4MTUwOTM1*_ga_6VRCPQ92DR*czE3NzIyMzc2MzckbzMxNiRnMSR0MTc3MjIzOTIyMCRqNjAkbDAkaDA./"
+    ],
+    "Actions": {
+      "Edit": false,
+      "Install": false,
+      "Enable": false,
+      "Rate": false,
+      "Upload": false,
+      "Download": false,
+      "ViewDisabled": false,
+      "SelectVersion": false,
+      "Reorder": false,
+      "Playsets": false
+    },
+    "SubscriptionsTotal": 11572,
+    "Updating": false,
+    "Rating": 5,
+    "Screenshots": [
+      {
+        "Image": "https://modscontent.paradox-interactive.com/cities_skylines_2/ab67d7bc-a0e0-424f-8bc9-2f14d33ff63d/content/screenshots/screenshot_1.jpg",
+        "Thumbnail": "https://modscontent.paradox-interactive.com/cities_skylines_2/ab67d7bc-a0e0-424f-8bc9-2f14d33ff63d/content/screenshots/screenshot_1_thumb.jpg"
+      },
+      {
+        "Image": "https://modscontent.paradox-interactive.com/cities_skylines_2/ab67d7bc-a0e0-424f-8bc9-2f14d33ff63d/content/screenshots/screenshot_2.jpg",
+        "Thumbnail": "https://modscontent.paradox-interactive.com/cities_skylines_2/ab67d7bc-a0e0-424f-8bc9-2f14d33ff63d/content/screenshots/screenshot_2_thumb.jpg"
+      },
+      {
+        "Image": "https://modscontent.paradox-interactive.com/cities_skylines_2/ab67d7bc-a0e0-424f-8bc9-2f14d33ff63d/content/screenshots/screenshot_3.jpg",
+        "Thumbnail": "https://modscontent.paradox-interactive.com/cities_skylines_2/ab67d7bc-a0e0-424f-8bc9-2f14d33ff63d/content/screenshots/screenshot_3_thumb.jpg"
+      },
+      {
+        "Image": "https://modscontent.paradox-interactive.com/cities_skylines_2/ab67d7bc-a0e0-424f-8bc9-2f14d33ff63d/content/screenshots/screenshot_4.jpg",
+        "Thumbnail": "https://modscontent.paradox-interactive.com/cities_skylines_2/ab67d7bc-a0e0-424f-8bc9-2f14d33ff63d/content/screenshots/screenshot_4_thumb.jpg"
+      },
+      {
+        "Image": "https://modscontent.paradox-interactive.com/cities_skylines_2/ab67d7bc-a0e0-424f-8bc9-2f14d33ff63d/content/screenshots/screenshot_5.jpg",
+        "Thumbnail": "https://modscontent.paradox-interactive.com/cities_skylines_2/ab67d7bc-a0e0-424f-8bc9-2f14d33ff63d/content/screenshots/screenshot_5_thumb.jpg"
+      }
+    ],
+    "Dependencies": [],
+    "Changelog": [],
+    "ExternalLinks": [
+      {
+        "Type": "buymeacoffee",
+        "URL": "https://buymeacoffee.com/joergonix",
+        "DisplayName": null
+      }
+    ],
+    "Collaborators": [],
+    "Timestamp": "2026-11-21T02:16:39.7337044+08:00",
+    "State": 0,
+    "Name": "ab67d7bc-a0e0-424f-8bc9-2f14d33ff63d",
+    "DisplayName": "DIY Artdeco Bridge Kit / LA River Bridges",
+    "ShortDescription": "DIY Artdeco Bridge Kit / LA River Bridges 3 Pieces",
+    "Author": "joergeske",
+    "UserModVersion": null,
+    "ThumbnailUrl": "https://modscontent.paradox-interactive.com/cities_skylines_2/ab67d7bc-a0e0-424f-8bc9-2f14d33ff63d/content/covers/cover_1.jpg",
+    "LatestVersion": "1",
+    "RequiredGameVersion": "1.5.*",
+    "RatingsTotal": 135,
+    "RepositoryPath": "mods/cities_skylines_2/ab67d7bc-a0e0-424f-8bc9-2f14d33ff63d/repo/Any__Any",
+    "Size": 52347519,
+    "CreationDate": "2026-02-28T08:43:05+08:00",
+    "UpdatedDate": null,
+    "LatestModUpdate": "2026-04-03T01:02:07+08:00",
+    "HasLiked": false,
+    "SubscriptionDate": "2026-11-19T21:17:03+08:00",
+    "OperatingSystem": 0,
+    "Tags": [
+      {
+        "Id": "Prefab",
+        "DisplayName": "Prefab"
+      },
+      {
+        "Id": "UIRoads",
+        "DisplayName": "UIRoads"
+      },
+      {
+        "Id": "UIRoadsServices",
+        "DisplayName": "UIRoadsServices"
+      }
+    ],
+    "SystemTags": [],
+    "AccessControlLevelState": 0,
+    "ThirdPartyProfiles": [],
+    "LocalData": null,
+    "Playsets": [
+      {
+        "PlaysetId": "8388679",
+        "Name": null,
+        "SubscribedDate": "2026-11-19T21:17:03+08:00",
+        "ModIsEnabled": true,
+        "PreferredVersion": "",
+        "LoadOrder": 0,
+        "Ownership": 0
+      }
+    ],
+    "IsSubscribedInActivePlayset": true,
+    "IsEnabledInActivePlayset": false,
+    "Source": {},
+    "Id": "136168",
+    "Version": "1"
+  }
+}

@@ -1,0 +1,369 @@
+FILE ObjectInitializeSystem.cs SHA256 d7222eab73e6cfaea7e321a243f4f7e700b2828769645eae6be98c9463967adf
+578: 					}
+579: 					else if (prefab is ObjectGeometryPrefab)
+580: 					{
+581: 						CollectionUtils.TryGet(bufferAccessor4, j, out var value);
+582: 						CollectionUtils.TryGet(bufferAccessor5, j, out var value2);
+583: 						InitializePrefab(prefab as ObjectGeometryPrefab, placeableObjectData, ref objectGeometryData, ref growthScaleData, ref stackData, ref quantityObjectData, ref creatureData, ref localeMeshData, bufferAccessor3[j], value, value2, isPlantObject, flag5, flag6, isVehicleObject, isCreatureObject, isActivityPropObject);
+584: 						if (nativeArray11.Length != 0)
+585: 						{
+586: 							if (nativeArray11[j].m_Type == PillarType.Horizontal)
+587: 							{
+588: 								objectGeometryData.m_Flags |= Game.Objects.GeometryFlags.IgnoreBottomCollision;
+589: 							}
+590: 							else
+591: 							{
+592: 								objectGeometryData.m_Flags |= Game.Objects.GeometryFlags.BaseCollision;
+593: 							}
+594: 							if (flag3)
+595: 							{
+596: 								objectGeometryData.m_Flags |= Game.Objects.GeometryFlags.WalkThrough;
+597: 							}
+598: 							objectGeometryData.m_Flags |= Game.Objects.GeometryFlags.OccupyZone | Game.Objects.GeometryFlags.CanSubmerge | Game.Objects.GeometryFlags.OptionalAttach;
+599: 						}
+600: 						else if (flag2)
+601: 						{
+602: 							objectGeometryData.m_Flags |= Game.Objects.GeometryFlags.IgnoreSecondaryCollision;
+603: 						}
+604: 						else if (flag4)
+605: 						{
+606: 							objectGeometryData.m_Flags |= Game.Objects.GeometryFlags.OccupyZone;
+607: 						}
+608: 						else
+1338: 					subMeshFlags |= SubMeshFlags.HasTransform;
+1339: 				}
+1340: 				ushort randomSeed = (ushort)num4;
+1341: 				if (array != null)
+1342: 				{
+1343: 					randomSeed = GetRandomSeed(renderPrefab.name);
+1344: 				}
+1345: 				meshes.Add(new SubMesh(entity2, objectMeshInfo.m_Position, objectMeshInfo.m_Rotation, subMeshFlags, localeMeshFlag, randomSeed));
+1346: 				flag |= (componentData.m_State & MeshFlags.Decal) == 0;
+1347: 				if (array == null || num4 == 1)
+1348: 				{
+1349: 					bounds |= meshBounds;
+1350: 					objectGeometryData.m_MinLod = math.min(objectGeometryData.m_MinLod, componentData.m_MinLod);
+1351: 				}
+1352: 				else
+1353: 				{
+1354: 					componentData.m_MinLod = (byte)math.max(componentData.m_MinLod, objectGeometryData.m_MinLod);
+1490: 			Bounds3 bounds7 = bounds;
+1491: 			float3 size = ObjectUtils.GetSize(bounds2);
+1492: 			bounds7.min.x = (0f - size.x) * 0.5f;
+1493: 			bounds7.max.x = size.x * 0.5f;
+1494: 			bounds7.min.z = (0f - size.z) * 0.5f;
+1495: 			bounds7.max.z = size.z * 0.5f;
+1496: 			bounds7.min.y = bounds.min.y;
+1497: 			bounds7.max.y = bounds.max.y;
+1498: 			bounds = bounds7;
+1499: 		}
+1500: 		objectGeometryData.m_Bounds = bounds;
+1501: 		objectGeometryData.m_Size = ObjectUtils.GetSize(bounds);
+1502: 		if (isPlantObject)
+1503: 		{
+1504: 			float num13 = 0.5f;
+FILE ObjectUtils.cs SHA256 da623e613ce4c66d619b9bf94915f33217195cd940e468877fd3e4fe53ab1304
+51: 	public static float3 GetSize(Bounds3 bounds)
+52: 	{
+53: 		return new float3
+54: 		{
+55: 			xz = math.max(-bounds.min, bounds.max).xz * 2f,
+56: 			y = bounds.max.y
+57: 		};
+58: 	}
+59: 
+60: 	public static Bounds3 CalculateBounds(float3 position, quaternion rotation, ObjectGeometryData geometryData)
+61: 	{
+62: 		if ((geometryData.m_Flags & GeometryFlags.Circular) != GeometryFlags.None)
+63: 		{
+64: 			float num = geometryData.m_Size.x * 0.5f;
+65: 			return new Bounds3(position + new float3(0f - num, geometryData.m_Bounds.min.y, 0f - num), position + new float3(num, geometryData.m_Bounds.max.y, num));
+66: 		}
+67: 		return CalculateBounds(position, rotation, geometryData.m_Bounds);
+68: 	}
+69: 
+70: 	public static Bounds3 GetBounds(ObjectGeometryData geometryData)
+71: 	{
+72: 		Bounds3 bounds = geometryData.m_Bounds;
+73: 		if ((geometryData.m_Flags & GeometryFlags.Circular) != GeometryFlags.None)
+74: 		{
+75: 			bounds.min.xz = geometryData.m_Size.xz * -0.5f;
+76: 			bounds.max.xz = geometryData.m_Size.xz * 0.5f;
+77: 		}
+78: 		return bounds;
+79: 	}
+FILE NetValidationHelpers.cs SHA256 6f4e25ef645a6fcf7d66a26d060118320479a9aa1a4536ede8a33e4b03b34007
+665: 
+666: 		public void CheckOverlap(Entity objectEntity2, Entity topLevelEntity2, Bounds3 bounds2, PrefabRef prefabRef2, Transform transform2, bool checkStart, bool checkEnd, bool hasOwner)
+667: 		{
+668: 			if (!m_Data.m_PrefabObjectGeometry.HasComponent(prefabRef2.m_Prefab))
+669: 			{
+670: 				return;
+671: 			}
+672: 			ObjectGeometryData objectGeometryData = m_Data.m_PrefabObjectGeometry[prefabRef2.m_Prefab];
+673: 			if ((objectGeometryData.m_Flags & Game.Objects.GeometryFlags.IgnoreSecondaryCollision) != Game.Objects.GeometryFlags.None && m_Data.m_Secondary.HasComponent(objectEntity2))
+674: 			{
+675: 				return;
+676: 			}
+677: 			CollisionMask collisionMask = ((!m_Data.m_ObjectElevation.HasComponent(objectEntity2)) ? ObjectUtils.GetCollisionMask(objectGeometryData, !m_EditorMode || hasOwner) : ObjectUtils.GetCollisionMask(objectGeometryData, m_Data.m_ObjectElevation[objectEntity2], !m_EditorMode || hasOwner));
+678: 			if ((m_CombinedCollisionMask & collisionMask) == 0)
+679: 			{
+680: 				return;
+681: 			}
+682: 			ErrorData error = new ErrorData
+683: 			{
+684: 				m_ErrorSeverity = ErrorSeverity.Error,
+685: 				m_TempEntity = m_EdgeEntity,
+686: 				m_PermanentEntity = objectEntity2
+687: 			};
+688: 			PlaceableNetData componentData;
+689: 			if (topLevelEntity2 != objectEntity2)
+690: 			{
+691: 				if ((objectGeometryData.m_Flags & (Game.Objects.GeometryFlags.Overridable | Game.Objects.GeometryFlags.DeleteOverridden)) == Game.Objects.GeometryFlags.Overridable)
+692: 				{
+693: 					error.m_ErrorSeverity = ErrorSeverity.Override;
+694: 				}
+695: 				else
+696: 				{
+697: 					PrefabRef prefabRef3 = m_Data.m_PrefabRef[topLevelEntity2];
+698: 					if (m_Data.m_PrefabObjectGeometry.HasComponent(prefabRef3.m_Prefab) && (m_Data.m_PrefabObjectGeometry[prefabRef3.m_Prefab].m_Flags & (Game.Objects.GeometryFlags.Overridable | Game.Objects.GeometryFlags.DeleteOverridden)) == (Game.Objects.GeometryFlags.Overridable | Game.Objects.GeometryFlags.DeleteOverridden) && !m_Data.m_Attached.HasComponent(topLevelEntity2))
+699: 					{
+700: 						error.m_ErrorSeverity = ErrorSeverity.Warning;
+701: 						error.m_PermanentEntity = topLevelEntity2;
+702: 					}
+703: 				}
+704: 			}
+705: 			else if ((objectGeometryData.m_Flags & Game.Objects.GeometryFlags.Overridable) != Game.Objects.GeometryFlags.None && (!m_Data.m_PlaceableNet.TryGetComponent(m_PrefabRef.m_Prefab, out componentData) || (componentData.m_PlacementFlags & PlacementFlags.DisallowPlacementOverride) == 0 || !m_Data.m_PrefabBuilding.HasComponent(prefabRef2.m_Prefab)))
+706: 			{
+707: 				if ((objectGeometryData.m_Flags & Game.Objects.GeometryFlags.DeleteOverridden) != Game.Objects.GeometryFlags.None)
+708: 				{
+709: 					if (!m_Data.m_Attached.HasComponent(objectEntity2))
+710: 					{
+711: 						error.m_ErrorSeverity = ErrorSeverity.Warning;
+712: 					}
+713: 				}
+714: 				else
+715: 				{
+716: 					error.m_ErrorSeverity = ErrorSeverity.Override;
+717: 				}
+718: 			}
+719: 			float3 origin = MathUtils.Center(bounds2);
+720: 			StackData componentData2 = default(StackData);
+721: 			if (m_Data.m_Stack.TryGetComponent(objectEntity2, out var componentData3))
+722: 			{
+723: 				m_Data.m_PrefabStackData.TryGetComponent(prefabRef2.m_Prefab, out componentData2);
+724: 			}
+725: 			bool flag = (objectGeometryData.m_Flags & (Game.Objects.GeometryFlags.Overridable | Game.Objects.GeometryFlags.DeleteOverridden)) != Game.Objects.GeometryFlags.Overridable;
+726: 			if (flag && m_Data.m_PrefabBuilding.TryGetComponent(prefabRef2.m_Prefab, out var componentData4))
+727: 			{
+728: 				flag = (componentData4.m_Flags & BuildingFlags.CanBeOnRoadArea) != 0;
+729: 			}
+730: 			if ((m_CombinedCollisionMask & CollisionMask.OnGround) == 0 || MathUtils.Intersect(bounds2, m_Bounds))
+731: 			{
+732: 				CheckOverlap3D(ref error, collisionMask, objectGeometryData, componentData2, bounds2, transform2, componentData3, topLevelEntity2, origin, checkStart, checkEnd, flag);
+733: 			}
+734: 			if (error.m_ErrorType == ErrorType.None && CommonUtils.ExclusiveGroundCollision(m_CombinedCollisionMask, collisionMask))
+735: 			{
+736: 				CheckOverlap2D(ref error, collisionMask, objectGeometryData, bounds2, transform2, topLevelEntity2, origin, checkStart, checkEnd, flag);
+737: 			}
+738: 			if (error.m_ErrorType != ErrorType.None)
+739: 			{
+740: 				if ((error.m_ErrorSeverity == ErrorSeverity.Override || error.m_ErrorSeverity == ErrorSeverity.Warning) && error.m_ErrorType == ErrorType.OverlapExisting && m_Data.m_OnFire.HasComponent(error.m_PermanentEntity))
+741: 				{
+742: 					error.m_ErrorType = ErrorType.OnFire;
+743: 					error.m_ErrorSeverity = ErrorSeverity.Error;
+744: 				}
+749: 		private void CheckOverlap3D(ref ErrorData error, CollisionMask collisionMask2, ObjectGeometryData prefabObjectGeometryData2, StackData stackData2, Bounds3 bounds2, Transform transform2, Stack stack2, Entity topLevelEntity2, float3 origin, bool checkStart, bool checkEnd, bool canBeOnRoadArea)
+750: 		{
+751: 			Bounds3 intersection = default(Bounds3);
+752: 			intersection.min = float.MaxValue;
+753: 			intersection.max = float.MinValue;
+754: 			float3 @float = math.mul(math.inverse(transform2.m_Rotation), transform2.m_Position - origin);
+755: 			Bounds3 bounds3 = ObjectUtils.GetBounds(stack2, prefabObjectGeometryData2, stackData2);
+756: 			DynamicBuffer<NetCompositionArea> areas = m_EdgeCompositionAreas;
+757: 			DynamicBuffer<NetCompositionArea> areas2 = m_StartCompositionAreas;
+758: 			DynamicBuffer<NetCompositionArea> areas3 = m_EndCompositionAreas;
+759: 			if (!canBeOnRoadArea)
+760: 			{
+761: 				areas = default(DynamicBuffer<NetCompositionArea>);
+762: 				areas2 = default(DynamicBuffer<NetCompositionArea>);
+763: 				areas3 = default(DynamicBuffer<NetCompositionArea>);
+764: 			}
+765: 			if ((prefabObjectGeometryData2.m_Flags & Game.Objects.GeometryFlags.IgnoreBottomCollision) != Game.Objects.GeometryFlags.None)
+766: 			{
+767: 				bounds3.min.y = math.max(bounds3.min.y, 0f);
+768: 			}
+769: 			Check3DCollisionMasks(m_EdgeCollisionMask, collisionMask2, m_EdgeCompositionData, out var outData);
+770: 			Check3DCollisionMasks(m_StartCollisionMask, collisionMask2, m_StartCompositionData, out var outData2);
+771: 			Check3DCollisionMasks(m_EndCollisionMask, collisionMask2, m_EndCompositionData, out var outData3);
+772: 			if (ObjectUtils.GetStandingLegCount(prefabObjectGeometryData2, out var legCount))
+773: 			{
+774: 				for (int i = 0; i < legCount; i++)
+775: 				{
+776: 					float3 float2 = @float + ObjectUtils.GetStandingLegOffset(prefabObjectGeometryData2, i);
+777: 					if ((prefabObjectGeometryData2.m_Flags & (Game.Objects.GeometryFlags.CircularLeg | Game.Objects.GeometryFlags.IgnoreLegCollision)) == Game.Objects.GeometryFlags.CircularLeg)
+778: 					{
+779: 						Cylinder3 cylinder = new Cylinder3
+780: 						{
+781: 							circle = new Circle2(prefabObjectGeometryData2.m_LegSize.x * 0.5f, float2.xz),
+782: 							height = new Bounds1(bounds3.min.y, prefabObjectGeometryData2.m_LegSize.y) + float2.y,
+783: 							rotation = transform2.m_Rotation
+784: 						};
+785: 						if ((m_EdgeCollisionMask & collisionMask2) != 0 && ValidationHelpers.Intersect(m_NodeOwners, topLevelEntity2, m_EdgeGeometryData, -origin, cylinder, bounds2, outData, areas, ref intersection))
+786: 						{
+787: 							error.m_ErrorType = ErrorType.OverlapExisting;
+788: 						}
+789: 						if ((m_StartCollisionMask & collisionMask2) != 0 && checkStart && ValidationHelpers.Intersect(m_NodeOwners.m_Start, topLevelEntity2, m_StartNodeGeometryData.m_Geometry, -origin, cylinder, bounds2, outData2, areas2, ref intersection))
+790: 						{
+791: 							error.m_ErrorType = ErrorType.OverlapExisting;
+792: 						}
+793: 						if ((m_EndCollisionMask & collisionMask2) != 0 && checkEnd && ValidationHelpers.Intersect(m_NodeOwners.m_End, topLevelEntity2, m_EndNodeGeometryData.m_Geometry, -origin, cylinder, bounds2, outData3, areas3, ref intersection))
+794: 						{
+795: 							error.m_ErrorType = ErrorType.OverlapExisting;
+796: 						}
+797: 					}
+798: 					else if ((prefabObjectGeometryData2.m_Flags & Game.Objects.GeometryFlags.IgnoreLegCollision) == 0)
+799: 					{
+800: 						Box3 box = new Box3(new Bounds3
+801: 						{
+802: 							min = 
+803: 							{
+804: 								y = bounds3.min.y,
+805: 								xz = prefabObjectGeometryData2.m_LegSize.xz * -0.5f
+806: 							},
+807: 							max = 
+808: 							{
+809: 								y = prefabObjectGeometryData2.m_LegSize.y,
+810: 								xz = prefabObjectGeometryData2.m_LegSize.xz * 0.5f
+811: 							}
+812: 						} + float2, transform2.m_Rotation);
+813: 						if ((m_EdgeCollisionMask & collisionMask2) != 0 && ValidationHelpers.Intersect(m_NodeOwners, topLevelEntity2, m_EdgeGeometryData, -origin, box, bounds2, outData, areas, ref intersection))
+814: 						{
+815: 							error.m_ErrorType = ErrorType.OverlapExisting;
+816: 						}
+817: 						if ((m_StartCollisionMask & collisionMask2) != 0 && checkStart && ValidationHelpers.Intersect(m_NodeOwners.m_Start, topLevelEntity2, m_StartNodeGeometryData.m_Geometry, -origin, box, bounds2, outData2, areas2, ref intersection))
+818: 						{
+819: 							error.m_ErrorType = ErrorType.OverlapExisting;
+820: 						}
+821: 						if ((m_EndCollisionMask & collisionMask2) != 0 && checkEnd && ValidationHelpers.Intersect(m_NodeOwners.m_End, topLevelEntity2, m_EndNodeGeometryData.m_Geometry, -origin, box, bounds2, outData3, areas3, ref intersection))
+822: 						{
+823: 							error.m_ErrorType = ErrorType.OverlapExisting;
+824: 						}
+825: 					}
+826: 				}
+827: 				bounds3.min.y = prefabObjectGeometryData2.m_LegSize.y;
+828: 			}
+829: 			if ((prefabObjectGeometryData2.m_Flags & Game.Objects.GeometryFlags.Circular) != Game.Objects.GeometryFlags.None)
+830: 			{
+831: 				Cylinder3 cylinder2 = new Cylinder3
+832: 				{
+833: 					circle = new Circle2(prefabObjectGeometryData2.m_Size.x * 0.5f, @float.xz),
+834: 					height = new Bounds1(bounds3.min.y, bounds3.max.y) + @float.y,
+835: 					rotation = transform2.m_Rotation
+836: 				};
+837: 				if ((m_EdgeCollisionMask & collisionMask2) != 0 && ValidationHelpers.Intersect(m_NodeOwners, topLevelEntity2, m_EdgeGeometryData, -origin, cylinder2, bounds2, outData, areas, ref intersection))
+838: 				{
+839: 					error.m_ErrorType = ErrorType.OverlapExisting;
+840: 				}
+841: 				if ((m_StartCollisionMask & collisionMask2) != 0 && checkStart && ValidationHelpers.Intersect(m_NodeOwners.m_Start, topLevelEntity2, m_StartNodeGeometryData.m_Geometry, -origin, cylinder2, bounds2, outData2, areas2, ref intersection))
+842: 				{
+843: 					error.m_ErrorType = ErrorType.OverlapExisting;
+844: 				}
+845: 				if ((m_EndCollisionMask & collisionMask2) != 0 && checkEnd && ValidationHelpers.Intersect(m_NodeOwners.m_End, topLevelEntity2, m_EndNodeGeometryData.m_Geometry, -origin, cylinder2, bounds2, outData3, areas3, ref intersection))
+846: 				{
+847: 					error.m_ErrorType = ErrorType.OverlapExisting;
+848: 				}
+849: 			}
+850: 			else
+851: 			{
+852: 				Box3 box2 = new Box3
+853: 				{
+854: 					bounds = bounds3 + @float,
+855: 					rotation = transform2.m_Rotation
+856: 				};
+857: 				if ((m_EdgeCollisionMask & collisionMask2) != 0 && ValidationHelpers.Intersect(m_NodeOwners, topLevelEntity2, m_EdgeGeometryData, -origin, box2, bounds2, outData, areas, ref intersection))
+858: 				{
+859: 					error.m_ErrorType = ErrorType.OverlapExisting;
+860: 				}
+861: 				if ((m_StartCollisionMask & collisionMask2) != 0 && checkStart && ValidationHelpers.Intersect(m_NodeOwners.m_Start, topLevelEntity2, m_StartNodeGeometryData.m_Geometry, -origin, box2, bounds2, outData2, areas2, ref intersection))
+862: 				{
+863: 					error.m_ErrorType = ErrorType.OverlapExisting;
+864: 				}
+865: 				if ((m_EndCollisionMask & collisionMask2) != 0 && checkEnd && ValidationHelpers.Intersect(m_NodeOwners.m_End, topLevelEntity2, m_EndNodeGeometryData.m_Geometry, -origin, box2, bounds2, outData3, areas3, ref intersection))
+866: 				{
+867: 					error.m_ErrorType = ErrorType.OverlapExisting;
+868: 				}
+869: 			}
+870: 			if (error.m_ErrorType != ErrorType.None)
+871: 			{
+872: 				error.m_Position = origin + MathUtils.Center(intersection);
+873: 			}
+874: 		}
+875: 
+876: 		private void CheckOverlap2D(ref ErrorData error, CollisionMask collisionMask2, ObjectGeometryData prefabObjectGeometryData2, Bounds3 bounds2, Transform transformData2, Entity topLevelEntity2, float3 origin, bool checkStart, bool checkEnd, bool canBeOnRoadArea)
+877: 		{
+878: 			Bounds2 intersection = default(Bounds2);
+879: 			intersection.min = float.MaxValue;
+880: 			intersection.max = float.MinValue;
+881: 			Bounds1 bounds3 = default(Bounds1);
+882: 			bounds3.min = float.MaxValue;
+883: 			bounds3.max = float.MinValue;
+884: 			DynamicBuffer<NetCompositionArea> areas = m_EdgeCompositionAreas;
+885: 			DynamicBuffer<NetCompositionArea> areas2 = m_StartCompositionAreas;
+886: 			DynamicBuffer<NetCompositionArea> areas3 = m_EndCompositionAreas;
+887: 			if (!canBeOnRoadArea)
+888: 			{
+889: 				areas = default(DynamicBuffer<NetCompositionArea>);
+FILE PillarObject.cs SHA256 693c06939e0f0ac24cb1f825035d0b67da54c6bfda777a3ad2d7b977bd36c35d
+1: using System;
+2: using System.Collections.Generic;
+3: using Colossal.Mathematics;
+4: using Game.Objects;
+5: using Unity.Entities;
+6: 
+7: namespace Game.Prefabs;
+8: 
+9: [ComponentMenu("Objects/", new Type[]
+10: {
+11: 	typeof(StaticObjectPrefab),
+12: 	typeof(MarkerObjectPrefab)
+13: })]
+14: public class PillarObject : ComponentBase
+15: {
+16: 	public PillarType m_Type;
+17: 
+18: 	public float m_AnchorOffset;
+19: 
+20: 	public Bounds1 m_VerticalPillarOffsetRange = new Bounds1(-1f, 1f);
+21: 
+22: 	public override void GetPrefabComponents(HashSet<ComponentType> components)
+23: 	{
+24: 		components.Add(ComponentType.ReadWrite<PillarData>());
+25: 		if (m_AnchorOffset != 0f)
+26: 		{
+27: 			components.Add(ComponentType.ReadWrite<PlaceableObjectData>());
+28: 		}
+29: 	}
+30: 
+31: 	public override void GetArchetypeComponents(HashSet<ComponentType> components)
+32: 	{
+33: 		components.Add(ComponentType.ReadWrite<Pillar>());
+34: 	}
+35: 
+36: 	public override void Initialize(EntityManager entityManager, Entity entity)
+37: 	{
+38: 		base.Initialize(entityManager, entity);
+39: 		PillarData componentData = default(PillarData);
+40: 		componentData.m_Type = m_Type;
+41: 		componentData.m_OffsetRange = m_VerticalPillarOffsetRange;
+42: 		entityManager.SetComponentData(entity, componentData);
+43: 		if (m_AnchorOffset != 0f)
+44: 		{
+45: 			PlaceableObjectData componentData2 = entityManager.GetComponentData<PlaceableObjectData>(entity);
+46: 			componentData2.m_PlacementOffset.y = m_AnchorOffset;
+47: 			entityManager.SetComponentData(entity, componentData2);
+48: 		}
+49: 	}
+50: }
+51: You are not using the latest version of the tool, please update.
+52: Latest version is '11.2.0.10050' (yours is '9.1.0.7988')

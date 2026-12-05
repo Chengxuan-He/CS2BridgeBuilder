@@ -14,20 +14,42 @@ internal sealed class BridgeRoadContext
     internal readonly NetGeometryPrefab Source;
     internal readonly Entity SourceEntity;
     internal readonly CompositionFlags Flags;
+    internal readonly CompositionFlags Handedness;
     internal readonly float Width, ExtensionWidth;
+    internal readonly float LowerHeight;
     internal readonly (string Name, float Width)[] Sections;
 
     internal BridgeRoadContext(NetGeometryPrefab source, PrefabSystem prefabs,
-        BridgeRoadWidthSystem widths)
+        BridgeRoadWidthSystem widths, bool leftHandTraffic)
     {
         Source = source;
         if (!prefabs.TryGetEntity(source, out SourceEntity))
             throw new InvalidOperationException("The selected elevated road is not registered.");
         Flags = BridgeRoadWidthSystem.ElevatedFlags(source);
+        Handedness = CompositionHandedness(
+            prefabs.EntityManager.GetComponentData<NetGeometryData>(SourceEntity).m_Flags, leftHandTraffic);
         var sections = new List<(string Name, float Width)>();
-        Width = widths.Read(source, null, sections, selectedFlags: Flags);
+        var lowerHeight = 0f;
+        Width = widths.Read(source, null, sections, selectedFlags: Flags,
+            lowerHeight: value => lowerHeight = value);
+        LowerHeight = lowerHeight;
         Sections = sections.ToArray();
         ExtensionWidth = widths.Read(source, null, extensions: true, selectedFlags: Flags);
+    }
+
+    // Native CompositionSelectSystem.GetHandednessFlags. This request snapshot
+    // is not a persisted override of the network's native InvertMode.
+    internal static CompositionFlags CompositionHandedness(GeometryFlags geometry, bool leftHandTraffic)
+    {
+        var result = default(CompositionFlags);
+        if (((geometry & GeometryFlags.IsLefthanded) != 0) != leftHandTraffic)
+        {
+            if ((geometry & GeometryFlags.InvertCompositionHandedness) != 0)
+                result.m_General |= CompositionFlags.General.Invert;
+            if ((geometry & GeometryFlags.FlipCompositionHandedness) != 0)
+                result.m_General |= CompositionFlags.General.Flip;
+        }
+        return result;
     }
 
     // Physical node/edge/motion flags remain local; only road level is fixed.
@@ -82,10 +104,12 @@ internal sealed class BridgeRoadGeneration : IDisposable
     {
         _previous = _current;
         var widths = World.DefaultGameObjectInjectionWorld.GetOrCreateSystemManaged<BridgeRoadWidthSystem>();
+        var leftHandTraffic = World.DefaultGameObjectInjectionWorld
+            .GetExistingSystemManaged<Game.City.CityConfigurationSystem>().leftHandTraffic;
         foreach (var source in sources)
         {
             if (source == null || _sources.ContainsKey(source)) continue;
-            var context = new BridgeRoadContext(source, prefabs, widths);
+            var context = new BridgeRoadContext(source, prefabs, widths, leftHandTraffic);
             _sources.Add(source, context);
             _entities.Add(context.SourceEntity, context);
         }

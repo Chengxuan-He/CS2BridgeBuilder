@@ -18,6 +18,7 @@ internal sealed class BridgeStyleVariant
     private readonly string? _recordedName;
     private readonly bool _recordedRoad;
     private readonly float? _recordedAuxiliaryHeight;
+    private readonly bool _recordedLinkEndOffsets;
     internal string? RecordedIcon { get; }
     internal bool IsRecorded => _donor == null;
 
@@ -38,10 +39,12 @@ internal sealed class BridgeStyleVariant
     }
 
     internal BridgeStyleVariant(string name, bool road, string icon, BridgePrototypeSource source,
-        float roadWidth, float structureWidth)
+        float roadWidth, float structureWidth, float? auxiliaryHeight = null, bool linkEndOffsets = false)
     {
         _recordedName = name;
         _recordedRoad = road;
+        _recordedAuxiliaryHeight = auxiliaryHeight;
+        _recordedLinkEndOffsets = linkEndOffsets;
         RecordedIcon = icon;
         Source = source;
         Width = RoadWidth = roadWidth;
@@ -100,6 +103,9 @@ internal sealed class BridgeStyleVariant
     /// around two levels, so its structure only reads correctly on something that also has two.
     /// </summary>
     internal bool IsDoubleDeck => _recordedAuxiliaryHeight.HasValue || _donor?.GetComponent<AuxiliaryNets>()?.m_AuxiliaryNets?.Length > 0;
+
+    internal bool LinkEndOffsets => IsRecorded ? _recordedLinkEndOffsets
+        : _donor?.GetComponent<AuxiliaryNets>()?.m_LinkEndOffsets ?? false;
 
     /// <summary>
     /// The arrangement this bridge hangs its lower deck by, or null when it has none.
@@ -301,13 +307,13 @@ internal sealed class BridgeStyle
     internal string DisplayName => _displayName();
 
     /// <summary>
-    /// Where the variants came from, so the UI can say what an export will depend on. Empty until a
-    /// world has been scanned, since that is when donors are found.
+    /// Complete ordered prerequisites. Only the first, direct source is a UI label;
+    /// every entry remains required for catalogue admission and new generation.
     /// </summary>
     internal string[] Sources => BridgeStyleSources.For(Id);
     private BridgePrototypeSource[] _requiredSources = Array.Empty<BridgePrototypeSource>();
     internal string Source => Sources.Length == 0 ? Settings.RuntimeUiText.Get("BaseGame")
-        : string.Join(" + ", _requiredSources.Select(source => source.LocalizedLabel));
+        : _requiredSources.FirstOrDefault()?.LocalizedLabel ?? string.Empty;
 
     /// <summary>
     /// False when the style is named here but nothing providing it is registered - either because no

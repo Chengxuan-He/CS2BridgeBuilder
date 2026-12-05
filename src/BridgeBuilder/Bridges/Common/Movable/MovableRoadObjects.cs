@@ -28,7 +28,8 @@ internal static partial class MovableRoadObjects
         Pose roadToObject, IReadOnlyList<MovableRoadGeometry.Partition> placementPartitions,
         StaticObjectPrefab mechanism, string owner, List<PrefabBase> created,
         Func<ObjectSubObjectInfo, bool>? meshInMechanism = null, bool endSupportsPrepared = false,
-        Func<ObjectSubObjectInfo, ObjectPrefab?>? nestedCarrier = null)
+        Func<ObjectSubObjectInfo, ObjectPrefab?>? nestedCarrier = null,
+        Matrix4x4[]? attachmentPoseAdjustments = null)
     {
         // The moving road is merged into the mechanism's first render graph. Parent IDs are
         // native connection IDs, not indices into its ProceduralAnimationProperties array.
@@ -42,6 +43,7 @@ internal static partial class MovableRoadObjects
                 return false;
             });
         var result = new List<ObjectSubObjectInfo>(placements.Count);
+        var mounts = new List<int>(placements.Count);
         var q = roadToObject.rotation;
         q = q.normalized;
         for (var i = 0; i < placements.Count; i++)
@@ -52,9 +54,7 @@ internal static partial class MovableRoadObjects
             if (!mount.HasValue) continue;
             var bone = bones[mount.Value];
             var parent = bone.m_ConnectionID;
-            if (parent != 0)
-            {
-            }
+            mounts.Add(mount.Value);
             var rotation = q * (Quaternion)source.m_Rotation;
             result.Add(new ObjectSubObjectInfo
             {
@@ -76,6 +76,16 @@ internal static partial class MovableRoadObjects
             bound[i].m_Object = carrier;
             merged[i] = false; // Metadata-only hierarchy retains native exceptional descendants.
         }
+        // Classification above consumes physical closed-pose anchors. Only the native
+        // child-input representation receives the recorded authored-to-closed correction.
+        // Native FindBoneIndex still performs its own inverse authored bind conversion.
+        if (attachmentPoseAdjustments != null)
+            for (int i = 0; i < bound.Length; i++)
+            {
+                var adjustment = attachmentPoseAdjustments[mounts[i]];
+                bound[i].m_Position = adjustment.MultiplyPoint3x4((Vector3)bound[i].m_Position);
+                bound[i].m_Rotation = adjustment.rotation * (Quaternion)bound[i].m_Rotation;
+            }
         MovableStreetLights.Bind(owner, mechanism, bound, created);
         // Merged geometry already consumes the mechanism skeleton. Do not instantiate
         // a second Relative/BoneHistory-driven visual child for that geometry.

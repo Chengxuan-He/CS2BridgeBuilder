@@ -1,7 +1,6 @@
 using System;
 using Game.Prefabs;
 using Colossal.Mathematics;
-using Unity.Collections;
 using Unity.Mathematics;
 using UnityEngine.Rendering;
 
@@ -14,16 +13,18 @@ internal static class RecordedVertexChannels
         int offset, int sourceCount, int[] corners, float[] weights)
     {
         int width = Width(attribute.format), size = width * attribute.dimension, count = corners.Length / 3;
+        if (count == 0) return Array.Empty<byte>();
         var dense = new byte[sourceCount * size];
         for (int i = 0; i < sourceCount; i++) Buffer.BlockCopy(stream, i * stride + offset, dense, i * size, size);
         if (attribute.attribute != VertexAttribute.Normal && attribute.attribute != VertexAttribute.Tangent)
             return InterpolateScalars(attribute.format, attribute.dimension, dense, corners, weights);
         var result = new byte[count * size];
-        using var packed = new NativeArray<byte>(dense, Allocator.Temp);
-        using var normals = new NativeArray<MeshNormal>(attribute.attribute == VertexAttribute.Normal ? sourceCount : 0, Allocator.Temp);
-        using var tangents = new NativeArray<MeshTangent>(attribute.attribute == VertexAttribute.Tangent ? sourceCount : 0, Allocator.Temp);
-        if (normals.Length != 0) MeshNormal.Unpack(new NativeSlice<byte>(packed), normals, sourceCount, attribute.format, attribute.dimension);
-        if (tangents.Length != 0) MeshTangent.Unpack(new NativeSlice<byte>(packed), tangents, sourceCount, attribute.format, attribute.dimension);
+        var normals = new UnityEngine.Vector3[attribute.attribute == VertexAttribute.Normal ? sourceCount : 0];
+        var tangents = new UnityEngine.Vector4[attribute.attribute == VertexAttribute.Tangent ? sourceCount : 0];
+        // Interpolation also runs on detached preview workers. Unity's Temp allocator
+        // is thread-local; use the established pinned, stateless native frame decoder.
+        if (normals.Length != 0) MovablePackedFrame.Convert(dense, normals, sourceCount, attribute.format, attribute.dimension, 3, false);
+        if (tangents.Length != 0) MovablePackedFrame.Convert(dense, tangents, sourceCount, attribute.format, attribute.dimension, 4, true);
         for (int i = 0; i < count; i++)
         {
             int k = i * 3;
@@ -33,7 +34,7 @@ internal static class RecordedVertexChannels
             if (normals.Length != 0)
             {
                 float3 n = default;
-                for (int j = 0; j < 3; j++) n += normals[corners[k + j]].m_Normal * weights[k + j];
+                for (int j = 0; j < 3; j++) n += (float3)normals[corners[k + j]] * weights[k + j];
                 n = math.normalize(n);
                 if (attribute.format == VertexAttributeFormat.SNorm16 && attribute.dimension == 2)
                     Buffer.BlockCopy(BitConverter.GetBytes(MathUtils.NormalToOctahedral(n)), 0, result, i * size, size);
@@ -42,7 +43,7 @@ internal static class RecordedVertexChannels
             else if (tangents.Length != 0)
             {
                 float4 t = default;
-                for (int j = 0; j < 3; j++) t += tangents[corners[k + j]].m_Tangent * weights[k + j];
+                for (int j = 0; j < 3; j++) t += (float4)tangents[corners[k + j]] * weights[k + j];
                 t = NormalizeTangent(t);
                 if (attribute.format == VertexAttributeFormat.Float32 && attribute.dimension == 1)
                     Buffer.BlockCopy(BitConverter.GetBytes(MathUtils.TangentToOctahedral(t)), 0, result, i * size, size);

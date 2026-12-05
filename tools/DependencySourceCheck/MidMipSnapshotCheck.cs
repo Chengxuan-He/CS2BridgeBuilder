@@ -96,8 +96,12 @@ internal static class MidMipSnapshotCheck
         AssetDatabase.global.Assets.Add(forbidden);
         FixturePersistence.NativeEdges.Clear();
         FixturePersistence.InspectSnapshots = true;
-        Check(FixturePersistence.Save(owner,new[]{surfaceCid},out count,out error,out written)&&count==2&&written==0,
-            "unregistered current-owner cache resolved from shared ephemeral inventory: "+error);
+        Check(FixturePersistence.Save(owner,new[]{surfaceCid},out count,out error,out written)&&count==1&&written==0,
+            "authoritative non-VT owner Surface requires no streaming cache: "+error);
+        // This fixture Surface has isVT=false. Native explicit cache provenance is a
+        // separate creation-path case; real VT owner snapshots are covered below.
+        FixturePersistence.InspectSnapshots = false;
+        FixturePersistence.NativeEdges[surfaceCid] = new[] { cache };
         File.Delete(path+".cid");
         // A registered original can repair a missing sidecar; discovery must not hide the missing file.
         AssetDatabase.global.Assets.Add(cache);

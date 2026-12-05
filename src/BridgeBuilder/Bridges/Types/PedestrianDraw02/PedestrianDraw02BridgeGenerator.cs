@@ -27,8 +27,8 @@ internal sealed class PedestrianDraw02BridgeGenerator : MovableBridgeGeneratorBa
         return new RenderSources(sources.Roots, sources);
     }
 
-    protected override MovableStraightSample SampleRoad(string owner, Entity selectedRoad, RenderPrefab[] roots, ContentPrefab content, float halfDelta, RandomSeed seed) => PedestrianDraw02RoadSampling.Create(owner, selectedRoad, roots, content, halfDelta, seed, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side);
-    protected override System.Threading.Tasks.Task<MovableStraightSample> SampleRoadAsync(string owner, Entity selectedRoad, RenderPrefab[] roots, ContentPrefab content, float halfDelta, RandomSeed seed) => PedestrianDraw02RoadSampling.CreateAsync(owner, selectedRoad, roots, content, halfDelta, seed, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side);
+    protected override MovableStraightSample SampleRoad(string owner, Entity selectedRoad, RenderPrefab[] roots, ContentPrefab? content, float halfDelta, RandomSeed seed) => PedestrianDraw02RoadSampling.Create(owner, selectedRoad, roots, content!, halfDelta, seed, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side);
+    protected override System.Threading.Tasks.Task<MovableStraightSample> SampleRoadAsync(string owner, Entity selectedRoad, RenderPrefab[] roots, ContentPrefab? content, float halfDelta, RandomSeed seed) => PedestrianDraw02RoadSampling.CreateAsync(owner, selectedRoad, roots, content!, halfDelta, seed, NetPieceLayerMask.Bottom | NetPieceLayerMask.Side);
     protected override async System.Threading.Tasks.Task<RenderPrefab?> BuildMechanismAsync(TowerFactory factory, string owner, MovableStraightSample road, RenderPrefab[] nativeLevels, float halfDelta, MovableRoadMaterial material)
     {
         var levels = await PedestrianDraw02RoadPreparation.PrepareAsync(road, nativeLevels, halfDelta, Matrix4x4.Translate(new Vector3(Numeric_Types_PedestrianDraw02_PedestrianDraw02BridgeGenerator_cs.Values.F32[0], Numeric_Types_PedestrianDraw02_PedestrianDraw02BridgeGenerator_cs.Values.F32[1], Numeric_Types_PedestrianDraw02_PedestrianDraw02BridgeGenerator_cs.Values.F32[2])), material);
@@ -42,11 +42,11 @@ internal sealed class PedestrianDraw02BridgeGenerator : MovableBridgeGeneratorBa
         return await PedestrianDraw02RenderAssembly.CreateMechanismAsync(factory, owner + " Mechanism", levels, halfDelta);
     }
 
-    protected override async System.Threading.Tasks.Task AssembleBridgeAsync(NetGeometryPrefab target, TowerFactory factory, RenderPrefab[] roots, ContentPrefab content, float halfDelta, MovableStraightSample road, RenderPrefab moving)
+    protected override async System.Threading.Tasks.Task AssembleBridgeAsync(NetGeometryPrefab target, TowerFactory factory, RenderPrefab[] roots, ContentPrefab? content, float halfDelta, MovableStraightSample road, RenderPrefab moving)
     {
         var column = await PedestrianDraw02RenderAssembly.CreateColumnAsync(factory, target.name, target.name + " Column", roots[Numeric_Types_PedestrianDraw02_PedestrianDraw02BridgeGenerator_cs.Values.I32[0]], halfDelta) ?? throw new InvalidOperationException("PedestrianDraw02 support render graph creation failed.");
         var footing = await PedestrianDraw02RenderAssembly.CreateFootingAsync(factory, target.name, target.name + " Footing", roots[Numeric_Types_PedestrianDraw02_PedestrianDraw02BridgeGenerator_cs.Values.I32[1]], halfDelta) ?? throw new InvalidOperationException("PedestrianDraw02 footing render graph creation failed.");
-        var mechanism = await PedestrianDraw02ObjectAssembly.CreateAsync(factory, target.name, target.name + " Moving Object", moving, column, footing, content, factory.ResolveOriginal<ObjectPrefab>, halfDelta, road);
+        var mechanism = await PedestrianDraw02ObjectAssembly.CreateAsync(factory, target.name, target.name + " Moving Object", moving, column, footing, content!, factory.ResolveOriginal<ObjectPrefab>, halfDelta, road);
         if(mechanism==null)return;
         // The native pathway uses ordinary approach sections, not a custom approach mesh.
         PedestrianDraw02NetworkAssembly.Apply(target, factory, mechanism);

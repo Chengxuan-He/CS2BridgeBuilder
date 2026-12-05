@@ -67,10 +67,15 @@ access to its full localized label.
 
 ## Full published source mod names
 
-Display the style's [ordered required-source array](cross-environment-spec.md#dlc-and-mod-compatibility)
-in its declared order: direct source first, normally a source mod before its required DLC. Show
-all registered sources, not only the direct source; an empty array represents base-game content.
-Catalogue admission and preview/creation eligibility use the same all-sources decision.
+Retain the style's complete [ordered required-source array](cross-environment-spec.md#dlc-and-mod-compatibility),
+with the direct source first. Every UI source annotation displays only that first source,
+including catalogue cards, tooltips, details/settings and saved-bridge source presentation.
+Do not append later dependencies or move them into a source tooltip. An empty array displays
+the localized base-game label. The first source retains its complete official title and localized
+prefix, with full-text access when its compact label is truncated.
+This presentation choice never removes, reorders or bypasses prerequisites: catalogue admission
+and preview/creation eligibility require every declared source. Search and filters retain their
+documented name/identity semantics; a hidden dependency is not an additional displayed source.
 
 Every user-visible source-mod label must use the full official title published on Paradox Mods.
 This applies to all bridge styles and source assets, including native-network and non-Network
@@ -167,10 +172,142 @@ case, and Escape clears only that search. Distinguish an empty catalogue from a 
 no matches using the corresponding localized empty state. Keep the preview, naming, source,
 image and action rules in their dedicated sections below rather than adding separate per-list rules.
 
+## Create and Manage layout
+
+Preserve the following content order and selection behavior when integrating bridge colors:
+
+- The header contains the title, Create/Manage navigation and Close. The two game-scaled
+  content regions leave an interactive map gap; the right region has its own bounded height.
+- Creation's left region contains the primary road picker and, in double-deck mode, the
+  second picker. Its right region orders the preview, deck mode and direction, style search
+  and family filters, style cards, full-width name field, then Create and Create-and-build.
+  The Custom road handoff retains the creation draft.
+- Management's left region contains search, deck/status/style filters and the saved bridge
+  cards. The right detail region orders the selected UUID's preview and editable name.
+  Build, Export and Delete occupy a fixed bottom row outside the detail content. Selection
+  uses stable identity; a valid first item supplies the initial selection when available.
+- Initial preview requests identify the selected recipe or saved UUID and viewport. Color-only
+  refresh follows its separate appearance revision without replacing that geometry identity.
+
+<a id="bridge-component-color-editing"></a>
+
+## Bridge color editing
+
+These specification requirements alone do not establish implementation or in-game acceptance.
+Material eligibility and native color semantics are owned by the
+[native color specification](material-spec.md#native-bridge-instance-colors); committed asset
+state follows [asset color persistence](persistence-spec.md#generated-asset-colors).
+
+Creation exposes a dependent palette panel attached to the **left edge of the right-hand creation
+pane**, between the road-selection pane and the bridge-preview pane. It follows the right-hand
+pane as its parent, rather than appearing to the right of the overall interface. Align its top with
+the parent pane; the gap between its right edge and the parent pane is exactly 5% of the parent
+pane's complete outer width. Measure the two outer boundaries rather than the parent's content
+box or the palette's width; panel padding and native transition transforms must not change the
+resting anchor. Size its height to its content, capped by available parent height with native scrolling,
+rather than filling the parent height. Use layout expressions supported by the game UI engine.
+It opens, closes and follows selection with its parent; it is neither an independent operating
+system window nor an unrelated floating tool. Management embeds its single color area inside the
+right-hand bridge detail pane, immediately below the bridge name and above the fixed
+Build/Export/Delete row. It must not create a separate or attached color window. Keep the preview
+above the name, and give embedded color content the remaining bounded, scrollable space without
+displacing the bottom actions.
+
+Show the area only when a bridge is selected and has supported structural color channels.
+Resolve and publish that selection's source or persisted palette when selection changes,
+independently of preview generation and image loading. Switching to a color-capable bridge
+must expose its complete editor as soon as its layout is ready, without waiting for a generated
+preview. Edits made while the preview is pending remain the current draft and must be applied
+to the first completed preview rather than overwritten by generation-time defaults.
+Use exactly one native Custom Appearance box for the whole bridge, not separate arch, truss,
+tower or pier editors. Integrate the actual native three-channel controls, color picker,
+new palette, copy, paste and reset interactions rather than an approximate form. Always display all three native color selectors, including in saved-palette rows, even when a
+source mask has no coverage for a channel. Such a channel remains editable palette data but does
+not create a visible mask effect. Keep New palette, Copy, Paste and Reset in one horizontal row
+in both Create and Manage; native theme classes must not turn that toolbar into a column.
+Copy reads the displayed whole-bridge palette. Initial colors and Reset use the original palette
+of the explicitly identified principal structure, applied uniformly to every eligible structural
+part. Preserve each part's authored alpha and all non-colorable and selected-road appearance.
+For a compound source asset, identify that role from the original asset's native appearance
+entry, including its authored first mesh; do not replace it with a visually dominant child mesh.
+Do not choose the initial palette from generated traversal order, splice different source palettes,
+or average different parts. Existing explicitly saved palettes remain intact; Reset restores the
+correctly identified original source palette.
+Selectors correspond directly to the resolved native primary, secondary and tertiary channels.
+Apply the source channel binding exactly once; do not reorder it again, collapse channels or invent
+colors without source evidence. Native swatches retain the palette's authored
+alpha, including the native transparent/checkerboard presentation. RGB edits preserve that alpha;
+the controls do not introduce an opacity editor. Align the selector row's horizontal inset with
+the native palette toolbar in both views.
+
+Creation uses the native panel opacity and scale entrance/exit transitions for its attached color
+window. Retain that container until the native exit completes; closing disables its interactions.
+Start the visible entrance only after its actual outer position and content dimensions have
+settled. Hidden layout preparation must not consume the entrance animation; its first visible
+frame uses the native entrance initial state, followed by the full native fade and scale sequence.
+Management has no entrance, exit, opacity or scale animation for its embedded color area, and no
+retained exit copy. Palette revisions and continuous picker samples must not remount either editor
+or restart a transition.
+
+The appearance area must not flash, disappear and reappear, or show a wrong-position or empty-color
+frame during opening or refresh. Management uses its final in-flow flex slot on the first visible
+frame, without attached-window positioning, initial guessed pixel height or deferred layout
+measurement. Publish its controls only with a complete palette belonging to the current selection;
+never expose another selection's retained snapshot. Keep the mounted editor and native controls
+stable during same-selection palette acknowledgements, preset updates and preview redraws. Apply
+acknowledged palette state before paint, without a blank intermediate placeholder. Do not tie editor
+visibility to preview image loading or rebuild the preview to make the editor appear. Creation
+resolves its measured outer anchor before revealing the attached window. Every measured window or
+element starts hidden before its first layout calculation; reveal it only after the engine has
+settled its final position and dimensions and its native animation initial state is ready. Never
+expose a default position, zero-size placeholder, intermediate measurement or unstyled frame.
+Resize and selection changes must not temporarily expose an unsettled replacement. Preserve the separate
+[retained preview image handoff](preview-spec.md#color-only-preview-refresh), including unchanged
+geometry and material resources during color edits.
+
+Keep appearance-panel scrollbars and their tracks hidden throughout entry, steady display and
+exit in both Create and Manage. Preserve native wheel scrolling and access to all saved palettes
+when content exceeds the available height; do not reserve an empty scrollbar gutter in this area.
+Other catalogue and picker lists retain their own scrollbar and gutter rules.
+
+New palette saves the current palette to the native shared palette collection, subject to its ten-palette limit; saving a preset
+does not apply it or add randomized prefab color variations. Editing a stored preset changes that
+preset only. Applying it copies its RGB palette into the selected bridge's scoped edit flow.
+
+Creation edits an appearance draft alongside the immutable geometry recipe. Both creation actions
+carry its committed palette into the generated asset. Management displays the selected asset's
+current whole-bridge colors and permits editing them for **all instances of that generated asset**,
+including future placements. The identity boundary is the generated owner UUID, not the style,
+source model, selected road or shared material. A second asset of the same style is unaffected.
+
+Use native edit/commit semantics; do not introduce a bespoke Save button or persist every
+transient picker sample merely because it was previewed. Draft edits update the preview in real
+time on every native picker change, including continuous dragging, through [color-only refresh](preview-spec.md#color-only-preview-refresh). Preview is isolated
+from saved assets; an explicit native edit commit performs the management asset update. Selection
+changes cannot apply an old draft or late result to a different bridge. Existing native map
+instance customization remains a separate interaction, not a substitute for these asset controls.
+
+Acceptance must cover creation and management placement, actual native picker/copy/paste/reset,
+unsupported selection hiding, uniform principal-structure defaults, same-owner instance propagation and
+separate-owner isolation, load/export retention, and color-only resource reuse. Inspect actual
+in-game layout and behavior separately from source inspection or documentation completion.
+
 ## List layout and refresh
 
 Upper roads, lower roads, bridge styles and managed bridges share exactly three equal card cells
 per row. A partial final row retains the same column widths and positions with empty cell space.
+Keep a visible horizontal gutter between card backgrounds and hit areas. Compute the three equal
+column slots from the actual available list content width. Within each slot, reduce the button
+width by its explicit left and right margins; the sum of button width and both margins equals
+the slot width. Adjacent button backgrounds therefore leave the sum of their facing margins
+empty. Repositioning full-slot-width buttons without reducing their width is not sufficient.
+Horizontal padding, borders and intrinsic content must not enlarge a card beyond its column.
+Use actual engine-resolved layout dimensions for game-scaled gutters; do not infer a rem length
+from a computed root font-size string. Cell placement, background width and text clipping must
+share explicit local coordinates when native flex allocation does not preserve those boundaries.
+A card's title viewport must clip independently of its animated glyph width. Verify actual game
+rectangles for cell, background, title viewport and adjacent gutter; offline browser arithmetic
+is not evidence that the game allocated those same rectangles.
 Do not switch to two columns after loading, scrolling, resizing or toggling scrollbar visibility.
 Reserve the same scrollbar gutter permanently: the track may hide, but its space and the content
 width remain unchanged. Native wheel and thumb interaction remain available; list wheel travel is
@@ -324,7 +461,7 @@ JavaScript checks do not establish actual Cohtml layout acceptance.
 
 The runtime create/manage panels use the same game locale as the existing settings and bridge-style translations. `Settings/RuntimeUiText.cs` supplies the runtime UI dictionary in 12 languages: English, Simplified Chinese, Traditional Chinese, German, Spanish, French, Italian, Japanese, Korean, Polish, Brazilian Portuguese and Russian.
 
-Both creation actions and preview pass an immutable recipe through `BridgeRecipeReader`. `UiStringCatalog.Resolve` canonicalizes locale IDs, supports language/region fallback and distinguishes Chinese scripts. `BridgeBuilderUISystem` publishes the current dictionary. Operation status stores a translation key and original arguments; preview status stores its key. The catalogue selects and saves stable internal IDs.
+Both creation actions and initial preview assembly pass an immutable geometry recipe through `BridgeRecipeReader`. Appearance drafts and color revisions follow [bridge color editing](#bridge-component-color-editing); recipe immutability does not prohibit committed asset color edits. `UiStringCatalog.Resolve` canonicalizes locale IDs, supports language/region fallback and distinguishes Chinese scripts. `BridgeBuilderUISystem` publishes the current dictionary. Operation status stores a translation key and original arguments; preview status stores its key. The catalogue selects and saves stable internal IDs.
 
 Every double-deck style exposes the localized `LowerDeckOpposite` toggle, enabled by default and chosen per request. Preview identity includes direction; a late image for the previous direction must not replace the current one. Existing bridges retain their stored `AuxiliaryNets` arrangement without regeneration or editing.
 
@@ -337,6 +474,9 @@ The implementation uses `game-ui/common/input/text/text-input.tsx` (`TextInput`)
 Search/name fields use native game components and theme instead of browser-default borders. Keep the creation name field full-width. Search fields retain contextual accessibility labels and the shared 12-language `SearchPlaceholder`. Each filter has a white outline funnel and filled downward triangle on its left; each search has a left-side magnifier. Use the packaged independent SVG masks, with no Find It dependency or cache reference.
 
 ## Verification references
+
+Placed-bridge customization follows the [native instance-color specification](material-spec.md#native-bridge-instance-colors).
+Its native map entry point remains available alongside the required [Bridge Builder color controls](#bridge-component-color-editing), whose generated-asset scope is distinct.
 
 Follow the [runtime UI verification procedure](../guides/runtime-ui-verification.md). Retained [historical check results](../archive/audits/runtime-ui-verification-history.md) have limited provenance.
 

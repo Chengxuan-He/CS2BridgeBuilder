@@ -24,6 +24,10 @@ internal abstract class MovableBridgeGeneratorBase<TSample> : BridgeGeneratorBas
     protected abstract float NativeRoadWidth { get; }
     // Main mechanism first, followed by the style's sampling supports.
     protected abstract RenderSources ResolveRenderRoots(TowerFactory factory);
+    // External mechanisms may have no render-level DLC prerequisite; source admission remains mandatory.
+    protected virtual ContentPrefab? ResolveContent(RenderPrefab main) =>
+        main.GetComponent<ContentPrerequisite>()?.m_ContentPrerequisite
+        ?? throw new InvalidOperationException($"{StyleId} mechanism content prerequisite is missing.");
     // A reconstructed source graph must outlive sampling and assembly, but must
     // never transfer its temporary Prefabs to the persisted output graph.
     protected sealed class RenderSources : IDisposable
@@ -35,14 +39,14 @@ internal abstract class MovableBridgeGeneratorBase<TSample> : BridgeGeneratorBas
         public void Dispose() => _owner?.Dispose();
     }
     protected abstract TSample SampleRoad(string owner, Entity selectedRoad, RenderPrefab[] roots,
-        ContentPrefab content, float halfDelta, RandomSeed seed);
+        ContentPrefab? content, float halfDelta, RandomSeed seed);
     protected abstract System.Threading.Tasks.Task<RenderPrefab?> BuildMechanismAsync(TowerFactory factory, string owner, TSample road,
         RenderPrefab[] nativeLevels, float halfDelta, MovableRoadMaterial material);
     protected virtual System.Threading.Tasks.Task<TSample> SampleRoadAsync(string owner, Entity selectedRoad, RenderPrefab[] roots,
-        ContentPrefab content, float halfDelta, RandomSeed seed)
+        ContentPrefab? content, float halfDelta, RandomSeed seed)
         => System.Threading.Tasks.Task.FromResult(SampleRoad(owner,selectedRoad,roots,content,halfDelta,seed));
     protected abstract System.Threading.Tasks.Task AssembleBridgeAsync(NetGeometryPrefab target, TowerFactory factory,
-        RenderPrefab[] roots, ContentPrefab content, float halfDelta, TSample road, RenderPrefab moving);
+        RenderPrefab[] roots, ContentPrefab? content, float halfDelta, TSample road, RenderPrefab moving);
 
     internal sealed override async System.Threading.Tasks.Task<BridgeStyleVariant?> ApplyAsync(NetGeometryPrefab target, BridgeStyle style,
         float roadWidth, BridgeOptions options, NetGeometryPrefab? measure = null,
@@ -58,15 +62,16 @@ internal abstract class MovableBridgeGeneratorBase<TSample> : BridgeGeneratorBas
         using var sources = ResolveRenderRoots(factory);
         var roots = sources.Roots;
         var main = roots[0];
-        var content = main.GetComponent<ContentPrerequisite>()?.m_ContentPrerequisite
-            ?? throw new InvalidOperationException($"{StyleId} mechanism content prerequisite is missing.");
+        var content = ResolveContent(main);
         var prefabs = World.DefaultGameObjectInjectionWorld.GetExistingSystemManaged<PrefabSystem>();
         if (!prefabs.TryGetEntity(selected, out var selectedEntity))
             throw new InvalidOperationException($"{StyleId} selected road is not registered with the native prefab system.");
 
         await GenerationWork.Next("selected road sampling");
+        if (!variant.IsAvailable) throw new InvalidOperationException($"{StyleId} native content source is unavailable.");
         var clock = Stopwatch.StartNew();
         using var road = await SampleRoadAsync(target.name, selectedEntity, roots, content, halfDelta, RandomSeed.Next());
+        if (!variant.IsAvailable) throw new InvalidOperationException($"{StyleId} native content source is unavailable.");
         if(road.MaterialError!=null){_report.Failed(target.name,new InvalidOperationException(road.MaterialError));return null;}
         var samplingMs = clock.ElapsedMilliseconds;
         // Shared native tileable asphalt source, independent of each structural atlas.
@@ -76,11 +81,14 @@ internal abstract class MovableBridgeGeneratorBase<TSample> : BridgeGeneratorBas
         using var materialLifetime = material;
         var nativeLevels = new[] { main }.Concat(main.GetComponent<LodProperties>().m_LodMeshes).ToArray();
         await GenerationWork.Next("mechanism preparation");
+        if (!variant.IsAvailable) throw new InvalidOperationException($"{StyleId} native content source is unavailable.");
         var moving = await BuildMechanismAsync(factory, target.name, road, nativeLevels, halfDelta, material);
         if (moving == null) return null; // The owned graph factory already records the material failure.
         var mechanismMs = clock.ElapsedMilliseconds - samplingMs;
         await GenerationWork.Next("supports and network assembly");
+        if (!variant.IsAvailable) throw new InvalidOperationException($"{StyleId} native content source is unavailable.");
         await AssembleBridgeAsync(target, factory, roots, content, halfDelta, road, moving);
+        if (!variant.IsAvailable) throw new InvalidOperationException($"{StyleId} native content source is unavailable.");
         // These fields are measured style data, not runtime reads from the original
         // network Prefab. The shared native aggregate remains a required resource.
         target.m_AggregateType = factory.ResolveOriginal<AggregateNetPrefab>(NativeAggregateName);

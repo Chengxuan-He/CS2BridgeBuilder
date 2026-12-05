@@ -6,10 +6,10 @@
     <AssemblyName>BridgeBuilder</AssemblyName>
     <RootNamespace>BridgeBuilder</RootNamespace>
     <!-- Public release version is specified by the user; CLR versions remain numeric. -->
-    <Version>26.11.20</Version>
-    <PackageVersion>26.11.20</PackageVersion>
-    <AssemblyVersion>26.11.20.0</AssemblyVersion>
-    <FileVersion>26.11.20.0</FileVersion>
+    <Version>26.12.6</Version>
+    <PackageVersion>26.12.6</PackageVersion>
+    <AssemblyVersion>26.12.6.0</AssemblyVersion>
+    <FileVersion>26.12.6.0</FileVersion>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <RestoreIgnoreFailedSources>true</RestoreIgnoreFailedSources>
@@ -31,6 +31,14 @@
     <EmbeddedResource Include="..\..\assets\HardcodedNumbers\**\*.bin" LogicalName="BridgeBuilder.Numbers.%(Filename)%(Extension)" WithCulture="false" />
     <None Include="..\..\assets\BridgeNanpu.svg" Link="BridgeNanpu.svg" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\assets\BridgeLupu.svg" Link="BridgeLupu.svg" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\BridgeDIYArtDecoOlympic.svg" Link="BridgeDIYArtDecoOlympic.svg" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\BridgeDIYParisian.svg" Link="BridgeDIYParisian.svg" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\BridgeDIYTruss.svg" Link="BridgeDIYTruss.svg" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\BridgeDIYTrussApproach.svg" Link="BridgeDIYTrussApproach.svg" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\BridgeDIYArtDecoFourthStreet.svg" Link="BridgeDIYArtDecoFourthStreet.svg" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\BridgeArchedTruss.svg" Link="BridgeArchedTruss.svg" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\BridgeArchedTrussDouble.svg" Link="BridgeArchedTrussDouble.svg" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\BridgeArchedTrussHollow.svg" Link="BridgeArchedTrussHollow.svg" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\assets\BridgeBuilder.svg" Link="BridgeBuilder.svg" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\assets\BridgeBuilderToolbar.svg" Link="BridgeBuilderToolbar.svg" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\assets\BridgeBuilderPack.svg" Link="BridgeBuilderPack.svg" CopyToOutputDirectory="PreserveNewest" />

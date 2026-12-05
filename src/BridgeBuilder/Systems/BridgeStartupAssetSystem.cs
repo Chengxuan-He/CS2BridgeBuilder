@@ -127,6 +127,7 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
         try
         {
         if (!CanCheck) return;
+        BridgeCatalogCapture.TryWrite(World.GetOrCreateSystemManaged<PrefabSystem>(), refresh: true);
         if (_startupPending || _manualRequested)
         {
             var manual = _manualRequested;
@@ -137,18 +138,18 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
         if (_pendingNotice == null) { Enabled = _startupPending; return; }
         if (GameManager.instance.userInterface?.appBindings == null)
         {
-            Enabled = false;
-            BridgeInspectionLog.Error("Inspection result UI unavailable; requesting restart for actual outcomes.");
-            BridgeInspectionLog.Run("missing result UI restart", BridgeGameRestart.Run);
+            Enabled = true;
             return;
         }
         var key = _pendingNotice;
-        Enabled = false;
-        try { Mod.ShowRecoveryMessage(key.Message()); _pendingNotice = null; }
+        try
+        {
+            if (Mod.ShowRecoveryMessage(key.Message(), key.RequiresRestart))
+            { _pendingNotice = null; Enabled = _startupPending; }
+        }
         catch (Exception exception) when (exception is not UnauthorizedAccessException)
         {
             BridgeInspectionLog.Error("Inspection result formatting: " + exception);
-            BridgeInspectionLog.Run("result formatting restart", BridgeGameRestart.Run);
         }
 
         }
@@ -157,6 +158,11 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
 
     private void RunInspection(bool manual)
     {
+        if (BridgeRenderDiagnosticSession.ReadOnlyAssets)
+        {
+            BridgeInspectionLog.Info("Bridge self-check migration/recovery deferred for explicit read-only render diagnostics.");
+            return;
+        }
         var timer = System.Diagnostics.Stopwatch.StartNew();
         IsStartupInspection = true;
         var report = new BridgeSelfCheckReport();
@@ -170,6 +176,7 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
             if (!BridgeExportSettingsMigration.Run(out _, out var settingsError))
                 BridgeInspectionLog.Warn(settingsError);
             BridgeInspectionRecoveryCopies.Run();
+            BridgeDeferredRemoval.DiscoverIncompleteCreations();
             BridgeInspectionLog.Run("pending player deletion", BridgeDeferredRemoval.Resume);
             var failures = new Dictionary<string, string>(StringComparer.Ordinal);
             var system = World.GetOrCreateSystemManaged<PrefabSystem>();
@@ -315,6 +322,20 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                 {
                 var selected = new[] { owner };
                 scope.Paths(owner).UnionWith(dependencies[owner].Files);
+                if (!BridgeReceiverMigration.Run(owner, scope.Paths(owner), backup, out var receiversChanged, out var receiverError))
+                {
+                    migrationErrors++;
+                    report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
+                    BridgeInspectionLog.Error(receiverError);
+                    // This material correction has rolled back its own writes.
+                    // Retain the bridge for retry; it is not an owner retirement reason.
+                    continue;
+                }
+                if (receiversChanged)
+                {
+                    report.Changed(); _copiedOwners.Add(owner); migrationCandidates.Add(owner);
+                    BridgeInspectionLog.Info($"Movable receiver materials migrated UUID={owner}; identity and unrelated appearance preserved; restart required.");
+                }
                 stageStart = timer.ElapsedMilliseconds;
                 if (!BridgeLegacyNames.Run(UnityEngine.Application.persistentDataPath,
                     selected, backup, out var renamed, out var renameError, BridgePrefabPersistence.RelativePathFor,
@@ -442,3 +463,4 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
         }
     }
 }
+

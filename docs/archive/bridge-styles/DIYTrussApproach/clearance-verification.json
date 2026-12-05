@@ -1,0 +1,315 @@
+{
+  "savedOwner": "b2670826f-28e2-4b26-a27c-82bbc8ae23e6",
+  "selectedRoad": "r10f81fc0-7603-440d-ad80-7912c2c6e72a-76561199197854251",
+  "measuredRoad": [
+    {
+      "pathId": "120727",
+      "name": "Highway Drive Piece 4",
+      "guid": "bdc898a7e1a39104586b788f54915974",
+      "source": {
+        "archive": "Content\\Game\\Blob.cok",
+        "entry": "HighwayDriveLane4_f149967aee6af874a9b2ede4d749d001.Geometry",
+        "bytes": 386,
+        "crc32": 706465945
+      },
+      "sha256": "c1800908428a2528190072c7b3b5f39f4811a49f0c65fc9d3f1ff1fcacc9040e",
+      "meshes": [
+        {
+          "min": [
+            -2.0,
+            -0.20000076293945312,
+            -32.0
+          ],
+          "max": [
+            2.0,
+            -0.20000076293945312,
+            32.0
+          ],
+          "triangles": 32
+        }
+      ]
+    },
+    {
+      "pathId": "120818",
+      "name": "Highway Shoulder 2",
+      "guid": "fde6940a2238c634fbc63760122002c1",
+      "source": {
+        "archive": "Content\\Game\\Blob.cok",
+        "entry": "HighwayShoulder2_6984e231084d1864a83e669e780b2046.Geometry",
+        "bytes": 384,
+        "crc32": 3568317580
+      },
+      "sha256": "404f30e9a7a4468ad5ac1c210d4ccba53836bd617388c13963db21089511f5a3",
+      "meshes": [
+        {
+          "min": [
+            -1.0,
+            -0.20000457763671875,
+            -32.0
+          ],
+          "max": [
+            1.0,
+            -0.19999313354492188,
+            32.0
+          ],
+          "triangles": 32
+        }
+      ]
+    },
+    {
+      "pathId": "120759",
+      "name": "Elevated Bottom Piece 4",
+      "guid": "8d1bcd10bc646614ea3d0bf142d2c619",
+      "source": {
+        "archive": "Content\\Game\\Blob.cok",
+        "entry": "RoadElevatedBottom4_f418fbdda92b9b54ba4e7dd8e1ea7eea.Geometry",
+        "bytes": 406,
+        "crc32": 1800997640
+      },
+      "sha256": "0a2dce1b37295dd5cd9dbba2378b849a3c0400adcb1958a3ce87cd467b7b732b",
+      "meshes": [
+        {
+          "min": [
+            -2.0,
+            -2.0,
+            -32.0
+          ],
+          "max": [
+            2.0,
+            -2.0,
+            32.0
+          ],
+          "triangles": 32
+        }
+      ]
+    },
+    {
+      "pathId": "120748",
+      "name": "Elevated Bottom Piece 2 - Edge",
+      "guid": "a6053e4ebd5f61b48bb18d271055473e",
+      "source": {
+        "archive": "Content\\Game\\Blob.cok",
+        "entry": "RoadElevatedBottomEdge2_907ffe4d912c8a046bcbeaa1e888b665.Geometry",
+        "bytes": 833,
+        "crc32": 2583612045
+      },
+      "sha256": "bf792f0d4fefc0a165f1323238c374862b45700705f841a371058b3185f148f5",
+      "meshes": [
+        {
+          "min": [
+            -1.0,
+            -2.0,
+            -32.0
+          ],
+          "max": [
+            1.0,
+            -1.0,
+            32.0
+          ],
+          "triangles": 128
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "lod": 0,
+      "width": 0.0,
+      "steelTop": -2.0,
+      "roadLowerHeight": -2.0,
+      "runningSurfaceClearance": 1.7999954223632812,
+      "sourceBearingOverlap": 0.0,
+      "generatedBearingOverlap": 0.0,
+      "allSourceFacesRetained": true,
+      "commonAssemblyTranslation": true
+    },
+    {
+      "lod": 0,
+      "width": 8.0,
+      "steelTop": -2.0,
+      "roadLowerHeight": -2.0,
+      "runningSurfaceClearance": 1.7999954223632812,
+      "sourceBearingOverlap": 0.0,
+      "generatedBearingOverlap": 0.0,
+      "allSourceFacesRetained": true,
+      "commonAssemblyTranslation": true
+    },
+    {
+      "lod": 0,
+      "width": 18.0,
+      "steelTop": -2.0,
+      "roadLowerHeight": -2.0,
+      "runningSurfaceClearance": 1.7999954223632812,
+      "sourceBearingOverlap": 0.0,
+      "generatedBearingOverlap": 0.0,
+      "allSourceFacesRetained": true,
+      "commonAssemblyTranslation": true
+    },
+    {
+      "lod": 0,
+      "width": 22.5,
+      "steelTop": -2.0,
+      "roadLowerHeight": -2.0,
+      "runningSurfaceClearance": 1.7999954223632812,
+      "sourceBearingOverlap": 0.0,
+      "generatedBearingOverlap": 0.0,
+      "allSourceFacesRetained": true,
+      "commonAssemblyTranslation": true
+    },
+    {
+      "lod": 0,
+      "width": 32.0,
+      "steelTop": -2.0,
+      "roadLowerHeight": -2.0,
+      "runningSurfaceClearance": 1.7999954223632812,
+      "sourceBearingOverlap": 0.0,
+      "generatedBearingOverlap": 0.0,
+      "allSourceFacesRetained": true,
+      "commonAssemblyTranslation": true
+    },
+    {
+      "lod": 0,
+      "width": 64.0,
+      "steelTop": -2.0,
+      "roadLowerHeight": -2.0,
+      "runningSurfaceClearance": 1.7999954223632812,
+      "sourceBearingOverlap": 0.0,
+      "generatedBearingOverlap": 0.0,
+      "allSourceFacesRetained": true,
+      "commonAssemblyTranslation": true
+    },
+    {
+      "lod": 1,
+      "width": 0.0,
+      "steelTop": -2.0,
+      "roadLowerHeight": -2.0,
+      "runningSurfaceClearance": 1.7999954223632812,
+      "sourceBearingOverlap": 0.0,
+      "generatedBearingOverlap": 0.0,
+      "allSourceFacesRetained": true,
+      "commonAssemblyTranslation": true
+    },
+    {
+      "lod": 1,
+      "width": 8.0,
+      "steelTop": -2.0,
+      "roadLowerHeight": -2.0,
+      "runningSurfaceClearance": 1.7999954223632812,
+      "sourceBearingOverlap": 0.0,
+      "generatedBearingOverlap": 0.0,
+      "allSourceFacesRetained": true,
+      "commonAssemblyTranslation": true
+    },
+    {
+      "lod": 1,
+      "width": 18.0,
+      "steelTop": -2.0,
+      "roadLowerHeight": -2.0,
+      "runningSurfaceClearance": 1.7999954223632812,
+      "sourceBearingOverlap": 0.0,
+      "generatedBearingOverlap": 0.0,
+      "allSourceFacesRetained": true,
+      "commonAssemblyTranslation": true
+    },
+    {
+      "lod": 1,
+      "width": 22.5,
+      "steelTop": -2.0,
+      "roadLowerHeight": -2.0,
+      "runningSurfaceClearance": 1.7999954223632812,
+      "sourceBearingOverlap": 0.0,
+      "generatedBearingOverlap": 0.0,
+      "allSourceFacesRetained": true,
+      "commonAssemblyTranslation": true
+    },
+    {
+      "lod": 1,
+      "width": 32.0,
+      "steelTop": -2.0,
+      "roadLowerHeight": -2.0,
+      "runningSurfaceClearance": 1.7999954223632812,
+      "sourceBearingOverlap": 0.0,
+      "generatedBearingOverlap": 0.0,
+      "allSourceFacesRetained": true,
+      "commonAssemblyTranslation": true
+    },
+    {
+      "lod": 1,
+      "width": 64.0,
+      "steelTop": -2.0,
+      "roadLowerHeight": -2.0,
+      "runningSurfaceClearance": 1.7999954223632812,
+      "sourceBearingOverlap": 0.0,
+      "generatedBearingOverlap": 0.0,
+      "allSourceFacesRetained": true,
+      "commonAssemblyTranslation": true
+    },
+    {
+      "lod": 2,
+      "width": 0.0,
+      "steelTop": -2.0,
+      "roadLowerHeight": -2.0,
+      "runningSurfaceClearance": 1.7999954223632812,
+      "sourceBearingOverlap": 0.041016578674316406,
+      "generatedBearingOverlap": 0.041016578674316406,
+      "allSourceFacesRetained": true,
+      "commonAssemblyTranslation": true
+    },
+    {
+      "lod": 2,
+      "width": 8.0,
+      "steelTop": -2.0,
+      "roadLowerHeight": -2.0,
+      "runningSurfaceClearance": 1.7999954223632812,
+      "sourceBearingOverlap": 0.041016578674316406,
+      "generatedBearingOverlap": 0.041016578674316406,
+      "allSourceFacesRetained": true,
+      "commonAssemblyTranslation": true
+    },
+    {
+      "lod": 2,
+      "width": 18.0,
+      "steelTop": -2.0,
+      "roadLowerHeight": -2.0,
+      "runningSurfaceClearance": 1.7999954223632812,
+      "sourceBearingOverlap": 0.041016578674316406,
+      "generatedBearingOverlap": 0.041016578674316406,
+      "allSourceFacesRetained": true,
+      "commonAssemblyTranslation": true
+    },
+    {
+      "lod": 2,
+      "width": 22.5,
+      "steelTop": -2.0,
+      "roadLowerHeight": -2.0,
+      "runningSurfaceClearance": 1.7999954223632812,
+      "sourceBearingOverlap": 0.041016578674316406,
+      "generatedBearingOverlap": 0.041016578674316406,
+      "allSourceFacesRetained": true,
+      "commonAssemblyTranslation": true
+    },
+    {
+      "lod": 2,
+      "width": 32.0,
+      "steelTop": -2.0,
+      "roadLowerHeight": -2.0,
+      "runningSurfaceClearance": 1.7999954223632812,
+      "sourceBearingOverlap": 0.041016578674316406,
+      "generatedBearingOverlap": 0.041016578674316406,
+      "allSourceFacesRetained": true,
+      "commonAssemblyTranslation": true
+    },
+    {
+      "lod": 2,
+      "width": 64.0,
+      "steelTop": -2.0,
+      "roadLowerHeight": -2.0,
+      "runningSurfaceClearance": 1.7999954223632812,
+      "sourceBearingOverlap": 0.041016578674316406,
+      "generatedBearingOverlap": 0.041016578674316406,
+      "allSourceFacesRetained": true,
+      "commonAssemblyTranslation": true
+    }
+  ],
+  "evidenceLimit": "Offline native resource decoding and native placement-field reconstruction; new game preview, placement and cold-load acceptance remain pending."
+}

@@ -43,6 +43,7 @@ internal static class BridgePreviewState
 
     private static void BeginSelection(string statusKey = "PreviewBuilding")
     {
+        BridgeAppearanceState.Clear();
         Revision++;
         Image = string.Empty;
         _statusKey = statusKey;
@@ -51,6 +52,7 @@ internal static class BridgePreviewState
 
     internal static void Clear()
     {
+        BridgeAppearanceState.Clear();
         Selection = null;
         Key = Image = _statusKey = string.Empty;
         Revision++;

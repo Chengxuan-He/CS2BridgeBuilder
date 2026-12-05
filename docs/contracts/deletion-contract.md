@@ -27,25 +27,7 @@ Every target-prefab unregistration entry point must first release the target own
 
 Verify map removal before completing logical deletion. Native prefab systems must consume their removal notifications safely; unregister/hide the target from management and road creation without force-disposing live shared allocations. Independent files with identical CIDs may share runtime objects or read registrations. Keep their resources and physical read routes valid until native consumers have quiesced at the verified normal-shutdown boundary. Logical deletion does not require releasing every mesh, Surface, texture, VT allocation or native reader immediately. Do not use memory pressure, forced garbage collection or a timed delay as proof of safe release.
 
-```mermaid
-flowchart TD
-    A[Confirm one UUID] --> Q{Owner directory exists?}
-    Q -->|Yes| B{Create, close and verify zero-byte owner marker?}
-    Q -->|No| M[For map-only owner persist outside intent instead]
-    M --> N{Outside record durable?}
-    N -->|No| X
-    N -->|Yes| C
-    B -->|No| X[Report error without applying deletion]
-    B -->|Yes| C[Hide from management and road creation; stop placement and preview]
-    C --> D[At safe native phases remove placed instances]
-    D --> E{Map removal verified?}
-    E -->|Failure| Y[Keep marker or outside record and files; report logical-stage error]
-    E -->|Yes or no placed instances| F[Safely unregister target prefabs]
-    F --> G{Map and catalogue absence verified?}
-    G -->|No| Y
-    G -->|Yes| H[Silently complete logical deletion; files pending safe shutdown]
-    H --> I[Internal synchronous cleanup at verified shutdown boundary]
-```
+See the [single-owner deletion workflow](../specs/deletion-spec.md#single-owner-deletion-workflow) for the corresponding sequence.
 
 <a id="deletion-startup-and-interrupted-operations"></a>
 
@@ -182,20 +164,5 @@ or cleanup failures must never manufacture success or clear intent. No implement
 promise execution through process termination or power loss; durable records are the recovery
 mechanism. Resource release and diagnostic teardown must themselves respect native ordering.
 
-```mermaid
-flowchart TD
-    A[Confirmed marker or outside record; logical removal complete] --> B[Normal application shutdown begins]
-    B --> C{Native consumers quiesced, files released and ordered callback available?}
-    C -->|No or callback skipped| P[Keep durable intent and files pending]
-    C -->|Yes| D{Current target and intent safe; competing readers excluded?}
-    D -->|No| P
-    D -->|Yes| L{Owner UUID durably committed to outside ledger?}
-    L -->|No| P
-    L -->|Yes| E[Inside callback synchronously delete exact UUID directory if present]
-    E --> F{Directory verified absent?}
-    F -->|No or interrupted| P
-    F -->|Yes| G[Clear completed ledger entry; record physical completion]
-    P --> H[Next enabled startup silently excludes and unregisters; no file deletion]
-    H --> B
-```
+See the [normal-shutdown cleanup workflow](../specs/deletion-spec.md#normal-shutdown-cleanup-workflow) for the corresponding sequence.
 

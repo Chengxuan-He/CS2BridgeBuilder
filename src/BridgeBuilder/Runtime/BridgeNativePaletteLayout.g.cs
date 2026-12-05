@@ -2,8 +2,8 @@
 namespace BridgeBuilder.Runtime;
 internal static class BridgeNativePaletteLayout
 {
-    internal const int HashOffset = 681235;
+    internal const int HashOffset = 683475;
     internal const int QueueOffset = 87415;
     internal const int DefaultQueue = 2225;
-    internal static readonly int[] IdentityOffsets = { 122, 681295, 681459 };
+    internal static readonly int[] IdentityOffsets = { 122, 683535, 683699 };
 }

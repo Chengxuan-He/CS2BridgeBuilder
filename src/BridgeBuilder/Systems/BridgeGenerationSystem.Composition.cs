@@ -60,14 +60,15 @@ public partial class BridgeGenerationSystem
         bool overwrite,
         ExportReport report,
         BridgePreviewSession? preview = null,
-        Action<bool>? onPublished = null)
+        Action<bool>? onPublished = null,
+        Game.Rendering.ColorSet? palette = null)
     {
         // Include setup, ownership adoption and disposal in the caller-facing result.
         // Native failures in those stages must not escape preview or creation.
         try
         {
             return GenerationWork.Synchronous(()=>BuildBridgeCoreAsync(upper, chosen, style, exportName, options, overwrite,
-                report, preview, onPublished));
+                report, preview, onPublished, palette));
         }
         catch (Exception exception)
         {
@@ -85,7 +86,8 @@ public partial class BridgeGenerationSystem
         bool overwrite,
         ExportReport report,
         BridgePreviewSession? preview = null,
-        Action<bool>? onPublished = null)
+        Action<bool>? onPublished = null,
+        Game.Rendering.ColorSet? palette = null)
     {
         using var parameters = GenerationParameters.Begin();
         // Recheck the complete declared source set at the shared async construction boundary.
@@ -103,7 +105,8 @@ public partial class BridgeGenerationSystem
         }
         var generationClock = System.Diagnostics.Stopwatch.StartNew();
         var failuresBefore = report.FailedRoads;
-        var cloner = new PrefabGraphCloner(_prefabSystem, _settings, report, overwrite, exportName);
+        var cloner = new PrefabGraphCloner(_prefabSystem, _settings, report, overwrite, exportName,
+            borrowRegisteredLanes: preview != null);
         var towers = new TowerFactory(_prefabSystem, report, preview?.Geometry);
         var composer = BridgeGeneratorRouter.Create(style.Id, report, towers);
         if (composer == null) return false;
@@ -179,6 +182,11 @@ public partial class BridgeGenerationSystem
             var variant = await composer.ApplyAsync(
                 clone, style, structuralDeck.Width, options, measure: structuralDeck.Prefab);
             if (variant == null) return false;
+            if (!variant.IsAvailable)
+            {
+                report.Failed(exportName, new InvalidOperationException("The selected bridge prototype is no longer installed."));
+                return false;
+            }
 
             // Movable generators apply their recorded aggregate and icon. Do not
             // replace them with another read from the original network Prefab here.
@@ -236,6 +244,8 @@ public partial class BridgeGenerationSystem
                 return true;
             }
             if (report.FailedRoads != failuresBefore) return false;
+            if (BridgeAppearanceProfile.Read(clone, style.Id) is { } appearance)
+                BridgeAssetPalette.Set(clone, palette ?? appearance.Principal);
             var pack = BridgeAssetPack.Ensure(_prefabSystem);
             if (pack == null)
             {
@@ -386,9 +396,9 @@ public partial class BridgeGenerationSystem
         // both set this to true. Read it from the selected variant rather than recreating the same bit
         // from memory so the generated network follows the prototype at its nodes as well as in deck
         // position.
-        var prototypeAuxiliary = variant.Donor.GetComponent<AuxiliaryNets>();
-        var linkEndOffsets = prototypeAuxiliary?.m_LinkEndOffsets ?? false;
-        if (prototypeAuxiliary == null)
+        var prototypeAuxiliary = variant.IsRecorded ? null : variant.Donor.GetComponent<AuxiliaryNets>();
+        var linkEndOffsets = variant.LinkEndOffsets;
+        if (!variant.IsRecorded && prototypeAuxiliary == null)
         {
             report.Warning(
                 $"'{exportName}' has a second-deck entry but its prototype has no AuxiliaryNets "
@@ -427,7 +437,8 @@ public partial class BridgeGenerationSystem
         var auxiliaryClone = CloneDeck(cloner, deck, auxiliaryName, report);
         if (auxiliaryClone == null) return;
 
-        if (arrangement.m_Prefab is not NetGeometryPrefab prototypeAuxiliaryDeck)
+        var prototypeAuxiliaryDeck = arrangement.m_Prefab as NetGeometryPrefab;
+        if (!variant.IsRecorded && prototypeAuxiliaryDeck == null)
         {
             report.Defect(
                 $"'{exportName}' was exported without its second deck: prototype '{variant.Name}' "
@@ -445,7 +456,9 @@ public partial class BridgeGenerationSystem
                 + "structure, so an independent second set would conflict with it.");
         }
 
-        var seamSource = DoubleDeckComposer.CopyCompatibleSeamBehavior(
+        var seamSource = prototypeAuxiliaryDeck == null
+            ? "preserved from the selected network for the recorded non-Network arrangement"
+            : DoubleDeckComposer.CopyCompatibleSeamBehavior(
             auxiliaryClone, prototypeAuxiliaryDeck, copyAggregate: true)
             ? $"copied from transport-compatible prototype '{prototypeAuxiliaryDeck.name}'"
             : $"preserved from selected {deck.Kind} deck because prototype "

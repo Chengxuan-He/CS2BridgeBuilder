@@ -41,11 +41,34 @@ Keep generated preview assets in their private temporary scope. Where serialized
 resolve a private asset, retain its direct object references and balanced property leases for the
 preview lifetime. Do not globally publish temporary assets to repair a lookup failure.
 
+The preview draw owner also owns the temporary beam end faces authorized by the
+[presentation cross-section specification](../specs/preview-spec.md#presentation-beam-cross-section-caps).
+Their profile and material inputs come from the actual selected-road composition. They must not
+enter generator output, network topology, saved-owner dependencies or export. This scoped display
+addition does not authorize concealing a generation defect or changing shared source resources.
+The same draw owner enforces the selected-network presentation boundary for lane visuals,
+including rails and sleepers, under the [lane boundary specification](../specs/preview-spec.md#lane-geometry-at-presentation-boundaries).
+It owns any temporary clipped mesh and its disposal; the native lane/topology owner remains
+unchanged. Track and non-road network inputs share these responsibilities.
+
 Destroy renderers and release render resources before disposing their owning meshes, surface leases
 and temporary database. Apply cleanup on success, failure, cancellation, selection change and panel
 closure. Borrowed game assets and existing bridges must survive preview disposal unchanged.
 
 <a id="preview-existing-material-selection"></a>
+
+## Color-edit boundary
+
+The [color-only refresh specification](../specs/preview-spec.md#color-only-preview-refresh)
+governs repeated palette edits after ordinary scene assembly. Reuse the camera, geometry and
+material resources; palette/render-state updates and rerendering must not invoke generation or
+material creation/cloning. Preview drafts never persist borrowed assets. The UI's native edit
+commit crosses the separate [asset color persistence boundary](../specs/persistence-spec.md#generated-asset-colors).
+The general permission for necessary initial private material realization above does not permit
+new copies on each color edit. Selection identity and monotonically ordered completed appearance revisions govern publication.
+The renderer owns progress during continuous edits, coalescing pending samples without starving
+intermediate completed frames. The UI owns decoded front/back image handoff and must retain the
+front until its replacement is ready, under the color-only refresh specification.
 
 ## Existing material selection
 

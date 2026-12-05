@@ -1,0 +1,124 @@
+{
+  "Mod": {
+    "LongDescription": "This is a simple Arched Truss Bridge Prop, it is a scaled down version of my Sydney Harbor Bridge and works great for shorter spans. Place it like any of my other bridge props and find it under the road maintenance tab.",
+    "Disclosure": null,
+    "Background": "transparent",
+    "ForumLinks": [],
+    "Actions": {
+      "Edit": false,
+      "Install": false,
+      "Enable": false,
+      "Rate": false,
+      "Upload": false,
+      "Download": false,
+      "ViewDisabled": false,
+      "SelectVersion": false,
+      "Reorder": false,
+      "Playsets": false
+    },
+    "SubscriptionsTotal": 3697,
+    "Updating": false,
+    "Rating": 5,
+    "Screenshots": [
+      {
+        "Image": "https://modscontent.paradox-interactive.com/cities_skylines_2/1712ded9-a933-499a-91da-fe49be3226b6/content/screenshots/50c07c00-79a6-11f1-ad91-5bc0e9ee406e_Big4k20260517081106_11.jpg",
+        "Thumbnail": "https://modscontent.paradox-interactive.com/cities_skylines_2/1712ded9-a933-499a-91da-fe49be3226b6/content/screenshots/50c07c00-79a6-11f1-ad91-5bc0e9ee406e_Big4k20260517081106_11_thumb.jpg"
+      },
+      {
+        "Image": "https://modscontent.paradox-interactive.com/cities_skylines_2/1712ded9-a933-499a-91da-fe49be3226b6/content/screenshots/50c07c01-79a6-11f1-ad91-5bc0e9ee406e_Big4k20260517081048_11.jpg",
+        "Thumbnail": "https://modscontent.paradox-interactive.com/cities_skylines_2/1712ded9-a933-499a-91da-fe49be3226b6/content/screenshots/50c07c01-79a6-11f1-ad91-5bc0e9ee406e_Big4k20260517081048_11_thumb.jpg"
+      },
+      {
+        "Image": "https://modscontent.paradox-interactive.com/cities_skylines_2/1712ded9-a933-499a-91da-fe49be3226b6/content/screenshots/50c07c02-79a6-11f1-ad91-5bc0e9ee406e_Big4k20260517081037_11.jpg",
+        "Thumbnail": "https://modscontent.paradox-interactive.com/cities_skylines_2/1712ded9-a933-499a-91da-fe49be3226b6/content/screenshots/50c07c02-79a6-11f1-ad91-5bc0e9ee406e_Big4k20260517081037_11_thumb.jpg"
+      },
+      {
+        "Image": "https://modscontent.paradox-interactive.com/cities_skylines_2/1712ded9-a933-499a-91da-fe49be3226b6/content/screenshots/50c07c03-79a6-11f1-ad91-5bc0e9ee406e_Big4k20260517081119_11.jpg",
+        "Thumbnail": "https://modscontent.paradox-interactive.com/cities_skylines_2/1712ded9-a933-499a-91da-fe49be3226b6/content/screenshots/50c07c03-79a6-11f1-ad91-5bc0e9ee406e_Big4k20260517081119_11_thumb.jpg"
+      }
+    ],
+    "Dependencies": [],
+    "Changelog": [
+      {
+        "Version": "2",
+        "ReleasedDate": "2026-05-02T01:10:37",
+        "Details": "new",
+        "Size": 6128773,
+        "UserModVersion": "2"
+      },
+      {
+        "Version": "3",
+        "ReleasedDate": "2026-05-07T16:30:02",
+        "Details": "new",
+        "Size": 9295515,
+        "UserModVersion": "3"
+      }
+    ],
+    "ExternalLinks": [
+      {
+        "Type": "buymeacoffee",
+        "URL": "https://buymeacoffee.com/joergonix",
+        "DisplayName": null
+      },
+      {
+        "Type": "youtube",
+        "URL": "https://www.youtube.com/@JustJoeG",
+        "DisplayName": null
+      }
+    ],
+    "Collaborators": [],
+    "Timestamp": "2026-11-21T02:16:57.4520098+08:00",
+    "State": 0,
+    "Name": "1712ded9-a933-499a-91da-fe49be3226b6",
+    "DisplayName": "Generic Arched Truss Bridge",
+    "ShortDescription": "Generic Arched Truss Bridge",
+    "Author": "joergeske",
+    "UserModVersion": "3",
+    "ThumbnailUrl": "https://modscontent.paradox-interactive.com/cities_skylines_2/1712ded9-a933-499a-91da-fe49be3226b6/content/covers/cover_3.jpg",
+    "LatestVersion": "3",
+    "RequiredGameVersion": "1.5.*",
+    "RatingsTotal": 44,
+    "RepositoryPath": "mods/cities_skylines_2/1712ded9-a933-499a-91da-fe49be3226b6/repo/Any__Any",
+    "Size": 9295515,
+    "CreationDate": "2026-04-30T06:03:17+08:00",
+    "UpdatedDate": null,
+    "LatestModUpdate": "2026-07-07T09:53:49+08:00",
+    "HasLiked": false,
+    "SubscriptionDate": "2026-11-19T21:17:03+08:00",
+    "OperatingSystem": 0,
+    "Tags": [
+      {
+        "Id": "Prefab",
+        "DisplayName": "Prefab"
+      },
+      {
+        "Id": "UIRoads",
+        "DisplayName": "UIRoads"
+      },
+      {
+        "Id": "UIRoadsServices",
+        "DisplayName": "UIRoadsServices"
+      }
+    ],
+    "SystemTags": [],
+    "AccessControlLevelState": 0,
+    "ThirdPartyProfiles": [],
+    "LocalData": null,
+    "Playsets": [
+      {
+        "PlaysetId": "8388679",
+        "Name": null,
+        "SubscribedDate": "2026-11-19T21:17:03+08:00",
+        "ModIsEnabled": true,
+        "PreferredVersion": "",
+        "LoadOrder": 0,
+        "Ownership": 0
+      }
+    ],
+    "IsSubscribedInActivePlayset": true,
+    "IsEnabledInActivePlayset": false,
+    "Source": {},
+    "Id": "142603",
+    "Version": "3"
+  }
+}

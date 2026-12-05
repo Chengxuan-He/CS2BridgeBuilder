@@ -12,7 +12,7 @@ namespace BridgeBuilder.Bridges;
 internal static class MovableBoneDecalModel
 {
     internal static bool TryBuild(string name, IReadOnlyList<MovableRigidDecalVolume.Part> parts,
-        int boneCount, out ModelImporter.Model? model, out string? error)
+        int boneCount, out ModelImporter.Model? model, out string? error, Matrix4x4[]? closedSkinInverse = null)
     {
         model = null; error = null;
         var attributes = new List<ModelImporter.Model.VertexData>();
@@ -28,16 +28,19 @@ internal static class MovableBoneDecalModel
             Bounds bounds = default; int vertex = 0;
             foreach (var part in parts)
             {
+                var inverse = closedSkinInverse?[part.Bone] ?? Matrix4x4.identity;
+                var center = inverse.MultiplyPoint3x4(part.Center);
                 var x = part.Rotation * (Vector3.right * part.Size.x);
                 var y = part.Rotation * (Vector3.up * part.Size.y);
                 var z = part.Rotation * (Vector3.forward * part.Size.z);
+                x = inverse.MultiplyVector(x); y = inverse.MultiplyVector(y); z = inverse.MultiplyVector(z);
                 foreach (var triangle in part.Triangles)
                 {
                     Write(triangle.Geometry.A.Position); Write(triangle.Geometry.B.Position); Write(triangle.Geometry.C.Position);
                 }
                 void Write(Vector3 local)
                 {
-                    var point = part.Center + part.Rotation * local;
+                    var point = inverse.MultiplyPoint3x4(part.Center + part.Rotation * local);
                     positions[vertex * 3] = point.x; positions[vertex * 3 + 1] = point.y; positions[vertex * 3 + 2] = point.z;
                     tangent[vertex * 4] = 1; tangent[vertex * 4 + 3] = 1;
                     for (int component = 0; component < 3; component++)
@@ -45,7 +48,7 @@ internal static class MovableBoneDecalModel
                         axes[0][vertex * 4 + component] = x[component];
                         axes[1][vertex * 4 + component] = y[component];
                         axes[2][vertex * 4 + component] = z[component];
-                        axes[component][vertex * 4 + 3] = part.Center[component];
+                        axes[component][vertex * 4 + 3] = center[component];
                     }
                     for (int component = 0; component < 4; component++) areas[vertex * 4 + component] = part.Area[component];
                     bones[vertex] = (uint)part.Bone; indices[vertex] = vertex;

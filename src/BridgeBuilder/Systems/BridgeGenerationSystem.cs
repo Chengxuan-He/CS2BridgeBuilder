@@ -30,8 +30,7 @@ namespace BridgeBuilder.Systems;
 /// for.
 ///
 /// One bridge per run, deliberately. A bridge is a pairing - this deck on top, that one underneath,
-/// in this style - and a pairing does not distribute over a list. The road exporter next door remains
-/// the batch tool.
+/// in this style - and a pairing does not distribute over a list.
 /// </summary>
 public partial class BridgeGenerationSystem : GameSystemBase
 {
@@ -84,6 +83,8 @@ public partial class BridgeGenerationSystem : GameSystemBase
         base.OnGameLoadingComplete(purpose, mode);
         QueueNativeNames();
         _motionSnapshots.Clear();
+        _collisionSnapshots.Clear();
+        _nextCollisionInspection = 0;
         _lift03Snapshots.Clear();
         _lift03Reports.Clear();
         _nextLift03Inspection = 0;
@@ -142,6 +143,7 @@ public partial class BridgeGenerationSystem : GameSystemBase
         if (UpdatePreviewWork()) return;
         InspectPlacedRoadMaterials();
         InspectPlacedMotion();
+        InspectBridgeCollision();
         // A queued update may need the next outer PrefabSystem pass. Do not process another
         // create/delete request until its scheduled publication callback has finished.
         if (World.GetOrCreateSystemManaged<BridgePublicationSystem>().IsPending) return;
@@ -166,6 +168,7 @@ public partial class BridgeGenerationSystem : GameSystemBase
         if (UpdateMaterialPreparation()) return;
         if (!_settling)
         {
+            BridgeCatalogCapture.TryWrite(_prefabSystem, refresh: false);
             if (BridgeRuntimeRequests.TryTake(out var runtimeRequest, !BridgeDeferredRemoval.Saving) && runtimeRequest != null)
             {
                 HandleRuntimeRequest(runtimeRequest);
@@ -202,6 +205,7 @@ public partial class BridgeGenerationSystem : GameSystemBase
         try
         {
             ResizePreviewIfNeeded();
+            RecolorPreviewIfNeeded();
             if (_previewWork == null) _previewRenderer?.Tick();
         }
         catch (Exception)
@@ -253,7 +257,7 @@ public partial class BridgeGenerationSystem : GameSystemBase
             _quietFrames++;
         }
 
-        // Unlike the road exporter this does not need Road Builder roads to exist at all - every
+        // Road Builder roads are optional - every
         // registered road and track is a usable deck - so a count of zero still settles.
         var settled = _quietFrames >= _settings.QuietFrames;
         if (!settled && _waitFrames < _settings.MaxWaitFrames) return;
@@ -384,6 +388,9 @@ public partial class BridgeGenerationSystem : GameSystemBase
     {
         switch (request.Action)
         {
+            case BridgeRuntimeAction.Appearance:
+                CommitAppearance(request);
+                return;
             case BridgeRuntimeAction.Refresh:
                 Refresh();
                 BridgeRuntimeRequests.Complete(string.Empty);

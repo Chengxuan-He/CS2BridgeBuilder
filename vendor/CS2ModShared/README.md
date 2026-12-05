@@ -1,7 +1,7 @@
 # CS2ModShared source snapshot
 
 Captured from the local sibling `CS2ModShared/src` on 2026-10-04. That directory had no Git metadata,
-so no upstream commit is claimed. The 21 C# files are pinned with reviewed project changes; `sources.lock.json`
+so no upstream commit is claimed. The retained C# files are pinned with reviewed project changes; `sources.lock.json`
 records their relative paths and SHA-256 hashes. This is shared project source, not bundled game assets.
 
 Build.ps1, BridgeBuilder.csproj and applicable regression tools compile this snapshot. Changes to the

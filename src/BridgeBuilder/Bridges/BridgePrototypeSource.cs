@@ -253,6 +253,12 @@ internal sealed class BridgePrototypeSource
                 case "166012": return "GO 224m Viaduct Bridge";
                 case "162995": return "上海南浦大桥";
                 case "151335": return "卢浦大桥";
+                case "136168": return "DIY Artdeco Bridge Kit / LA River Bridges";
+                case "135754": return "DIY Parisian / European Arch Bridge Kit";
+                case "136135": return "DIY Truss Bridge Kit";
+                case "142603": return "Generic Arched Truss Bridge";
+                case "155250": return "Clark Street Bascule Draw Bridge Chicago";
+                case "153832": return "Functioning Swing Draw Bridge";
             }
         }
         return RuntimeUiText.Get("SourceModNameUnavailable");

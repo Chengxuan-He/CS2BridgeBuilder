@@ -1,0 +1,125 @@
+[
+  {
+    "lod": 0,
+    "identicalDecodedChannels": [
+      "faces",
+      "positions",
+      "uv0"
+    ],
+    "geometryFiles": [
+      "Geometry\\TrussBridgePier-LOD0.Geometry",
+      "Geometry\\TrussBridgePier-LOD0.Geometry"
+    ],
+    "geometryHashes": [
+      "08f186866084b70bd8a2230fa32df72f40edaa3c0d928c1d431769624c0462aa",
+      "08f186866084b70bd8a2230fa32df72f40edaa3c0d928c1d431769624c0462aa"
+    ],
+    "bounds": [
+      [
+        -13.5966796875,
+        -53.0,
+        -2.8468017578125
+      ],
+      [
+        13.5966796875,
+        -11.0,
+        2.8468017578125
+      ]
+    ],
+    "topVertexBounds": [
+      [
+        -12.0,
+        -11.0,
+        -0.375
+      ],
+      [
+        12.0,
+        -11.0,
+        0.375
+      ]
+    ],
+    "triangles": 328
+  },
+  {
+    "lod": 1,
+    "identicalDecodedChannels": [
+      "faces",
+      "positions",
+      "uv0"
+    ],
+    "geometryFiles": [
+      "Geometry\\TrussBridgePier-LOD1.Geometry",
+      "Geometry\\TrussBridgePier-LOD1.Geometry"
+    ],
+    "geometryHashes": [
+      "08f186866084b70bd8a2230fa32df72f40edaa3c0d928c1d431769624c0462aa",
+      "08f186866084b70bd8a2230fa32df72f40edaa3c0d928c1d431769624c0462aa"
+    ],
+    "bounds": [
+      [
+        -13.5966796875,
+        -53.0,
+        -2.8468017578125
+      ],
+      [
+        13.5966796875,
+        -11.0,
+        2.8468017578125
+      ]
+    ],
+    "topVertexBounds": [
+      [
+        -12.0,
+        -11.0,
+        -0.375
+      ],
+      [
+        12.0,
+        -11.0,
+        0.375
+      ]
+    ],
+    "triangles": 328
+  },
+  {
+    "lod": 2,
+    "identicalDecodedChannels": [
+      "faces",
+      "positions",
+      "uv0"
+    ],
+    "geometryFiles": [
+      "Geometry\\TrussBridgePier-LOD2.Geometry",
+      "Geometry\\TrussBridgePier-LOD2.Geometry"
+    ],
+    "geometryHashes": [
+      "73c34de602914c711f5afaca43b6b6eb60377351d35b701e937a2a084c6dd3c6",
+      "73c34de602914c711f5afaca43b6b6eb60377351d35b701e937a2a084c6dd3c6"
+    ],
+    "bounds": [
+      [
+        -13.596923828125,
+        -53.0,
+        -2.8468017578125
+      ],
+      [
+        13.596923828125,
+        -10.958984375,
+        2.8468017578125
+      ]
+    ],
+    "topVertexBounds": [
+      [
+        -11.25,
+        -10.958984375,
+        0.009972810745239258
+      ],
+      [
+        12.0,
+        -10.958984375,
+        0.009974241256713867
+      ]
+    ],
+    "triangles": 108
+  }
+]

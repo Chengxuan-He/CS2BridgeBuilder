@@ -1,0 +1,724 @@
+{
+  "requiredSources": [
+    "mod:142603",
+    "mod:136135"
+  ],
+  "renderGraphs": [
+    {
+      "package": "PittTrussBridge.cok",
+      "packageSHA256": "7f1df1b58036fb0f48b896aaf045a717cfada8fc4c9c1e7e283248bd98025aa9",
+      "nodes": {
+        "PittTrussBridge Mesh_8124fc669133663e16378149ae084fbf.Prefab": {
+          "cid": "c27485bdfa63a1258e8e98af377817a7",
+          "bytes": 8610,
+          "sha256": "3d4c8e65f215ee5903f50ceb1b975dda90f2a98475b1c4d690d67b100c5f13a5",
+          "source": "mod:142603"
+        },
+        "PittTrussBridge_59600b412c6499183b363527d036b048.Geometry": {
+          "cid": "df6309c66aa168211002ebb048e98f46",
+          "bytes": 537770,
+          "sha256": "b65375137adaa857753c8687c38e7beb6a28325126486702fd4c7791fb722c13",
+          "source": "mod:142603"
+        },
+        "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface": {
+          "cid": "46a9ab90f65b50f689dd08c11da85d7e",
+          "bytes": 483,
+          "sha256": "f76392003136368776a568224caa6fd2d04ac78c479510d1bf6ae905bf77ac46",
+          "source": "mod:142603",
+          "template": 1,
+          "virtualTextures": true
+        },
+        "PittTrussBridge_LOD1 Mesh_86421e065e99d65f095d18f90951c186.Prefab": {
+          "cid": "83101f2acd855c5ba3dce9f43e30a0bf",
+          "bytes": 2278,
+          "sha256": "18dfbda7b9ca7f1e0a3df1084e31475f5b36230a65e1b9c458849f4c251e4df7",
+          "source": "mod:142603"
+        },
+        "PittTrussBridge_LOD1_8846953e5cf0693264a2ea5174123c97.Geometry": {
+          "cid": "82c7a214da9556a817c98c05333fe18c",
+          "bytes": 358411,
+          "sha256": "95ad8675963ec48243f3c582ddcc074c693e570146f27e293815bcba846de3f3",
+          "source": "mod:142603"
+        },
+        "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface": {
+          "cid": "cd5ea5f2de392df48c15842402b71d81",
+          "bytes": 483,
+          "sha256": "9c46891e88cb3a09db1da032766e9fa9b4ddd47d92e74b4afa9a75158694ce32",
+          "source": "mod:142603",
+          "template": 1,
+          "virtualTextures": true
+        },
+        "PittTrussBridge_LOD2 Mesh_d60784b7f92cc8ce77f4592c81cf7b3e.Prefab": {
+          "cid": "a1bf7bcc2f2806a30bcb31a7ceb57577",
+          "bytes": 2272,
+          "sha256": "8a97df69dbe29951e91113d28add8683d3640c06855ba1062f5244eb51c0e613",
+          "source": "mod:142603"
+        },
+        "PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.Surface": {
+          "cid": "99c4eeeb6099c547ee5b2c03333422ea",
+          "bytes": 499,
+          "sha256": "6c170ce0e106ce5b9afe3a7e6bbc1ad351205b2f84e7056eab01cdbd404a392c",
+          "source": "mod:142603",
+          "template": 1,
+          "virtualTextures": true
+        },
+        "PittTrussBridge_LOD2_0d094100626e2b7fba5a47063003c1ed.Geometry": {
+          "cid": "91b8516e793ff0e6b40f71dcddae3ff6",
+          "bytes": 105852,
+          "sha256": "d9f1b48f35a4665798afd877b6731373276140ff056c293b6dbef493d829b4a8",
+          "source": "mod:142603"
+        },
+        "StreamingData~/TS512_MB3.MidMips": {
+          "cid": "36e8ced863b91a27d9d26cb450ba23d6",
+          "bytes": 15682326,
+          "sha256": "3dcc4d88026cf484d7281c6b69d3020af2522f51d087020a1b48287381e0eac4",
+          "source": "mod:142603",
+          "selectedSurfaceMembership": [
+            "46a9ab90f65b50f689dd08c11da85d7e",
+            "d3a50bb89ebcb35a8749b2ca2013bd66",
+            "cd5ea5f2de392df48c15842402b71d81",
+            "d0835980210716fc841116f6c0159577",
+            "1774bdc0fa0d683279726128c1d8a3b2",
+            "99c4eeeb6099c547ee5b2c03333422ea"
+          ]
+        },
+        "StreamingData~/VT/PittTrussBridge_BaseColor_e35e84f3ffb285964f72da97ea55e6c7.VTTexture": {
+          "cid": "343deff183a9323fdfc1b0573773d60e",
+          "bytes": 2234496,
+          "sha256": "2553015ccbb4842dfbf138f22b53ee07aa569a46566b9ce912109834ce4c9277",
+          "source": "mod:142603"
+        },
+        "StreamingData~/VT/PittTrussBridge_ControlMask_7176b6f72a430da4275e7bd6bf60f36c.VTTexture": {
+          "cid": "4e5a5e71fb335c155f1fca48e749da85",
+          "bytes": 7724,
+          "sha256": "944636d3d9a80463fe7fbbb5e7c7ea4b82d8d1d62aac9daefeea577a756609b7",
+          "source": "mod:142603"
+        },
+        "StreamingData~/VT/PittTrussBridge_Emissive_6bcdaceaae9a511f0afb2b36342da80e.VTTexture": {
+          "cid": "323484143141111d4a317870c350cd04",
+          "bytes": 7554,
+          "sha256": "518b02c1088dbc56bbde8b8d8d82b3baa44dd1f7762c3886e4a0fb37cb236688",
+          "source": "mod:142603"
+        },
+        "StreamingData~/VT/PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.VTSurface": {
+          "cid": "0ac0cdb817c084e1f37b01188c81265c",
+          "bytes": 131956,
+          "sha256": "e4a443968793f9ca85096bf7a030fa251b656f68e5f37a3560296a77420810c9",
+          "source": "mod:142603"
+        },
+        "StreamingData~/VT/PittTrussBridge_MaskMap_b8cce6018a47a20c7e684558c0aee163.VTTexture": {
+          "cid": "43ffd85e4001b072e2a18822c61f80b2",
+          "bytes": 7384,
+          "sha256": "69bd4d177ab73eb19102a0b61483119f870aafa3dd55077924c88f3b65bff2d6",
+          "source": "mod:142603"
+        },
+        "StreamingData~/VT/PittTrussBridge_Normal_cde8bae327c71a17bdb0b79e7b94e4cd.VTTexture": {
+          "cid": "34ce64cdd2d4436409c4922457b49647",
+          "bytes": 2555859,
+          "sha256": "fb84ce7249247360787e6973d9b9d9535307fd8b69362f67ba493bd69729ef55",
+          "source": "mod:142603"
+        },
+        "StreamingData~/VT/TrussBridgeHollow_BaseColor_1c057aa2876fb885ae33f7f02864cf93.VTTexture": {
+          "cid": "effca005009a55b6743a49ff7198d141",
+          "bytes": 599151,
+          "sha256": "fcc6821f1457dc255b3c6d10708b0b0393dbbe3afd3407be3574976c90dec361",
+          "source": "mod:142603"
+        },
+        "StreamingData~/VT/TrussBridgeHollow_ControlMask_74e2027c8db9aec1b6b75d56683f7a60.VTTexture": {
+          "cid": "efefdff1ec55ef223aab0fac514442ed",
+          "bytes": 9531,
+          "sha256": "3d3e1930684a62504d73017e6c7a61807d02cab081275c1062768014f7da68e1",
+          "source": "mod:142603"
+        },
+        "StreamingData~/VT/TrussBridgeHollow_Emissive_43592d8da4f2f0bb401dde9cfdbea5e7.VTTexture": {
+          "cid": "0223721c94937051e7265ae4b39b0873",
+          "bytes": 1794,
+          "sha256": "ab5d266283ed12eb3687a799c9a15fa38e82504b8f7a9d28f161be309653623e",
+          "source": "mod:142603"
+        },
+        "StreamingData~/VT/TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.VTSurface": {
+          "cid": "55ed3c2953b988f594f2bb4035784bd9",
+          "bytes": 1366258,
+          "sha256": "b67eb85bffc1c3d6d9bb2c681de920f1d8e693681004a6d422b1920950ca893d",
+          "source": "mod:142603"
+        },
+        "StreamingData~/VT/TrussBridgeHollow_MaskMap_43473a07b2b83fa76e80e25109897d03.VTTexture": {
+          "cid": "45579e6ae5500d1db46c0e2ddbdd22b1",
+          "bytes": 1784,
+          "sha256": "c46c340191fcda7795600293a2b29808496262abbf9777d6e63587ce72904a20",
+          "source": "mod:142603"
+        },
+        "StreamingData~/VT/TrussBridgeHollow_Normal_360873a1d6d039fc7150ee1b462f511d.VTTexture": {
+          "cid": "7175fd3f84f5b7bc9965a3540a742691",
+          "bytes": 750578,
+          "sha256": "9b1aded911a699196380ff6171a1a244657617c0d5548d01c50905a37f2aac33",
+          "source": "mod:142603"
+        },
+        "TrussBridgeHollow Mesh_433e1cbd4329b5268bc046153e2e72ba.Prefab": {
+          "cid": "4a025cddfd8ee7351d90adfbdf182ef4",
+          "bytes": 8572,
+          "sha256": "4fa2d4094ca72c05f3b5ae53b4f786e97467b4e552356dd7512c3f791713e098",
+          "source": "mod:142603"
+        },
+        "TrussBridgeHollow_491106b244b84cf04f5749d0fbef65c6.Geometry": {
+          "cid": "17e191bcf7b37509192409eb3ec3c2b6",
+          "bytes": 87265,
+          "sha256": "40e164290209fc86ac32bab8371eeac140f287006f1853138393bffa21f09791",
+          "source": "mod:142603"
+        },
+        "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface": {
+          "cid": "d0835980210716fc841116f6c0159577",
+          "bytes": 483,
+          "sha256": "4bd5f4409f1c1d546b4b1a2087c5d0a658c2b6c0faab3f657b9bd7e29f20cd4c",
+          "source": "mod:142603",
+          "template": 0,
+          "virtualTextures": true
+        },
+        "TrussBridgeHollow_LOD1 Mesh_6bf1e3a24b726131250c9983bfb3a212.Prefab": {
+          "cid": "e6168413b03cbb041a12fc170af49626",
+          "bytes": 2255,
+          "sha256": "3000cba4b3eb80537a3b6b96388f48133f32d1e1ba5827ec30450b97e2ac6173",
+          "source": "mod:142603"
+        },
+        "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface": {
+          "cid": "1774bdc0fa0d683279726128c1d8a3b2",
+          "bytes": 483,
+          "sha256": "064a09a0cb77d52569b6b4caa4c1368bf8c984fd9771836942c738b2fe681ded",
+          "source": "mod:142603",
+          "template": 0,
+          "virtualTextures": true
+        },
+        "TrussBridgeHollow_LOD1_ba4667debc9dd4ed481859a10972e7f6.Geometry": {
+          "cid": "7150d8660a143d86712ef8ddca40a67a",
+          "bytes": 69019,
+          "sha256": "82e0c29090bdaa5022b011921573541320655d1d0800bbd6d0f838a1794a5c19",
+          "source": "mod:142603"
+        },
+        "TrussBridgeHollow_LOD2 Mesh_a4f4622805256f5636b9fea1d7b50d2a.Prefab": {
+          "cid": "da2392380036c68b94dbd24107172c3b",
+          "bytes": 2273,
+          "sha256": "b4fac6432b8419351945a1beb0c631a59bbf18acc48f44efa5739870fbe80b20",
+          "source": "mod:142603"
+        },
+        "TrussBridgeHollow_LOD2_4852887655ca386559c2c1abad1fcd16.Geometry": {
+          "cid": "bcfde9566201bc97687d6d7e64e4ef72",
+          "bytes": 38950,
+          "sha256": "cd771f28eb8e26d8d809e559f80923613294c34c846e81fdf046698a5420ca01",
+          "source": "mod:142603"
+        },
+        "TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.Surface": {
+          "cid": "d3a50bb89ebcb35a8749b2ca2013bd66",
+          "bytes": 499,
+          "sha256": "4ddfca71d9f408b5047ef10c2b47d4f0f51d31a73099623fd0030c6845fad8c1",
+          "source": "mod:142603",
+          "template": 0,
+          "virtualTextures": true
+        }
+      },
+      "edges": [
+        {
+          "source": "TrussBridgeHollow Mesh_433e1cbd4329b5268bc046153e2e72ba.Prefab",
+          "kind": "CID:",
+          "target": "e6168413b03cbb041a12fc170af49626"
+        },
+        {
+          "source": "TrussBridgeHollow Mesh_433e1cbd4329b5268bc046153e2e72ba.Prefab",
+          "kind": "CID:",
+          "target": "da2392380036c68b94dbd24107172c3b"
+        },
+        {
+          "source": "TrussBridgeHollow Mesh_433e1cbd4329b5268bc046153e2e72ba.Prefab",
+          "kind": "CID:",
+          "target": "17e191bcf7b37509192409eb3ec3c2b6"
+        },
+        {
+          "source": "TrussBridgeHollow Mesh_433e1cbd4329b5268bc046153e2e72ba.Prefab",
+          "kind": "CID:",
+          "target": "d0835980210716fc841116f6c0159577"
+        },
+        {
+          "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+          "kind": "VTTexture",
+          "target": "effca005009a55b6743a49ff7198d141"
+        },
+        {
+          "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+          "kind": "VTTexture",
+          "target": "7175fd3f84f5b7bc9965a3540a742691"
+        },
+        {
+          "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+          "kind": "VTTexture",
+          "target": "45579e6ae5500d1db46c0e2ddbdd22b1"
+        },
+        {
+          "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+          "kind": "VTTexture",
+          "target": "efefdff1ec55ef223aab0fac514442ed"
+        },
+        {
+          "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+          "kind": "VTTexture",
+          "target": "0223721c94937051e7265ae4b39b0873"
+        },
+        {
+          "source": "TrussBridgeHollow_87071bb90d2c66344e329a03c8631b6e.Surface",
+          "kind": "implicit MidMips membership",
+          "target": "36e8ced863b91a27d9d26cb450ba23d6"
+        },
+        {
+          "source": "TrussBridgeHollow_LOD2 Mesh_a4f4622805256f5636b9fea1d7b50d2a.Prefab",
+          "kind": "CID:",
+          "target": "bcfde9566201bc97687d6d7e64e4ef72"
+        },
+        {
+          "source": "TrussBridgeHollow_LOD2 Mesh_a4f4622805256f5636b9fea1d7b50d2a.Prefab",
+          "kind": "CID:",
+          "target": "d3a50bb89ebcb35a8749b2ca2013bd66"
+        },
+        {
+          "source": "TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.Surface",
+          "kind": "VTSurface",
+          "target": "55ed3c2953b988f594f2bb4035784bd9"
+        },
+        {
+          "source": "TrussBridgeHollow_LOD2_a995baf51c8896e203539c9464214835.Surface",
+          "kind": "implicit MidMips membership",
+          "target": "36e8ced863b91a27d9d26cb450ba23d6"
+        },
+        {
+          "source": "TrussBridgeHollow_LOD1 Mesh_6bf1e3a24b726131250c9983bfb3a212.Prefab",
+          "kind": "CID:",
+          "target": "7150d8660a143d86712ef8ddca40a67a"
+        },
+        {
+          "source": "TrussBridgeHollow_LOD1 Mesh_6bf1e3a24b726131250c9983bfb3a212.Prefab",
+          "kind": "CID:",
+          "target": "1774bdc0fa0d683279726128c1d8a3b2"
+        },
+        {
+          "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+          "kind": "VTTexture",
+          "target": "effca005009a55b6743a49ff7198d141"
+        },
+        {
+          "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+          "kind": "VTTexture",
+          "target": "7175fd3f84f5b7bc9965a3540a742691"
+        },
+        {
+          "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+          "kind": "VTTexture",
+          "target": "45579e6ae5500d1db46c0e2ddbdd22b1"
+        },
+        {
+          "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+          "kind": "VTTexture",
+          "target": "efefdff1ec55ef223aab0fac514442ed"
+        },
+        {
+          "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+          "kind": "VTTexture",
+          "target": "0223721c94937051e7265ae4b39b0873"
+        },
+        {
+          "source": "TrussBridgeHollow_LOD1_655d40a55f44aaebf2d4688bf469ff4f.Surface",
+          "kind": "implicit MidMips membership",
+          "target": "36e8ced863b91a27d9d26cb450ba23d6"
+        },
+        {
+          "source": "PittTrussBridge Mesh_8124fc669133663e16378149ae084fbf.Prefab",
+          "kind": "CID:",
+          "target": "83101f2acd855c5ba3dce9f43e30a0bf"
+        },
+        {
+          "source": "PittTrussBridge Mesh_8124fc669133663e16378149ae084fbf.Prefab",
+          "kind": "CID:",
+          "target": "a1bf7bcc2f2806a30bcb31a7ceb57577"
+        },
+        {
+          "source": "PittTrussBridge Mesh_8124fc669133663e16378149ae084fbf.Prefab",
+          "kind": "CID:",
+          "target": "df6309c66aa168211002ebb048e98f46"
+        },
+        {
+          "source": "PittTrussBridge Mesh_8124fc669133663e16378149ae084fbf.Prefab",
+          "kind": "CID:",
+          "target": "46a9ab90f65b50f689dd08c11da85d7e"
+        },
+        {
+          "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+          "kind": "VTTexture",
+          "target": "343deff183a9323fdfc1b0573773d60e"
+        },
+        {
+          "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+          "kind": "VTTexture",
+          "target": "34ce64cdd2d4436409c4922457b49647"
+        },
+        {
+          "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+          "kind": "VTTexture",
+          "target": "43ffd85e4001b072e2a18822c61f80b2"
+        },
+        {
+          "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+          "kind": "VTTexture",
+          "target": "4e5a5e71fb335c155f1fca48e749da85"
+        },
+        {
+          "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+          "kind": "VTTexture",
+          "target": "323484143141111d4a317870c350cd04"
+        },
+        {
+          "source": "PittTrussBridge_608f87aac9ddd2538cdbf2bc74d5610c.Surface",
+          "kind": "implicit MidMips membership",
+          "target": "36e8ced863b91a27d9d26cb450ba23d6"
+        },
+        {
+          "source": "PittTrussBridge_LOD2 Mesh_d60784b7f92cc8ce77f4592c81cf7b3e.Prefab",
+          "kind": "CID:",
+          "target": "91b8516e793ff0e6b40f71dcddae3ff6"
+        },
+        {
+          "source": "PittTrussBridge_LOD2 Mesh_d60784b7f92cc8ce77f4592c81cf7b3e.Prefab",
+          "kind": "CID:",
+          "target": "99c4eeeb6099c547ee5b2c03333422ea"
+        },
+        {
+          "source": "PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.Surface",
+          "kind": "VTSurface",
+          "target": "0ac0cdb817c084e1f37b01188c81265c"
+        },
+        {
+          "source": "PittTrussBridge_LOD2_058c8f8ac2703a41646c04afb90c5f76.Surface",
+          "kind": "implicit MidMips membership",
+          "target": "36e8ced863b91a27d9d26cb450ba23d6"
+        },
+        {
+          "source": "PittTrussBridge_LOD1 Mesh_86421e065e99d65f095d18f90951c186.Prefab",
+          "kind": "CID:",
+          "target": "82c7a214da9556a817c98c05333fe18c"
+        },
+        {
+          "source": "PittTrussBridge_LOD1 Mesh_86421e065e99d65f095d18f90951c186.Prefab",
+          "kind": "CID:",
+          "target": "cd5ea5f2de392df48c15842402b71d81"
+        },
+        {
+          "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+          "kind": "VTTexture",
+          "target": "343deff183a9323fdfc1b0573773d60e"
+        },
+        {
+          "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+          "kind": "VTTexture",
+          "target": "34ce64cdd2d4436409c4922457b49647"
+        },
+        {
+          "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+          "kind": "VTTexture",
+          "target": "43ffd85e4001b072e2a18822c61f80b2"
+        },
+        {
+          "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+          "kind": "VTTexture",
+          "target": "4e5a5e71fb335c155f1fca48e749da85"
+        },
+        {
+          "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+          "kind": "VTTexture",
+          "target": "323484143141111d4a317870c350cd04"
+        },
+        {
+          "source": "PittTrussBridge_LOD1_a280254c75945a14b3767672fca4bd5a.Surface",
+          "kind": "implicit MidMips membership",
+          "target": "36e8ced863b91a27d9d26cb450ba23d6"
+        }
+      ],
+      "verifiedOriginalPayloadHashes": true
+    },
+    {
+      "package": "VancouverTrussBridgePillar_dd33ae1f4c4c03b9056d31627662bf4c.cok",
+      "packageSHA256": "c25192cf278662e3471edeb27d95c054a84430723eeebe0f608e14814e78f9c7",
+      "nodes": {
+        "StreamingData~/TS512_MB3.MidMips": {
+          "cid": "5292766ecaebcb24e11fddd535bf7af4",
+          "bytes": 17425292,
+          "sha256": "d4540911d300067ff3dd970efe5097eccfdfe96c249cd17f532ff1805809beab",
+          "source": "mod:136135",
+          "selectedSurfaceMembership": [
+            "24eb2c99c16c3deb4a188414832dd2f4",
+            "76c2e2018586d4d5a5801ed8cc0893ac",
+            "c5b1ed8dcd66ab6072245f8e13185712",
+            "7e4d708ddb4fe308a3d459b698014592",
+            "ee8f108c63af86f8114418a1c3831f3a",
+            "25227d0d476dc83fb4dd4df455a56604"
+          ]
+        },
+        "StreamingData~/VT/TrussBridgePier_3a7aa96f846222fe841d0f5c6eaf67ef.VTSurface": {
+          "cid": "1229edc72a8a23c27dcf18e24b1d7b70",
+          "bytes": 2074452,
+          "sha256": "981e6d2d85bb143035474fb97a86f47ca9130ffee9314a95055dd1e7f1f61db9",
+          "source": "mod:136135"
+        },
+        "StreamingData~/VT/TrussBridgePier_BaseColor_a6d1d7dc6cf233276c650bed8177c72d.VTTexture": {
+          "cid": "47bbba5f7aa164567089716848f7056c",
+          "bytes": 2032525,
+          "sha256": "d27a7538b0c54b7eddc285906e3dadf9ab8a5775a8d368972c655b0d48c94db6",
+          "source": "mod:136135"
+        },
+        "StreamingData~/VT/TrussBridgePier_ControlMask_589c4d00201249614e0ce99098649849.VTTexture": {
+          "cid": "8551b86dbd3a35418c624cf0806a019b",
+          "bytes": 8022,
+          "sha256": "7042fc438b6a76759262899a136c0936c424e02c96201876b830694ee19a5c0d",
+          "source": "mod:136135"
+        },
+        "StreamingData~/VT/TrussBridgePier_Emissive_186c4a2a7de0bf88e555999fc83c609f.VTTexture": {
+          "cid": "b675df186aed795dbb4f60ee60ea5677",
+          "bytes": 2946,
+          "sha256": "4f97e62d337deed400675a8880b25dac4efafd9ef3e71357d7a9204560ad6fc4",
+          "source": "mod:136135"
+        },
+        "StreamingData~/VT/TrussBridgePier_LOD2_c0bfdf1c13eabfe5a5a541b6f33e3644.VTSurface": {
+          "cid": "9f9055e5648d63ee276a63fae5ac77d8",
+          "bytes": 4125448,
+          "sha256": "0fbcd1346b70ba7a4b2960044cc5bc3386f7e11d8e5931bf015a1208709acc18",
+          "source": "mod:136135"
+        },
+        "StreamingData~/VT/TrussBridgePier_MaskMap_505d36ee7e8383f6e904ce6632d82039.VTTexture": {
+          "cid": "e44c6f4d1e151d4dcecd2caf5abfd36a",
+          "bytes": 2904,
+          "sha256": "a37c33b5d204d9c9f6fdcc7a46c8b83f651d33f06ff08120d8eed904b60ceb55",
+          "source": "mod:136135"
+        },
+        "TrussBridgePier Mesh_c48d99e2699c18e54ae5d58dab858bd5.Prefab": {
+          "cid": "97b1824d60ad165b6cacbf28a01a2c61",
+          "bytes": 8585,
+          "sha256": "71e55c18f4fa12ac5b712cc57ee07a0d3385a037ba4081609c25ba24f93143b0",
+          "source": "mod:136135"
+        },
+        "TrussBridgePier_3a7aa96f846222fe841d0f5c6eaf67ef.Surface": {
+          "cid": "76c2e2018586d4d5a5801ed8cc0893ac",
+          "bytes": 499,
+          "sha256": "4a7b1ffd1222d7958d94698eb36beacd9b9ec8d3a8f77b956f51853c9a5b1764",
+          "source": "mod:136135",
+          "template": 0,
+          "virtualTextures": true
+        },
+        "TrussBridgePier_74906890d0fd9503a0cf039d7f3c2dfc.Geometry": {
+          "cid": "e9e64005203f0a710e3263c13e732a1f",
+          "bytes": 6849,
+          "sha256": "05c8d49227f7af767219a51db0691ea74d4ee7d67ff33de905c27cdedd373963",
+          "source": "mod:136135"
+        },
+        "TrussBridgePier_LOD1 Mesh_6a762ff933da236c2e5dd24443425de4.Prefab": {
+          "cid": "525de0a713e354b00009af5950d87e5e",
+          "bytes": 2255,
+          "sha256": "aae5f1f5396e7cc1b794a1aef66a77dd6797c502be7344fa0c8af122e6f71b3b",
+          "source": "mod:136135"
+        },
+        "TrussBridgePier_LOD1_2e66b0cc217ed40ccb40cc2f41eb1276.Geometry": {
+          "cid": "b9b000db0b5547588b2cea02dab5900e",
+          "bytes": 6849,
+          "sha256": "05c8d49227f7af767219a51db0691ea74d4ee7d67ff33de905c27cdedd373963",
+          "source": "mod:136135"
+        },
+        "TrussBridgePier_LOD1_fa85ed82420ea34f1a977694b45c2215.Surface": {
+          "cid": "24eb2c99c16c3deb4a188414832dd2f4",
+          "bytes": 455,
+          "sha256": "04f4b2147067aec16430514d0318af5292854c65cf962aff084405f7519866ae",
+          "source": "mod:136135",
+          "template": 0,
+          "virtualTextures": true
+        },
+        "TrussBridgePier_LOD2 Mesh_e530ef73903d4a8e87ba035eacec97fc.Prefab": {
+          "cid": "6195c4e13c9a719e466c3ee958fb112a",
+          "bytes": 2268,
+          "sha256": "335af386bf637137062879c6ac079cc483cd9eced59bbf3a8e96f652c32c7e90",
+          "source": "mod:136135"
+        },
+        "TrussBridgePier_LOD2_c0bfdf1c13eabfe5a5a541b6f33e3644.Surface": {
+          "cid": "25227d0d476dc83fb4dd4df455a56604",
+          "bytes": 499,
+          "sha256": "37672b58012c33c1f60c47f607c3620157e3dd410fd445ff4423eb123974b4a0",
+          "source": "mod:136135",
+          "template": 0,
+          "virtualTextures": true
+        },
+        "TrussBridgePier_LOD2_fc1edfe3619255cb8a95feefe4b66ff6.Geometry": {
+          "cid": "041856445db75f55035248c05fbbf6ee",
+          "bytes": 3799,
+          "sha256": "2f5cc086ad417fb50e92a5f25125b465cde72c3fa81ac2a0be3b96dcf1aafad2",
+          "source": "mod:136135"
+        }
+      },
+      "edges": [
+        {
+          "source": "TrussBridgePier Mesh_c48d99e2699c18e54ae5d58dab858bd5.Prefab",
+          "kind": "CID:",
+          "target": "525de0a713e354b00009af5950d87e5e"
+        },
+        {
+          "source": "TrussBridgePier Mesh_c48d99e2699c18e54ae5d58dab858bd5.Prefab",
+          "kind": "CID:",
+          "target": "6195c4e13c9a719e466c3ee958fb112a"
+        },
+        {
+          "source": "TrussBridgePier Mesh_c48d99e2699c18e54ae5d58dab858bd5.Prefab",
+          "kind": "CID:",
+          "target": "e9e64005203f0a710e3263c13e732a1f"
+        },
+        {
+          "source": "TrussBridgePier Mesh_c48d99e2699c18e54ae5d58dab858bd5.Prefab",
+          "kind": "CID:",
+          "target": "76c2e2018586d4d5a5801ed8cc0893ac"
+        },
+        {
+          "source": "TrussBridgePier_3a7aa96f846222fe841d0f5c6eaf67ef.Surface",
+          "kind": "VTTexture",
+          "target": "47bbba5f7aa164567089716848f7056c"
+        },
+        {
+          "source": "TrussBridgePier_3a7aa96f846222fe841d0f5c6eaf67ef.Surface",
+          "kind": "VTTexture",
+          "target": "e44c6f4d1e151d4dcecd2caf5abfd36a"
+        },
+        {
+          "source": "TrussBridgePier_3a7aa96f846222fe841d0f5c6eaf67ef.Surface",
+          "kind": "VTTexture",
+          "target": "8551b86dbd3a35418c624cf0806a019b"
+        },
+        {
+          "source": "TrussBridgePier_3a7aa96f846222fe841d0f5c6eaf67ef.Surface",
+          "kind": "VTTexture",
+          "target": "b675df186aed795dbb4f60ee60ea5677"
+        },
+        {
+          "source": "TrussBridgePier_3a7aa96f846222fe841d0f5c6eaf67ef.Surface",
+          "kind": "VTSurface",
+          "target": "1229edc72a8a23c27dcf18e24b1d7b70"
+        },
+        {
+          "source": "TrussBridgePier_3a7aa96f846222fe841d0f5c6eaf67ef.Surface",
+          "kind": "implicit MidMips membership",
+          "target": "5292766ecaebcb24e11fddd535bf7af4"
+        },
+        {
+          "source": "TrussBridgePier_LOD2 Mesh_e530ef73903d4a8e87ba035eacec97fc.Prefab",
+          "kind": "CID:",
+          "target": "041856445db75f55035248c05fbbf6ee"
+        },
+        {
+          "source": "TrussBridgePier_LOD2 Mesh_e530ef73903d4a8e87ba035eacec97fc.Prefab",
+          "kind": "CID:",
+          "target": "25227d0d476dc83fb4dd4df455a56604"
+        },
+        {
+          "source": "TrussBridgePier_LOD2_c0bfdf1c13eabfe5a5a541b6f33e3644.Surface",
+          "kind": "VTSurface",
+          "target": "9f9055e5648d63ee276a63fae5ac77d8"
+        },
+        {
+          "source": "TrussBridgePier_LOD2_c0bfdf1c13eabfe5a5a541b6f33e3644.Surface",
+          "kind": "implicit MidMips membership",
+          "target": "5292766ecaebcb24e11fddd535bf7af4"
+        },
+        {
+          "source": "TrussBridgePier_LOD1 Mesh_6a762ff933da236c2e5dd24443425de4.Prefab",
+          "kind": "CID:",
+          "target": "b9b000db0b5547588b2cea02dab5900e"
+        },
+        {
+          "source": "TrussBridgePier_LOD1 Mesh_6a762ff933da236c2e5dd24443425de4.Prefab",
+          "kind": "CID:",
+          "target": "24eb2c99c16c3deb4a188414832dd2f4"
+        },
+        {
+          "source": "TrussBridgePier_LOD1_fa85ed82420ea34f1a977694b45c2215.Surface",
+          "kind": "VTTexture",
+          "target": "47bbba5f7aa164567089716848f7056c"
+        },
+        {
+          "source": "TrussBridgePier_LOD1_fa85ed82420ea34f1a977694b45c2215.Surface",
+          "kind": "VTTexture",
+          "target": "e44c6f4d1e151d4dcecd2caf5abfd36a"
+        },
+        {
+          "source": "TrussBridgePier_LOD1_fa85ed82420ea34f1a977694b45c2215.Surface",
+          "kind": "VTTexture",
+          "target": "8551b86dbd3a35418c624cf0806a019b"
+        },
+        {
+          "source": "TrussBridgePier_LOD1_fa85ed82420ea34f1a977694b45c2215.Surface",
+          "kind": "VTTexture",
+          "target": "b675df186aed795dbb4f60ee60ea5677"
+        },
+        {
+          "source": "TrussBridgePier_LOD1_fa85ed82420ea34f1a977694b45c2215.Surface",
+          "kind": "implicit MidMips membership",
+          "target": "5292766ecaebcb24e11fddd535bf7af4"
+        }
+      ],
+      "verifiedOriginalPayloadHashes": true
+    }
+  ],
+  "pierChecks": [
+    {
+      "lod": 0,
+      "triangles": 328,
+      "bounds": [
+        [
+          -11.3466796875,
+          -53.0,
+          -2.8468017578125
+        ],
+        [
+          11.3466796875,
+          -11.0,
+          2.8468017578125
+        ]
+      ],
+      "rigidVerticalTranslation": -3.5,
+      "otherRecipeArraysIdentical": true
+    },
+    {
+      "lod": 1,
+      "triangles": 328,
+      "bounds": [
+        [
+          -11.3466796875,
+          -53.0,
+          -2.8468017578125
+        ],
+        [
+          11.3466796875,
+          -11.0,
+          2.8468017578125
+        ]
+      ],
+      "rigidVerticalTranslation": -3.5,
+      "otherRecipeArraysIdentical": true
+    },
+    {
+      "lod": 2,
+      "triangles": 108,
+      "bounds": [
+        [
+          -11.346923828125,
+          -53.0,
+          -2.8468017578125
+        ],
+        [
+          11.346923828125,
+          -10.958984375,
+          2.8468017578125
+        ]
+      ],
+      "rigidVerticalTranslation": -3.5,
+      "otherRecipeArraysIdentical": true
+    }
+  ],
+  "nativeAcceptance": "Pending; immutable-resource and offline geometry verification only."
+}

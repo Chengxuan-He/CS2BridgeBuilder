@@ -1,0 +1,695 @@
+{
+  "resourcesAssetsSha256": "3840f65ca2b0bfae1bcb4e38369e24851dca670b656f3a7bcf6c6c33369e10e6",
+  "mappings": [
+    {
+      "pathID": 123525,
+      "name": "TransportationTrain",
+      "type": "UIAssetCategoryPrefab",
+      "expectedName": "TransportationTrain",
+      "expectedType": "UIAssetCategoryPrefab",
+      "matches": true
+    },
+    {
+      "pathID": 121958,
+      "name": "Transportation",
+      "type": "ServicePrefab",
+      "expectedName": "Transportation",
+      "expectedType": "ServicePrefab",
+      "matches": true
+    },
+    {
+      "pathID": 118641,
+      "name": "LiftBridge02 Track Section 4",
+      "type": "NetSectionPrefab",
+      "expectedName": "LiftBridge02 Track Section 4",
+      "expectedType": "NetSectionPrefab",
+      "matches": true
+    },
+    {
+      "pathID": 118822,
+      "name": "BridgesAndPorts",
+      "type": "ContentPrefab",
+      "expectedName": "BridgesAndPorts",
+      "expectedType": "ContentPrefab",
+      "matches": true
+    },
+    {
+      "pathID": 118639,
+      "name": "LiftBridge02 Shoulder 1",
+      "type": "NetSectionPrefab",
+      "expectedName": "LiftBridge02 Shoulder 1",
+      "expectedType": "NetSectionPrefab",
+      "matches": true
+    },
+    {
+      "pathID": 121949,
+      "name": "TransportationTrain",
+      "type": "FeaturePrefab",
+      "expectedName": "TransportationTrain",
+      "expectedType": "FeaturePrefab",
+      "matches": true
+    },
+    {
+      "pathID": 118640,
+      "name": "LiftBridge02 Side 0.3",
+      "type": "NetSectionPrefab",
+      "expectedName": "LiftBridge02 Side 0.3",
+      "expectedType": "NetSectionPrefab",
+      "matches": true
+    },
+    {
+      "pathID": 118792,
+      "name": "LiftBridge02NetPillar",
+      "type": "StaticObjectPrefab",
+      "expectedName": "LiftBridge02NetPillar",
+      "expectedType": "StaticObjectPrefab",
+      "matches": true
+    },
+    {
+      "pathID": 79858,
+      "name": "BridgesAndPorts_AssetPack",
+      "type": "AssetPackPrefab",
+      "expectedName": "BridgesAndPorts_AssetPack",
+      "expectedType": "AssetPackPrefab",
+      "matches": true
+    },
+    {
+      "pathID": 121124,
+      "name": "Train Median 0",
+      "type": "NetSectionPrefab",
+      "expectedName": "Train Median 0",
+      "expectedType": "NetSectionPrefab",
+      "matches": true
+    },
+    {
+      "pathID": 121847,
+      "name": "Train Outside Connection - Twoway",
+      "type": "MarkerObjectPrefab",
+      "expectedName": "Train Outside Connection - Twoway",
+      "expectedType": "MarkerObjectPrefab",
+      "matches": true
+    },
+    {
+      "pathID": 120459,
+      "name": "Bridge",
+      "type": "AggregateNetPrefab",
+      "expectedName": "Bridge",
+      "expectedType": "AggregateNetPrefab",
+      "matches": true
+    },
+    {
+      "pathID": 119861,
+      "name": "LiftBridgeWorkingSFX",
+      "type": "EffectPrefab",
+      "expectedName": "LiftBridgeWorkingSFX",
+      "expectedType": "EffectPrefab",
+      "matches": true
+    }
+  ],
+  "editorOnlyNodes": [
+    {
+      "pathID": 131419,
+      "name": "EditorAssetCategoryOverride",
+      "type": "EditorAssetCategoryOverride",
+      "payloadDecoded": false
+    },
+    {
+      "pathID": 32140,
+      "name": "EditorAssetCategoryOverride",
+      "type": "EditorAssetCategoryOverride",
+      "payloadDecoded": false
+    }
+  ],
+  "currentResourceProviderVerification": [
+    {
+      "cid": "a80d7d25f1895869d4adc5a884bca18d",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Bottom400cm_476e8bda835f16f178d0b27da5e65a8a.Surface",
+      "matches": true
+    },
+    {
+      "cid": "b7ede5221d5f1a1897e235f230196c43",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02BottomEdge100cm_LOD1_6c97c06d025c4bdee3d2abf11a976e43.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "9310c62d74e7fe023ae1471a6d511f00",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Sleepers_b7d27ffd7d9472742932953ef2dfe901.Surface",
+      "matches": true
+    },
+    {
+      "cid": "bdc99a84799bdb2de6bb8a35e41b8f8c",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Bottom400cm_LOD1_6358b744d4513e67b4fd9aec9b703c5b.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "aa7f7afb9da0a95dd22de3be39b3fc60",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02NetPillarTop_LOD2_7368a6cd81f3846ee6d32efed09ec4d9.Surface",
+      "matches": true
+    },
+    {
+      "cid": "b22b916aa446fd1a447020ae1051a42f",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02NetPillarTop_LOD2_62f5fd6d0702ff36b19b1cc9d97cc87c.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "984f31d5708eb5ad8ed556cc7d5d97b7",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Bottom400cm_19c8c70566e3b0ae55b57214f6281fc3.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "53c2610300aa931ed1b408db368e1a83",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02NetPillar_LOD1_7ac3a4d815396acf1df66a06a64b4dce.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "a328f3f199c9e169c99af3b937811fe1",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02BottomEdge100cm_LOD1_0e30e8c5b0da09945e70e1a310dccf81.Surface",
+      "matches": true
+    },
+    {
+      "cid": "be8e4a86010f693e8d121c139d53e9a6",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02TrackLane400cm_10c8cb8e916aa6ccaf1ee88686d3ef59.Surface",
+      "matches": true
+    },
+    {
+      "cid": "2ca44c364cb104eba50b9290930fb3bd",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Side30cm_LOD2_5024f3f335a986c5f0dec754689a0582.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "0af487342d931223d97c1efcab774758",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02TrackLane400cm_1acf6536770d9e6d0c6ae072c07b27fa.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "514691f970b5843a8093eee79c2bd22e",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02TrackLane400cm_LOD1_f04621d86f6399e64bd3c7c2da9f116e.Surface",
+      "matches": true
+    },
+    {
+      "cid": "62006968a9846bce6e48a0fd6db1134e",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02NetPillarBase_LOD2_2714812b68879f0264eccab923912284.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "236632b5e141ccea36a7bc6fe7d4bd87",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Shoulder100cm_LOD2_27dfcadce6fa042764a8f484a7e0f026.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "c2136e7806f6746dd5f66678d0c34f5d",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Side30cm_LOD1_2f977eb70ae395216c9526210ca35a73.Surface",
+      "matches": true
+    },
+    {
+      "cid": "3d9242950b282515ab57d2b573e08b6f",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Side30cm_bec0c1066abf2d04847854782937025b.Surface",
+      "matches": true
+    },
+    {
+      "cid": "375f9c8e9f46ebc48c72b226568fb5cf",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02NetPillar_LOD2_a45fd74f11890fc44f28779b0dea04e2.Surface",
+      "matches": true
+    },
+    {
+      "cid": "7f87c36e4d0e6e00e4ae13d6d45b6dfe",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02BottomEdge100cm_555ec45871dc6b3f87b87587861daf71.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "a3ca249c5e791b3cee7f37824ad56061",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Side30cm_f5288129a61b9febf48f2f7ba434dfc4.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "0b67262a2a64eeab38a0a9283759ea9d",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02BottomEdge100cm_LOD2_e8139281581a1d8887fe96e50ddd7f15.Surface",
+      "matches": true
+    },
+    {
+      "cid": "168e745dbd560f8576ae42dca454064b",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Shoulder100cm_LOD2_7a742a0a9bce94edfcd6b7401d00bf5d.Surface",
+      "matches": true
+    },
+    {
+      "cid": "566748e2632dfe65c8c04c255e7f8d51",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02NetPillarTop_LOD1_438272c9eb619edfa3946ac71563a705.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "7e9fe7e76f9589a1934df21069ea3b62",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Sleepers_LOD1_e8912ec1b07d16f5ca9af85a4081e1f6.Surface",
+      "matches": true
+    },
+    {
+      "cid": "1fb5a898b1b349b5ea09b6f9c6244ad9",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02NetPillar_c6e140e3ef263aa91decf782fdd45fed.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "dfb423c1384011b4f1917f5d9818a089",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02NetPillarBase_02f8f612e5fa0d87f48fd6f27b47b1d6.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "70c899cbb7777b48c935fa1d2efc3e21",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02BottomEdge100cm_d638dfe74b5ba15d11ba9c5110fb093e.Surface",
+      "matches": true
+    },
+    {
+      "cid": "35cea3f8992b0b21976485409909dd3b",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02NetPillar_5e776efcc24cf2e236ccebe11c0b723f.Surface",
+      "matches": true
+    },
+    {
+      "cid": "fcd1d373aa65966c27a6e00a51bdd851",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Shoulder100cm_LOD1_463177fab2dd5acbe6032fe3d23e04cd.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "b1cf0b139aa1d883dd294216df975594",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Shoulder100cm_8ff4e15bd97fe5997239a9ce72832611.Surface",
+      "matches": true
+    },
+    {
+      "cid": "cf55df2684304dc2c6f9f0db9bb2817b",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02NetPillarBase_fd8c3ece0b5063ba94075e4532352178.Surface",
+      "matches": true
+    },
+    {
+      "cid": "64a747e3ca0899b1a9380795321f3b8d",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02NetPillar_LOD2_4be4f0cfac3b436ccd51472f274c9b3c.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "1cad2871be940f75e3475753064797f8",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Sleepers_LOD1_71e53adeff38f93fd26eb1df136f7428.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "8acf4a0878133cfae54bef0630214400",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Side30cm_LOD1_b50b50d6a9509f64a8e85a9e5b97fac4.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "1120b8078246960b272cd791be84343b",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Bottom400cm_LOD1_8888dbb6406d2e32b2e1b99be16c1b04.Surface",
+      "matches": true
+    },
+    {
+      "cid": "174cc08fc9f74cad4891857c3ab330ec",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Sleepers_be92e908cbec73b20c63deaa16ea4138.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "7e60d06ef3a712095fda396d8d11247b",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Bottom400cm_LOD2_927f8ad74b410407e7f0c46961600558.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "9242fb7223818bf569bd65ce6b68d493",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Shoulder100cm_LOD1_259be908bc9e3c35f88412d9355d459c.Surface",
+      "matches": true
+    },
+    {
+      "cid": "f0f62f12dce316465a62456c7863f169",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02NetPillarTop_69a50df2736d8052ce0de884e63fc166.Surface",
+      "matches": true
+    },
+    {
+      "cid": "1344db19c87184e1b586f7f883fc7689",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02NetPillarTop_44dcb2d8c028e7bc08e3d77847008194.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "1df946a0a5560808e86733bd0df7eff8",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Side30cm_LOD2_04c3c7bfcfe0be68b70091cc3a333b64.Surface",
+      "matches": true
+    },
+    {
+      "cid": "1c06ceb60d9e347adfce2125dea92bc0",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Shoulder100cm_b1862f6e4685483dd061110b323175f7.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "b1fa1f935e6b626f9b2ffb3b98381a0b",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02TrackLane400cm_LOD2_c3a70c94fe9a0fdc6f16f6278d9b847c.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "9a35c99f9fc3992e991c24035851d4d1",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02TrackLane400cm_LOD1_fc8018e67c7cbce6061ab17766c135f5.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "2394e86c197b980c7fd71e2fb7defca4",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02Bottom400cm_LOD2_6a5b94b9434ac327fd245bd92fa99b88.Surface",
+      "matches": true
+    },
+    {
+      "cid": "c2e3da8d9782f788307fea47d0465aa9",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02NetPillarBase_LOD1_c8ab8ccf79987b7074f4a1f2733bcdd1.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "4ce8a4c9988155c971485a0ebc962290",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02BottomEdge100cm_LOD2_edc086a0c89f115d0cd32533e65a05f0.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "25fb1c9826d4752435921f06ec5c57fc",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02TrackLane400cm_LOD2_f8e0c03986745d47a626a36c395e17a5.Surface",
+      "matches": true
+    },
+    {
+      "cid": "811c2b616839380c866cbca1ef86380a",
+      "owner": "content:BridgesAndPorts",
+      "entry": "LiftBridge02NetPillarBase_LOD2_70d146c126282136604cf39d9ac9e9c3.Surface",
+      "matches": true
+    },
+    {
+      "cid": "23da94592c16ecf9f6ebbd80594524aa",
+      "owner": "content:Game",
+      "entry": "TrainElevatedBottomIntersectionMiddle4_1c65f5308e093af4c92a410e5f0a575e.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "8fd88db99d13c6952e10d344acff3fd8",
+      "owner": "content:Game",
+      "entry": "TrainTunnelTopIntersectionMiddle4_6cdbf9d994ee87d418c07983dafbe301.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "5d53b43c3c4f017f458bd94a1ab1275d",
+      "owner": "content:Game",
+      "entry": "PowerCableSmall_624432143dcf6bf4f930bdccb557389a.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "64f1ee1a0f88bd35f8152ed73a854bc1",
+      "owner": "content:Game",
+      "entry": "TrainPowerPole01_c763f9a060cc1034882b1496c8df8aba.Material",
+      "matches": true
+    },
+    {
+      "cid": "c0ff627b8a1d53c73e6a82b02ceb5c6a",
+      "owner": "content:Game",
+      "entry": "TrainElevatedBottom4_45c8834161aedbc47ba89b1d04339db2.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "f620f1fab1a3c84e4384182b89113ca5",
+      "owner": "content:Game",
+      "entry": "TrainElevatedSide0%2E5_f4e70dc1907bc3e4593275fed13cea50.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "99715d3ced2d0d644c7fe78bfb334d0f",
+      "owner": "content:Game",
+      "entry": "TrainPowerPole01_Geom_2539331dacdc1bf4f8092dae388fc106.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "106cc56e9f15a135bb6ea7b99d675c2d",
+      "owner": "content:Game",
+      "entry": "Powerline Cables_207901033b5d7c049b968f36a8a91ad9.Material",
+      "matches": true
+    },
+    {
+      "cid": "574f09ec9f9e1a8a70c3bee50554e28d",
+      "owner": "content:Game",
+      "entry": "LaneLine2_2f883dd4ec52e0a4d98e2bda44e1415a.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "f8e5e6cee9e45ff5063fe4c37b9ea7d3",
+      "owner": "content:Game",
+      "entry": "TrainIntersectionMiddle4_91648da4d6ec4304b95c8743c37d7032.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "408f75b3ec197eacf5c7aa9874baef8b",
+      "owner": "content:Game",
+      "entry": "TrainElevatedBottomEdgeEnding1_084024520c54bbe43bff06ca1d769f8c.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "7efebf38adf84772f1e0777d3835e623",
+      "owner": "content:Game",
+      "entry": "TrainRaisedSideEnding0%2E5_3292b28c22308694591cb8eb81f00696.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "8da07315f5f55dd925963dc77f32c12c",
+      "owner": "content:Game",
+      "entry": "TrainTunnelSideEnding1_49ec2fd2271143d439ffa7b7e9295198.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "be0288a9a49c5205fb9d0b0ab76a3065",
+      "owner": "content:Game",
+      "entry": "RoadParts_fd2f1ba292ce7cb4bad2e70c92f91516.Material",
+      "matches": true
+    },
+    {
+      "cid": "1fee609eb96a55a53e491032d8f7475c",
+      "owner": "content:Game",
+      "entry": "TrainElevatedBottomEnding4_220d299bf64c62144a25300f8ab58874.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "3c2bf17f99428a3e3325c6fd3ed85c28",
+      "owner": "content:Game",
+      "entry": "TrainRailsCover_dc9e538d9bdbb9f43852bd36643489aa.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "46fbb074adabd4788bad80591e19e3ef",
+      "owner": "content:Game",
+      "entry": "TrainShoulder2_81f97a178d8ce3b4ca5082bf0012cf4c.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "1a6253053e1d480bd3fd1733b94cb319",
+      "owner": "content:Game",
+      "entry": "TrainElevatedSideRaised0%2E5_042ecddc25683674ca01a469ec7a48f5.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "bf8b308869855533ef80426f12265536",
+      "owner": "content:Game",
+      "entry": "TrainLoweredSide1_a776b9c00e49a6946a6450281b0a81b5.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "a48928adf0291ee7e88df65c7088cbfb",
+      "owner": "content:Game",
+      "entry": "TrainTrackLane4_a59a8ae25a5c7a74b91e8519219cd501.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "b565364c912cff82a63bae57b2f1e8fd",
+      "owner": "content:Game",
+      "entry": "TrainShoulder1_ccacc0ef50c3cc2449d62fe60502c5c4.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "a3522ead5e61e02569f0884fb4607eec",
+      "owner": "content:Game",
+      "entry": "TrainSubwayTrack_2877e6b17c968b74c8f586581880362c.Material",
+      "matches": true
+    },
+    {
+      "cid": "aed30426451dd4852b3213ca6f7ccae4",
+      "owner": "content:Game",
+      "entry": "TrainRailsCover_58533b4517b60154189bc55809b3b0e7.Material",
+      "matches": true
+    },
+    {
+      "cid": "b5f8d1ea1a27128818ad9bf102aaa5fb",
+      "owner": "content:Game",
+      "entry": "TrainTunnelTop1_beddab151aba89d4fbf954303b6b2b9a.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "cabe898dc31888eb59f1f40dff5556b6",
+      "owner": "content:Game",
+      "entry": "TrainRailsBase_6185be51a2162b644b13bc21e3afc7e6.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "5b5509a64e05504c9e874e535b5291ba",
+      "owner": "content:Game",
+      "entry": "TrainTunnelSideLowered1_06277e1fe8df32b4d9efde5eca2be894.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "ad45f9cd0a5a6cb60444950bd774e1e8",
+      "owner": "content:Game",
+      "entry": "Arrow_Twoway_54ff796cf2c828342b7408b0bfddd1b2.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "c3a06eca21952be4812212ade1eea346",
+      "owner": "content:Game",
+      "entry": "TrainTunnelTopEdgeEnding1_ab3787bc46a93d9409b33c69f312ada8.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "18d5f394d02407e5e9eb3c2fb2e4fa00",
+      "owner": "content:Game",
+      "entry": "TunnelTopEnding_2c77d5cd82e83704ba1d5f4e33882a32.Material",
+      "matches": true
+    },
+    {
+      "cid": "eea62f19ef61efd5a918e34e59bedf7d",
+      "owner": "content:Game",
+      "entry": "TrackBumper01_53b86b037484d554d8850d9b7dd8a9ab.Material",
+      "matches": true
+    },
+    {
+      "cid": "a10f36ad4ffdf16ec4a42b19274262af",
+      "owner": "content:Game",
+      "entry": "TrainTunnelSide1_07bec4e33801d064e8ca8683d64305b9.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "c77c39ca7f476ea62b774e491b1763d3",
+      "owner": "content:Game",
+      "entry": "TrainTunnelTopEnding4_875d6d40ef303574c95ae8fa65c9f0a7.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "bc20925241e2c4c66e0d0d19be11937c",
+      "owner": "content:Game",
+      "entry": "TrainSleepers_42ba6e12d44d30b43875c26bcb22a88b.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "272f9e5dc8071675e99b39c6ac6cf8d2",
+      "owner": "content:Game",
+      "entry": "TrainRailsBase_05f00d9b4911fb748a090469847e1d3d.Material",
+      "matches": true
+    },
+    {
+      "cid": "3387458579732bb5412f4b2ae91c7c70",
+      "owner": "content:Game",
+      "entry": "TrackBumper01_Geom_8268de52613b00c418d1e7c950a9c676.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "a32c425de93554d58ad38753e43561d3",
+      "owner": "content:Game",
+      "entry": "LaneLine_89f68a50337f2394586f169431f768a3.Material",
+      "matches": true
+    },
+    {
+      "cid": "9defd98f4f12479589919aeb5efc8261",
+      "owner": "content:Game",
+      "entry": "Outside Connection_d108681940de96447a8d8cc397177ad8.Material",
+      "matches": true
+    },
+    {
+      "cid": "fabe80a82ee8485af200fddaa7bac449",
+      "owner": "content:Game",
+      "entry": "TrainRaisedSide0%2E5_5695b1d9229064143bb662839c615f5b.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "77e367036d658fe016a688468396942b",
+      "owner": "content:Game",
+      "entry": "TrainShoulderSide0_3ac10cf268600e3488c0e245cd7620b0.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "7b4a7365085902e78e4b25acdb512117",
+      "owner": "content:Game",
+      "entry": "TrainLoweredSideEnding1_95c8e01a2285c534dad3e72a86796e26.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "6c152fa87ea0ba73caf674810f8ff2c1",
+      "owner": "content:Game",
+      "entry": "TrainElevatedSideEnding0%2E5_056b5fc8ec708d640bc0bc7bdbea76f8.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "85c323581e1309c7147102f05f44c72d",
+      "owner": "content:Game",
+      "entry": "TrainTunnelTop4_f5cd0c0b11c04d645b042ccd4ab8f1ef.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "3053e7a69c877f1da46702f48df783ab",
+      "owner": "content:Game",
+      "entry": "TrainElevatedBottomEdge1_6daa8685e0f53c04482a6d1dcd73782c.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "2f255491af51e3072fb3585af67ef13a",
+      "owner": "content:Game",
+      "entry": "TrainRails_ef04716f1f29e304bac9f673694b6bb3.Geometry",
+      "matches": true
+    },
+    {
+      "cid": "227d54a6f694b2f53a8f7ee4bb4a989f",
+      "owner": "content:Game",
+      "entry": "TrainRails_a1e4d3447c7cc4c4a9f04e076a721dfa.Material",
+      "matches": true
+    },
+    {
+      "cid": "e1d7ca3ef6efc79d5b1c042ad55ff343",
+      "owner": "content:Game",
+      "entry": "Default_Base_5bafa4f37f02ba699434b2189507eb8c.Material",
+      "matches": true
+    }
+  ]
+}

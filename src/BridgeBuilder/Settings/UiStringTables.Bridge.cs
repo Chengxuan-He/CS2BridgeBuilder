@@ -3,12 +3,8 @@ namespace BridgeBuilder.Settings;
 /// <summary>
 /// The bridge specific half of every translation.
 ///
-/// The road tables next to this file were taken over from the road exporter, because the status
-/// panel and the asset writing are the same feature. Everything this mod adds on top - the deck
-/// pickers, the style picker, its own title and report path - lives here instead of being
-/// interleaved into six table files, so that adding an option means editing one place per language
-/// rather than twelve. Later calls to Option overwrite earlier ones, which is how the reworded
-/// entries below take effect.
+/// Common status translations live in the language-family tables. This layer supplies
+/// bridge titles, deck selection, generation actions and report paths for every locale.
 /// </summary>
 internal static partial class UiStringTables
 {

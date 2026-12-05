@@ -83,8 +83,8 @@ def charts(name,mesh):
 
 def main():
     render_sources={}
-    for filename in ['Lift02SourceRenders.cs','Lift02PillarSources.cs']:
-        s=(ROOT/'src/BridgeBuilder/Bridges/Types/Lift02'/filename).read_text()
+    for filename in ['Types/Lift02/Lift02SourceRenders.cs','Common/Native/LiftBridge02NetPillar/Lift02PillarSources.g.cs']:
+        s=(ROOT/'src/BridgeBuilder/Bridges'/filename).read_text()
         for name,geo,materials in re.findall(r'Create\("([^"]+)", "([a-f0-9]+)", new\[\] \{ ([^}]+)',s):
             render_sources[name]=re.findall(r'"([a-f0-9]{32})"',materials)
     cache={};summary=collections.Counter();cases=collections.defaultdict(collections.Counter);sample=[];chart_records=[];maxerr=0

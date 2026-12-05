@@ -7,7 +7,7 @@ Bridge Builder combines available roads or tracks with supported bridge styles i
 ### Features
 
 *   Non-movable suspension, cable-stayed, truss-arch, tied-arch and covered wooden styles, depending on installed content and supported prototypes.
-*   Custom movable bridges: drawbridges, lift bridges and pedestrian movable styles from Bridges &amp; Ports.
+*   Custom movable bridges: bascule, lift, swing and pedestrian styles from supported DLC and optional source mods.
 *   Independent upper and lower roads or tracks on supported double-deck styles, including opposite deck directions.
 *   Search and filter networks and bridge styles. Use Create to save a bridge, or Create and build to enter construction mode when it is unlocked.
 *   Preview, rename, export, build and delete saved bridges from the management panel.
@@ -27,6 +27,12 @@ Bridge Builder combines available roads or tracks with supported bridge styles i
   * [GO 224m Viaduct Bridge](https://mods.paradoxplaza.com/mods/166012/Windows)
   * [上海南浦大桥](https://mods.paradoxplaza.com/mods/162995/Windows)
   * [卢浦大桥](https://mods.paradoxplaza.com/mods/151335/Windows)
+  * [DIY Artdeco Bridge Kit / LA River Bridges](https://mods.paradoxplaza.com/mods/136168/Windows)
+  * [DIY Truss Bridge Kit](https://mods.paradoxplaza.com/mods/136135/Windows)
+  * [DIY Parisian / European Arch Bridge Kit](https://mods.paradoxplaza.com/mods/135754/Windows)
+  * [Generic Arched Truss Bridge](https://mods.paradoxplaza.com/mods/142603/Windows)
+  * [Clark Street Bascule Draw Bridge Chicago](https://mods.paradoxplaza.com/mods/155250/Windows)
+  * [Functioning Swing Draw Bridge](https://mods.paradoxplaza.com/mods/153832/Windows)
 
 * Bridge generation and node editing
   * [Bridge Engineer](https://mods.paradoxplaza.com/mods/164700/Windows)
@@ -44,7 +50,7 @@ Every source registered for a style must be installed, enabled and natively avai
 
 Bridges &amp; Ports DLC is not required to use Bridge Builder. Only bridge styles that use its content require it.
 
-These integrations are optional; select only content you use.
+These integrations are optional; select only content you use. Generic truss styles also require DIY Truss Bridge Kit. The swing bridge style requires Bridges &amp; Ports in addition to its source mod.
 
 Art Deco Viaduct and double-deck Golden Gate from Bridge Expansion Pack also require San Francisco Set DLC. Bridge Expansion Pack: B&P remains optional compatible content, not a registered prerequisite for the current styles.
 
@@ -74,7 +80,7 @@ Bridge Builder 可在《城市：天际线 II》中将可用道路或轨道与�
 ### 功能
 
 *   提供已支持的悬索桥、斜拉桥、桁架拱桥、系杆拱桥及木廊桥；可用桥型取决于已安装内容和支持的原型。
-*   自定义活动桥梁：支持 Bridges &amp; Ports 的开启桥、升降桥和行人活动桥型。
+*   自定义活动桥梁：支持来自所需 DLC 和可选来源模组的开启桥、升降桥、平转桥及行人活动桥型。
 *   支持的双层桥可以分别选择上下层道路或轨道，并设置相反方向。
 *   搜索和筛选路网与桥型；“创建”保存桥梁，“创建并建造”在桥梁已解锁时进入建造模式。
 *   在管理面板预览、重命名、导出、建造和删除已保存桥梁。
@@ -94,6 +100,12 @@ Bridge Builder 可在《城市：天际线 II》中将可用道路或轨道与�
   * [GO 224m Viaduct Bridge](https://mods.paradoxplaza.com/mods/166012/Windows)
   * [上海南浦大桥](https://mods.paradoxplaza.com/mods/162995/Windows)
   * [卢浦大桥](https://mods.paradoxplaza.com/mods/151335/Windows)
+  * [DIY Artdeco Bridge Kit / LA River Bridges](https://mods.paradoxplaza.com/mods/136168/Windows)
+  * [DIY Truss Bridge Kit](https://mods.paradoxplaza.com/mods/136135/Windows)
+  * [DIY Parisian / European Arch Bridge Kit](https://mods.paradoxplaza.com/mods/135754/Windows)
+  * [Generic Arched Truss Bridge](https://mods.paradoxplaza.com/mods/142603/Windows)
+  * [Clark Street Bascule Draw Bridge Chicago](https://mods.paradoxplaza.com/mods/155250/Windows)
+  * [Functioning Swing Draw Bridge](https://mods.paradoxplaza.com/mods/153832/Windows)
 
 * 桥梁生成与节点编辑
   * [Bridge Engineer](https://mods.paradoxplaza.com/mods/164700/Windows)
@@ -111,7 +123,7 @@ Bridge Builder 可在《城市：天际线 II》中将可用道路或轨道与�
 
 使用 Bridge Builder 不需要 Bridges &amp; Ports DLC；只有使用该 DLC 内容的桥梁样式才需要安装它。
 
-上述模组为可选兼容内容，按所需内容选择。
+上述模组为可选兼容内容，按所需内容选择。通用桁架桥型还需要 DIY Truss Bridge Kit；平转桥型除来源模组外还需要 Bridges &amp; Ports。
 
 Bridge Expansion Pack 的 Art Deco 高架桥和双层金门大桥还需要 San Francisco Set DLC。Bridge Expansion Pack: B&P 仍为可选兼容内容，不是当前桥型登记的前置要求。
 
@@ -141,7 +153,7 @@ Bridge Builder 可在《Cities: Skylines II》中將可用道路或軌道與已�
 ### 功能
 
 *   提供已支援的懸索橋、斜張橋、桁架拱橋、繫桿拱橋及木廊橋；可用橋型取決於已安裝內容和支援的原型。
-*   自訂活動橋梁：支援 Bridges &amp; Ports 的開啟橋、升降橋和行人活動橋型。
+*   自訂活動橋梁：支援來自所需 DLC 和選用來源模組的開啟橋、升降橋、平轉橋及行人活動橋型。
 *   支援的雙層橋可以分別選擇上下層道路或軌道，並設定相反方向。
 *   搜尋和篩選路網與橋型；「建立」儲存橋梁，「建立並建造」在橋梁已解鎖時進入建造模式。
 *   在管理面板預覽、重新命名、匯出、建造和刪除已儲存橋梁。
@@ -161,6 +173,12 @@ Bridge Builder 可在《Cities: Skylines II》中將可用道路或軌道與已�
   * [GO 224m Viaduct Bridge](https://mods.paradoxplaza.com/mods/166012/Windows)
   * [上海南浦大桥](https://mods.paradoxplaza.com/mods/162995/Windows)
   * [卢浦大桥](https://mods.paradoxplaza.com/mods/151335/Windows)
+  * [DIY Artdeco Bridge Kit / LA River Bridges](https://mods.paradoxplaza.com/mods/136168/Windows)
+  * [DIY Truss Bridge Kit](https://mods.paradoxplaza.com/mods/136135/Windows)
+  * [DIY Parisian / European Arch Bridge Kit](https://mods.paradoxplaza.com/mods/135754/Windows)
+  * [Generic Arched Truss Bridge](https://mods.paradoxplaza.com/mods/142603/Windows)
+  * [Clark Street Bascule Draw Bridge Chicago](https://mods.paradoxplaza.com/mods/155250/Windows)
+  * [Functioning Swing Draw Bridge](https://mods.paradoxplaza.com/mods/153832/Windows)
 
 * 橋梁生成與節點編輯
   * [Bridge Engineer](https://mods.paradoxplaza.com/mods/164700/Windows)
@@ -178,7 +196,7 @@ Bridge Builder 可在《Cities: Skylines II》中將可用道路或軌道與已�
 
 使用 Bridge Builder 不需要 Bridges &amp; Ports DLC；只有使用該 DLC 內容的橋梁樣式才需要安裝它。
 
-上述模組為選用相容內容，依所需內容選擇。
+上述模組為選用相容內容，依所需內容選擇。通用桁架橋型還需要 DIY Truss Bridge Kit；平轉橋型除來源模組外還需要 Bridges &amp; Ports。
 
 Bridge Expansion Pack 的 Art Deco 高架橋和雙層金門大橋還需要 San Francisco Set DLC。Bridge Expansion Pack: B&P 仍為選用相容內容，不是目前橋型登記的前置要求。
 

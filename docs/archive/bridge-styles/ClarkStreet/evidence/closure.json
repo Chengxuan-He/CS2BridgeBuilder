@@ -1,0 +1,848 @@
+{
+  "root": "ChicagoDrawBridgeRoad.Prefab",
+  "package": "C:\\Users\\admin\\AppData\\LocalLow\\Colossal Order\\Cities Skylines II\\.cache\\Mods\\pdx_mods\\155250_2\\ChicagoDrawBridgeRoad.cok",
+  "packageSHA256": "1466e2fbf9716e46d17a376d833a75e43d0e8cddab5329255ca5bb01ae83749b",
+  "nodes": {
+    "ChicagoDrawBridgeRoad.Prefab": {
+      "cid": "ec2a6092b2834c5fa252c66485a323da",
+      "bytes": 59671,
+      "sha256": "fe4d59e631511c8de86341fb9ae5f7e752a385476f5a0787e3a07677e8137898",
+      "source": "mod:155250"
+    },
+    "ChicagoDrawBridge.Prefab": {
+      "cid": "f083e21d8c38ca801ef76dd7e1777aea",
+      "bytes": 4522,
+      "sha256": "8cdc944f12f6ee0181de09f273882729c4cf60047cc7cde01292d856482f7826",
+      "source": "mod:155250"
+    },
+    "DrawSpan_acc945c0d6b3561054f51a2008173cdd.png": {
+      "cid": "37c5b951ed0a1e69eb131ac035964412",
+      "bytes": 196390,
+      "sha256": "759a9320230f66c05cc030e0193364feabf397b8e3d2c049198a09e2a225daa3",
+      "source": "mod:155250"
+    },
+    "ChicagoDrawBridge Mesh_81b98da160130df884c2100dbe91c847.Prefab": {
+      "cid": "0407beca521848f3776fec85a5c0eaf3",
+      "bytes": 11498,
+      "sha256": "6ff1d62417095d0237f7f26cb7223e289808a255e1ef18b007e47f42f639382b",
+      "source": "mod:155250"
+    },
+    "ChicagoDrawBridge_LOD1 Mesh_d65806def6239738c00d46c893b25b39.Prefab": {
+      "cid": "66aa016ef0aa39d5c7da7442d833d32c",
+      "bytes": 9076,
+      "sha256": "b0c1977f5127d58adfb296f0cd549a440c58074dc4800bc9f7c3555fa456e50f",
+      "source": "mod:155250"
+    },
+    "ChicagoDrawBridge_LOD2 Mesh_f57ea5398c27de8244847abe9ceeccb8.Prefab": {
+      "cid": "e8997ccb1e5db9f6c63033233829f9da",
+      "bytes": 9072,
+      "sha256": "efbbc6ff593675ec60a4bfdbccb92c3d2bd9b4d5f197d72286b38d3a421f90bf",
+      "source": "mod:155250"
+    },
+    "ChicagoDrawBridge_fb3bc70287300ec9d1635618ead4caae.Geometry": {
+      "cid": "8201a6c3cdf3907f48969e922c9cf8cc",
+      "bytes": 924772,
+      "sha256": "b201334ab8f3d3fc2b56221a46123233edbd445c42e9b263ab942bc1d90a946e",
+      "source": "mod:155250"
+    },
+    "ChicagoDrawBridge_a015b710a9fc8fa6ddd1543e0ee373c6.Surface": {
+      "cid": "d5aa8e216938fd6cecdaf550bc4e851b",
+      "bytes": 483,
+      "sha256": "f9b478e7270764d4fd32f3b45547aef2454d8fb09f6cdcd14e8becb547390d3a",
+      "source": "mod:155250",
+      "template": 1,
+      "virtualTextures": true
+    },
+    "ChicagoDrawBridge_LOD1_53c5170bc6616e7549365fcfca12b21f.Geometry": {
+      "cid": "2bd28fb71789e941936ea5bdf15a8d5b",
+      "bytes": 924733,
+      "sha256": "dce07ffb86d1fbac98cd21d3f303bcdf0c484194c0dabc1abe6d359756f29f0d",
+      "source": "mod:155250"
+    },
+    "ChicagoDrawBridge_LOD1_139f7d68820545fa1e5b02bb24c2c3d3.Surface": {
+      "cid": "7c74f73e77749204f03b2e2e173aa843",
+      "bytes": 483,
+      "sha256": "429d3d885206490824c6c30c95ec4cf590814567a6b40f3451c5e5420eb05701",
+      "source": "mod:155250",
+      "template": 1,
+      "virtualTextures": true
+    },
+    "ChicagoDrawBridge_LOD2_d0250d756eee86cc97dbb7edf139dc90.Geometry": {
+      "cid": "9186dc564c7fdc0c4946ad61074029b9",
+      "bytes": 132231,
+      "sha256": "d2df9bc94e29eec8590089fe344db2a2404c5461819f972e23af26b258b52e62",
+      "source": "mod:155250"
+    },
+    "ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.Surface": {
+      "cid": "e6fec7888fe4b238720d937662946820",
+      "bytes": 499,
+      "sha256": "cf1f446a1caf3a84a25e1744372f5d759c4ed47e30e4692aa95c938db44e3746",
+      "source": "mod:155250",
+      "template": 1,
+      "virtualTextures": true
+    },
+    "StreamingData~/VT/ChicagoDrawBridge_BaseColor_31c710eec4f22a1f191be72d102436ee.VTTexture": {
+      "cid": "12b5e9d341c2cfe7ff0c8339a1460922",
+      "bytes": 11615923,
+      "sha256": "085bfe801682769614a3d8905255db6a3df497b0d5436373c2e621e768bc3df2",
+      "source": "mod:155250"
+    },
+    "StreamingData~/VT/ChicagoDrawBridge_Normal_0b311fbe105601cf05350aa9d23d177f.VTTexture": {
+      "cid": "20fec9626876578212d62936562dedbe",
+      "bytes": 15238461,
+      "sha256": "100e1899889888992d64cba2409d16beff1d24e0adabf06cbb26858800ed4834",
+      "source": "mod:155250"
+    },
+    "StreamingData~/VT/ChicagoDrawBridge_MaskMap_b9c33524a44622aca6a1c519a08e3733.VTTexture": {
+      "cid": "07cfe8157274df27d398868aa95994ec",
+      "bytes": 7384,
+      "sha256": "3b52892a4bdf0a5cd8d62dd05cdee8a3413d5fdcad6c59e1f405a70dd85c92d6",
+      "source": "mod:155250"
+    },
+    "StreamingData~/VT/ChicagoDrawBridge_ControlMask_1320cd926aa1e7f489caa18c2df54ef3.VTTexture": {
+      "cid": "f678ebd388608e19e66233d653c0d1d5",
+      "bytes": 7554,
+      "sha256": "6b9bd8c3bd25cf3ccbbc0d00b582016f8344b987b4fbf3e41668e82797fe13c5",
+      "source": "mod:155250"
+    },
+    "StreamingData~/VT/ChicagoDrawBridge_Emissive_6757a074f5b66e54d02bc56e3d10458d.VTTexture": {
+      "cid": "7dc43798a9c2d3f748c7d59e8a353a94",
+      "bytes": 7554,
+      "sha256": "b821ed8dd7425ce2be65df0db605ba78f56ff09066642705bc300b6f17bd7836",
+      "source": "mod:155250"
+    },
+    "StreamingData~/VT/ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.VTSurface": {
+      "cid": "7212f5168cf96651acaece9917117a20",
+      "bytes": 397419,
+      "sha256": "d909b71005d3df268d5c0571abc24a19427fdff7e5f643b13f0b5e3908f38cc0",
+      "source": "mod:155250"
+    },
+    "StreamingData~/TS512_MB3.MidMips": {
+      "cid": "6656791f7e91706cdd3c175e677fa487",
+      "bytes": 10454810,
+      "sha256": "3c2149fffade74439ff8ba600e02d6e3257b0f31031bc6325bf911c5c687a696",
+      "source": "mod:155250",
+      "selectedSurfaceMembership": [
+        "d5aa8e216938fd6cecdaf550bc4e851b",
+        "7c74f73e77749204f03b2e2e173aa843",
+        "e6fec7888fe4b238720d937662946820"
+      ]
+    }
+  },
+  "edges": [
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "0ab8c75abf2b4e1408d4367f17189b57"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "0ab8c75abf2b4e1408d4367f17189b57"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "1b76d7274a126b445b53435de0ec19da"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "CID:",
+      "target": "f083e21d8c38ca801ef76dd7e1777aea"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "d4d220e637b0a2743b798fced877190d"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "3592fa4f6f1f7b6499408879cdec97f6"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "f8300f08c8652004f9ea238c3c8a109a"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "a8db8a5bd3190c1438bef98c26cbe366"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "f8300f08c8652004f9ea238c3c8a109a"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "c6c8045a598682c4a881724c9bb67ea7"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "f8300f08c8652004f9ea238c3c8a109a"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "6b00ef9b34f5e2f4aa6125dc722b11ba"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "2dc7049c49c195c418c57e187ef8be29"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "assetdb://global/",
+      "target": "37c5b951ed0a1e69eb131ac035964412"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "b108f8e735031c948949cce67276ea47"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9af2c85bf8f3400438a82523ed61b8a4"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "bc7450fe8a28cbe4c85deca204fabe12"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "bc7450fe8a28cbe4c85deca204fabe12"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "bc7450fe8a28cbe4c85deca204fabe12"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "2cb1d7e77ef1eb64089bf82132816334"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "2cb1d7e77ef1eb64089bf82132816334"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "2cb1d7e77ef1eb64089bf82132816334"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9e3cf90a9e10fc2488b0e288cbd15cf1"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9e3cf90a9e10fc2488b0e288cbd15cf1"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9e3cf90a9e10fc2488b0e288cbd15cf1"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "cdd7e9c271d101c4aa206a821456fe4c"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "cdd7e9c271d101c4aa206a821456fe4c"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "cdd7e9c271d101c4aa206a821456fe4c"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9c06c8c6137c2674c9e5e648ee1420c5"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9c06c8c6137c2674c9e5e648ee1420c5"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9c06c8c6137c2674c9e5e648ee1420c5"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "cdd7e9c271d101c4aa206a821456fe4c"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "cdd7e9c271d101c4aa206a821456fe4c"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "cdd7e9c271d101c4aa206a821456fe4c"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9e3cf90a9e10fc2488b0e288cbd15cf1"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9e3cf90a9e10fc2488b0e288cbd15cf1"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9e3cf90a9e10fc2488b0e288cbd15cf1"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "2cb1d7e77ef1eb64089bf82132816334"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "2cb1d7e77ef1eb64089bf82132816334"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "2cb1d7e77ef1eb64089bf82132816334"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "bc7450fe8a28cbe4c85deca204fabe12"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "bc7450fe8a28cbe4c85deca204fabe12"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "bc7450fe8a28cbe4c85deca204fabe12"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "da433ea9371e47e43bcb1e752aeeed4d"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "18382f0f8042c204ab112a5f54483b0b"
+    },
+    {
+      "source": "ChicagoDrawBridge.Prefab",
+      "kind": "CID:",
+      "target": "0407beca521848f3776fec85a5c0eaf3"
+    },
+    {
+      "source": "ChicagoDrawBridge Mesh_81b98da160130df884c2100dbe91c847.Prefab",
+      "kind": "CID:",
+      "target": "66aa016ef0aa39d5c7da7442d833d32c"
+    },
+    {
+      "source": "ChicagoDrawBridge Mesh_81b98da160130df884c2100dbe91c847.Prefab",
+      "kind": "CID:",
+      "target": "e8997ccb1e5db9f6c63033233829f9da"
+    },
+    {
+      "source": "ChicagoDrawBridge Mesh_81b98da160130df884c2100dbe91c847.Prefab",
+      "kind": "CID:",
+      "target": "8201a6c3cdf3907f48969e922c9cf8cc"
+    },
+    {
+      "source": "ChicagoDrawBridge Mesh_81b98da160130df884c2100dbe91c847.Prefab",
+      "kind": "CID:",
+      "target": "d5aa8e216938fd6cecdaf550bc4e851b"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD1 Mesh_d65806def6239738c00d46c893b25b39.Prefab",
+      "kind": "CID:",
+      "target": "2bd28fb71789e941936ea5bdf15a8d5b"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD1 Mesh_d65806def6239738c00d46c893b25b39.Prefab",
+      "kind": "CID:",
+      "target": "7c74f73e77749204f03b2e2e173aa843"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD2 Mesh_f57ea5398c27de8244847abe9ceeccb8.Prefab",
+      "kind": "CID:",
+      "target": "9186dc564c7fdc0c4946ad61074029b9"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD2 Mesh_f57ea5398c27de8244847abe9ceeccb8.Prefab",
+      "kind": "CID:",
+      "target": "e6fec7888fe4b238720d937662946820"
+    },
+    {
+      "source": "ChicagoDrawBridge_a015b710a9fc8fa6ddd1543e0ee373c6.Surface",
+      "kind": "VTTexture",
+      "target": "12b5e9d341c2cfe7ff0c8339a1460922"
+    },
+    {
+      "source": "ChicagoDrawBridge_a015b710a9fc8fa6ddd1543e0ee373c6.Surface",
+      "kind": "VTTexture",
+      "target": "20fec9626876578212d62936562dedbe"
+    },
+    {
+      "source": "ChicagoDrawBridge_a015b710a9fc8fa6ddd1543e0ee373c6.Surface",
+      "kind": "VTTexture",
+      "target": "07cfe8157274df27d398868aa95994ec"
+    },
+    {
+      "source": "ChicagoDrawBridge_a015b710a9fc8fa6ddd1543e0ee373c6.Surface",
+      "kind": "VTTexture",
+      "target": "f678ebd388608e19e66233d653c0d1d5"
+    },
+    {
+      "source": "ChicagoDrawBridge_a015b710a9fc8fa6ddd1543e0ee373c6.Surface",
+      "kind": "VTTexture",
+      "target": "7dc43798a9c2d3f748c7d59e8a353a94"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD1_139f7d68820545fa1e5b02bb24c2c3d3.Surface",
+      "kind": "VTTexture",
+      "target": "12b5e9d341c2cfe7ff0c8339a1460922"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD1_139f7d68820545fa1e5b02bb24c2c3d3.Surface",
+      "kind": "VTTexture",
+      "target": "20fec9626876578212d62936562dedbe"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD1_139f7d68820545fa1e5b02bb24c2c3d3.Surface",
+      "kind": "VTTexture",
+      "target": "07cfe8157274df27d398868aa95994ec"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD1_139f7d68820545fa1e5b02bb24c2c3d3.Surface",
+      "kind": "VTTexture",
+      "target": "f678ebd388608e19e66233d653c0d1d5"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD1_139f7d68820545fa1e5b02bb24c2c3d3.Surface",
+      "kind": "VTTexture",
+      "target": "7dc43798a9c2d3f748c7d59e8a353a94"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.Surface",
+      "kind": "VTSurface",
+      "target": "7212f5168cf96651acaece9917117a20"
+    },
+    {
+      "source": "ChicagoDrawBridge_a015b710a9fc8fa6ddd1543e0ee373c6.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "6656791f7e91706cdd3c175e677fa487"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD1_139f7d68820545fa1e5b02bb24c2c3d3.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "6656791f7e91706cdd3c175e677fa487"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "6656791f7e91706cdd3c175e677fa487"
+    }
+  ],
+  "nonDependencyIdentities": [
+    {
+      "source": "ChicagoDrawBridge_a015b710a9fc8fa6ddd1543e0ee373c6.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "6210179abf380187fe2e56cbc31f26b9"
+    },
+    {
+      "source": "ChicagoDrawBridge_a015b710a9fc8fa6ddd1543e0ee373c6.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "b4ec4f9b264591e4f3ef2235d83f975d"
+    },
+    {
+      "source": "ChicagoDrawBridge_a015b710a9fc8fa6ddd1543e0ee373c6.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "bbaa721f1751058c25ca948f0dc924e1"
+    },
+    {
+      "source": "ChicagoDrawBridge_a015b710a9fc8fa6ddd1543e0ee373c6.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "e8e753c9dded366280b31c0252b1f4c7"
+    },
+    {
+      "source": "ChicagoDrawBridge_a015b710a9fc8fa6ddd1543e0ee373c6.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "ca0fbf59be623accfc32c0058d82c474"
+    },
+    {
+      "source": "ChicagoDrawBridge_a015b710a9fc8fa6ddd1543e0ee373c6.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "6210179abf380187fe2e56cbc31f26b9"
+    },
+    {
+      "source": "ChicagoDrawBridge_a015b710a9fc8fa6ddd1543e0ee373c6.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "e8e753c9dded366280b31c0252b1f4c7"
+    },
+    {
+      "source": "ChicagoDrawBridge_a015b710a9fc8fa6ddd1543e0ee373c6.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "ca0fbf59be623accfc32c0058d82c474"
+    },
+    {
+      "source": "ChicagoDrawBridge_a015b710a9fc8fa6ddd1543e0ee373c6.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "bbaa721f1751058c25ca948f0dc924e1"
+    },
+    {
+      "source": "ChicagoDrawBridge_a015b710a9fc8fa6ddd1543e0ee373c6.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "b4ec4f9b264591e4f3ef2235d83f975d"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD1_139f7d68820545fa1e5b02bb24c2c3d3.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "6210179abf380187fe2e56cbc31f26b9"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD1_139f7d68820545fa1e5b02bb24c2c3d3.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "b4ec4f9b264591e4f3ef2235d83f975d"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD1_139f7d68820545fa1e5b02bb24c2c3d3.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "bbaa721f1751058c25ca948f0dc924e1"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD1_139f7d68820545fa1e5b02bb24c2c3d3.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "e8e753c9dded366280b31c0252b1f4c7"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD1_139f7d68820545fa1e5b02bb24c2c3d3.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "ca0fbf59be623accfc32c0058d82c474"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD1_139f7d68820545fa1e5b02bb24c2c3d3.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "e8e753c9dded366280b31c0252b1f4c7"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD1_139f7d68820545fa1e5b02bb24c2c3d3.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "6210179abf380187fe2e56cbc31f26b9"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD1_139f7d68820545fa1e5b02bb24c2c3d3.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "ca0fbf59be623accfc32c0058d82c474"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD1_139f7d68820545fa1e5b02bb24c2c3d3.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "bbaa721f1751058c25ca948f0dc924e1"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD1_139f7d68820545fa1e5b02bb24c2c3d3.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "b4ec4f9b264591e4f3ef2235d83f975d"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "6db88521822280abb2ea4c921591b271"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "dae35b9c04fa750f18ef4db38dfcd1fe"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "707c4211c42187e98b6c75054b58d918"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "cabb7d1f5d03b8776750ca60134c8b9f"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "ef951904eafddddd0a8ca992d67c9413"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "6db88521822280abb2ea4c921591b271"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "cabb7d1f5d03b8776750ca60134c8b9f"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "ef951904eafddddd0a8ca992d67c9413"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "707c4211c42187e98b6c75054b58d918"
+    },
+    {
+      "source": "ChicagoDrawBridge_LOD2_53f0f851d4568046ca54a791bedd82f9.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "dae35b9c04fa750f18ef4db38dfcd1fe"
+    }
+  ],
+  "unresolved": [
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "0ab8c75abf2b4e1408d4367f17189b57"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "0ab8c75abf2b4e1408d4367f17189b57"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "1b76d7274a126b445b53435de0ec19da"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "d4d220e637b0a2743b798fced877190d"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "3592fa4f6f1f7b6499408879cdec97f6"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "f8300f08c8652004f9ea238c3c8a109a"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "a8db8a5bd3190c1438bef98c26cbe366"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "f8300f08c8652004f9ea238c3c8a109a"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "c6c8045a598682c4a881724c9bb67ea7"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "f8300f08c8652004f9ea238c3c8a109a"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "6b00ef9b34f5e2f4aa6125dc722b11ba"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "2dc7049c49c195c418c57e187ef8be29"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "b108f8e735031c948949cce67276ea47"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9af2c85bf8f3400438a82523ed61b8a4"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "bc7450fe8a28cbe4c85deca204fabe12"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "bc7450fe8a28cbe4c85deca204fabe12"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "bc7450fe8a28cbe4c85deca204fabe12"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "2cb1d7e77ef1eb64089bf82132816334"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "2cb1d7e77ef1eb64089bf82132816334"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "2cb1d7e77ef1eb64089bf82132816334"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9e3cf90a9e10fc2488b0e288cbd15cf1"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9e3cf90a9e10fc2488b0e288cbd15cf1"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9e3cf90a9e10fc2488b0e288cbd15cf1"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "cdd7e9c271d101c4aa206a821456fe4c"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "cdd7e9c271d101c4aa206a821456fe4c"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "cdd7e9c271d101c4aa206a821456fe4c"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9c06c8c6137c2674c9e5e648ee1420c5"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9c06c8c6137c2674c9e5e648ee1420c5"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9c06c8c6137c2674c9e5e648ee1420c5"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "cdd7e9c271d101c4aa206a821456fe4c"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "cdd7e9c271d101c4aa206a821456fe4c"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "cdd7e9c271d101c4aa206a821456fe4c"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9e3cf90a9e10fc2488b0e288cbd15cf1"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9e3cf90a9e10fc2488b0e288cbd15cf1"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9e3cf90a9e10fc2488b0e288cbd15cf1"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "2cb1d7e77ef1eb64089bf82132816334"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "2cb1d7e77ef1eb64089bf82132816334"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "2cb1d7e77ef1eb64089bf82132816334"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "bc7450fe8a28cbe4c85deca204fabe12"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "bc7450fe8a28cbe4c85deca204fabe12"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "bc7450fe8a28cbe4c85deca204fabe12"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "da433ea9371e47e43bcb1e752aeeed4d"
+    },
+    {
+      "source": "ChicagoDrawBridgeRoad.Prefab",
+      "kind": "UnityGUID:",
+      "target": "18382f0f8042c204ab112a5f54483b0b"
+    }
+  ],
+  "deduplicatedKnownSources": [
+    "mod:155250"
+  ],
+  "packageDepsInformationalOnly": "{\n    \"modDependencies\": [],\n    \"dlcDependencies\": [],\n    \"previews\": []\n}\r\n",
+  "evidenceLimit": "Prefab reference parsing, complete version1 Surface payload parsing, native MidMips membership; external Unity category still needs complete native graph inspection. No network access or game run."
+}

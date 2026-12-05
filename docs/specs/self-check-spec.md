@@ -63,16 +63,17 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A[Continue independent owners and finalize actual results] --> B{Persistent bridge-file changes?}
+    A[Continue independent owners and finalize actual results] --> B{Actual migration or persistent bridge-file changes?}
     B -->|No| C[Diagnostics only; no restart loop]
     B -->|Yes| D[Display localized result]
-    D --> E[Immediately request existing automatic restart]
+    D --> E[Request existing restart on player confirmation when required]
     E --> F[Cold next session reads disk]
     F --> G[Current owners unchanged; removed owners absent; no repeat notice]
 ```
 
-Restart follows display, without close/confirmation/Escape. Failed presentation after changes still
-requests restart. Required permission exceptions propagate without automatic retry loops.
+Actual migrations are reported even when no restart is required. A required restart follows
+explicit confirmation. Failed presentation retains the pending result instead of requesting exit.
+Required permission exceptions propagate without automatic retry loops.
 
 <a id="self-check-bounded-discovery"></a>
 
@@ -96,15 +97,15 @@ Startup self-check and historical migration follow each bridge's serialized depe
 ```mermaid
 flowchart TD
     A[Prepare shared cache relations] --> B[Resolve exact owner dependency]
-    B --> C{Native handle available?}
-    C -->|No| D[Read canonical CID snapshot and sidecar]
-    C -->|Yes| E[Use permitted direct source]
+    B --> C{Canonical owner snapshot present?}
+    C -->|Yes| D[Read snapshot and validate matching sidecar]
+    C -->|No| E[Use permitted native or prepared source]
     D --> F[Attempt owner repair with available evidence]
     E --> F
     F -->|Unrepairable| G[Owner-scoped recovery]
 ```
 
-When a native database cannot supply a dependency handle for the current owner, check its canonical CID-named snapshot and matching sidecar before classifying the bridge. Parse saved Surface/VT bytes and resolve cache membership from exact native/prepared provenance or the one-per-inspection ephemeral cache fallback defined below. No cache-edge file or additional persisted self-check data is allowed. Foreign-owner handles alone cannot establish that a dependency has disappeared. Complete shared cache-relation preparation before owner dependency migration and structural inspection; shared preparation failure is not a global owner verdict; attempt each confirmed owner using available direct sources and recover an owner whose required inputs cannot be repaired. Confirmed corruption and genuinely missing dependencies retain the [section 3](../contracts/self-check-contract.md#self-check-3-additive-migration-and-owner-scoped-recovery) migration policy.
+During inspection, an existing canonical current-owner CID-named snapshot with its matching sidecar is authoritative over an external native handle sharing that CID. Read and validate that snapshot first, preserving durable material migrations instead of comparing them against an obsolete external descriptor. If the snapshot is absent, use the permitted native and prepared sources. An invalid or unreadable snapshot remains an explicit repair input, not a silent fallback or healthy verdict. Parse saved Surface/VT bytes and resolve cache membership from exact native/prepared provenance or the one-per-inspection ephemeral cache fallback defined below. No cache-edge file or additional persisted self-check data is allowed. Foreign-owner handles alone cannot establish that a dependency has disappeared. Complete shared cache-relation preparation before owner dependency migration and structural inspection; shared preparation failure is not a global owner verdict; attempt each confirmed owner using available direct sources and recover an owner whose required inputs cannot be repaired. Confirmed corruption and genuinely missing dependencies retain the [section 3](../contracts/self-check-contract.md#self-check-3-additive-migration-and-owner-scoped-recovery) migration policy.
 
 <a id="self-check-inspection-cache-relationships"></a>
 
@@ -184,6 +185,19 @@ flowchart TD
 ```
 
 Version migration must complete missing fields individually, because legacy bridges may originate from different versions and lack different fields.
+Material migration likewise updates each evidenced obsolete setting durably, after backing up
+the original descriptor and identity sidecar. Opaque and alpha-tested movable road receivers
+use `_SupportDecals = 1` and omit `_DISABLE_DECALS`, matching newly generated receiver materials.
+Transparent materials and unrelated appearance fields remain unchanged. Where the authored
+road receiver shares a structural material, preserve that existing shared material boundary.
+Do not split or rebuild bridge geometry for this correction. Preserve UUIDs, CIDs and references;
+after restart the ordinary renderer consumes the persisted current settings without an old-asset
+material-cloning branch. A second cold inspection makes no changes.
+At native prefab initialization, the same persisted receiver setting initializes owned Mechanism
+meshes, including every LOD, with `Other | Roads` decal layers. Keep `Other` for existing moving
+projector matching; `Roads` enables the native receiver-layer gate. Run after native object
+initialization and before batching. This is one current-format initialization path for generated
+and migrated assets, not a legacy material adapter or a persisted custom component.
 After migration, bridges must use the same file structure and naming conventions as bridges generated by the current version.
 
 Inspect each persisted field/component independently on the root and its owned networks. A version
@@ -273,7 +287,8 @@ those files without relying on `_copiedOwners`, old report state or another in-m
 current assets remain unchanged and removed owners are absent: no repeated notice or restart.
 Do not rewrite identical files and count that as another migration.
 
-Only actual persistent bridge-file changes trigger the ordinary result notice and automatic restart.
+Actual migration outcomes trigger the ordinary result notice independently of restart. Persistent
+bridge-file changes require the confirmation-triggered restart described above.
 Unknown ownership and unchanged recovery failures remain truthful diagnostics. After a partial move,
 record changed and remaining paths; if the next cold round makes no further change due to an ordinary
 IO limitation, do not restart again solely for that unresolved condition. Keep inspecting other
@@ -288,10 +303,10 @@ self-check ledger is needed to suppress repeat notices.
 ```mermaid
 flowchart TD
     A[Fresh per-run reporting state] --> B[Finalize one mutually exclusive outcome per UUID]
-    B --> C{Actual persistent file changes?}
+    B --> C{Actual migration or persistent file changes?}
     C -->|No| D[Diagnostics only]
     C -->|Yes| E[Display nonzero localized categories in prescribed order]
-    E --> F[Immediately request restart; retain unfinished-path diagnostics]
+    E --> F[Restart on confirmation only when required; retain unfinished-path diagnostics]
 ```
 
 Automatic and manual self-checks report only this run's final result per bridge UUID, exactly once
@@ -304,15 +319,16 @@ unfinished. Remaining or inaccessible selected files, incomplete enumeration and
 repair failures with remaining files are unprocessed. An ordinary read failure is an unresolved owner input, not a healthy verdict. Attempt repair and then recover the confirmed owner; record unknown scope and actual remaining files without invented outcomes. No-change recovery failures alone do not mandate restart. Use deletion fallback only for backup-directory permission denial.
 
 Show one native localized dialog containing only nonzero categories, each with its count, in the
-order above, followed by automatic restart immediately after display under section 4. Append the explanation that restarting alone
+order above. Require confirmation before a required restart under section 4; otherwise show an OK
+message. Migration outcomes remain visible even without restart. Append the explanation that restarting alone
 does not resolve unfinished processing only when the unfinished-owner count is greater than zero.
 Completed migration/removal outcomes, including removal without complete backup, receive only
-the display-triggered automatic restart. Normal finalization must not emit a global failure or interruption
+the confirmation-triggered restart when required. Normal finalization must not emit a global failure or interruption
 dialog. Unknown discovery scope is logged without invented owner counts. Migration text must explicitly say migrated
 to the latest format (English semantics: `Migrated {0} bridges to the latest format.`). Provide all twelve supported
 languages with identical count placeholders. Do not claim incomplete backups are complete or that
-restarting alone repairs unfinished operations. A run without actual persistent bridge-file changes shows
-no dialog, whether automatic or manual. Unattributable exceptions remain diagnostic records,
+restarting alone repairs unfinished operations. A run with neither actual migration outcomes nor
+persistent bridge-file changes shows no dialog, whether automatic or manual. Unattributable exceptions remain diagnostic records,
 not a global failure popup or a fabricated successful owner outcome.
 
 Create fresh reporting state per run; never repeat old migration/removal/incomplete totals. Retain
@@ -335,10 +351,20 @@ delete denial. Confirm owner containment, retained source mods/other owners, act
 and truthful mutually exclusive results. Exercise all exception/report/cleanup boundaries, failed
 logging/dialog creation and normal exit failure. Verify fresh per-run counts and all twelve locales.
 
-Verify display-then-immediate-restart without button/dismissal callbacks, failed formatting/display
-after changes, duplicate restart requests and the specific permission exception propagating through
+Verify visible migration results with and without restart, pending results while UI bindings are
+unavailable, confirmation-triggered restart, failed formatting/display after changes, duplicate
+restart requests and the specific permission exception propagating through
 all entry boundaries. Run two cold-session fixtures for successful migration and removal: the second
 reads persisted files, makes no change and requests no restart. Cover partial change followed by a
 zero-change ordinary IO failure, and fatal required read/write/move/delete permissions without restart loops. Documentation,
 offline fixtures and builds are not native game acceptance. Agents must not start or close the game.
 
+
+## Failed creation discovery
+
+Apply the contract's failed-creation tombstone exception before cached-prefab discovery. Enumerate
+confirmed owner directories, retain existing tombstones, and inspect directory contents recursively.
+Only successful enumeration with no `.Prefab` files selects an incomplete owner. Read errors must
+not be treated as an empty directory. Queue silently, preserve healthy owners, and leave physical
+cleanup to the common normal-shutdown pipeline. Cover geometry-only remnants, healthy prefabs,
+existing markers, absent output directories and repeat inspection in offline tests.

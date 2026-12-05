@@ -124,6 +124,12 @@ and native deserialization needed to reach that migration boundary may retain pa
 schema types; they must not provide old-format behavior to normal runtime consumers. Reusable
 current-format writers remain shared, but historical interpretation and adapter dispatch belong
 to this inspection flow. Do not invent support for unpublished intermediate formats.
+Where an existing material setting no longer satisfies the current generated representation,
+self-check owns its backed-up persistent correction, including native decal-receiver properties
+and keywords. Share the current material settings with generation; do not preserve a separate
+old-material rendering branch. Preserve descriptor identity, references and unrelated appearance
+settings. An explicit diagnostic read-only session may defer writes, but its completion must not
+be treated as completed migration or permanently prevent the ordinary inspection workflow.
 
 Legacy migration during post-load self-check is **additive**: preserve bridge and carried-deck UUID,
 CID, native prefab version, name and geometry. Save into the existing asset, never a new bridge identity.
@@ -211,12 +217,14 @@ The trusted-internal-execution rule remains unchanged.
 
 <a id="self-check-display-triggered-automatic-restart"></a>
 
-## Display-triggered automatic restart
+## Visible result notice and confirmed restart
 
-Immediately after successfully displaying a result notice for actual persistent bridge-file changes,
-invoke the existing automatic game restart mechanism. Do not wait for a close button, confirmation,
-Escape, countdown selection or optional restart action. If formatting/display fails after changes,
-log the actual failure and request the same restart. Prevent duplicate restart requests per process.
+Always display actual migration outcomes, independently of whether they require a restart.
+When a restart is required, invoke the existing restart mechanism only from the native result
+dialog's confirmation callback, so the player can read the result before exit. Otherwise show
+an ordinary localized OK message. Preserve a pending result until UI bindings are ready and
+presentation succeeds; missing bindings or formatting/display failure must not silently consume
+the notice or immediately exit the game. Prevent duplicate restart requests per process.
 
 The latest user instruction authorizes the product's existing normal-exit and relaunch helper,
 overriding the prior product-only helper prohibition and manual-relaunch alternative. Agents still
@@ -250,3 +258,18 @@ Related requirements: [Material Contract](material-contract.md#repository-post-l
 Follow the [self-check contract](reading-map.md#bridge-self-check-contract) for all
 inspection, migration/recovery, normal-completion, result UI and mandatory restart requirements.
 
+
+## Failed creation tombstones
+
+Failed creation is a scoped exception to the repair/backup path above. If creation has already
+created its UUID-owned directory, persist `.bridgebuilderdeleted` inside that directory and queue
+silent retirement through the existing tombstone lifecycle. Do not create an empty directory or
+an external deletion record when no output directory exists. Do not delete or unregister directly
+from the failure handler.
+
+At ready-main-menu self-check, enumerate UUID-owned directories independently of cached PrefabAssets.
+A directory containing no Prefab files is an incomplete creation, including geometry/material-only
+outputs. Silently mark it and resume the common tombstone queue. Existing Prefab-bearing owners
+retain ordinary repair/migration rules; absence from a runtime catalog alone is not failure evidence.
+Actual IO failures remain diagnostics. Marking alone is not completed removal and does not request
+a recovery dialog or restart. Common retirement owns native unregister and normal-shutdown cleanup.

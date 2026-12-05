@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const source=fs.readFileSync('src/BridgeBuilder/UI/BridgeBuilder.mjs','utf8');
+const start=source.indexOf('    React.useLayoutEffect(() => {',source.indexOf('function BridgeAppearanceContent'));
+const end=source.indexOf('    }, [attached, active, selectionKey',start);
+const body=source.slice(start+'    React.useLayoutEffect(() => {'.length,end);
+let positioned=true,key='old',queue=[],id=0;
+const panel={style:{},offsetLeft:0,offsetTop:0,offsetWidth:100,offsetHeight:50,parentElement:{clientHeight:100}};
+const content={offsetHeight:50};
+const run=new Function('attached','active','snapshot','appearanceRef','contentRef','setPositioned','setPositionedKey','setPlacement','setContentHeight','window','positionAppearancePanel','requestAnimationFrame','cancelAnimationFrame','setTimeout','clearTimeout','reportLayout',body);
+const mount=(active,k)=>run(true,active,{key:k},{current:panel},{current:content},v=>positioned=v,v=>key=v,()=>{},()=>{}, {getComputedStyle:()=>({paddingTop:'0',paddingBottom:'0'}),addEventListener(){},removeEventListener(){}},p=>{p.style.left='-105px';p.style.top='0px'},cb=>{queue.push(cb);return ++id},()=>{},()=>0,()=>{},()=>{});
+const off=mount(false,'old');assert.equal(positioned,false);assert.equal(key,null);
+const cleanA=mount(true,'A');assert.equal(positioned,false);const stale=queue.shift();cleanA();
+const cleanB=mount(true,'B');stale();assert.equal(positioned,false);assert.equal(key,null);
+for(let i=0;i<12&&queue.length;i++)queue.shift()();
+assert.equal(positioned,true);assert.equal(key,'B');assert.equal(panel.style.left,'-105px');cleanB();
+mount(false,'B');assert.equal(positioned,false);
+console.log('PASS unsupported -> supported is hidden until settled; stale selection callback cannot reveal; retained re-entry resets readiness');

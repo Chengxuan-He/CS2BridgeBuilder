@@ -1,0 +1,227 @@
+{
+  "style": "DIYTrussApproach",
+  "byteIdenticalResources": 44,
+  "resources": [
+    {
+      "resource": "Types_DIYTrussApproach_0_0_Corners.bin",
+      "bytes": 45128,
+      "sha256": "82f910274dcb816797f76ac8ae6c62e6862cbe0c1e05a0d15168d53a792c73e6"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_0_Displacement.bin",
+      "bytes": 40128,
+      "sha256": "6a4b894d7b1e68c14750fe0e288b74d140cd40f258a45a374056edf27e2e5f5e"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_0_Frames.bin",
+      "bytes": 40128,
+      "sha256": "07b757c9622cce58625fdd9253325ba9cb3f5606b202969393a7448272ba29d7"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_0_Origins.bin",
+      "bytes": 120272,
+      "sha256": "0e40919a1cd42bd2a40fa78eea17f80333a18dbc8704c63b4c17098eb6f2307f"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_0_ShearY.bin",
+      "bytes": 40128,
+      "sha256": "6e5541be1ac74ddc77ef0c7ae509f1a3d7c15cef62ac04081d8b9bbfeaf4c0b8"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_0_ShearZ.bin",
+      "bytes": 40128,
+      "sha256": "f5f2b0a6fa92a50741c69d04108132370f062aaa52e16b538cbfcea529ca1227"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_0_Vertices.bin",
+      "bytes": 40128,
+      "sha256": "681e6592a70dd5973012c453ab45a283d02964477f16ee9921d4b1253041a1be"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_1_Corners.bin",
+      "bytes": 29792,
+      "sha256": "21df3771545914f758b85bbe9a774f20b1f1ccf6b2d8900209bf0fd60971f550"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_1_Displacement.bin",
+      "bytes": 27976,
+      "sha256": "06a3ef750d2d8d8a6fdae3d06d1ba7c64883867f5be478a141aefd4cec7c5357"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_1_Frames.bin",
+      "bytes": 27976,
+      "sha256": "28d80e98086c3f82535fd02da3571755e640861f64131d279133002fde6eefd6"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_1_Origins.bin",
+      "bytes": 83816,
+      "sha256": "4fe4ee2d062e905af4a0814346b622e3eeb6811542092a5a51ce1fd22967f58c"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_1_ShearY.bin",
+      "bytes": 27976,
+      "sha256": "778e3663a86c643bd9fca8f5980eecabaf7b8cf91cf97195e4bac09827c0ccd1"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_1_ShearZ.bin",
+      "bytes": 27976,
+      "sha256": "eb928dabcb21ac53114d203e8925a86930bf8eed251feb426d6d0ddb14a8738e"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_1_Vertices.bin",
+      "bytes": 27976,
+      "sha256": "fb4bb014ba94ca343f73fe8a710b1521f1c29746d11d8ab9bb9496435d0418f3"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_2_Corners.bin",
+      "bytes": 15824,
+      "sha256": "6a907884b2797694e55472358f37f38f797cbb04f2d96c7dc5e4b39ef9c2dd44"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_2_Displacement.bin",
+      "bytes": 15328,
+      "sha256": "48a82bf79bdc85c5776b8b09f9997f2259fe5531e8ea2efe97f54a2b2621b3b8"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_2_Frames.bin",
+      "bytes": 15328,
+      "sha256": "90ff0e0f609aef23571d4c626ed56ef3c65d112b206fcba5ab1a0a3c924161b8"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_2_Origins.bin",
+      "bytes": 45872,
+      "sha256": "cc9a770cbfce4872cdfef8f39f0cbf1547778b369c9a57ec9e87f2e6873efddc"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_2_ShearY.bin",
+      "bytes": 15328,
+      "sha256": "554037ce60fbafdafe9cb736f85b4e25f1d4c8eeb3ac0178a563db47bb3a0979"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_2_ShearZ.bin",
+      "bytes": 15328,
+      "sha256": "b00b6d50084fd3a9d8f1ac47ff3f72b884f58a6032ba4e9511e48449d62f8abd"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_0_2_Vertices.bin",
+      "bytes": 15328,
+      "sha256": "410e33ae2610cab204b68e500f47f7a5a1fddf66f3d40a45d2b2fb2f633b6979"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_0_Corners.bin",
+      "bytes": 3992,
+      "sha256": "a1389daec9782a749f7601b130c49c3e8bd4418d4d9523792ad3cd93acc7ac9c"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_0_Displacement.bin",
+      "bytes": 3128,
+      "sha256": "3f7c33000e8fe767b676d6d26e31908ef85300080c8e3c98bf93baae9dc2d209"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_0_Frames.bin",
+      "bytes": 3128,
+      "sha256": "d9dcf8a3ce612feaa1b1a8af612caf937545958119de57c0f2503b630b68c847"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_0_Origins.bin",
+      "bytes": 9272,
+      "sha256": "c8499d22286cd21ca7f92e014bfc1867c14f1870a6cce6f7404f4cb529cce017"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_0_ShearY.bin",
+      "bytes": 3128,
+      "sha256": "e757025b71a76e94ccf1de48f9158fc6f6cf529dd8088adf8b46f294398a543d"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_0_ShearZ.bin",
+      "bytes": 3128,
+      "sha256": "983ff29b7a9c6dddb24ac2c0326059bdbdba8d589bd70b3c07e433ceb5823bc7"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_0_Vertices.bin",
+      "bytes": 3128,
+      "sha256": "aea904c8f915b3928c32e961cd5d1d08a166abfa057394701d65b31259a2406d"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_1_Corners.bin",
+      "bytes": 3992,
+      "sha256": "a1389daec9782a749f7601b130c49c3e8bd4418d4d9523792ad3cd93acc7ac9c"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_1_Displacement.bin",
+      "bytes": 3128,
+      "sha256": "3f7c33000e8fe767b676d6d26e31908ef85300080c8e3c98bf93baae9dc2d209"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_1_Frames.bin",
+      "bytes": 3128,
+      "sha256": "d9dcf8a3ce612feaa1b1a8af612caf937545958119de57c0f2503b630b68c847"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_1_Origins.bin",
+      "bytes": 9272,
+      "sha256": "c8499d22286cd21ca7f92e014bfc1867c14f1870a6cce6f7404f4cb529cce017"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_1_ShearY.bin",
+      "bytes": 3128,
+      "sha256": "e757025b71a76e94ccf1de48f9158fc6f6cf529dd8088adf8b46f294398a543d"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_1_ShearZ.bin",
+      "bytes": 3128,
+      "sha256": "983ff29b7a9c6dddb24ac2c0326059bdbdba8d589bd70b3c07e433ceb5823bc7"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_1_Vertices.bin",
+      "bytes": 3128,
+      "sha256": "aea904c8f915b3928c32e961cd5d1d08a166abfa057394701d65b31259a2406d"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_2_Corners.bin",
+      "bytes": 1352,
+      "sha256": "33cc26028726711762c822ee3ef579a4f7c1b572bc31d3ea6a1fe439fe74a148"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_2_Displacement.bin",
+      "bytes": 1144,
+      "sha256": "f659afcb9a546dea3de05109c21be5b5bb9b6519af719a41aae4a65d3183abe2"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_2_Frames.bin",
+      "bytes": 1144,
+      "sha256": "8451260105f02f765c8868629dde04406fe0d65c3186684c9786b74786781303"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_2_Origins.bin",
+      "bytes": 3320,
+      "sha256": "84f230e5d33bb78dd1cd4f1bcbef46688c9e9922d6c00aafcc9cfd60b86f46ac"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_2_ShearY.bin",
+      "bytes": 1144,
+      "sha256": "be15cc4cbdd7cecf8c46cca6fd6390ecb61ef38dc0b1684ef2b18b9c0143452b"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_2_ShearZ.bin",
+      "bytes": 1144,
+      "sha256": "983b44f4b0a74cb5b052e364db6f9f5be102204e8e2589c461d31588e2185767"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_1_2_Vertices.bin",
+      "bytes": 1144,
+      "sha256": "c0f910d4fd03b52f9b48b980e9bcfd4f42262405634560a1adaead3717e899e9"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_Parameters.bin",
+      "bytes": 128,
+      "sha256": "1a4ca11d2f5c96a710f8bb39dd3cb1b59996ec8255cb8942dd611b3f879765cd"
+    },
+    {
+      "resource": "Types_DIYTrussApproach_Terrain.bin",
+      "bytes": 68,
+      "sha256": "c0ce1d4a4817f0ff62cdf24fdf6d64ca4d0e3a5fe50c347bcac256110fc8401f"
+    }
+  ],
+  "scope": "Producer-derived resources only; pack-generated C# literal holder is checked by the shared pack/build tools."
+}

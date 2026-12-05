@@ -201,14 +201,28 @@ public partial class BridgeGenerationSystem
         if (UnityEngine.Time.realtimeSinceStartup < _nextMaterialInspection) return;
         _nextMaterialInspection = UnityEngine.Time.realtimeSinceStartup + 15f;
         ReadRenderCaptureRequest();
+        CaptureRequestedSourceColors();
+        // An absent batch is itself useful evidence: do not require a material
+        // to exist before servicing an explicit owner observation request.
+        if (_renderCaptureRequest != null && _roadBufferCaptures < _renderCaptureRequest.captureCount &&
+            _roadDiagnosticCamera == null && Camera.main != null &&
+            Camera.main.TryGetComponent<HDAdditionalCameraData>(out var requestedCamera))
+        {
+            _roadDiagnosticCamera = requestedCamera;
+            requestedCamera.requestGraphicsBuffer += RequestRoadBuffers;
+            RenderPipelineManager.endCameraRendering += CaptureRoadBuffers;
+            _nextRoadBufferCapture = UnityEngine.Time.realtimeSinceStartup + 15f;
+        }
         foreach (var material in Resources.FindObjectsOfTypeAll<Material>())
         {
-            if (!material.name.StartsWith("Batch (", StringComparison.Ordinal) ||
-                (!material.name.Contains(" Road Surface") && !material.HasProperty("_WorldspaceAlbedo"))) continue;
             var requested = _renderCaptureRequest;
+            bool ownerMaterial = requested != null && (material.name.Contains(requested.owner) ||
+                (material.HasProperty("_BaseColorMap") &&
+                 (material.GetTexture("_BaseColorMap")?.name.Contains("[ImportedData/" + requested.owner + "/") ?? false)));
+            if (!ownerMaterial && (!material.name.StartsWith("Batch (", StringComparison.Ordinal) ||
+                (!material.name.Contains(" Road Surface") && !material.HasProperty("_WorldspaceAlbedo")))) continue;
             bool selectedCapture = requested == null ? material.name.Contains(" Road Surface") :
-                material.name.Contains("GOArch-") && material.HasProperty("_BaseColorMap") &&
-                (material.GetTexture("_BaseColorMap")?.name.Contains("[ImportedData/" + requested.owner + "/") ?? false);
+                ownerMaterial;
             if (_roadBufferCaptures < (requested?.captureCount ?? 6) && _roadDiagnosticCamera == null && selectedCapture && Camera.main != null &&
                 Camera.main.TryGetComponent<HDAdditionalCameraData>(out var cameraData))
             {

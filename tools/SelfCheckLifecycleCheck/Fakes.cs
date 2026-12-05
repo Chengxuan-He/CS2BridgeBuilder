@@ -93,7 +93,7 @@ namespace BridgeBuilder
     {
         public static List<string> Messages = new(); public static Logger Log = new();
         public static void ShowMessage(string title, string message) => Messages.Add(message);
-        public static void ShowRecoveryMessage(string message) => Messages.Add(message);
+        public static bool ShowRecoveryMessage(string message,bool requiresRestart) { Messages.Add(message); return true; }
     }
     public class Logger { public void Info(string s) { if(!s.StartsWith("Bridge self-check result:"))return; var fields=System.Text.RegularExpressions.Regex.Matches(s,@"(\w+Ms)=(\d+)").ToDictionary(m=>m.Groups[1].Value,m=>long.Parse(m.Groups[2].Value)); if(fields.Count!=9 || fields.Where(p=>p.Key!="elapsedMs").Sum(p=>p.Value)!=fields["elapsedMs"])throw new Exception("Self-check stages do not partition total: "+s); } public void Warn(string s) { } public void Warn(Exception e, string s) { } public void Error(string s) { } }
 }
@@ -180,9 +180,16 @@ namespace BridgeBuilder.Runtime {
  }
 }
 
-namespace BridgeBuilder.Runtime { internal static class BridgeDeferredRemoval { internal static HashSet<string> Hidden=new(); internal static int Resumes; internal static void Resume(){Resumes++;} internal static bool Excluded(string owner)=>Hidden.Contains(owner); } }
+namespace BridgeBuilder.Runtime { internal static class BridgeDeferredRemoval { internal static HashSet<string> Hidden=new(); internal static int Resumes; internal static void Resume(){Resumes++;} internal static void DiscoverIncompleteCreations(){} internal static bool Excluded(string owner)=>Hidden.Contains(owner); } }
 
-namespace BridgeBuilder.Runtime { internal static class BridgePreparedMaterials { internal static bool HasUnavailableRequirement(Game.Prefabs.PrefabBase prefab)=>!prefab.Available; internal static bool Available=true; internal static bool RefreshContent(Game.Prefabs.PrefabSystem system)=>Available; } }
+// Only lifecycle adapters: these do not establish byte-level asset idempotence.
+namespace BridgeBuilder.Runtime {
+ internal static class BridgeCatalogCapture { internal static void TryWrite(Game.Prefabs.PrefabSystem system,bool refresh){} }
+ internal static class BridgeRenderDiagnosticSession { internal static bool ReadOnlyAssets; }
+ internal static class BridgeReceiverMigration { internal static bool Run(string owner,IEnumerable<string> paths,string backup,out bool changed,out string error){changed=false;error="";return true;} }
+}
+
+namespace BridgeBuilder.Runtime { internal static class BridgePreparedMaterials { internal static bool Available=true; internal static bool RefreshContent(Game.Prefabs.PrefabSystem system)=>Available; } }
 
 namespace BridgeBuilder.Runtime { internal static class BridgeCustomShaderRestoration { internal static bool TryRestore(out int restored,out string? error) {restored=0;error=null;return true;} } }
 

@@ -34,6 +34,14 @@ internal sealed class BridgeSerializedReferences
         return result._valid && result._offset == text.Length;
     }
     internal string Name => Field(_root, "name")?.Text ?? string.Empty;
+    internal IEnumerable<string> SurfaceIdentities()
+    {
+        var items = Field(Field(_root, "m_SurfaceAssets"), "$rcontent");
+        if (items == null) yield break;
+        foreach (var item in items.Items)
+            if (item.Token == "$fstrref" && item.Text.StartsWith("CID:", StringComparison.Ordinal))
+                yield return item.Text.Substring(4);
+    }
     internal string TypeName
     {
         get

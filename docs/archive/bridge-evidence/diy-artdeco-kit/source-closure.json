@@ -1,0 +1,1177 @@
+{
+  "root": "4thStBridgePillarDeck_b840766546f2f20275c5e60acaba9c21.Prefab",
+  "package": "C:\\Users\\admin\\AppData\\LocalLow\\Colossal Order\\Cities Skylines II\\.cache\\Mods\\pdx_mods\\136168_1\\4thStBridgePillarDeck_b840766546f2f20275c5e60acaba9c21.cok",
+  "packageSHA256": "af848dd9ab0a9c93327008d5f4ae0aeb42b0e64a55adfa5731e69d12d46389a1",
+  "nodes": {
+    "4thStBridgePillarDeck_b840766546f2f20275c5e60acaba9c21.Prefab": {
+      "cid": "b97bd39487038c2a8cd6c85214b40baf",
+      "bytes": 6497,
+      "sha256": "f68c4bed7ee3821413ec64a21ef13085cf0937723b641f66ec3f0764e0a6af38",
+      "source": "mod:136168"
+    },
+    "OlympicBridge_ae39b2a0afa53b6c1fdd7991172fa182.Prefab": {
+      "cid": "2c0a9e53e3be1173c959de199fc18c48",
+      "bytes": 5050,
+      "sha256": "3313de74c8261e4ca7d5a306d0e8e106750ad4e86a45b33aaa3bd8ee3544e8c2",
+      "source": "mod:136168"
+    },
+    "2e6e736a-d25c-4953-8223-c53e600771e5.png": {
+      "cid": "6d686b38bdb90f67dca070db79fd4b32",
+      "bytes": 37366,
+      "sha256": "f8b7b26a514cfe53dad4ea6968d06389569304da155e01f78743844ba18d8511",
+      "source": "mod:136168"
+    },
+    "4thStBridgeDeck Mesh_d0069aa1691d2b8aaab34f17c52a7367.Prefab": {
+      "cid": "7fb015f37494c0f0aa47428bf88d7e59",
+      "bytes": 4680,
+      "sha256": "593978f95e275ed4c89e17021d5211140b573d76fb6c6f3d2dd4d5435c5b35ed",
+      "source": "mod:136168"
+    },
+    "4thStBridgePillar Mesh_1b8ddc596b3573f880518af2643ab63b.Prefab": {
+      "cid": "184e6d577c6818f2c8b20ea2c8755cac",
+      "bytes": 4675,
+      "sha256": "ed1945725e2652d5b197b26f0fa460031789a05f5113e78d7c4638cb3eb3f40a",
+      "source": "mod:136168"
+    },
+    "0b0c9e69-05d0-4a51-97a7-2c70fd8965c5.png": {
+      "cid": "2aefbbda3b7fc4ee277fd17f4b0aa788",
+      "bytes": 35961,
+      "sha256": "79064a1f280f10237745dab64d402166254c01b6730b3ea20ab679331053e147",
+      "source": "mod:136168"
+    },
+    "OlympicBridge Mesh_ed99ace2b9b21b8d8d2e01ef08193c09.Prefab": {
+      "cid": "d55bf06005f99235f668d6fd54df854c",
+      "bytes": 4684,
+      "sha256": "6c897f92ba257cc6dd37a089f3c2e02e26cf9f53a43306eb0239589db4388604",
+      "source": "mod:136168"
+    },
+    "4thStBridgeDeck_LOD1 Mesh_32c9d4b8bcdff88481a6a3bcf1ca2eda.Prefab": {
+      "cid": "980e0edc4d5ed2c5baf63952f3543b8b",
+      "bytes": 2274,
+      "sha256": "f19c384b8b06e2956abd48d90cb3224bdffc3816533b9035b719857912c01853",
+      "source": "mod:136168"
+    },
+    "4thStBridgeDeck_LOD2 Mesh_8dbaef90655c97dbc0df9f2ab0a38d0a.Prefab": {
+      "cid": "5352a82debd77994604b8759752e39e3",
+      "bytes": 2272,
+      "sha256": "5326c6362723bbfc8ae67acceb48b9e8e8ce7e122928abf578b0bdeea0e0eeb0",
+      "source": "mod:136168"
+    },
+    "4thStBridgeDeck_c553a60caa3457d60b0910342e3700fe.Geometry": {
+      "cid": "1c982add44a6e5f37529c1edbaa78816",
+      "bytes": 73604,
+      "sha256": "9752e9778f17cbe43dcec4c1b9e73167fe8de73043e5d5479ad605bc2120fb40",
+      "source": "mod:136168"
+    },
+    "4thStBridgeDeck_570dbf9448f5e492b24e46593c15d53d.Surface": {
+      "cid": "7d89f5afa23b4e4b1d9c62e1bb303301",
+      "bytes": 483,
+      "sha256": "13af81de3227074ccf406fe8074865f71c2ce1acedc11bce774d3a5b255a17f2",
+      "source": "mod:136168",
+      "template": 0,
+      "virtualTextures": true
+    },
+    "4thStBridgePillar_LOD1 Mesh_28a9b8c3457e8d5a742383534d514d99.Prefab": {
+      "cid": "080f6335290f38198aa2751e2f12beaf",
+      "bytes": 2269,
+      "sha256": "26225180a7f0743e3133ab91adc2475d1ea5add7a06fd46fae64a9d480aa4092",
+      "source": "mod:136168"
+    },
+    "4thStBridgePillar_LOD2 Mesh_c5763385696ef1b5f481e90944732da3.Prefab": {
+      "cid": "e8750b4dd84e9cd83045572f6aea01c6",
+      "bytes": 2279,
+      "sha256": "9896ef9fcc8a681dd6cf039950f4ced033625b85c6b3e93ff3944633a2d2fbe4",
+      "source": "mod:136168"
+    },
+    "4thStBridgePillar_9a37cd1d4d60121e69f0c01954bb59ff.Geometry": {
+      "cid": "0b5e926ba59e1917641352bed670223f",
+      "bytes": 30985,
+      "sha256": "60836c73ad86949e46171cf09e58a29df0d06f2d7c3aaa1ee3a5f1a662556149",
+      "source": "mod:136168"
+    },
+    "4thStBridgePillar_bb70415d7771355eefb2f3253fc01a82.Surface": {
+      "cid": "84282e5b3813f3409e9c1141a0e99f4d",
+      "bytes": 483,
+      "sha256": "7ed299ba24a6bc95ddfb64a98f921203021a89c77b74150bf11e9ff03854d258",
+      "source": "mod:136168",
+      "template": 0,
+      "virtualTextures": true
+    },
+    "OlympicBridge_LOD1 Mesh_ad22aca55207aa22c5a092c04e9fa035.Prefab": {
+      "cid": "ef98518bc3467ff7a9198cc0f25afd6f",
+      "bytes": 2278,
+      "sha256": "6d38e71eb63c85396fba72b6398ffe8476572cc9508d829d47d4e71449ce4356",
+      "source": "mod:136168"
+    },
+    "OlympicBridge_LOD2 Mesh_e988c168a04c3afaf446f6f01dff13ea.Prefab": {
+      "cid": "2b9c9584939b0b02a9a744d16471c7a4",
+      "bytes": 2277,
+      "sha256": "dd9ef5468d83329701a2a886c99568fff2146f00bab2649455e3161b1b91264b",
+      "source": "mod:136168"
+    },
+    "OlympicBridge_c4d7e3fcb341eb07858e4f7054f2fd3d.Geometry": {
+      "cid": "47846c52c113e1835aecca087b263519",
+      "bytes": 40928,
+      "sha256": "a0bb027f574171b0b6b65277dffdf8de90dbaf397b399b350108d134fd9d0f98",
+      "source": "mod:136168"
+    },
+    "OlympicBridge_d826589c890b05cc4355f18cb0bb71d9.Surface": {
+      "cid": "600d88a76f736e444e8d5cd66ff0a701",
+      "bytes": 483,
+      "sha256": "18685267c7a4f3e5273f196821259f9e0646daeb8c1acc6a3421090529736a8f",
+      "source": "mod:136168",
+      "template": 0,
+      "virtualTextures": true
+    },
+    "4thStBridgeDeck_LOD1_921e66d1b2d2eb1622a10e4655ee305e.Geometry": {
+      "cid": "823b518cf57105761cc6b78eb0317a3c",
+      "bytes": 73604,
+      "sha256": "9752e9778f17cbe43dcec4c1b9e73167fe8de73043e5d5479ad605bc2120fb40",
+      "source": "mod:136168"
+    },
+    "4thStBridgeDeck_LOD1_afd295332cba5a503e7a5f6c89976864.Surface": {
+      "cid": "045456938bea62bebc64f966f956966d",
+      "bytes": 483,
+      "sha256": "aeaae2ba820eac2cd960fbefa1fdff824f71fccd5ea9a076982f3d310fe5487b",
+      "source": "mod:136168",
+      "template": 0,
+      "virtualTextures": true
+    },
+    "4thStBridgeDeck_LOD2_51053a340df4baace09f32ac0e93a5fd.Geometry": {
+      "cid": "d54054798a4d66e3481ece1fc92c71de",
+      "bytes": 16096,
+      "sha256": "84ce7e137ba48ca0e9e144ca8479e77730455c07327a95b35e767c262247af41",
+      "source": "mod:136168"
+    },
+    "4thStBridgeDeck_LOD2_55fb1c46663752ca2d7196b7d9c53f63.Surface": {
+      "cid": "7c36455c4d1511c5ee6b78b616182883",
+      "bytes": 499,
+      "sha256": "a11cd3528c099f4e5dfda1f21e418dc8b798f11248ab6e30a0601c2544cef44c",
+      "source": "mod:136168",
+      "template": 0,
+      "virtualTextures": true
+    },
+    "StreamingData~/VT/4thStBridgeDeck_BaseColor_9b5d06fa0caffed67789a8f9d2819e27.VTTexture": {
+      "cid": "e332b3a7a6107c366461473c4026e207",
+      "bytes": 20003002,
+      "sha256": "cce59453e74580c68f4a31b7692c914ed75063727bcd06e8c27bcf6dfc460477",
+      "source": "mod:136168"
+    },
+    "StreamingData~/VT/4thStBridgeDeck_Normal_fa40941783e24633bf2c9db4391a6fb9.VTTexture": {
+      "cid": "f67fad68d5a722bcecb777df078cc06b",
+      "bytes": 7724,
+      "sha256": "6136bf84ed2329530554ee3d227a7565e361e10f4d3bd3db53ce7a1a26b78e2d",
+      "source": "mod:136168"
+    },
+    "StreamingData~/VT/4thStBridgeDeck_MaskMap_c71ba569d716a10de7f593c0e08eb4ea.VTTexture": {
+      "cid": "18ad75cbff058ea9996f9ae5dfcd5ca1",
+      "bytes": 7384,
+      "sha256": "dc5d62b6a6654a7ccc3e7121c88b1c9e7665d71b92424e57f69812766771b500",
+      "source": "mod:136168"
+    },
+    "StreamingData~/VT/4thStBridgeDeck_ControlMask_bc0fbd2207a47b395351e260117903f6.VTTexture": {
+      "cid": "11d59faee1f977d8fd5112a67898e573",
+      "bytes": 7554,
+      "sha256": "aa5212c5481ea3d777512d47ab0c1f5cd9eb5f3eb2ce5e1019732cad70a993da",
+      "source": "mod:136168"
+    },
+    "StreamingData~/VT/4thStBridgeDeck_Emissive_925d4a49123a150056658a2ab5c0eff4.VTTexture": {
+      "cid": "6c42175da90b918dcae683dfb04221b2",
+      "bytes": 7554,
+      "sha256": "7e395d3423409999bcd524dfad99d7f54eef915398db32cba9c2512e5f15e163",
+      "source": "mod:136168"
+    },
+    "4thStBridgePillar_LOD1_7331f72f1365c677a2dec481f1f09ada.Geometry": {
+      "cid": "c3ffa96d0b92984643121ae49572f62a",
+      "bytes": 30985,
+      "sha256": "60836c73ad86949e46171cf09e58a29df0d06f2d7c3aaa1ee3a5f1a662556149",
+      "source": "mod:136168"
+    },
+    "4thStBridgePillar_LOD1_683ea1a0a57a47522bf32f2cc96dc23d.Surface": {
+      "cid": "69058acd2f839f0fdc64e79e8ac82eda",
+      "bytes": 483,
+      "sha256": "4a1534479c8acaf839b27a7aaaef9e51fe15fcc7d2e85fe5eb90bf58eefc0b40",
+      "source": "mod:136168",
+      "template": 0,
+      "virtualTextures": true
+    },
+    "4thStBridgePillar_LOD2_ee438134ae1225af6d08697034678995.Geometry": {
+      "cid": "2ff316b6eed462c2b6343e7ab4695d80",
+      "bytes": 13229,
+      "sha256": "978bb9c71ebcca1a8e99608c58d4640afa31203d7f069749eb303ef98e30fafb",
+      "source": "mod:136168"
+    },
+    "4thStBridgePillar_LOD2_51a3d9c40b07200250c223c84818add9.Surface": {
+      "cid": "6faf3a52709b669e354f36b5d3a2c1f7",
+      "bytes": 499,
+      "sha256": "6e50a3364ef023562e399bf60e17341b90a3cc22600aabd921da012ad3c21888",
+      "source": "mod:136168",
+      "template": 0,
+      "virtualTextures": true
+    },
+    "StreamingData~/VT/4thStBridgePillar_BaseColor_2b08c07e4c948298a1cf91490b5a4f0e.VTTexture": {
+      "cid": "d50e7c1f6509721fb8b5d314e8b3780b",
+      "bytes": 3160961,
+      "sha256": "f9c4a56da517f42d08f811dacc014d5ab4320e3556aabfd8a3edd6ae7a00df40",
+      "source": "mod:136168"
+    },
+    "StreamingData~/VT/4thStBridgePillar_Normal_0751e0665982a38aaa137857a8d5e11d.VTTexture": {
+      "cid": "35a3560362e178f8639cef3086d0b495",
+      "bytes": 2988,
+      "sha256": "4457165fbbf2cae74216d1fd330fa0d4f188cb73ef537b611bb40ed3b07190f4",
+      "source": "mod:136168"
+    },
+    "StreamingData~/VT/4thStBridgePillar_MaskMap_77bd25db0887f83bd28b1d5b61e0b508.VTTexture": {
+      "cid": "731df2a7977abc101443b26f8e004ce7",
+      "bytes": 2904,
+      "sha256": "2c117bf273bcbf0e9e73447b0657c00d85ee66ba82540b58576a89c6ef0944b4",
+      "source": "mod:136168"
+    },
+    "StreamingData~/VT/4thStBridgePillar_ControlMask_30b3b1bfe658cca27e4c2aa0d31ca0a1.VTTexture": {
+      "cid": "bc9599ba4f7e7f7c3a139b9a5aa42a12",
+      "bytes": 2946,
+      "sha256": "081f091b90482663933a5d39d46c9574f128a76a3acb9baeb683aea99e7a9194",
+      "source": "mod:136168"
+    },
+    "StreamingData~/VT/4thStBridgePillar_Emissive_43019bb2c30d6283007fe5e4ab34c423.VTTexture": {
+      "cid": "6d48b1a580a741d35259cb84c201bba3",
+      "bytes": 2946,
+      "sha256": "59d139ea25be8c10e662461fcb373a5d4ba23fcca586c71e6778e2a03863286e",
+      "source": "mod:136168"
+    },
+    "OlympicBridge_LOD1_b32fd009e818f8bcd60c2c772c9dcadf.Geometry": {
+      "cid": "65b34a05c9ef8604a1b20cdb5d950f26",
+      "bytes": 28588,
+      "sha256": "88c7af300ab8fe782428300de4b53fd96c2e674a389f774f8338e0f1ac0a5c97",
+      "source": "mod:136168"
+    },
+    "OlympicBridge_LOD1_d35d7720d89840e95c80e8e3d13892b3.Surface": {
+      "cid": "b335fcba23d2b8b43c348c5446503714",
+      "bytes": 483,
+      "sha256": "9275722c98db7b57afccb74682d9f064fb531ee3a7e29f2e38e1839fc7f9e18a",
+      "source": "mod:136168",
+      "template": 0,
+      "virtualTextures": true
+    },
+    "OlympicBridge_LOD2_5e78a30bd1b41d49cee0592edc6909c0.Geometry": {
+      "cid": "bd35ef37ea58ec68fa1ca0cff244aa0c",
+      "bytes": 17313,
+      "sha256": "5eb3e8e12e8fc90b80f1323ba589c8b8069bf423944da780f2dfdfb79597c8e1",
+      "source": "mod:136168"
+    },
+    "OlympicBridge_LOD2_2f954e28a38a645e1e6a658c59351099.Surface": {
+      "cid": "0eaededab616376b2e9a2504d9e12679",
+      "bytes": 499,
+      "sha256": "510e145eda8dd1c101b12fb52d7d0793ef30f306da505cad5207e3c06d90539b",
+      "source": "mod:136168",
+      "template": 0,
+      "virtualTextures": true
+    },
+    "StreamingData~/VT/OlympicBridge_BaseColor_ab2983d4e594ebb150c94c5c848a9876.VTTexture": {
+      "cid": "212ef23ba489b4722c4312ebf1bdb5d9",
+      "bytes": 2556552,
+      "sha256": "dd1a6187893b28b4ad1c645aab5abd4880460e6f2869d8cc3649ce9ee3139c0f",
+      "source": "mod:136168"
+    },
+    "StreamingData~/VT/OlympicBridge_Normal_2a785e79199908cc9f3b93fd0da6b14b.VTTexture": {
+      "cid": "678946ec258758dfb52075a3d1dad6a6",
+      "bytes": 2988,
+      "sha256": "21ab919fbb0c790e76d0e8cc3a027ef086cd9c650a319a85aa654f7dc2f26275",
+      "source": "mod:136168"
+    },
+    "StreamingData~/VT/OlympicBridge_MaskMap_ba0397d47cba30d8dd673d4b1a5902a4.VTTexture": {
+      "cid": "ed0a39538b199ea50581a1d77ccc1706",
+      "bytes": 2904,
+      "sha256": "0f1a61b01bf09f63bffcfb4d5859f1dc99f60b2a9f9c16917e0351667c23ac43",
+      "source": "mod:136168"
+    },
+    "StreamingData~/VT/OlympicBridge_ControlMask_e0f165b2a0f15d503d2a8ba6956849e5.VTTexture": {
+      "cid": "34124a13de639b80f3a774d567e4cca3",
+      "bytes": 2946,
+      "sha256": "44fa187a89eb6748f77287fb0e91269961150718a2bd343943ec15ec00cf2da9",
+      "source": "mod:136168"
+    },
+    "StreamingData~/VT/OlympicBridge_Emissive_a8501e7881edf7abd0ca6e8be91520fe.VTTexture": {
+      "cid": "f88c1b5e73da39805fdbf81a59af5fff",
+      "bytes": 2946,
+      "sha256": "53569276a35e2e20642a493c214935aebb14c1518a4894127a141137ec230544",
+      "source": "mod:136168"
+    },
+    "StreamingData~/VT/4thStBridgeDeck_LOD2_55fb1c46663752ca2d7196b7d9c53f63.VTSurface": {
+      "cid": "67763ef7a442c46b5883cb2e3155a079",
+      "bytes": 20026245,
+      "sha256": "5a27591ba1bb59302e16c447dff0eae57f5d6c636bc3ea6e998a659585b8291e",
+      "source": "mod:136168"
+    },
+    "StreamingData~/VT/4thStBridgePillar_LOD2_51a3d9c40b07200250c223c84818add9.VTSurface": {
+      "cid": "a65f3584d7da7932390bf8ded724da4f",
+      "bytes": 3170509,
+      "sha256": "34e7d20e91b9aa32b1eedaa9402b178d6d6e84922e698280623b10dbe3668d69",
+      "source": "mod:136168"
+    },
+    "StreamingData~/VT/OlympicBridge_LOD2_2f954e28a38a645e1e6a658c59351099.VTSurface": {
+      "cid": "6ddd88fffa21e4c924cbd40019e4e00e",
+      "bytes": 2566397,
+      "sha256": "3231e17666c060077f03a9cf19b52cc4e9e92c95c3683e2bbe4fbf2ea1ac4c16",
+      "source": "mod:136168"
+    },
+    "StreamingData~/TS512_MB3.MidMips": {
+      "cid": "fa1208efc817662ea7c7f670a3d71d7c",
+      "bytes": 11849262,
+      "sha256": "0981c6d847dcb16750f511a215505991d6e700db624d3c619803900ebfee0a95",
+      "source": "mod:136168",
+      "selectedSurfaceMembership": [
+        "7c36455c4d1511c5ee6b78b616182883",
+        "045456938bea62bebc64f966f956966d",
+        "600d88a76f736e444e8d5cd66ff0a701",
+        "69058acd2f839f0fdc64e79e8ac82eda",
+        "6faf3a52709b669e354f36b5d3a2c1f7",
+        "0eaededab616376b2e9a2504d9e12679",
+        "84282e5b3813f3409e9c1141a0e99f4d",
+        "b335fcba23d2b8b43c348c5446503714",
+        "7d89f5afa23b4e4b1d9c62e1bb303301"
+      ]
+    }
+  },
+  "edges": [
+    {
+      "source": "4thStBridgePillarDeck_b840766546f2f20275c5e60acaba9c21.Prefab",
+      "kind": "UnityGUID:",
+      "target": "7284210a233d52947afe9dd82d4402bd"
+    },
+    {
+      "source": "4thStBridgePillarDeck_b840766546f2f20275c5e60acaba9c21.Prefab",
+      "kind": "assetdb://global/",
+      "target": "6d686b38bdb90f67dca070db79fd4b32"
+    },
+    {
+      "source": "4thStBridgePillarDeck_b840766546f2f20275c5e60acaba9c21.Prefab",
+      "kind": "CID:",
+      "target": "7fb015f37494c0f0aa47428bf88d7e59"
+    },
+    {
+      "source": "4thStBridgePillarDeck_b840766546f2f20275c5e60acaba9c21.Prefab",
+      "kind": "CID:",
+      "target": "184e6d577c6818f2c8b20ea2c8755cac"
+    },
+    {
+      "source": "4thStBridgePillarDeck_b840766546f2f20275c5e60acaba9c21.Prefab",
+      "kind": "CID:",
+      "target": "184e6d577c6818f2c8b20ea2c8755cac"
+    },
+    {
+      "source": "OlympicBridge_ae39b2a0afa53b6c1fdd7991172fa182.Prefab",
+      "kind": "UnityGUID:",
+      "target": "7284210a233d52947afe9dd82d4402bd"
+    },
+    {
+      "source": "OlympicBridge_ae39b2a0afa53b6c1fdd7991172fa182.Prefab",
+      "kind": "assetdb://global/",
+      "target": "2aefbbda3b7fc4ee277fd17f4b0aa788"
+    },
+    {
+      "source": "OlympicBridge_ae39b2a0afa53b6c1fdd7991172fa182.Prefab",
+      "kind": "CID:",
+      "target": "d55bf06005f99235f668d6fd54df854c"
+    },
+    {
+      "source": "4thStBridgeDeck Mesh_d0069aa1691d2b8aaab34f17c52a7367.Prefab",
+      "kind": "CID:",
+      "target": "980e0edc4d5ed2c5baf63952f3543b8b"
+    },
+    {
+      "source": "4thStBridgeDeck Mesh_d0069aa1691d2b8aaab34f17c52a7367.Prefab",
+      "kind": "CID:",
+      "target": "5352a82debd77994604b8759752e39e3"
+    },
+    {
+      "source": "4thStBridgeDeck Mesh_d0069aa1691d2b8aaab34f17c52a7367.Prefab",
+      "kind": "CID:",
+      "target": "1c982add44a6e5f37529c1edbaa78816"
+    },
+    {
+      "source": "4thStBridgeDeck Mesh_d0069aa1691d2b8aaab34f17c52a7367.Prefab",
+      "kind": "CID:",
+      "target": "7d89f5afa23b4e4b1d9c62e1bb303301"
+    },
+    {
+      "source": "4thStBridgePillar Mesh_1b8ddc596b3573f880518af2643ab63b.Prefab",
+      "kind": "CID:",
+      "target": "080f6335290f38198aa2751e2f12beaf"
+    },
+    {
+      "source": "4thStBridgePillar Mesh_1b8ddc596b3573f880518af2643ab63b.Prefab",
+      "kind": "CID:",
+      "target": "e8750b4dd84e9cd83045572f6aea01c6"
+    },
+    {
+      "source": "4thStBridgePillar Mesh_1b8ddc596b3573f880518af2643ab63b.Prefab",
+      "kind": "CID:",
+      "target": "0b5e926ba59e1917641352bed670223f"
+    },
+    {
+      "source": "4thStBridgePillar Mesh_1b8ddc596b3573f880518af2643ab63b.Prefab",
+      "kind": "CID:",
+      "target": "84282e5b3813f3409e9c1141a0e99f4d"
+    },
+    {
+      "source": "OlympicBridge Mesh_ed99ace2b9b21b8d8d2e01ef08193c09.Prefab",
+      "kind": "CID:",
+      "target": "ef98518bc3467ff7a9198cc0f25afd6f"
+    },
+    {
+      "source": "OlympicBridge Mesh_ed99ace2b9b21b8d8d2e01ef08193c09.Prefab",
+      "kind": "CID:",
+      "target": "2b9c9584939b0b02a9a744d16471c7a4"
+    },
+    {
+      "source": "OlympicBridge Mesh_ed99ace2b9b21b8d8d2e01ef08193c09.Prefab",
+      "kind": "CID:",
+      "target": "47846c52c113e1835aecca087b263519"
+    },
+    {
+      "source": "OlympicBridge Mesh_ed99ace2b9b21b8d8d2e01ef08193c09.Prefab",
+      "kind": "CID:",
+      "target": "600d88a76f736e444e8d5cd66ff0a701"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD1 Mesh_32c9d4b8bcdff88481a6a3bcf1ca2eda.Prefab",
+      "kind": "CID:",
+      "target": "823b518cf57105761cc6b78eb0317a3c"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD1 Mesh_32c9d4b8bcdff88481a6a3bcf1ca2eda.Prefab",
+      "kind": "CID:",
+      "target": "045456938bea62bebc64f966f956966d"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD2 Mesh_8dbaef90655c97dbc0df9f2ab0a38d0a.Prefab",
+      "kind": "CID:",
+      "target": "d54054798a4d66e3481ece1fc92c71de"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD2 Mesh_8dbaef90655c97dbc0df9f2ab0a38d0a.Prefab",
+      "kind": "CID:",
+      "target": "7c36455c4d1511c5ee6b78b616182883"
+    },
+    {
+      "source": "4thStBridgeDeck_570dbf9448f5e492b24e46593c15d53d.Surface",
+      "kind": "VTTexture",
+      "target": "e332b3a7a6107c366461473c4026e207"
+    },
+    {
+      "source": "4thStBridgeDeck_570dbf9448f5e492b24e46593c15d53d.Surface",
+      "kind": "VTTexture",
+      "target": "f67fad68d5a722bcecb777df078cc06b"
+    },
+    {
+      "source": "4thStBridgeDeck_570dbf9448f5e492b24e46593c15d53d.Surface",
+      "kind": "VTTexture",
+      "target": "18ad75cbff058ea9996f9ae5dfcd5ca1"
+    },
+    {
+      "source": "4thStBridgeDeck_570dbf9448f5e492b24e46593c15d53d.Surface",
+      "kind": "VTTexture",
+      "target": "11d59faee1f977d8fd5112a67898e573"
+    },
+    {
+      "source": "4thStBridgeDeck_570dbf9448f5e492b24e46593c15d53d.Surface",
+      "kind": "VTTexture",
+      "target": "6c42175da90b918dcae683dfb04221b2"
+    },
+    {
+      "source": "4thStBridgePillar_LOD1 Mesh_28a9b8c3457e8d5a742383534d514d99.Prefab",
+      "kind": "CID:",
+      "target": "c3ffa96d0b92984643121ae49572f62a"
+    },
+    {
+      "source": "4thStBridgePillar_LOD1 Mesh_28a9b8c3457e8d5a742383534d514d99.Prefab",
+      "kind": "CID:",
+      "target": "69058acd2f839f0fdc64e79e8ac82eda"
+    },
+    {
+      "source": "4thStBridgePillar_LOD2 Mesh_c5763385696ef1b5f481e90944732da3.Prefab",
+      "kind": "CID:",
+      "target": "2ff316b6eed462c2b6343e7ab4695d80"
+    },
+    {
+      "source": "4thStBridgePillar_LOD2 Mesh_c5763385696ef1b5f481e90944732da3.Prefab",
+      "kind": "CID:",
+      "target": "6faf3a52709b669e354f36b5d3a2c1f7"
+    },
+    {
+      "source": "4thStBridgePillar_bb70415d7771355eefb2f3253fc01a82.Surface",
+      "kind": "VTTexture",
+      "target": "d50e7c1f6509721fb8b5d314e8b3780b"
+    },
+    {
+      "source": "4thStBridgePillar_bb70415d7771355eefb2f3253fc01a82.Surface",
+      "kind": "VTTexture",
+      "target": "35a3560362e178f8639cef3086d0b495"
+    },
+    {
+      "source": "4thStBridgePillar_bb70415d7771355eefb2f3253fc01a82.Surface",
+      "kind": "VTTexture",
+      "target": "731df2a7977abc101443b26f8e004ce7"
+    },
+    {
+      "source": "4thStBridgePillar_bb70415d7771355eefb2f3253fc01a82.Surface",
+      "kind": "VTTexture",
+      "target": "bc9599ba4f7e7f7c3a139b9a5aa42a12"
+    },
+    {
+      "source": "4thStBridgePillar_bb70415d7771355eefb2f3253fc01a82.Surface",
+      "kind": "VTTexture",
+      "target": "6d48b1a580a741d35259cb84c201bba3"
+    },
+    {
+      "source": "OlympicBridge_LOD1 Mesh_ad22aca55207aa22c5a092c04e9fa035.Prefab",
+      "kind": "CID:",
+      "target": "65b34a05c9ef8604a1b20cdb5d950f26"
+    },
+    {
+      "source": "OlympicBridge_LOD1 Mesh_ad22aca55207aa22c5a092c04e9fa035.Prefab",
+      "kind": "CID:",
+      "target": "b335fcba23d2b8b43c348c5446503714"
+    },
+    {
+      "source": "OlympicBridge_LOD2 Mesh_e988c168a04c3afaf446f6f01dff13ea.Prefab",
+      "kind": "CID:",
+      "target": "bd35ef37ea58ec68fa1ca0cff244aa0c"
+    },
+    {
+      "source": "OlympicBridge_LOD2 Mesh_e988c168a04c3afaf446f6f01dff13ea.Prefab",
+      "kind": "CID:",
+      "target": "0eaededab616376b2e9a2504d9e12679"
+    },
+    {
+      "source": "OlympicBridge_d826589c890b05cc4355f18cb0bb71d9.Surface",
+      "kind": "VTTexture",
+      "target": "212ef23ba489b4722c4312ebf1bdb5d9"
+    },
+    {
+      "source": "OlympicBridge_d826589c890b05cc4355f18cb0bb71d9.Surface",
+      "kind": "VTTexture",
+      "target": "678946ec258758dfb52075a3d1dad6a6"
+    },
+    {
+      "source": "OlympicBridge_d826589c890b05cc4355f18cb0bb71d9.Surface",
+      "kind": "VTTexture",
+      "target": "ed0a39538b199ea50581a1d77ccc1706"
+    },
+    {
+      "source": "OlympicBridge_d826589c890b05cc4355f18cb0bb71d9.Surface",
+      "kind": "VTTexture",
+      "target": "34124a13de639b80f3a774d567e4cca3"
+    },
+    {
+      "source": "OlympicBridge_d826589c890b05cc4355f18cb0bb71d9.Surface",
+      "kind": "VTTexture",
+      "target": "f88c1b5e73da39805fdbf81a59af5fff"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD1_afd295332cba5a503e7a5f6c89976864.Surface",
+      "kind": "VTTexture",
+      "target": "e332b3a7a6107c366461473c4026e207"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD1_afd295332cba5a503e7a5f6c89976864.Surface",
+      "kind": "VTTexture",
+      "target": "f67fad68d5a722bcecb777df078cc06b"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD1_afd295332cba5a503e7a5f6c89976864.Surface",
+      "kind": "VTTexture",
+      "target": "18ad75cbff058ea9996f9ae5dfcd5ca1"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD1_afd295332cba5a503e7a5f6c89976864.Surface",
+      "kind": "VTTexture",
+      "target": "11d59faee1f977d8fd5112a67898e573"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD1_afd295332cba5a503e7a5f6c89976864.Surface",
+      "kind": "VTTexture",
+      "target": "6c42175da90b918dcae683dfb04221b2"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD2_55fb1c46663752ca2d7196b7d9c53f63.Surface",
+      "kind": "VTSurface",
+      "target": "67763ef7a442c46b5883cb2e3155a079"
+    },
+    {
+      "source": "4thStBridgePillar_LOD1_683ea1a0a57a47522bf32f2cc96dc23d.Surface",
+      "kind": "VTTexture",
+      "target": "d50e7c1f6509721fb8b5d314e8b3780b"
+    },
+    {
+      "source": "4thStBridgePillar_LOD1_683ea1a0a57a47522bf32f2cc96dc23d.Surface",
+      "kind": "VTTexture",
+      "target": "35a3560362e178f8639cef3086d0b495"
+    },
+    {
+      "source": "4thStBridgePillar_LOD1_683ea1a0a57a47522bf32f2cc96dc23d.Surface",
+      "kind": "VTTexture",
+      "target": "731df2a7977abc101443b26f8e004ce7"
+    },
+    {
+      "source": "4thStBridgePillar_LOD1_683ea1a0a57a47522bf32f2cc96dc23d.Surface",
+      "kind": "VTTexture",
+      "target": "bc9599ba4f7e7f7c3a139b9a5aa42a12"
+    },
+    {
+      "source": "4thStBridgePillar_LOD1_683ea1a0a57a47522bf32f2cc96dc23d.Surface",
+      "kind": "VTTexture",
+      "target": "6d48b1a580a741d35259cb84c201bba3"
+    },
+    {
+      "source": "4thStBridgePillar_LOD2_51a3d9c40b07200250c223c84818add9.Surface",
+      "kind": "VTSurface",
+      "target": "a65f3584d7da7932390bf8ded724da4f"
+    },
+    {
+      "source": "OlympicBridge_LOD1_d35d7720d89840e95c80e8e3d13892b3.Surface",
+      "kind": "VTTexture",
+      "target": "212ef23ba489b4722c4312ebf1bdb5d9"
+    },
+    {
+      "source": "OlympicBridge_LOD1_d35d7720d89840e95c80e8e3d13892b3.Surface",
+      "kind": "VTTexture",
+      "target": "678946ec258758dfb52075a3d1dad6a6"
+    },
+    {
+      "source": "OlympicBridge_LOD1_d35d7720d89840e95c80e8e3d13892b3.Surface",
+      "kind": "VTTexture",
+      "target": "ed0a39538b199ea50581a1d77ccc1706"
+    },
+    {
+      "source": "OlympicBridge_LOD1_d35d7720d89840e95c80e8e3d13892b3.Surface",
+      "kind": "VTTexture",
+      "target": "34124a13de639b80f3a774d567e4cca3"
+    },
+    {
+      "source": "OlympicBridge_LOD1_d35d7720d89840e95c80e8e3d13892b3.Surface",
+      "kind": "VTTexture",
+      "target": "f88c1b5e73da39805fdbf81a59af5fff"
+    },
+    {
+      "source": "OlympicBridge_LOD2_2f954e28a38a645e1e6a658c59351099.Surface",
+      "kind": "VTSurface",
+      "target": "6ddd88fffa21e4c924cbd40019e4e00e"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD2_55fb1c46663752ca2d7196b7d9c53f63.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "fa1208efc817662ea7c7f670a3d71d7c"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD1_afd295332cba5a503e7a5f6c89976864.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "fa1208efc817662ea7c7f670a3d71d7c"
+    },
+    {
+      "source": "OlympicBridge_d826589c890b05cc4355f18cb0bb71d9.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "fa1208efc817662ea7c7f670a3d71d7c"
+    },
+    {
+      "source": "4thStBridgePillar_LOD1_683ea1a0a57a47522bf32f2cc96dc23d.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "fa1208efc817662ea7c7f670a3d71d7c"
+    },
+    {
+      "source": "4thStBridgePillar_LOD2_51a3d9c40b07200250c223c84818add9.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "fa1208efc817662ea7c7f670a3d71d7c"
+    },
+    {
+      "source": "OlympicBridge_LOD2_2f954e28a38a645e1e6a658c59351099.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "fa1208efc817662ea7c7f670a3d71d7c"
+    },
+    {
+      "source": "4thStBridgePillar_bb70415d7771355eefb2f3253fc01a82.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "fa1208efc817662ea7c7f670a3d71d7c"
+    },
+    {
+      "source": "OlympicBridge_LOD1_d35d7720d89840e95c80e8e3d13892b3.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "fa1208efc817662ea7c7f670a3d71d7c"
+    },
+    {
+      "source": "4thStBridgeDeck_570dbf9448f5e492b24e46593c15d53d.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "fa1208efc817662ea7c7f670a3d71d7c"
+    }
+  ],
+  "nonDependencyIdentities": [
+    {
+      "source": "4thStBridgeDeck_570dbf9448f5e492b24e46593c15d53d.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "721466be28aaebf9e0e46e7fffdc88b2"
+    },
+    {
+      "source": "4thStBridgeDeck_570dbf9448f5e492b24e46593c15d53d.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "f44129da05bd2f2ca7b8be75d99f9f01"
+    },
+    {
+      "source": "4thStBridgeDeck_570dbf9448f5e492b24e46593c15d53d.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "04133b25a580547cad20e911ece2159d"
+    },
+    {
+      "source": "4thStBridgeDeck_570dbf9448f5e492b24e46593c15d53d.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "514859dc5440c7467c4421cd736106fd"
+    },
+    {
+      "source": "4thStBridgeDeck_570dbf9448f5e492b24e46593c15d53d.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "887117024b2d4250c02f917cec1aa7b6"
+    },
+    {
+      "source": "4thStBridgeDeck_570dbf9448f5e492b24e46593c15d53d.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "721466be28aaebf9e0e46e7fffdc88b2"
+    },
+    {
+      "source": "4thStBridgeDeck_570dbf9448f5e492b24e46593c15d53d.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "514859dc5440c7467c4421cd736106fd"
+    },
+    {
+      "source": "4thStBridgeDeck_570dbf9448f5e492b24e46593c15d53d.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "887117024b2d4250c02f917cec1aa7b6"
+    },
+    {
+      "source": "4thStBridgeDeck_570dbf9448f5e492b24e46593c15d53d.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "04133b25a580547cad20e911ece2159d"
+    },
+    {
+      "source": "4thStBridgeDeck_570dbf9448f5e492b24e46593c15d53d.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "f44129da05bd2f2ca7b8be75d99f9f01"
+    },
+    {
+      "source": "4thStBridgePillar_bb70415d7771355eefb2f3253fc01a82.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "f1ed92ede250389b976a15119f78ca5c"
+    },
+    {
+      "source": "4thStBridgePillar_bb70415d7771355eefb2f3253fc01a82.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "0916f343b85a4aa2f384f23ded37f3a4"
+    },
+    {
+      "source": "4thStBridgePillar_bb70415d7771355eefb2f3253fc01a82.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "3946913136a8bb8e2dba602ac9463d21"
+    },
+    {
+      "source": "4thStBridgePillar_bb70415d7771355eefb2f3253fc01a82.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "6161df5774c4731db8a54e2560f7ea5c"
+    },
+    {
+      "source": "4thStBridgePillar_bb70415d7771355eefb2f3253fc01a82.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "7577bfd7a49a42926b96066fc709b499"
+    },
+    {
+      "source": "4thStBridgePillar_bb70415d7771355eefb2f3253fc01a82.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "f1ed92ede250389b976a15119f78ca5c"
+    },
+    {
+      "source": "4thStBridgePillar_bb70415d7771355eefb2f3253fc01a82.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "6161df5774c4731db8a54e2560f7ea5c"
+    },
+    {
+      "source": "4thStBridgePillar_bb70415d7771355eefb2f3253fc01a82.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "7577bfd7a49a42926b96066fc709b499"
+    },
+    {
+      "source": "4thStBridgePillar_bb70415d7771355eefb2f3253fc01a82.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "3946913136a8bb8e2dba602ac9463d21"
+    },
+    {
+      "source": "4thStBridgePillar_bb70415d7771355eefb2f3253fc01a82.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "0916f343b85a4aa2f384f23ded37f3a4"
+    },
+    {
+      "source": "OlympicBridge_d826589c890b05cc4355f18cb0bb71d9.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "622c69447822e9f3c69ea13d74f89737"
+    },
+    {
+      "source": "OlympicBridge_d826589c890b05cc4355f18cb0bb71d9.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "f6cea4892ca9e56e3a1b0fd0a142fcdf"
+    },
+    {
+      "source": "OlympicBridge_d826589c890b05cc4355f18cb0bb71d9.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "7a24fce9a0694c06d156e589d316f07e"
+    },
+    {
+      "source": "OlympicBridge_d826589c890b05cc4355f18cb0bb71d9.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "a5fea314a7b93ba63551ac9924d9a906"
+    },
+    {
+      "source": "OlympicBridge_d826589c890b05cc4355f18cb0bb71d9.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "c5ebe68c3f1f6e49e564395d8c70212d"
+    },
+    {
+      "source": "OlympicBridge_d826589c890b05cc4355f18cb0bb71d9.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "622c69447822e9f3c69ea13d74f89737"
+    },
+    {
+      "source": "OlympicBridge_d826589c890b05cc4355f18cb0bb71d9.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "a5fea314a7b93ba63551ac9924d9a906"
+    },
+    {
+      "source": "OlympicBridge_d826589c890b05cc4355f18cb0bb71d9.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "c5ebe68c3f1f6e49e564395d8c70212d"
+    },
+    {
+      "source": "OlympicBridge_d826589c890b05cc4355f18cb0bb71d9.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "7a24fce9a0694c06d156e589d316f07e"
+    },
+    {
+      "source": "OlympicBridge_d826589c890b05cc4355f18cb0bb71d9.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "f6cea4892ca9e56e3a1b0fd0a142fcdf"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD1_afd295332cba5a503e7a5f6c89976864.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "721466be28aaebf9e0e46e7fffdc88b2"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD1_afd295332cba5a503e7a5f6c89976864.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "f44129da05bd2f2ca7b8be75d99f9f01"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD1_afd295332cba5a503e7a5f6c89976864.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "04133b25a580547cad20e911ece2159d"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD1_afd295332cba5a503e7a5f6c89976864.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "514859dc5440c7467c4421cd736106fd"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD1_afd295332cba5a503e7a5f6c89976864.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "887117024b2d4250c02f917cec1aa7b6"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD1_afd295332cba5a503e7a5f6c89976864.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "514859dc5440c7467c4421cd736106fd"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD1_afd295332cba5a503e7a5f6c89976864.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "721466be28aaebf9e0e46e7fffdc88b2"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD1_afd295332cba5a503e7a5f6c89976864.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "887117024b2d4250c02f917cec1aa7b6"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD1_afd295332cba5a503e7a5f6c89976864.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "04133b25a580547cad20e911ece2159d"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD1_afd295332cba5a503e7a5f6c89976864.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "f44129da05bd2f2ca7b8be75d99f9f01"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD2_55fb1c46663752ca2d7196b7d9c53f63.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "f086c4c4e27b8191f8cfc8d2341ad2be"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD2_55fb1c46663752ca2d7196b7d9c53f63.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "152e80113d9efb9b4725df158bed9e60"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD2_55fb1c46663752ca2d7196b7d9c53f63.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "d2ca45cfdcb5f23fb7d4c9d4a15db017"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD2_55fb1c46663752ca2d7196b7d9c53f63.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "a822e0f0c197da117f561a50046419b6"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD2_55fb1c46663752ca2d7196b7d9c53f63.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "75751eedb04ea309be5f10c6584cb8f3"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD2_55fb1c46663752ca2d7196b7d9c53f63.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "f086c4c4e27b8191f8cfc8d2341ad2be"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD2_55fb1c46663752ca2d7196b7d9c53f63.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "a822e0f0c197da117f561a50046419b6"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD2_55fb1c46663752ca2d7196b7d9c53f63.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "75751eedb04ea309be5f10c6584cb8f3"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD2_55fb1c46663752ca2d7196b7d9c53f63.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "d2ca45cfdcb5f23fb7d4c9d4a15db017"
+    },
+    {
+      "source": "4thStBridgeDeck_LOD2_55fb1c46663752ca2d7196b7d9c53f63.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "152e80113d9efb9b4725df158bed9e60"
+    },
+    {
+      "source": "4thStBridgePillar_LOD1_683ea1a0a57a47522bf32f2cc96dc23d.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "f1ed92ede250389b976a15119f78ca5c"
+    },
+    {
+      "source": "4thStBridgePillar_LOD1_683ea1a0a57a47522bf32f2cc96dc23d.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "0916f343b85a4aa2f384f23ded37f3a4"
+    },
+    {
+      "source": "4thStBridgePillar_LOD1_683ea1a0a57a47522bf32f2cc96dc23d.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "3946913136a8bb8e2dba602ac9463d21"
+    },
+    {
+      "source": "4thStBridgePillar_LOD1_683ea1a0a57a47522bf32f2cc96dc23d.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "6161df5774c4731db8a54e2560f7ea5c"
+    },
+    {
+      "source": "4thStBridgePillar_LOD1_683ea1a0a57a47522bf32f2cc96dc23d.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "7577bfd7a49a42926b96066fc709b499"
+    },
+    {
+      "source": "4thStBridgePillar_LOD1_683ea1a0a57a47522bf32f2cc96dc23d.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "6161df5774c4731db8a54e2560f7ea5c"
+    },
+    {
+      "source": "4thStBridgePillar_LOD1_683ea1a0a57a47522bf32f2cc96dc23d.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "f1ed92ede250389b976a15119f78ca5c"
+    },
+    {
+      "source": "4thStBridgePillar_LOD1_683ea1a0a57a47522bf32f2cc96dc23d.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "7577bfd7a49a42926b96066fc709b499"
+    },
+    {
+      "source": "4thStBridgePillar_LOD1_683ea1a0a57a47522bf32f2cc96dc23d.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "3946913136a8bb8e2dba602ac9463d21"
+    },
+    {
+      "source": "4thStBridgePillar_LOD1_683ea1a0a57a47522bf32f2cc96dc23d.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "0916f343b85a4aa2f384f23ded37f3a4"
+    },
+    {
+      "source": "4thStBridgePillar_LOD2_51a3d9c40b07200250c223c84818add9.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "f8d8f5d127390359717a8a45ecef4c82"
+    },
+    {
+      "source": "4thStBridgePillar_LOD2_51a3d9c40b07200250c223c84818add9.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "11495456813c9c05c062ddf43b08becf"
+    },
+    {
+      "source": "4thStBridgePillar_LOD2_51a3d9c40b07200250c223c84818add9.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "7ce7ce9cb70eb5908e8855cc983d7609"
+    },
+    {
+      "source": "4thStBridgePillar_LOD2_51a3d9c40b07200250c223c84818add9.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "d43de917a519ebed09960c8eece6a5d3"
+    },
+    {
+      "source": "4thStBridgePillar_LOD2_51a3d9c40b07200250c223c84818add9.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "efc42d25d56a962b3479c7bc9ec15908"
+    },
+    {
+      "source": "4thStBridgePillar_LOD2_51a3d9c40b07200250c223c84818add9.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "f8d8f5d127390359717a8a45ecef4c82"
+    },
+    {
+      "source": "4thStBridgePillar_LOD2_51a3d9c40b07200250c223c84818add9.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "d43de917a519ebed09960c8eece6a5d3"
+    },
+    {
+      "source": "4thStBridgePillar_LOD2_51a3d9c40b07200250c223c84818add9.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "efc42d25d56a962b3479c7bc9ec15908"
+    },
+    {
+      "source": "4thStBridgePillar_LOD2_51a3d9c40b07200250c223c84818add9.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "7ce7ce9cb70eb5908e8855cc983d7609"
+    },
+    {
+      "source": "4thStBridgePillar_LOD2_51a3d9c40b07200250c223c84818add9.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "11495456813c9c05c062ddf43b08becf"
+    },
+    {
+      "source": "OlympicBridge_LOD1_d35d7720d89840e95c80e8e3d13892b3.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "622c69447822e9f3c69ea13d74f89737"
+    },
+    {
+      "source": "OlympicBridge_LOD1_d35d7720d89840e95c80e8e3d13892b3.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "f6cea4892ca9e56e3a1b0fd0a142fcdf"
+    },
+    {
+      "source": "OlympicBridge_LOD1_d35d7720d89840e95c80e8e3d13892b3.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "7a24fce9a0694c06d156e589d316f07e"
+    },
+    {
+      "source": "OlympicBridge_LOD1_d35d7720d89840e95c80e8e3d13892b3.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "a5fea314a7b93ba63551ac9924d9a906"
+    },
+    {
+      "source": "OlympicBridge_LOD1_d35d7720d89840e95c80e8e3d13892b3.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "c5ebe68c3f1f6e49e564395d8c70212d"
+    },
+    {
+      "source": "OlympicBridge_LOD1_d35d7720d89840e95c80e8e3d13892b3.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "a5fea314a7b93ba63551ac9924d9a906"
+    },
+    {
+      "source": "OlympicBridge_LOD1_d35d7720d89840e95c80e8e3d13892b3.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "622c69447822e9f3c69ea13d74f89737"
+    },
+    {
+      "source": "OlympicBridge_LOD1_d35d7720d89840e95c80e8e3d13892b3.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "c5ebe68c3f1f6e49e564395d8c70212d"
+    },
+    {
+      "source": "OlympicBridge_LOD1_d35d7720d89840e95c80e8e3d13892b3.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "7a24fce9a0694c06d156e589d316f07e"
+    },
+    {
+      "source": "OlympicBridge_LOD1_d35d7720d89840e95c80e8e3d13892b3.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "f6cea4892ca9e56e3a1b0fd0a142fcdf"
+    },
+    {
+      "source": "OlympicBridge_LOD2_2f954e28a38a645e1e6a658c59351099.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "4da97ae775b65e2b1fe74218aa12233a"
+    },
+    {
+      "source": "OlympicBridge_LOD2_2f954e28a38a645e1e6a658c59351099.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "65017d71536cd53ff0f82989d10558da"
+    },
+    {
+      "source": "OlympicBridge_LOD2_2f954e28a38a645e1e6a658c59351099.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "a9e23f6d1c3f5e9c3e809bbe0de09212"
+    },
+    {
+      "source": "OlympicBridge_LOD2_2f954e28a38a645e1e6a658c59351099.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "88bc2bea7cdfc93205a75bb03332e849"
+    },
+    {
+      "source": "OlympicBridge_LOD2_2f954e28a38a645e1e6a658c59351099.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "eae057bb7d5f3cb31663c782285e5e8b"
+    },
+    {
+      "source": "OlympicBridge_LOD2_2f954e28a38a645e1e6a658c59351099.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "4da97ae775b65e2b1fe74218aa12233a"
+    },
+    {
+      "source": "OlympicBridge_LOD2_2f954e28a38a645e1e6a658c59351099.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "88bc2bea7cdfc93205a75bb03332e849"
+    },
+    {
+      "source": "OlympicBridge_LOD2_2f954e28a38a645e1e6a658c59351099.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "eae057bb7d5f3cb31663c782285e5e8b"
+    },
+    {
+      "source": "OlympicBridge_LOD2_2f954e28a38a645e1e6a658c59351099.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "a9e23f6d1c3f5e9c3e809bbe0de09212"
+    },
+    {
+      "source": "OlympicBridge_LOD2_2f954e28a38a645e1e6a658c59351099.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "65017d71536cd53ff0f82989d10558da"
+    }
+  ],
+  "unresolved": [
+    {
+      "source": "4thStBridgePillarDeck_b840766546f2f20275c5e60acaba9c21.Prefab",
+      "kind": "UnityGUID:",
+      "target": "7284210a233d52947afe9dd82d4402bd"
+    },
+    {
+      "source": "OlympicBridge_ae39b2a0afa53b6c1fdd7991172fa182.Prefab",
+      "kind": "UnityGUID:",
+      "target": "7284210a233d52947afe9dd82d4402bd"
+    }
+  ],
+  "deduplicatedKnownSources": [
+    "mod:136168"
+  ],
+  "packageDepsInformationalOnly": "{\n    \"modDependencies\": [],\n    \"dlcDependencies\": [],\n    \"previews\": []\n}\r\n",
+  "evidenceLimit": "Prefab reference parsing, complete version1 Surface payload parsing, native MidMips membership; external Unity category still needs complete native graph inspection. No network access or game run."
+}

@@ -14,12 +14,18 @@ internal static class BridgePresentationIcons
     internal static void Register(string directory)
     {
         Available.Clear();
-        foreach (var name in new[] { "BridgeNanpu.svg", "BridgeLupu.svg" })
+        foreach (var name in new[] { "BridgeNanpu.svg", "BridgeLupu.svg", "BridgeDIYArtDecoOlympic.svg", "BridgeDIYParisian.svg", "BridgeDIYTruss.svg", "BridgeDIYTrussApproach.svg", "BridgeDIYArtDecoFourthStreet.svg", "BridgeArchedTruss.svg", "BridgeArchedTrussDouble.svg", "BridgeArchedTrussHollow.svg" })
             if (File.Exists(Path.Combine(directory, name)))
                 Available.Add("coui://bridgebuilderui/" + name);
     }
 
     internal static void Clear() => Available.Clear();
+
+    internal static string? ForStyle(string styleId)
+    {
+        var icon = "coui://bridgebuilderui/Bridge" + styleId + ".svg";
+        return Available.Contains(icon) ? icon : null;
+    }
 
     internal static bool Unavailable(string? icon) => string.IsNullOrWhiteSpace(icon)
         || (icon!.IndexOf("coui://bridgebuilder", StringComparison.OrdinalIgnoreCase) >= 0

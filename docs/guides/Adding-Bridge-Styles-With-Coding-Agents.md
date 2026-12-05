@@ -14,29 +14,7 @@ third-party asset compatibility.
 
 ## Contribution workflow
 
-```mermaid
-flowchart TD
-    A[Prepare a local checkout] --> B[Choose a suitable working branch]
-    B --> C[Tell your agent the bridge source and desired design]
-    C --> D{Source representation?}
-    D -- Native Network --> N[Measure the existing network archetype]
-    D -- Static object or other non-Network --> V[Record source parameters and complete object graph]
-    V --> W[Prepare an immutable virtual-prototype recipe offline]
-    W --> X[Check spans, supports, endpoints and all LODs]
-    N --> E[Implement through the existing style generation path]
-    X --> E
-    E --> M{Moving structure?}
-    M -- Yes --> O[Integrate native motion under the movable contract]
-    M -- No --> P[Integrate UI, preview and independent persistence]
-    O --> P
-    P --> Q[Build and deploy after the user closes the game]
-    Q --> F[User starts the game and tests the generated bridge]
-    F --> G{Acceptance checks pass?}
-    G -- No --> H[Share logs, screenshots and reproduction steps with the agent]
-    H --> E
-    G -- Yes --> I[Review changes and deliver locally or as a patch]
-    I -. Optional with explicit authorization .-> J[Publish a fork branch and open a pull request]
-```
+See the [style contribution workflow](../specs/generation-spec.md#style-contribution-workflow).
 
 The non-Network branch prepares construction data, not an intermediate playable network. Both
 branches join the same generation path; the player selects the actual road, track or pedestrian

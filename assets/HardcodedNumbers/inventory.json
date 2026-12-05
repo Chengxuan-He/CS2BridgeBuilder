@@ -96,6 +96,38 @@
     "payloadBytes": 156
   },
   {
+    "source": "src/BridgeBuilder/Bridges/Common/Native/LiftBridge02NetPillar/Lift02NetPillarAssembly.g.cs",
+    "resource": "Lift02/Types_Lift02_Lift02NetPillarAssembly_cs.bin",
+    "originalSha256": "A067C034F189B72F7A5ADD7835631F84D03D2D21F3E47C255A420A124906EFBD",
+    "counts": [
+      17,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "arrays": 0,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax",
+    "payloadBytes": 124
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Common/Native/LiftBridge02NetPillar/Lift02PillarSources.g.cs",
+    "resource": "Lift02/Types_Lift02_Lift02PillarSources_cs.bin",
+    "originalSha256": "9D68B1EB3A803A31E83ACFE684EE416B226EA4176679C53DAFEF2368B3C9236E",
+    "counts": [
+      62,
+      0,
+      0,
+      0,
+      78,
+      0
+    ],
+    "arrays": 0,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax",
+    "payloadBytes": 616
+  },
+  {
     "source": "src/BridgeBuilder/Bridges/GoldenBridgeRailings.cs",
     "resource": "SuspensionGolden/GoldenBridgeRailings_cs.bin",
     "originalSha256": "1AF839737744E621F995064856E9C0B743541F2785A5F3A93F1C489E4CC372BF",
@@ -128,6 +160,86 @@
     "payloadBytes": 64
   },
   {
+    "source": "src/BridgeBuilder/Bridges/Types/ArchedTruss/ArchedTrussBridgeGenerator.cs",
+    "resource": "ArchedTruss/Types_ArchedTruss_ArchedTrussBridgeGenerator_cs.bin",
+    "originalSha256": "F77162B061017C78EA8721C4CA41E71BE86FBC21E3FB945A805C9422972C4232",
+    "counts": [
+      11,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 104,
+    "verified": "2026-12-01 measured single-deck pier datum; original I32 entries retained, first F32 records 9.27978515625. Source-linked geometry checks recorded separately."
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/ArchedTrussDouble/ArchedTrussDoubleBridgeGenerator.cs",
+    "resource": "ArchedTrussDouble/Types_ArchedTrussDouble_ArchedTrussDoubleBridgeGenerator_cs.bin",
+    "originalSha256": "9C7E768B0332EE2132F772E1A336BE7B3120995D3DA2BD02CCFF4F27AC1DC1E6",
+    "counts": [
+      10,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 96,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/ArchedTrussDouble/ArchedTrussDoubleStraight.cs",
+    "resource": "ArchedTrussDouble/Types_ArchedTrussDouble_ArchedTrussDoubleStraight_cs.bin",
+    "originalSha256": "F943CF81646FCBD2FD3F32CD67C7EA95535DB470A2479C4A21C537851B7BE599",
+    "counts": [
+      26,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 160,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/ArchedTrussHollow/ArchedTrussHollowBridgeGenerator.cs",
+    "resource": "ArchedTrussHollow/Types_ArchedTrussHollow_ArchedTrussHollowBridgeGenerator_cs.bin",
+    "originalSha256": "D539C2A1D50BD4047B024E2AD92F4814D20C38FED013ABC4F5A7381607701519",
+    "counts": [
+      19,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 132,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/ArchedTrussHollow/ArchedTrussPier.cs",
+    "resource": "ArchedTrussHollow/Types_ArchedTrussHollow_ArchedTrussPier_cs.bin",
+    "originalSha256": "1A0491AFA68F30CE7958B1E81E1BF56900B179B559267250BF80DE40C7EA3FBE",
+    "counts": [
+      19,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 136,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
     "source": "src/BridgeBuilder/Bridges/Types/ArcPedestrian/ArcPedestrianConstruction.cs",
     "resource": "ArcPedestrian/Types_ArcPedestrian_ArcPedestrianConstruction_cs.bin",
     "originalSha256": "209A3C443F98A3A8E627D965A2B73A9399871B66FC74C9B2E46D2868D94F7F78",
@@ -157,6 +269,182 @@
     ],
     "arrays": 0,
     "payloadBytes": 220,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/ClarkStreet/ClarkStreetAppearance.cs",
+    "resource": "ClarkStreet/Types_ClarkStreet_ClarkStreetAppearance_cs.bin",
+    "originalSha256": "01E44BBD7C673463F0F7218379C9E806E49D98C958F07B7582C57ABE07561F01",
+    "counts": [
+      41,
+      0,
+      0,
+      0,
+      24,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 316,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/ClarkStreet/ClarkStreetBridgeGenerator.cs",
+    "resource": "ClarkStreet/Types_ClarkStreet_ClarkStreetBridgeGenerator_cs.bin",
+    "originalSha256": "B3EC991FA8737B0BC5BB10058A90A20EC04A5BA4609D26BE75A54410229CAC7E",
+    "counts": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 104,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/ClarkStreet/ClarkStreetDeckCompletion.cs",
+    "resource": "ClarkStreet/Types_ClarkStreet_ClarkStreetDeckCompletion_cs.bin",
+    "originalSha256": "5AAD4B816380D4DC0A236A8114C61C1C7670A9835DB67E8DB69A9F9B3DA4F19A",
+    "counts": [
+      58,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 288,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/ClarkStreet/ClarkStreetMetadata.cs",
+    "resource": "ClarkStreet/Types_ClarkStreet_ClarkStreetMetadata_cs.bin",
+    "originalSha256": "93FE4C6B825A0980843A2BD18FD2D05DA76B59E7E2981BC6DCBB56676BDA959E",
+    "counts": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 64,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/ClarkStreet/ClarkStreetNetworkAssembly.cs",
+    "resource": "ClarkStreet/Types_ClarkStreet_ClarkStreetNetworkAssembly_cs.bin",
+    "originalSha256": "214CEF0D41F51362F10C606921D204D2A6783506776928D71C04EBE89AC132FF",
+    "counts": [
+      6,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 80,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/ClarkStreet/ClarkStreetNetworkData.g.cs",
+    "resource": "ClarkStreet/Types_ClarkStreet_ClarkStreetNetworkData_g_cs.bin",
+    "originalSha256": "4CC544DE28AF1C60CB7E4494971908ADF05607AE60A5BBA2B8BA04D375AD23D7",
+    "counts": [
+      50,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 256,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/ClarkStreet/ClarkStreetRoadPartitions.g.cs",
+    "resource": "ClarkStreet/Types_ClarkStreet_ClarkStreetRoadPartitions_g_cs.bin",
+    "originalSha256": "393DC49DF5D58FB449F6D000B2675682BA448E2D70311B065C7DFAA958AF2924",
+    "counts": [
+      15,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 116,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/ClarkStreet/ClarkStreetSourceRenders.g.cs",
+    "resource": "ClarkStreet/Types_ClarkStreet_ClarkStreetSourceRenders_g_cs.bin",
+    "originalSha256": "F48B651CE2EA09CA1671490D59EB7522AB0CC8DAE7DDE077240079EBFA68AA2E",
+    "counts": [
+      373,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 1548,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/ClarkStreet/ClarkStreetStringers.cs",
+    "resource": "ClarkStreet/Types_ClarkStreet_ClarkStreetStringers_cs.bin",
+    "originalSha256": "716DB6641178BC2A3E84D36922D43AE1ADC2F5F799153DAE432D7140092BE69A",
+    "counts": [
+      19,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 132,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/ClarkStreet/ClarkStreetStructure.cs",
+    "resource": "ClarkStreet/Types_ClarkStreet_ClarkStreetStructure_cs.bin",
+    "originalSha256": "DBB4A9E82C8B21350146381D0316EAAF8378709C7E1269D0477447727D708953",
+    "counts": [
+      36,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 204,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/ClarkStreet/ClarkStreetWalkClosures.cs",
+    "resource": "ClarkStreet/Types_ClarkStreet_ClarkStreetWalkClosures_cs.bin",
+    "originalSha256": "DBD194A9BC8B2683088A982EE20ED884F72B2E3D7719B4D1C3DF82003F2AADB6",
+    "counts": [
+      18,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 132,
     "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
   },
   {
@@ -206,6 +494,118 @@
     "arrays": 0,
     "verified": "Exact typed numerical bits and order against the unchunked original C# syntax",
     "payloadBytes": 108
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/DIYArtDecoFourthStreet/DIYArtDecoFourthStreetBridgeGenerator.cs",
+    "resource": "DIYArtDecoFourthStreet/Types_DIYArtDecoFourthStreet_DIYArtDecoFourthStreetBridgeGenerator_cs.bin",
+    "originalSha256": "E69D99711026F5CB377F6493CACC41A88ABAE87876E34B5AB196210F2E53F64F",
+    "counts": [
+      7,
+      0,
+      0,
+      0,
+      12,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 132,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/DIYArtDecoFourthStreet/DIYArtDecoFourthStreetConstruction.cs",
+    "resource": "DIYArtDecoFourthStreet/Types_DIYArtDecoFourthStreet_DIYArtDecoFourthStreetConstruction_cs.bin",
+    "originalSha256": "EED3EF68B6854B09291E9F1337A0201284087F0A81F8951D2FC3AE5A5D620346",
+    "counts": [
+      33,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 188,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/DIYArtDecoOlympic/DIYArtDecoOlympicBridgeGenerator.cs",
+    "resource": "DIYArtDecoOlympic/Types_DIYArtDecoOlympic_DIYArtDecoOlympicBridgeGenerator_cs.bin",
+    "originalSha256": "E3EC1B6222629EF9C5BDE48EA2AA818DE4D75AEE5D686FEC951CF4A5702EBEC7",
+    "counts": [
+      9,
+      0,
+      0,
+      0,
+      12,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 140,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/DIYArtDecoOlympic/DIYArtDecoOlympicConstruction.cs",
+    "resource": "DIYArtDecoOlympic/Types_DIYArtDecoOlympic_DIYArtDecoOlympicConstruction_cs.bin",
+    "originalSha256": "BA01B0554EBF89A54B6410D0AC8D15F8D662DB9D0E6E833B611E1A3CFD39FB5C",
+    "counts": [
+      39,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 212,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/DIYParisian/DIYParisianBridgeGenerator.cs",
+    "resource": "DIYParisian/Types_DIYParisian_DIYParisianBridgeGenerator_cs.bin",
+    "originalSha256": "E60400C77BE0CD0077A2554D839749774CFF6EA43EACE5E8E0154C83B9CDDD84",
+    "counts": [
+      30,
+      0,
+      0,
+      0,
+      17,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 244,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/DIYTruss/DIYTrussBridgeGenerator.cs",
+    "resource": "DIYTruss/Types_DIYTruss_DIYTrussBridgeGenerator_cs.bin",
+    "originalSha256": "91D12EB6F2D1BAABF7B6A0216677F34D1161C81FDC46DC090C8B2B92D1330320",
+    "counts": [
+      75,
+      0,
+      0,
+      0,
+      18,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 428,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/DIYTrussApproach/DIYTrussApproachBridgeGenerator.cs",
+    "resource": "DIYTrussApproach/Types_DIYTrussApproach_DIYTrussApproachBridgeGenerator_cs.bin",
+    "originalSha256": "99FA608C330CFD667934AFF82CE96FFBE00DF5FF22C97EC85D34FC808C6714F8",
+    "counts": [
+      50,
+      0,
+      0,
+      0,
+      3,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 268,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
   },
   {
     "source": "src/BridgeBuilder/Bridges/Types/Draw01/Draw01AsphaltRepeat.cs",
@@ -3248,22 +3648,6 @@
     "payloadBytes": 68
   },
   {
-    "source": "src/BridgeBuilder/Bridges/Types/Lift02/Lift02NetPillarAssembly.cs",
-    "resource": "Lift02/Types_Lift02_Lift02NetPillarAssembly_cs.bin",
-    "originalSha256": "A067C034F189B72F7A5ADD7835631F84D03D2D21F3E47C255A420A124906EFBD",
-    "counts": [
-      17,
-      0,
-      0,
-      0,
-      0,
-      0
-    ],
-    "arrays": 0,
-    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax",
-    "payloadBytes": 124
-  },
-  {
     "source": "src/BridgeBuilder/Bridges/Types/Lift02/Lift02NetPillarGeometry.g.cs",
     "resource": "Lift02/Types_Lift02_Lift02NetPillarGeometry_g_cs.bin",
     "originalSha256": "935E6D9440161EC57E6D2680415CB869FA5C881EC5FA2BBCC14549EB3BF0AFE3",
@@ -3310,22 +3694,6 @@
     "arrays": 0,
     "verified": "Exact typed numerical bits and order against the unchunked original C# syntax",
     "payloadBytes": 60
-  },
-  {
-    "source": "src/BridgeBuilder/Bridges/Types/Lift02/Lift02PillarSources.cs",
-    "resource": "Lift02/Types_Lift02_Lift02PillarSources_cs.bin",
-    "originalSha256": "9D68B1EB3A803A31E83ACFE684EE416B226EA4176679C53DAFEF2368B3C9236E",
-    "counts": [
-      62,
-      0,
-      0,
-      0,
-      78,
-      0
-    ],
-    "arrays": 0,
-    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax",
-    "payloadBytes": 616
   },
   {
     "source": "src/BridgeBuilder/Bridges/Types/Lift02/Lift02PlatformDeckGeometry.g.cs",
@@ -6286,6 +6654,134 @@
     "arrays": 0,
     "verified": "Exact typed numerical bits and order against the unchunked original C# syntax",
     "payloadBytes": 60
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/SwingBridge/SwingBridgeAttachments.g.cs",
+    "resource": "SwingBridge/Types_SwingBridge_SwingBridgeAttachments_g_cs.bin",
+    "originalSha256": "307F72B15DA79C9D55948F39ECB307B9DE3FC58D462D4A0D2AF1EEAD1B805B9B",
+    "counts": [
+      31,
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 188,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/SwingBridge/SwingBridgeGenerator.cs",
+    "resource": "SwingBridge/Types_SwingBridge_SwingBridgeGenerator_cs.bin",
+    "originalSha256": "989B4799211B213C77E1DBCCF6212A133A252270C9305D85DD7149B7BBAC0F8E",
+    "counts": [
+      11,
+      0,
+      0,
+      0,
+      4,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 116,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/SwingBridge/SwingBridgeMetadata.cs",
+    "resource": "SwingBridge/Types_SwingBridge_SwingBridgeMetadata_cs.bin",
+    "originalSha256": "FBE466601E4827A8E75280780E2DBC5676A63354088088A53E61429DCFD5CE62",
+    "counts": [
+      0,
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 64,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/SwingBridge/SwingBridgeNativeRules.g.cs",
+    "resource": "SwingBridge/Types_SwingBridge_SwingBridgeNativeRules_g_cs.bin",
+    "originalSha256": "71DD23C720DF234554B90AA9E17AD584F0C16FDCD8F508AEEA8D5BA9B8AA75D9",
+    "counts": [
+      14,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 112,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/SwingBridge/SwingBridgeNetworkData.g.cs",
+    "resource": "SwingBridge/Types_SwingBridge_SwingBridgeNetworkData_g_cs.bin",
+    "originalSha256": "483C01AA282A33D4CE6EF020F0F70109E53267958277AFF4B6DDA1DDB7241D14",
+    "counts": [
+      48,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 248,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/SwingBridge/SwingBridgeRoadUnderlay.cs",
+    "resource": "SwingBridge/Types_SwingBridge_SwingBridgeRoadUnderlay_cs.bin",
+    "originalSha256": "75A0D285003D9C4AB2985142E1C8EE62B75543FFA87C1501420958E8434F37A0",
+    "counts": [
+      60,
+      0,
+      0,
+      0,
+      9,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 332,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/SwingBridge/SwingBridgeSourceRenders.g.cs",
+    "resource": "SwingBridge/Types_SwingBridge_SwingBridgeSourceRenders_g_cs.bin",
+    "originalSha256": "640398E13EC455005AB3839D94C222AFD07155753A4CD7AF60CD3EBB3F31C64A",
+    "counts": [
+      605,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 2476,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/SwingBridge/SwingBridgeStructure.cs",
+    "resource": "SwingBridge/Types_SwingBridge_SwingBridgeStructure_cs.bin",
+    "originalSha256": "ADF46F7C15716FFEBDFC48A644FC5144F3EC311A5DA52371A85BCA646B1B0F46",
+    "counts": [
+      4,
+      0,
+      0,
+      0,
+      9,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 108,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
   },
   {
     "source": "src/BridgeBuilder/Bridges/Types/TrussArch01/TrussArch01Geometry.cs",

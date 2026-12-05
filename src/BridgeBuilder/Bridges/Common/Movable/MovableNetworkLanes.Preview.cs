@@ -52,9 +52,11 @@ internal sealed partial class MovableNetworkLanes
         }
         var method = type.GetMethod("GetNodeFlags", Instance)
             ?? throw new MissingMemberException(type.FullName, "GetNodeFlags");
+        // The straight private preview course has no crossing surface arms.
         var args = new object[] { edge, node, Entity.Null, prefab,
             EntityManager.GetComponentData<NetData>(prefab), EntityManager.GetComponentData<NetGeometryData>(prefab),
-            flags, EntityManager.GetComponentData<Curve>(edge), isStart, default(CompositionFlags), default(CompositionFlags) };
+            flags, EntityManager.GetComponentData<Curve>(edge), isStart, CrossRole.None,
+            default(CompositionFlags), default(CompositionFlags) };
         return (CompositionFlags)method.Invoke(job, args)!;
     }
 }

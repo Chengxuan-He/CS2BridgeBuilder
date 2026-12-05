@@ -108,3 +108,48 @@ flowchart TD
 
 Verify completion against the captured batch rather than newly created bridges. A remaining target in the map, management list or road-creation catalogue prevents logical success and must produce a stage-specific ERROR with count and UUIDs at terminal failure. Canceled requests produce no success dialog. A confirmed empty batch uses the same concise success popup. Partial success must be distinguishable from full logical completion and from physical cleanup completion. Shutdown cleanup can complete owners independently; failed owners retain their records without undoing completed owners or touching unrelated directories.
 
+
+## Single-owner deletion workflow
+
+This workflow implements the obligations in the [deletion contract](../contracts/deletion-contract.md).
+
+```mermaid
+flowchart TD
+    A[Confirm one UUID] --> Q{Owner directory exists?}
+    Q -->|Yes| B{Create, close and verify zero-byte owner marker?}
+    Q -->|No| M[For map-only owner persist outside intent instead]
+    M --> N{Outside record durable?}
+    N -->|No| X
+    N -->|Yes| C
+    B -->|No| X[Report error without applying deletion]
+    B -->|Yes| C[Hide from management and road creation; stop placement and preview]
+    C --> D[At safe native phases remove placed instances]
+    D --> E{Map removal verified?}
+    E -->|Failure| Y[Keep marker or outside record and files; report logical-stage error]
+    E -->|Yes or no placed instances| F[Safely unregister target prefabs]
+    F --> G{Map and catalogue absence verified?}
+    G -->|No| Y
+    G -->|Yes| H[Silently complete logical deletion; files pending safe shutdown]
+    H --> I[Internal synchronous cleanup at verified shutdown boundary]
+```
+
+## Normal-shutdown cleanup workflow
+
+This workflow implements the obligations in the [deletion contract](../contracts/deletion-contract.md).
+
+```mermaid
+flowchart TD
+    A[Confirmed marker or outside record; logical removal complete] --> B[Normal application shutdown begins]
+    B --> C{Native consumers quiesced, files released and ordered callback available?}
+    C -->|No or callback skipped| P[Keep durable intent and files pending]
+    C -->|Yes| D{Current target and intent safe; competing readers excluded?}
+    D -->|No| P
+    D -->|Yes| L{Owner UUID durably committed to outside ledger?}
+    L -->|No| P
+    L -->|Yes| E[Inside callback synchronously delete exact UUID directory if present]
+    E --> F{Directory verified absent?}
+    F -->|No or interrupted| P
+    F -->|Yes| G[Clear completed ledger entry; record physical completion]
+    P --> H[Next enabled startup silently excludes and unregisters; no file deletion]
+    H --> B
+```

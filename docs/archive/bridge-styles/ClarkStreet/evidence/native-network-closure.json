@@ -1,0 +1,2623 @@
+{
+  "nativeGraphSha256": "55492a494e573f6595d9d7062e1f19d731c18e804bcc4b12ee516c5e9ff9e83b",
+  "nodes": {
+    "120938": {
+      "name": "Sidewalk 3.5",
+      "type": "NetSectionPrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 47731179520
+        },
+        "m_Name": "Sidewalk 3.5",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [],
+        "m_SubSections": [
+          {
+            "m_Section": {
+              "m_FileID": 0,
+              "m_PathID": 118556
+            },
+            "m_RequireAll": [],
+            "m_RequireAny": [
+              90
+            ],
+            "m_RequireNone": [
+              4,
+              9
+            ]
+          }
+        ],
+        "m_Pieces": [
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120827
+            },
+            "m_RequireAll": [],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              10,
+              11,
+              12
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120825
+            },
+            "m_RequireAll": [
+              10
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              11,
+              12
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120827
+            },
+            "m_RequireAll": [],
+            "m_RequireAny": [
+              11,
+              12
+            ],
+            "m_RequireNone": [],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120755
+            },
+            "m_RequireAll": [
+              11
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              15,
+              16
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120754
+            },
+            "m_RequireAll": [
+              11
+            ],
+            "m_RequireAny": [
+              15,
+              16
+            ],
+            "m_RequireNone": [],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120889
+            },
+            "m_RequireAll": [
+              12
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              15,
+              16
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120888
+            },
+            "m_RequireAll": [
+              12
+            ],
+            "m_RequireAny": [
+              15,
+              16
+            ],
+            "m_RequireNone": [],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          }
+        ]
+      },
+      "references": [
+        [
+          "ptr",
+          ".m_SubSections[0].m_Section",
+          {
+            "m_FileID": 0,
+            "m_PathID": 118556
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[0].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120827
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[1].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120825
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[2].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120827
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[3].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120755
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[4].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120754
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[5].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120889
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[6].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120888
+          }
+        ]
+      ]
+    },
+    "120827": {
+      "name": "Sidewalk Piece 3.5",
+      "type": "NetPiecePrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 67645734912
+        },
+        "m_Name": "Sidewalk Piece 3.5",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 167073
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 137998
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 52239
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 72502
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 3009
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 72460
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 52692
+          }
+        ],
+        "m_GeometryAsset": {
+          "m_GuidPart1": 502298260,
+          "m_GuidPart2": 1712435116,
+          "m_GuidPart3": 494197703,
+          "m_GuidPart4": 1088358460
+        },
+        "m_SurfaceAssets": [
+          {
+            "m_GuidPart1": -103098415,
+            "m_GuidPart2": 1441766470,
+            "m_GuidPart3": -2145415030,
+            "m_GuidPart4": 700421056
+          }
+        ],
+        "m_Bounds": {
+          "min": {
+            "x": -1.75,
+            "y": -0.20003600418567657,
+            "z": -32.0
+          },
+          "max": {
+            "x": 1.75,
+            "y": 2.600252628326416e-05,
+            "z": 32.0
+          }
+        },
+        "m_SurfaceArea": 236.80331420898438,
+        "m_IndexCount": 384,
+        "m_VertexCount": 144,
+        "m_MeshCount": 1,
+        "m_IsImpostor": 0,
+        "m_ManualVTRequired": 0,
+        "m_Layer": 0,
+        "m_Width": 3.5,
+        "m_Length": 64.0,
+        "m_HeightRange": {
+          "min": 0.0,
+          "max": 3.0
+        },
+        "m_WidthOffset": 0.0,
+        "m_NodeOffset": 0.5,
+        "m_SideConnectionOffset": 0.0,
+        "m_SurfaceHeights": {
+          "x": -0.20000000298023224,
+          "y": 0.0,
+          "z": -0.20000000298023224,
+          "w": 0.0
+        }
+      },
+      "references": [
+        [
+          "ptr",
+          ".components[0]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 167073
+          }
+        ],
+        [
+          "ptr",
+          ".components[1]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 137998
+          }
+        ],
+        [
+          "ptr",
+          ".components[2]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 52239
+          }
+        ],
+        [
+          "ptr",
+          ".components[3]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 72502
+          }
+        ],
+        [
+          "ptr",
+          ".components[4]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 3009
+          }
+        ],
+        [
+          "ptr",
+          ".components[5]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 72460
+          }
+        ],
+        [
+          "ptr",
+          ".components[6]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 52692
+          }
+        ],
+        [
+          "cid",
+          ".m_GeometryAsset",
+          "49670fd1cafa11667cbd47d1c380fd04"
+        ],
+        [
+          "cid",
+          ".m_SurfaceAssets[0]",
+          "1d7dad9f64c9fe55a809f1080c39fb92"
+        ]
+      ]
+    },
+    "72460": {
+      "name": "NetPieceObjects",
+      "type": "NetPieceObjects",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 104706605056
+        },
+        "m_Name": "NetPieceObjects",
+        "active": 1,
+        "m_PieceObjects": [
+          {
+            "m_Object": {
+              "m_FileID": 0,
+              "m_PathID": 116172
+            },
+            "m_Position": {
+              "x": -0.75,
+              "y": 0.0,
+              "z": 0.5
+            },
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0.0,
+                "y": 1.0,
+                "z": 0.0,
+                "w": 0.0
+              }
+            },
+            "m_RequireAll": [],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              10
+            ],
+            "m_Probability": 100,
+            "m_MinLength": 0.0,
+            "m_CurveOffsetRange": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "m_Spacing": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_UseCurveRotation": {
+              "x": 0.0,
+              "y": 0.5
+            },
+            "m_FlipWhenInverted": 0,
+            "m_EvenSpacing": 0,
+            "m_SpacingOverride": 0
+          },
+          {
+            "m_Object": {
+              "m_FileID": 0,
+              "m_PathID": 78517
+            },
+            "m_Position": {
+              "x": -1.0,
+              "y": 0.0,
+              "z": 1.0
+            },
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0.0,
+                "y": 1.0,
+                "z": 0.0,
+                "w": 0.0
+              }
+            },
+            "m_RequireAll": [
+              10
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [],
+            "m_Probability": 100,
+            "m_MinLength": 0.0,
+            "m_CurveOffsetRange": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "m_Spacing": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_UseCurveRotation": {
+              "x": 0.0,
+              "y": 0.5
+            },
+            "m_FlipWhenInverted": 0,
+            "m_EvenSpacing": 0,
+            "m_SpacingOverride": 0
+          },
+          {
+            "m_Object": {
+              "m_FileID": 0,
+              "m_PathID": 116129
+            },
+            "m_Position": {
+              "x": 0.75,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            },
+            "m_RequireAll": [],
+            "m_RequireAny": [
+              18,
+              20
+            ],
+            "m_RequireNone": [
+              0
+            ],
+            "m_Probability": 100,
+            "m_MinLength": 0.0,
+            "m_CurveOffsetRange": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "m_Spacing": {
+              "x": 3.0,
+              "y": 0.0,
+              "z": 40.0
+            },
+            "m_UseCurveRotation": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "m_FlipWhenInverted": 1,
+            "m_EvenSpacing": 1,
+            "m_SpacingOverride": 0
+          },
+          {
+            "m_Object": {
+              "m_FileID": 0,
+              "m_PathID": 116129
+            },
+            "m_Position": {
+              "x": 0.75,
+              "y": 0.0,
+              "z": 5.0
+            },
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            },
+            "m_RequireAll": [],
+            "m_RequireAny": [
+              18,
+              20
+            ],
+            "m_RequireNone": [
+              25
+            ],
+            "m_Probability": 100,
+            "m_MinLength": 0.0,
+            "m_CurveOffsetRange": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "m_Spacing": {
+              "x": 3.0,
+              "y": 0.0,
+              "z": 40.0
+            },
+            "m_UseCurveRotation": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "m_FlipWhenInverted": 1,
+            "m_EvenSpacing": 1,
+            "m_SpacingOverride": 0
+          },
+          {
+            "m_Object": {
+              "m_FileID": 0,
+              "m_PathID": 116151
+            },
+            "m_Position": {
+              "x": -0.75,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0.0,
+                "y": -0.7071068286895752,
+                "z": 0.0,
+                "w": 0.7071068286895752
+              }
+            },
+            "m_RequireAll": [],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              12,
+              10
+            ],
+            "m_Probability": 100,
+            "m_MinLength": 0.0,
+            "m_CurveOffsetRange": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "m_Spacing": {
+              "x": 15.0,
+              "y": 0.0,
+              "z": 40.0
+            },
+            "m_UseCurveRotation": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "m_FlipWhenInverted": 1,
+            "m_EvenSpacing": 0,
+            "m_SpacingOverride": 0
+          },
+          {
+            "m_Object": {
+              "m_FileID": 0,
+              "m_PathID": 116151
+            },
+            "m_Position": {
+              "x": -0.75,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0.0,
+                "y": -0.7071068286895752,
+                "z": 0.0,
+                "w": 0.7071068286895752
+              }
+            },
+            "m_RequireAll": [
+              12
+            ],
+            "m_RequireAny": [
+              15,
+              16
+            ],
+            "m_RequireNone": [],
+            "m_Probability": 100,
+            "m_MinLength": 0.0,
+            "m_CurveOffsetRange": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "m_Spacing": {
+              "x": 15.0,
+              "y": 0.0,
+              "z": 40.0
+            },
+            "m_UseCurveRotation": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "m_FlipWhenInverted": 1,
+            "m_EvenSpacing": 0,
+            "m_SpacingOverride": 0
+          },
+          {
+            "m_Object": {
+              "m_FileID": 0,
+              "m_PathID": 116167
+            },
+            "m_Position": {
+              "x": 1.5,
+              "y": 5.0,
+              "z": 0.0
+            },
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0.7071068286895752,
+                "y": 0.0,
+                "z": -0.7071068286895752,
+                "w": 0.0
+              }
+            },
+            "m_RequireAll": [
+              12
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              15,
+              16
+            ],
+            "m_Probability": 100,
+            "m_MinLength": 0.0,
+            "m_CurveOffsetRange": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "m_Spacing": {
+              "x": 0.5,
+              "y": 0.0,
+              "z": 20.0
+            },
+            "m_UseCurveRotation": {
+              "x": 1.0,
+              "y": 1.0
+            },
+            "m_FlipWhenInverted": 1,
+            "m_EvenSpacing": 0,
+            "m_SpacingOverride": 0
+          },
+          {
+            "m_Object": {
+              "m_FileID": 0,
+              "m_PathID": 116131
+            },
+            "m_Position": {
+              "x": 1.25,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0.0,
+                "y": -0.7071068286895752,
+                "z": 0.0,
+                "w": 0.7071068286895752
+              }
+            },
+            "m_RequireAll": [],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              12,
+              11,
+              13,
+              14
+            ],
+            "m_Probability": 60,
+            "m_MinLength": 0.0,
+            "m_CurveOffsetRange": {
+              "x": 0.10000000149011612,
+              "y": 0.8999999761581421
+            },
+            "m_Spacing": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_UseCurveRotation": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "m_FlipWhenInverted": 1,
+            "m_EvenSpacing": 0,
+            "m_SpacingOverride": 0
+          },
+          {
+            "m_Object": {
+              "m_FileID": 0,
+              "m_PathID": 121860
+            },
+            "m_Position": {
+              "x": -0.25,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            },
+            "m_RequireAll": [
+              42
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              0,
+              11,
+              12
+            ],
+            "m_Probability": 100,
+            "m_MinLength": 0.0,
+            "m_CurveOffsetRange": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "m_Spacing": {
+              "x": 5.0,
+              "y": 0.0,
+              "z": 25.0
+            },
+            "m_UseCurveRotation": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "m_FlipWhenInverted": 0,
+            "m_EvenSpacing": 0,
+            "m_SpacingOverride": 0
+          }
+        ]
+      },
+      "references": [
+        [
+          "ptr",
+          ".m_PieceObjects[0].m_Object",
+          {
+            "m_FileID": 0,
+            "m_PathID": 116172
+          }
+        ],
+        [
+          "ptr",
+          ".m_PieceObjects[1].m_Object",
+          {
+            "m_FileID": 0,
+            "m_PathID": 78517
+          }
+        ],
+        [
+          "ptr",
+          ".m_PieceObjects[2].m_Object",
+          {
+            "m_FileID": 0,
+            "m_PathID": 116129
+          }
+        ],
+        [
+          "ptr",
+          ".m_PieceObjects[3].m_Object",
+          {
+            "m_FileID": 0,
+            "m_PathID": 116129
+          }
+        ],
+        [
+          "ptr",
+          ".m_PieceObjects[4].m_Object",
+          {
+            "m_FileID": 0,
+            "m_PathID": 116151
+          }
+        ],
+        [
+          "ptr",
+          ".m_PieceObjects[5].m_Object",
+          {
+            "m_FileID": 0,
+            "m_PathID": 116151
+          }
+        ],
+        [
+          "ptr",
+          ".m_PieceObjects[6].m_Object",
+          {
+            "m_FileID": 0,
+            "m_PathID": 116167
+          }
+        ],
+        [
+          "ptr",
+          ".m_PieceObjects[7].m_Object",
+          {
+            "m_FileID": 0,
+            "m_PathID": 116131
+          }
+        ],
+        [
+          "ptr",
+          ".m_PieceObjects[8].m_Object",
+          {
+            "m_FileID": 0,
+            "m_PathID": 121860
+          }
+        ]
+      ]
+    },
+    "78517": {
+      "name": "BasculeBridgeBarrier01 Placeholder",
+      "type": "StaticObjectPrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 37597741056
+        },
+        "m_Name": "BasculeBridgeBarrier01 Placeholder",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 132622
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 5117
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 172806
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 154777
+          }
+        ],
+        "m_Meshes": [
+          {
+            "m_Mesh": {
+              "m_FileID": 0,
+              "m_PathID": 78518
+            },
+            "m_Position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            },
+            "m_RequireState": 0
+          }
+        ],
+        "m_Circular": 0
+      },
+      "references": [
+        [
+          "ptr",
+          ".components[0]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 132622
+          }
+        ],
+        [
+          "ptr",
+          ".components[1]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 5117
+          }
+        ],
+        [
+          "ptr",
+          ".components[2]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 172806
+          }
+        ],
+        [
+          "ptr",
+          ".components[3]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 154777
+          }
+        ],
+        [
+          "ptr",
+          ".m_Meshes[0].m_Mesh",
+          {
+            "m_FileID": 0,
+            "m_PathID": 78518
+          }
+        ]
+      ]
+    },
+    "120825": {
+      "name": "Sidewalk Piece 3.5 - Flat",
+      "type": "NetPiecePrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 67645734912
+        },
+        "m_Name": "Sidewalk Piece 3.5 - Flat",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 37256
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 50961
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 164349
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 127578
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 137110
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 176309
+          }
+        ],
+        "m_GeometryAsset": {
+          "m_GuidPart1": 1389630010,
+          "m_GuidPart2": 588498084,
+          "m_GuidPart3": 907342798,
+          "m_GuidPart4": -892829819
+        },
+        "m_SurfaceAssets": [
+          {
+            "m_GuidPart1": -103098415,
+            "m_GuidPart2": 1441766470,
+            "m_GuidPart3": -2145415030,
+            "m_GuidPart4": 700421056
+          }
+        ],
+        "m_Bounds": {
+          "min": {
+            "x": -1.75,
+            "y": -0.2000349909067154,
+            "z": -31.99999237060547
+          },
+          "max": {
+            "x": 1.75,
+            "y": 2.4005770683288574e-05,
+            "z": 32.0
+          }
+        },
+        "m_SurfaceArea": 225.00100708007812,
+        "m_IndexCount": 303,
+        "m_VertexCount": 115,
+        "m_MeshCount": 1,
+        "m_IsImpostor": 0,
+        "m_ManualVTRequired": 0,
+        "m_Layer": 0,
+        "m_Width": 3.5,
+        "m_Length": 64.0,
+        "m_HeightRange": {
+          "min": 0.0,
+          "max": 3.0
+        },
+        "m_WidthOffset": 0.0,
+        "m_NodeOffset": 2.5,
+        "m_SideConnectionOffset": 0.0,
+        "m_SurfaceHeights": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0,
+          "w": 0.0
+        }
+      },
+      "references": [
+        [
+          "ptr",
+          ".components[0]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 37256
+          }
+        ],
+        [
+          "ptr",
+          ".components[1]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 50961
+          }
+        ],
+        [
+          "ptr",
+          ".components[2]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 164349
+          }
+        ],
+        [
+          "ptr",
+          ".components[3]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 127578
+          }
+        ],
+        [
+          "ptr",
+          ".components[4]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 137110
+          }
+        ],
+        [
+          "ptr",
+          ".components[5]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 176309
+          }
+        ],
+        [
+          "cid",
+          ".m_GeometryAsset",
+          "a3214d254a4c3132ec3f416358f78cac"
+        ],
+        [
+          "cid",
+          ".m_SurfaceAssets[0]",
+          "1d7dad9f64c9fe55a809f1080c39fb92"
+        ]
+      ]
+    },
+    "137110": {
+      "name": "NetPieceObjects",
+      "type": "NetPieceObjects",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 104706605056
+        },
+        "m_Name": "NetPieceObjects",
+        "active": 1,
+        "m_PieceObjects": [
+          {
+            "m_Object": {
+              "m_FileID": 0,
+              "m_PathID": 116111
+            },
+            "m_Position": {
+              "x": 1.0,
+              "y": 0.0,
+              "z": 1.0
+            },
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0.0,
+                "y": 1.0,
+                "z": 0.0,
+                "w": 0.0
+              }
+            },
+            "m_RequireAll": [
+              10
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [],
+            "m_Probability": 100,
+            "m_MinLength": 0.0,
+            "m_CurveOffsetRange": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "m_Spacing": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_UseCurveRotation": {
+              "x": 0.0,
+              "y": 0.5
+            },
+            "m_FlipWhenInverted": 0,
+            "m_EvenSpacing": 0,
+            "m_SpacingOverride": 0
+          },
+          {
+            "m_Object": {
+              "m_FileID": 0,
+              "m_PathID": 116129
+            },
+            "m_Position": {
+              "x": 0.75,
+              "y": 0.0,
+              "z": 2.0
+            },
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            },
+            "m_RequireAll": [],
+            "m_RequireAny": [
+              18,
+              20
+            ],
+            "m_RequireNone": [],
+            "m_Probability": 100,
+            "m_MinLength": 0.0,
+            "m_CurveOffsetRange": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "m_Spacing": {
+              "x": 3.0,
+              "y": 0.0,
+              "z": 40.0
+            },
+            "m_UseCurveRotation": {
+              "x": 0.0,
+              "y": 1.0
+            },
+            "m_FlipWhenInverted": 1,
+            "m_EvenSpacing": 1,
+            "m_SpacingOverride": 0
+          }
+        ]
+      },
+      "references": [
+        [
+          "ptr",
+          ".m_PieceObjects[0].m_Object",
+          {
+            "m_FileID": 0,
+            "m_PathID": 116111
+          }
+        ],
+        [
+          "ptr",
+          ".m_PieceObjects[1].m_Object",
+          {
+            "m_FileID": 0,
+            "m_PathID": 116129
+          }
+        ]
+      ]
+    },
+    "116111": {
+      "name": "Levelcrossing Placeholder",
+      "type": "StaticObjectPrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 37597741056
+        },
+        "m_Name": "Levelcrossing Placeholder",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 132625
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 5118
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 172807
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 154778
+          }
+        ],
+        "m_Meshes": [
+          {
+            "m_Mesh": {
+              "m_FileID": 0,
+              "m_PathID": 116110
+            },
+            "m_Position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            },
+            "m_RequireState": 0
+          }
+        ],
+        "m_Circular": 0
+      },
+      "references": [
+        [
+          "ptr",
+          ".components[0]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 132625
+          }
+        ],
+        [
+          "ptr",
+          ".components[1]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 5118
+          }
+        ],
+        [
+          "ptr",
+          ".components[2]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 172807
+          }
+        ],
+        [
+          "ptr",
+          ".components[3]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 154778
+          }
+        ],
+        [
+          "ptr",
+          ".m_Meshes[0].m_Mesh",
+          {
+            "m_FileID": 0,
+            "m_PathID": 116110
+          }
+        ]
+      ]
+    },
+    "121429": {
+      "name": "Pillar Placeholder",
+      "type": "StaticObjectPrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 37597741056
+        },
+        "m_Name": "Pillar Placeholder",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [
+          {
+            "m_FileID": 0,
+            "m_PathID": 132661
+          },
+          {
+            "m_FileID": 0,
+            "m_PathID": 5608
+          }
+        ],
+        "m_Meshes": [
+          {
+            "m_Mesh": {
+              "m_FileID": 0,
+              "m_PathID": 121428
+            },
+            "m_Position": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            "m_Rotation": {
+              "value": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 1.0
+              }
+            },
+            "m_RequireState": 0
+          }
+        ],
+        "m_Circular": 0
+      },
+      "references": [
+        [
+          "ptr",
+          ".components[0]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 132661
+          }
+        ],
+        [
+          "ptr",
+          ".components[1]",
+          {
+            "m_FileID": 0,
+            "m_PathID": 5608
+          }
+        ],
+        [
+          "ptr",
+          ".m_Meshes[0].m_Mesh",
+          {
+            "m_FileID": 0,
+            "m_PathID": 121428
+          }
+        ]
+      ]
+    },
+    "132661": {
+      "name": "PlaceholderObject",
+      "type": "PlaceholderObject",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 88415928320
+        },
+        "m_Name": "PlaceholderObject",
+        "active": 1,
+        "m_RandomizeGroupIndex": 0
+      },
+      "references": []
+    },
+    "5608": {
+      "name": "PillarObject",
+      "type": "PillarObject",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 47378857984
+        },
+        "m_Name": "PillarObject",
+        "active": 1,
+        "m_Type": 2,
+        "m_AnchorOffset": 0.0,
+        "m_VerticalPillarOffsetRange": {
+          "min": -1.0,
+          "max": 1.0
+        }
+      },
+      "references": []
+    },
+    "121428": {
+      "name": "Pillar Placeholder Mesh",
+      "type": "RenderPrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 105864232960
+        },
+        "m_Name": "Pillar Placeholder Mesh",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [],
+        "m_GeometryAsset": {
+          "m_GuidPart1": -1205214547,
+          "m_GuidPart2": -1840265138,
+          "m_GuidPart3": -1480530509,
+          "m_GuidPart4": 517353714
+        },
+        "m_SurfaceAssets": [
+          {
+            "m_GuidPart1": -317355636,
+            "m_GuidPart2": 1495621053,
+            "m_GuidPart3": 494353538,
+            "m_GuidPart4": -169664060
+          }
+        ],
+        "m_Bounds": {
+          "min": {
+            "x": -1.4375,
+            "y": -1.0,
+            "z": -1.4375
+          },
+          "max": {
+            "x": 1.4375,
+            "y": 1.0,
+            "z": 1.4375
+          }
+        },
+        "m_SurfaceArea": 18.548078536987305,
+        "m_IndexCount": 336,
+        "m_VertexCount": 144,
+        "m_MeshCount": 1,
+        "m_IsImpostor": 0,
+        "m_ManualVTRequired": 0
+      },
+      "references": [
+        [
+          "cid",
+          ".m_GeometryAsset",
+          "da2e928be48cf4293b5e0c7a2f036de1"
+        ],
+        [
+          "cid",
+          ".m_SurfaceAssets[0]",
+          "c89851dedbd5529528c377d14c123e5f"
+        ]
+      ]
+    },
+    "120914": {
+      "name": "Car Drive Section 3",
+      "type": "NetSectionPrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 47731179520
+        },
+        "m_Name": "Car Drive Section 3",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [],
+        "m_SubSections": [],
+        "m_Pieces": [
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120712
+            },
+            "m_RequireAll": [],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              10,
+              5
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120712
+            },
+            "m_RequireAll": [
+              5
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              10,
+              1,
+              2
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120710
+            },
+            "m_RequireAll": [
+              10
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              5
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120710
+            },
+            "m_RequireAll": [
+              10,
+              5
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              1,
+              2
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120717
+            },
+            "m_RequireAll": [
+              5
+            ],
+            "m_RequireAny": [
+              1,
+              2
+            ],
+            "m_RequireNone": [
+              10
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120716
+            },
+            "m_RequireAll": [
+              5,
+              10
+            ],
+            "m_RequireAny": [
+              1,
+              2
+            ],
+            "m_RequireNone": [],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120756
+            },
+            "m_RequireAll": [
+              11
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              1,
+              15,
+              16
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120752
+            },
+            "m_RequireAll": [
+              11
+            ],
+            "m_RequireAny": [
+              15,
+              16
+            ],
+            "m_RequireNone": [],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120890
+            },
+            "m_RequireAll": [
+              12
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              1,
+              15,
+              16
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120756
+            },
+            "m_RequireAll": [
+              11,
+              1
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              5,
+              15,
+              16
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120890
+            },
+            "m_RequireAll": [
+              12,
+              1
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              5,
+              15,
+              16
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120753
+            },
+            "m_RequireAll": [
+              11,
+              1,
+              5
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              15,
+              16
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120887
+            },
+            "m_RequireAll": [
+              12,
+              1,
+              5
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              15,
+              16
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120886
+            },
+            "m_RequireAll": [
+              12
+            ],
+            "m_RequireAny": [
+              15,
+              16
+            ],
+            "m_RequireNone": [],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          }
+        ]
+      },
+      "references": [
+        [
+          "ptr",
+          ".m_Pieces[0].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120712
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[1].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120712
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[2].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120710
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[3].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120710
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[4].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120717
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[5].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120716
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[6].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120756
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[7].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120752
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[8].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120890
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[9].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120756
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[10].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120890
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[11].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120753
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[12].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120887
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[13].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120886
+          }
+        ]
+      ]
+    },
+    "120913": {
+      "name": "Car Drive Section 3 - Transport Tram Option",
+      "type": "NetSectionPrefab",
+      "data": {
+        "m_GameObject": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_Enabled": 1,
+        "m_Script": {
+          "m_FileID": 16777216,
+          "m_PathID": 47731179520
+        },
+        "m_Name": "Car Drive Section 3 - Transport Tram Option",
+        "active": 1,
+        "version": 0,
+        "m_prefabFormat": 0,
+        "components": [],
+        "m_SubSections": [],
+        "m_Pieces": [
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120712
+            },
+            "m_RequireAll": [],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              18,
+              10,
+              5,
+              35
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120447
+            },
+            "m_RequireAll": [
+              35
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              18,
+              10,
+              5
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120712
+            },
+            "m_RequireAll": [
+              5
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              18,
+              10,
+              1,
+              2,
+              35
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120447
+            },
+            "m_RequireAll": [
+              5,
+              35
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              18,
+              10,
+              1,
+              2
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120711
+            },
+            "m_RequireAll": [
+              18
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              10,
+              5,
+              35
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120446
+            },
+            "m_RequireAll": [
+              18,
+              35
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              10,
+              5
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120711
+            },
+            "m_RequireAll": [
+              18,
+              5
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              10,
+              1,
+              2,
+              35
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120446
+            },
+            "m_RequireAll": [
+              18,
+              5,
+              35
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              10,
+              1,
+              2
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120710
+            },
+            "m_RequireAll": [
+              10
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              5
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120710
+            },
+            "m_RequireAll": [
+              10,
+              5
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              1,
+              2
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120717
+            },
+            "m_RequireAll": [
+              5
+            ],
+            "m_RequireAny": [
+              1,
+              2
+            ],
+            "m_RequireNone": [
+              10
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120716
+            },
+            "m_RequireAll": [
+              5,
+              10
+            ],
+            "m_RequireAny": [
+              1,
+              2
+            ],
+            "m_RequireNone": [],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120756
+            },
+            "m_RequireAll": [
+              11
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              1,
+              15,
+              16
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120890
+            },
+            "m_RequireAll": [
+              12
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              1,
+              15,
+              16
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120756
+            },
+            "m_RequireAll": [
+              11,
+              1
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              5,
+              15,
+              16
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120752
+            },
+            "m_RequireAll": [
+              11
+            ],
+            "m_RequireAny": [
+              15,
+              16
+            ],
+            "m_RequireNone": [],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120890
+            },
+            "m_RequireAll": [
+              12,
+              1
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              5,
+              15,
+              16
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120753
+            },
+            "m_RequireAll": [
+              11,
+              1,
+              5
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              15,
+              16
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120887
+            },
+            "m_RequireAll": [
+              12,
+              1,
+              5
+            ],
+            "m_RequireAny": [],
+            "m_RequireNone": [
+              15,
+              16
+            ],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          },
+          {
+            "m_Piece": {
+              "m_FileID": 0,
+              "m_PathID": 120886
+            },
+            "m_RequireAll": [
+              12
+            ],
+            "m_RequireAny": [
+              15,
+              16
+            ],
+            "m_RequireNone": [],
+            "m_Offset": {
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            }
+          }
+        ]
+      },
+      "references": [
+        [
+          "ptr",
+          ".m_Pieces[0].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120712
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[1].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120447
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[2].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120712
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[3].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120447
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[4].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120711
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[5].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120446
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[6].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120711
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[7].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120446
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[8].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120710
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[9].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120710
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[10].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120717
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[11].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120716
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[12].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120756
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[13].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120890
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[14].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120756
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[15].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120752
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[16].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120890
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[17].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120753
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[18].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120887
+          }
+        ],
+        [
+          "ptr",
+          ".m_Pieces[19].m_Piece",
+          {
+            "m_FileID": 0,
+            "m_PathID": 120886
+          }
+        ]
+      ]
+    }
+  },
+  "barrierProof": "Native Clark Sidewalk 3.5 root120938 references Sidewalk Piece3.5 root120827, NetPieceObjects72460, LevelCrossing(10) object78517 BasculeBridgeBarrier01 Placeholder. Ordinary Pillar Placeholder121429 is an original placeholder with PillarObject type2, anchor0, range[-1,1]."
+}

@@ -1,0 +1,748 @@
+{
+  "root": "SwingBridge.Prefab",
+  "package": "C:\\Users\\admin\\AppData\\LocalLow\\Colossal Order\\Cities Skylines II\\.cache\\Mods\\pdx_mods\\153832_1\\SwingBridge.cok",
+  "packageSHA256": "135cbe43f3b7102bc940d8678dbd6eec45fdd28813a6f2b83f02a87fcee7b3c4",
+  "nodes": {
+    "SwingBridge.Prefab": {
+      "cid": "36623b0401d3a411663875e1babd210d",
+      "bytes": 38542,
+      "sha256": "f24e5e8c5814f47ae3d578452ca91679e8242bc36ecf370870e00163e20f1a67",
+      "source": "mod:153832"
+    },
+    "SwingBridgeTest.Prefab": {
+      "cid": "9a200181592e8cd5e472d3fee678c2ea",
+      "bytes": 4839,
+      "sha256": "4dea68bdf78eaec7880a30c607ae6a0daa2151f445db55a82a69e568e6a2d3a3",
+      "source": "mod:153832"
+    },
+    "SwingBridge_96da101f469f8a0ff90fcfa7d675428b.png": {
+      "cid": "cc4d3a062fd8715dabf306188aee3d68",
+      "bytes": 82694,
+      "sha256": "bf5bcb1b0932e9e06dac26d4bffc60e4ad87d38b8ee2981303a43befb1bd399b",
+      "source": "mod:153832"
+    },
+    "SwingBridge Mesh_10cb5bbeed10629b0a8416663d199399.Prefab": {
+      "cid": "60e3f54afe817455ac51a0a1a780872a",
+      "bytes": 14584,
+      "sha256": "df38a03c572610b3d9afb2bd1b5ecfd61dca0efa0205512fbbf0f4da42e1980f",
+      "source": "mod:153832"
+    },
+    "SwingBridge_LOD1 Mesh_c9e8776adf205062f7c4ae6faaaf0185.Prefab": {
+      "cid": "d22635b3fd0bc57dc7a4749dfd62f3be",
+      "bytes": 11537,
+      "sha256": "dfaebe5bcaffe0e54a5cc1b83d5a0d8cc864355c02e76f7f8577a733631b1f9a",
+      "source": "mod:153832"
+    },
+    "SwingBridge_LOD2 Mesh_fff70b4a046af5a8880950631bd1cdba.Prefab": {
+      "cid": "1f295125c8278c6134ab9c5a47227c29",
+      "bytes": 11534,
+      "sha256": "e3efd473b6248de7078913ad65980aca3d8b11643ba3bff81c5b17d27cbf3eef",
+      "source": "mod:153832"
+    },
+    "SwingBridge_1b49a30bebd49331afb6a2686cea0ffe.Geometry": {
+      "cid": "aa42f27dc3ee7048d46ba5a815d3b029",
+      "bytes": 643630,
+      "sha256": "109b410191d9ebbe636fa9094a2f0057325e11576abb3c9a3521cbd0595b7d75",
+      "source": "mod:153832"
+    },
+    "SwingBridge_a66feee1f8c0d60a65d37e352867a758.Surface": {
+      "cid": "e01b648950f807fcb873f39c949c3f1c",
+      "bytes": 483,
+      "sha256": "0eba9a77156cea2e5da891dff695f977d51266ab8dacf6690782c9bf78859891",
+      "source": "mod:153832",
+      "template": 1,
+      "virtualTextures": true
+    },
+    "SwingBridge_LOD1_176b0cd9fc84bf77b782b9deca8590e3.Geometry": {
+      "cid": "35d1747568cca5b3f690d7f8fc3d058d",
+      "bytes": 535693,
+      "sha256": "b50d0938b042e6eae5a99523ed968f5b1997ac906a11679169bed42eec4118ea",
+      "source": "mod:153832"
+    },
+    "SwingBridge_LOD1_9432997895d497128da54f940e51d4c8.Surface": {
+      "cid": "da6c7ac0c0a3f680c3ef4ae355ceed5e",
+      "bytes": 483,
+      "sha256": "c7da67a7773c6cc1f821ab0f3e676794009f1e3d22f9dffa9611222214ba4f8c",
+      "source": "mod:153832",
+      "template": 1,
+      "virtualTextures": true
+    },
+    "SwingBridge_LOD2_35da0f97fc89ebcc41d246ee96324b84.Geometry": {
+      "cid": "12cd2173ef19669093f9487212b04432",
+      "bytes": 45360,
+      "sha256": "983da1db91377e5486f60adabae27a746f0dd0fbf7edc7c30900ca16fbd9f6d2",
+      "source": "mod:153832"
+    },
+    "SwingBridge_LOD2_d492ba80140fe72737f5cd0558315d86.Surface": {
+      "cid": "55a27733744417da7bc7f73c9fdcb954",
+      "bytes": 499,
+      "sha256": "0875c639e18e3cc65868aab779d67d87e7fb957f6078726c36b8872baa25c8e8",
+      "source": "mod:153832",
+      "template": 1,
+      "virtualTextures": true
+    },
+    "StreamingData~/VT/SwingBridge_BaseColor_df96c1e1a2394c957e44741cfb4e28ee.VTTexture": {
+      "cid": "b5777ec9ab3bde2d1908e89a797aa839",
+      "bytes": 10913904,
+      "sha256": "6bfda049f798edd5d263a04f8e83011785b76d0d689d7b5bed15400770339981",
+      "source": "mod:153832"
+    },
+    "StreamingData~/VT/SwingBridge_Normal_1d2863e78bea929305edbea62735e0bb.VTTexture": {
+      "cid": "7714100f052fe91274ffa0a4b9847a9d",
+      "bytes": 10532097,
+      "sha256": "360d72c533db743eeb3d9d4fb4c9c7062e1255ad2b664289c0782d205cc1529c",
+      "source": "mod:153832"
+    },
+    "StreamingData~/VT/SwingBridge_MaskMap_715a71cb6815056f99d615280aeae59b.VTTexture": {
+      "cid": "5fb0f1452ecf57086a3d2b65fb2bf1e5",
+      "bytes": 7384,
+      "sha256": "2a544d9a2704832e700a4989c9576a1515ebd625c0fd118370514cef5c8f1522",
+      "source": "mod:153832"
+    },
+    "StreamingData~/VT/SwingBridge_ControlMask_904cd3bbbeea150600298dda64d1b919.VTTexture": {
+      "cid": "d29d0e7e1953ab6e696f3e3d582fbb1d",
+      "bytes": 7554,
+      "sha256": "62663da0f30c19708564e75d8fe97f7b3ee5a7bb0c1d9476d12816f446d42d5d",
+      "source": "mod:153832"
+    },
+    "StreamingData~/VT/SwingBridge_Emissive_d3070ddbd5af2bce0e0b91b0daa11a2e.VTTexture": {
+      "cid": "81a597b07cdbbbc8f4171c5d805fbc2e",
+      "bytes": 7554,
+      "sha256": "cf18e62cfaafc3216243ed698c0984f1f2b627bbad44d17a095c5125e57579b8",
+      "source": "mod:153832"
+    },
+    "StreamingData~/VT/SwingBridge_LOD2_d492ba80140fe72737f5cd0558315d86.VTSurface": {
+      "cid": "e9af5d39a634da4ae6c8183900fc60ee",
+      "bytes": 223121,
+      "sha256": "2a7faa077b2e30f71493b020e5418b8d1f8a4a70c8d4ebfb5b851de19e47d52d",
+      "source": "mod:153832"
+    },
+    "StreamingData~/TS512_MB3.MidMips": {
+      "cid": "6c72b8f0e278fa6c24368a60cbe4a07d",
+      "bytes": 10454810,
+      "sha256": "6f0d50b2e37a97790bc09267c2358f01b279f82a82cd3e18a4c15073e1d97431",
+      "source": "mod:153832",
+      "selectedSurfaceMembership": [
+        "55a27733744417da7bc7f73c9fdcb954",
+        "da6c7ac0c0a3f680c3ef4ae355ceed5e",
+        "e01b648950f807fcb873f39c949c3f1c"
+      ]
+    }
+  },
+  "edges": [
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9a14ad31acf07944d9c7f620c694fa40"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9a14ad31acf07944d9c7f620c694fa40"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "CID:",
+      "target": "9a200181592e8cd5e472d3fee678c2ea"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "cf2614d84a8e6194d9995efbdcd56c0f"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "29c94efd3e9d25d4fae82711a36cc753"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "1239dee54354f354dbc47d2e5d5ead47"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "assetdb://global/",
+      "target": "cc4d3a062fd8715dabf306188aee3d68"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "8f85dbd26119fd9419c1aa358af57f67"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "612a99e6e10396a4496952140cc3aae3"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "f091daeace22fc94e9884dca1d6a08bd"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9f2f4904df7042e41ab45352a22c4588"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "8f9cc20814b66464ca0ba9a98e0a05dd"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "8f9cc20814b66464ca0ba9a98e0a05dd"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "8f9cc20814b66464ca0ba9a98e0a05dd"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "6aeda606879ff9146b474dd4871f38ba"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "6aeda606879ff9146b474dd4871f38ba"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "6aeda606879ff9146b474dd4871f38ba"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "5476a999a7f0d464a8fcdcc5dd64b681"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "5476a999a7f0d464a8fcdcc5dd64b681"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "5476a999a7f0d464a8fcdcc5dd64b681"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "c187e944a715816469efdc2fa6faaeff"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "5476a999a7f0d464a8fcdcc5dd64b681"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "5476a999a7f0d464a8fcdcc5dd64b681"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "5476a999a7f0d464a8fcdcc5dd64b681"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "6aeda606879ff9146b474dd4871f38ba"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "6aeda606879ff9146b474dd4871f38ba"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "6aeda606879ff9146b474dd4871f38ba"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "8f9cc20814b66464ca0ba9a98e0a05dd"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "8f9cc20814b66464ca0ba9a98e0a05dd"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "8f9cc20814b66464ca0ba9a98e0a05dd"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "da433ea9371e47e43bcb1e752aeeed4d"
+    },
+    {
+      "source": "SwingBridgeTest.Prefab",
+      "kind": "UnityGUID:",
+      "target": "612a99e6e10396a4496952140cc3aae3"
+    },
+    {
+      "source": "SwingBridgeTest.Prefab",
+      "kind": "CID:",
+      "target": "60e3f54afe817455ac51a0a1a780872a"
+    },
+    {
+      "source": "SwingBridge Mesh_10cb5bbeed10629b0a8416663d199399.Prefab",
+      "kind": "UnityGUID:",
+      "target": "612a99e6e10396a4496952140cc3aae3"
+    },
+    {
+      "source": "SwingBridge Mesh_10cb5bbeed10629b0a8416663d199399.Prefab",
+      "kind": "CID:",
+      "target": "d22635b3fd0bc57dc7a4749dfd62f3be"
+    },
+    {
+      "source": "SwingBridge Mesh_10cb5bbeed10629b0a8416663d199399.Prefab",
+      "kind": "CID:",
+      "target": "1f295125c8278c6134ab9c5a47227c29"
+    },
+    {
+      "source": "SwingBridge Mesh_10cb5bbeed10629b0a8416663d199399.Prefab",
+      "kind": "CID:",
+      "target": "aa42f27dc3ee7048d46ba5a815d3b029"
+    },
+    {
+      "source": "SwingBridge Mesh_10cb5bbeed10629b0a8416663d199399.Prefab",
+      "kind": "CID:",
+      "target": "e01b648950f807fcb873f39c949c3f1c"
+    },
+    {
+      "source": "SwingBridge_LOD1 Mesh_c9e8776adf205062f7c4ae6faaaf0185.Prefab",
+      "kind": "UnityGUID:",
+      "target": "612a99e6e10396a4496952140cc3aae3"
+    },
+    {
+      "source": "SwingBridge_LOD1 Mesh_c9e8776adf205062f7c4ae6faaaf0185.Prefab",
+      "kind": "CID:",
+      "target": "35d1747568cca5b3f690d7f8fc3d058d"
+    },
+    {
+      "source": "SwingBridge_LOD1 Mesh_c9e8776adf205062f7c4ae6faaaf0185.Prefab",
+      "kind": "CID:",
+      "target": "da6c7ac0c0a3f680c3ef4ae355ceed5e"
+    },
+    {
+      "source": "SwingBridge_LOD2 Mesh_fff70b4a046af5a8880950631bd1cdba.Prefab",
+      "kind": "UnityGUID:",
+      "target": "612a99e6e10396a4496952140cc3aae3"
+    },
+    {
+      "source": "SwingBridge_LOD2 Mesh_fff70b4a046af5a8880950631bd1cdba.Prefab",
+      "kind": "CID:",
+      "target": "12cd2173ef19669093f9487212b04432"
+    },
+    {
+      "source": "SwingBridge_LOD2 Mesh_fff70b4a046af5a8880950631bd1cdba.Prefab",
+      "kind": "CID:",
+      "target": "55a27733744417da7bc7f73c9fdcb954"
+    },
+    {
+      "source": "SwingBridge_a66feee1f8c0d60a65d37e352867a758.Surface",
+      "kind": "VTTexture",
+      "target": "b5777ec9ab3bde2d1908e89a797aa839"
+    },
+    {
+      "source": "SwingBridge_a66feee1f8c0d60a65d37e352867a758.Surface",
+      "kind": "VTTexture",
+      "target": "7714100f052fe91274ffa0a4b9847a9d"
+    },
+    {
+      "source": "SwingBridge_a66feee1f8c0d60a65d37e352867a758.Surface",
+      "kind": "VTTexture",
+      "target": "5fb0f1452ecf57086a3d2b65fb2bf1e5"
+    },
+    {
+      "source": "SwingBridge_a66feee1f8c0d60a65d37e352867a758.Surface",
+      "kind": "VTTexture",
+      "target": "d29d0e7e1953ab6e696f3e3d582fbb1d"
+    },
+    {
+      "source": "SwingBridge_a66feee1f8c0d60a65d37e352867a758.Surface",
+      "kind": "VTTexture",
+      "target": "81a597b07cdbbbc8f4171c5d805fbc2e"
+    },
+    {
+      "source": "SwingBridge_LOD1_9432997895d497128da54f940e51d4c8.Surface",
+      "kind": "VTTexture",
+      "target": "b5777ec9ab3bde2d1908e89a797aa839"
+    },
+    {
+      "source": "SwingBridge_LOD1_9432997895d497128da54f940e51d4c8.Surface",
+      "kind": "VTTexture",
+      "target": "7714100f052fe91274ffa0a4b9847a9d"
+    },
+    {
+      "source": "SwingBridge_LOD1_9432997895d497128da54f940e51d4c8.Surface",
+      "kind": "VTTexture",
+      "target": "5fb0f1452ecf57086a3d2b65fb2bf1e5"
+    },
+    {
+      "source": "SwingBridge_LOD1_9432997895d497128da54f940e51d4c8.Surface",
+      "kind": "VTTexture",
+      "target": "d29d0e7e1953ab6e696f3e3d582fbb1d"
+    },
+    {
+      "source": "SwingBridge_LOD1_9432997895d497128da54f940e51d4c8.Surface",
+      "kind": "VTTexture",
+      "target": "81a597b07cdbbbc8f4171c5d805fbc2e"
+    },
+    {
+      "source": "SwingBridge_LOD2_d492ba80140fe72737f5cd0558315d86.Surface",
+      "kind": "VTSurface",
+      "target": "e9af5d39a634da4ae6c8183900fc60ee"
+    },
+    {
+      "source": "SwingBridge_LOD2_d492ba80140fe72737f5cd0558315d86.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "6c72b8f0e278fa6c24368a60cbe4a07d"
+    },
+    {
+      "source": "SwingBridge_LOD1_9432997895d497128da54f940e51d4c8.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "6c72b8f0e278fa6c24368a60cbe4a07d"
+    },
+    {
+      "source": "SwingBridge_a66feee1f8c0d60a65d37e352867a758.Surface",
+      "kind": "implicit MidMips membership",
+      "target": "6c72b8f0e278fa6c24368a60cbe4a07d"
+    }
+  ],
+  "nonDependencyIdentities": [
+    {
+      "source": "SwingBridge_a66feee1f8c0d60a65d37e352867a758.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "5ae189e3bef2b5147e4b00eb0552e487"
+    },
+    {
+      "source": "SwingBridge_a66feee1f8c0d60a65d37e352867a758.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "5111d9c8d4fc844117c410abca28bec3"
+    },
+    {
+      "source": "SwingBridge_a66feee1f8c0d60a65d37e352867a758.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "231157b066c129444388159786276788"
+    },
+    {
+      "source": "SwingBridge_a66feee1f8c0d60a65d37e352867a758.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "3c7f15d90dcddf11b616e1663f647fd2"
+    },
+    {
+      "source": "SwingBridge_a66feee1f8c0d60a65d37e352867a758.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "086a5e0356f50df757b22e294bdaff7a"
+    },
+    {
+      "source": "SwingBridge_a66feee1f8c0d60a65d37e352867a758.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "5ae189e3bef2b5147e4b00eb0552e487"
+    },
+    {
+      "source": "SwingBridge_a66feee1f8c0d60a65d37e352867a758.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "3c7f15d90dcddf11b616e1663f647fd2"
+    },
+    {
+      "source": "SwingBridge_a66feee1f8c0d60a65d37e352867a758.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "086a5e0356f50df757b22e294bdaff7a"
+    },
+    {
+      "source": "SwingBridge_a66feee1f8c0d60a65d37e352867a758.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "231157b066c129444388159786276788"
+    },
+    {
+      "source": "SwingBridge_a66feee1f8c0d60a65d37e352867a758.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "5111d9c8d4fc844117c410abca28bec3"
+    },
+    {
+      "source": "SwingBridge_LOD1_9432997895d497128da54f940e51d4c8.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "5ae189e3bef2b5147e4b00eb0552e487"
+    },
+    {
+      "source": "SwingBridge_LOD1_9432997895d497128da54f940e51d4c8.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "5111d9c8d4fc844117c410abca28bec3"
+    },
+    {
+      "source": "SwingBridge_LOD1_9432997895d497128da54f940e51d4c8.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "231157b066c129444388159786276788"
+    },
+    {
+      "source": "SwingBridge_LOD1_9432997895d497128da54f940e51d4c8.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "3c7f15d90dcddf11b616e1663f647fd2"
+    },
+    {
+      "source": "SwingBridge_LOD1_9432997895d497128da54f940e51d4c8.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "086a5e0356f50df757b22e294bdaff7a"
+    },
+    {
+      "source": "SwingBridge_LOD1_9432997895d497128da54f940e51d4c8.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "3c7f15d90dcddf11b616e1663f647fd2"
+    },
+    {
+      "source": "SwingBridge_LOD1_9432997895d497128da54f940e51d4c8.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "5ae189e3bef2b5147e4b00eb0552e487"
+    },
+    {
+      "source": "SwingBridge_LOD1_9432997895d497128da54f940e51d4c8.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "086a5e0356f50df757b22e294bdaff7a"
+    },
+    {
+      "source": "SwingBridge_LOD1_9432997895d497128da54f940e51d4c8.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "231157b066c129444388159786276788"
+    },
+    {
+      "source": "SwingBridge_LOD1_9432997895d497128da54f940e51d4c8.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "5111d9c8d4fc844117c410abca28bec3"
+    },
+    {
+      "source": "SwingBridge_LOD2_d492ba80140fe72737f5cd0558315d86.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "e42fe8c1131e24d235ae5ee418c4b445"
+    },
+    {
+      "source": "SwingBridge_LOD2_d492ba80140fe72737f5cd0558315d86.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "339ea4a46470f57b8205c9d00cbefd6d"
+    },
+    {
+      "source": "SwingBridge_LOD2_d492ba80140fe72737f5cd0558315d86.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "ef0d1264da502080cf3d6c89f2ea2380"
+    },
+    {
+      "source": "SwingBridge_LOD2_d492ba80140fe72737f5cd0558315d86.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "2020dfe24b7162097d0a6ccdc1e636ef"
+    },
+    {
+      "source": "SwingBridge_LOD2_d492ba80140fe72737f5cd0558315d86.Surface",
+      "kind": "original texture identity in VT header; payload uses VT carrier",
+      "target": "e6560630a80e9f931215ac92f8d06193"
+    },
+    {
+      "source": "SwingBridge_LOD2_d492ba80140fe72737f5cd0558315d86.Surface",
+      "kind": "VT-handled texture dictionary _BaseColorMap",
+      "target": "e42fe8c1131e24d235ae5ee418c4b445"
+    },
+    {
+      "source": "SwingBridge_LOD2_d492ba80140fe72737f5cd0558315d86.Surface",
+      "kind": "VT-handled texture dictionary _ControlMask",
+      "target": "2020dfe24b7162097d0a6ccdc1e636ef"
+    },
+    {
+      "source": "SwingBridge_LOD2_d492ba80140fe72737f5cd0558315d86.Surface",
+      "kind": "VT-handled texture dictionary _EmissiveColorMap",
+      "target": "e6560630a80e9f931215ac92f8d06193"
+    },
+    {
+      "source": "SwingBridge_LOD2_d492ba80140fe72737f5cd0558315d86.Surface",
+      "kind": "VT-handled texture dictionary _MaskMap",
+      "target": "ef0d1264da502080cf3d6c89f2ea2380"
+    },
+    {
+      "source": "SwingBridge_LOD2_d492ba80140fe72737f5cd0558315d86.Surface",
+      "kind": "VT-handled texture dictionary _NormalMap",
+      "target": "339ea4a46470f57b8205c9d00cbefd6d"
+    }
+  ],
+  "unresolved": [
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9a14ad31acf07944d9c7f620c694fa40"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9a14ad31acf07944d9c7f620c694fa40"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "cf2614d84a8e6194d9995efbdcd56c0f"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "29c94efd3e9d25d4fae82711a36cc753"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "1239dee54354f354dbc47d2e5d5ead47"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "8f85dbd26119fd9419c1aa358af57f67"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "612a99e6e10396a4496952140cc3aae3"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "f091daeace22fc94e9884dca1d6a08bd"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "9f2f4904df7042e41ab45352a22c4588"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "8f9cc20814b66464ca0ba9a98e0a05dd"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "8f9cc20814b66464ca0ba9a98e0a05dd"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "8f9cc20814b66464ca0ba9a98e0a05dd"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "6aeda606879ff9146b474dd4871f38ba"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "6aeda606879ff9146b474dd4871f38ba"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "6aeda606879ff9146b474dd4871f38ba"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "5476a999a7f0d464a8fcdcc5dd64b681"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "5476a999a7f0d464a8fcdcc5dd64b681"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "5476a999a7f0d464a8fcdcc5dd64b681"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "c187e944a715816469efdc2fa6faaeff"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "5476a999a7f0d464a8fcdcc5dd64b681"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "5476a999a7f0d464a8fcdcc5dd64b681"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "5476a999a7f0d464a8fcdcc5dd64b681"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "6aeda606879ff9146b474dd4871f38ba"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "6aeda606879ff9146b474dd4871f38ba"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "6aeda606879ff9146b474dd4871f38ba"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "8f9cc20814b66464ca0ba9a98e0a05dd"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "8f9cc20814b66464ca0ba9a98e0a05dd"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "8f9cc20814b66464ca0ba9a98e0a05dd"
+    },
+    {
+      "source": "SwingBridge.Prefab",
+      "kind": "UnityGUID:",
+      "target": "da433ea9371e47e43bcb1e752aeeed4d"
+    },
+    {
+      "source": "SwingBridgeTest.Prefab",
+      "kind": "UnityGUID:",
+      "target": "612a99e6e10396a4496952140cc3aae3"
+    },
+    {
+      "source": "SwingBridge Mesh_10cb5bbeed10629b0a8416663d199399.Prefab",
+      "kind": "UnityGUID:",
+      "target": "612a99e6e10396a4496952140cc3aae3"
+    },
+    {
+      "source": "SwingBridge_LOD1 Mesh_c9e8776adf205062f7c4ae6faaaf0185.Prefab",
+      "kind": "UnityGUID:",
+      "target": "612a99e6e10396a4496952140cc3aae3"
+    },
+    {
+      "source": "SwingBridge_LOD2 Mesh_fff70b4a046af5a8880950631bd1cdba.Prefab",
+      "kind": "UnityGUID:",
+      "target": "612a99e6e10396a4496952140cc3aae3"
+    }
+  ],
+  "deduplicatedKnownSources": [
+    "mod:153832"
+  ],
+  "packageDepsInformationalOnly": "{\n    \"modDependencies\": [],\n    \"dlcDependencies\": [\n        \"BridgesAndPorts\"\n    ],\n    \"previews\": []\n}\r\n",
+  "evidenceLimit": "Prefab reference parsing, complete version1 Surface payload parsing, native MidMips membership; external Unity category still needs complete native graph inspection. No network access or game run."
+}

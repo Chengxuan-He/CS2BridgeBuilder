@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace BridgeBuilder.Bridges;
 
@@ -10,6 +10,12 @@ internal static class BridgeStyleSources
         "TrussViaduct" or "SuspensionDouble" => new[] { "mod:92245" },
         "ArtDecoViaduct" or "GoldenGateDouble" => new[] { "mod:92245", "content:SanFranciscoSet" },
         "GoldenGate" => new[] { "content:SanFranciscoSet" },
+        "DIYArtDecoFourthStreet" or "DIYArtDecoOlympic" => new[] { "mod:136168" },
+        "ClarkStreet" => new[] { "mod:155250" },
+        "SwingBridge" => new[] { "mod:153832", "content:BridgesAndPorts" },
+        "DIYTruss" or "DIYTrussApproach" => new[] { "mod:136135" },
+        "DIYParisian" => new[] { "mod:135754" },
+        "ArchedTruss" or "ArchedTrussDouble" or "ArchedTrussHollow" => new[] { "mod:142603", "mod:136135" },
         "GOViaduct" => new[] { "mod:166012" },
         "Nanpu" => new[] { "mod:162995" },
         "Lupu" => new[] { "mod:151335" },

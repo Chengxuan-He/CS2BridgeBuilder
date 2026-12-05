@@ -15,8 +15,6 @@ internal static class RoadBuilderIconExporter
     /// Derived from the hosting mod's id rather than fixed, because two mods built on this code both
     /// register a host location and the name is the key: a fixed name would have them overwrite each
     /// other's directory, and either one unregistering would take the other's icons down with it.
-    /// For the road exporter this evaluates to the name it has always used, so assets exported before
-    /// this became shared code keep resolving their thumbnails.
     /// </summary>
     internal static string IconHost => ModHost.Id.ToLowerInvariant() + "icons";
     private const string RoadBuilderThumbnailHost = "roadbuilderthumbnails";
