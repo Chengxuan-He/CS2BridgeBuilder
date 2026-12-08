@@ -31,3 +31,8 @@ All 1,085 downloaded/installed payload files (333,541,656 uncompressed bytes) ma
 - Full payload manifest SHA-256: `62571C003E54623BFCCC83E03DD39B03C978B7CA8D9A03EDA6557E800A2C0655`
 
 Previous active installation originals (1,089 files, 333,751,369 bytes) were backed up and hash-verified at E:/unused/release-26.12.8-installed-originals. Game absence was verified before installation and afterward. No game or launcher was started/stopped, and no player asset or save was modified. Test environments were archived to E:/unused. SDK receipts, metadata readbacks, manifests and test evidence are under work/release-26.12.8. The record-only follow-up does not change the published payload.
+## Description-only compatibility correction
+
+After publication, the compatibility list was amended to include [ExtraAssetsImporter](https://mods.paradoxplaza.com/mods/80529/Windows), whose exact official title was verified from listing 80529, revision 44. An asset-importing purpose category and one link were added in each of the three languages; all other description text was preserved from the current revision 26 template. The canonical description and draft XML are synchronized.
+
+The official SDK patched only longDescription on existing revision 26. Remote readback verifies 18 official links in each language and confirms that version 26.12.8, package size/content identity, release date and changelog are unchanged. No package was uploaded, no revision was created, and no build or installation was performed for this correction. Receipts and field-by-field verification are in work/release-26.12.8/eai-metadata.
