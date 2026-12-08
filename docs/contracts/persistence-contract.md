@@ -122,11 +122,11 @@ does not remove the need to assign it on the clone. Preserve the player's name, 
 identities, style and creation history. A cold reread after a successful migration must require
 no further metadata or missing-description writes.
 
-`src/BridgeBuilder/Runtime/BridgeNativePresentation.cs` prepares native presentation, saves native
+`src/BridgeBuilder/Runtime/Catalog/BridgeNativePresentation.cs` prepares native presentation, saves native
 locale data and validates existing/migrated serialized references for manager-dependent types and UI paths.
 Normal creation prepares native presentation before saving and does not call that additional
 existing-asset validator after successful dependency persistence.
-`src/BridgeBuilder/Runtime/BridgeAssetCatalog.cs` invokes the native presentation save path when
+`src/BridgeBuilder/Runtime/Catalog/BridgeAssetCatalog.cs` invokes the native presentation save path when
 writing catalog metadata. These responsibilities are separate from material export.
 
 Native persisted presentation must survive mod-enabled cold loading; mod-owned programs use Bridge Builder startup registration. Required

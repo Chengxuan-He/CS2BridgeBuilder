@@ -152,11 +152,11 @@ During permanent creation the generator supplies the saver with the bridge roots
 
 Resolve a requested CID through the recorded asset or an exact database lookup. Valid other-owner snapshots are permitted source streams; copy required bytes into the target owner. Normal creation, including lane conversion, must not enumerate all registered assets or MidMips caches, probe unrelated cache payloads, or scan owner directories to discover dependency edges. Keep the handoff scoped to the current generation. Self-check discovery and historical migration follow the [self-check contract](../contracts/reading-map.md#bridge-self-check-contract).
 
-`src/BridgeBuilder/Runtime/BridgeDependencyPersistence.cs` resolves source assets and stops at
+`src/BridgeBuilder/Runtime/Persistence/BridgeDependencyPersistence.cs` resolves source assets and stops at
 built-in provenance. Other-owner sources remain readable external dependencies and are
 snapshotted independently, including materials and textures with identical CIDs.
 
-`src/BridgeBuilder/Runtime/BridgeDependencyCopies.cs` traverses CIDs, deduplicates within each owner,
+`src/BridgeBuilder/Runtime/Persistence/BridgeDependencyCopies.cs` traverses CIDs, deduplicates within each owner,
 preflights destination conflicts, and copies unchanged external bytes with original CID sidecars.
 Use the owner-local dependency destination shared by creation and migration:
 

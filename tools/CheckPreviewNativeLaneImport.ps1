@@ -9,8 +9,8 @@ function Block($file, $start, $end) {
     if ($a -lt 0 -or $b -lt 0) { throw 'Production extraction boundary changed' }
     $s.Substring($a, $b - $a)
 }
-$course = Block 'src/BridgeBuilder/Runtime/BridgePreviewObjectCourse.cs' '            if (registry.TryGetEntity(entry.Prefab' '            else'
-$lanes = Block 'src/BridgeBuilder/Runtime/BridgePreviewLanes.cs' '                if (_prefabs.TryGetEntity(entry.Prefab' '                else if'
+$course = Block 'src/BridgeBuilder/Runtime/Preview/BridgePreviewObjectCourse.cs' '            if (registry.TryGetEntity(entry.Prefab' '            else'
+$lanes = Block 'src/BridgeBuilder/Runtime/Preview/BridgePreviewLanes.cs' '                if (_prefabs.TryGetEntity(entry.Prefab' '                else if'
 $program = @'
 using System; using System.Collections.Generic;
 record struct Entity(int Id);

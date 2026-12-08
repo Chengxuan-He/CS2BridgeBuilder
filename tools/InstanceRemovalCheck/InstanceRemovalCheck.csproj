@@ -6,6 +6,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../src/BridgeBuilder/Runtime/BridgeInstanceRemoval.cs" Link="BridgeInstanceRemoval.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgeInstanceRemoval.cs" Link="BridgeInstanceRemoval.cs" />
   </ItemGroup>
 </Project>

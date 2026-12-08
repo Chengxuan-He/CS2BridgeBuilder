@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../src/BridgeBuilder/Runtime/BridgeMidMipReferences.cs" Link="BridgeMidMipReferences.cs" />
-    <Compile Include="../../src/BridgeBuilder/Runtime/BridgePreparedMaterialFiles.cs" Link="BridgePreparedMaterialFiles.cs" />
-    <Compile Include="../../src/BridgeBuilder/Runtime/BridgeMaterialFileSnapshot.cs" />
-    <Compile Include="../../src/BridgeBuilder/Runtime/BridgeSurfaceReferences.cs" Link="BridgeSurfaceReferences.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeMidMipReferences.cs" Link="BridgeMidMipReferences.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Rendering/BridgePreparedMaterialFiles.cs" Link="BridgePreparedMaterialFiles.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeMaterialFileSnapshot.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeSurfaceReferences.cs" Link="BridgeSurfaceReferences.cs" />
   </ItemGroup>
 </Project>

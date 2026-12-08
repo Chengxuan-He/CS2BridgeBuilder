@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../src/BridgeBuilder/Runtime/BridgeLoggingFallback.cs" Link="BridgeLoggingFallback.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Infrastructure/BridgeLoggingFallback.cs" Link="BridgeLoggingFallback.cs" />
     <PackageReference Include="Lib.Harmony" Version="2.3.6" />
   </ItemGroup>
 </Project>

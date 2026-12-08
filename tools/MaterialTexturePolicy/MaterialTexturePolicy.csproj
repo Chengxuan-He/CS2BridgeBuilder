@@ -6,5 +6,5 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <SkipStructureSource>true</SkipStructureSource>
   </PropertyGroup>
-  <ItemGroup><Compile Include="../../src/BridgeBuilder/Runtime/BridgeSurfaceReferences.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeSurfaceReferences.cs" /></ItemGroup>
 </Project>

@@ -548,7 +548,7 @@ to understand its proposal and review the resulting changes.
 | Offline part identification and generated geometry tables | [GeometryMetaprogram](tools/GeometryMetaprogram) |
 | Localized style labels | [UiStringTables.Styles.cs](src/BridgeBuilder/Settings/UiStringTables.Styles.cs) |
 | Creation integration | [BridgeGenerationSystem.Composition.cs](src/BridgeBuilder/Systems/BridgeGenerationSystem.Composition.cs) |
-| Dependency persistence and native presentation | [BridgeDependencyPersistence.cs](src/BridgeBuilder/Runtime/BridgeDependencyPersistence.cs), [BridgeNativePresentation.cs](src/BridgeBuilder/Runtime/BridgeNativePresentation.cs) |
+| Dependency persistence and native presentation | [BridgeDependencyPersistence.cs](src/BridgeBuilder/Runtime/Persistence/BridgeDependencyPersistence.cs), [BridgeNativePresentation.cs](src/BridgeBuilder/Runtime/Catalog/BridgeNativePresentation.cs) |
 
 A small style generator can reuse `BridgeGeneratorBase`, as existing wrappers do, only when its
 archetype behavior is already supported and measured. A matching name or successful discovery does

@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 root = Path(__file__).resolve().parents[1]
-scene = (root / 'src/BridgeBuilder/Runtime/BridgePreviewScene.cs').read_text(encoding='utf-8-sig')
+scene = (root / 'src/BridgeBuilder/Runtime/Preview/BridgePreviewScene.cs').read_text(encoding='utf-8-sig')
 candidates = json.loads((root / 'artifacts/four-new-styles/ArcPedestrian/ArcPedestrian-pillar-candidates.json').read_text(encoding='utf-8-sig'))
 assert 'deckWidth = course.Network.m_ElevatedWidth;' in scene
 assert 'deckWidth = data.m_Width;' not in scene

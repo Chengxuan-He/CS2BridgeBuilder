@@ -1,7 +1,7 @@
 from pathlib import Path
 import subprocess,sys
 root=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(parents=True,exist_ok=True)
-s=(root/'src/BridgeBuilder/Runtime/BridgePreviewRenderResources.cs').read_text(encoding='utf-8-sig')
+s=(root/'src/BridgeBuilder/Runtime/Preview/BridgePreviewRenderResources.cs').read_text(encoding='utf-8-sig')
 def method(marker):
  start=s.index(marker);brace=s.index('{',start);i=brace+1;depth=1
  while depth:

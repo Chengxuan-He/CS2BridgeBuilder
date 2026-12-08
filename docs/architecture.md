@@ -11,22 +11,44 @@ or cloud session. Historical evidence records describe only their inspected impl
 | Area | Current entry points | Responsibility |
 | --- | --- | --- |
 | Mod lifecycle | [Mod.cs](../src/BridgeBuilder/Mod.cs) | Startup permission prerequisite, host/settings/localization, mod program registration, scheduled systems, disposal and recovery presentation |
-| UI and requests | [BridgeBuilderUISystem](../src/BridgeBuilder/UI/BridgeBuilderUISystem.cs), [BridgeRuntimeRequests](../src/BridgeBuilder/Runtime/BridgeRuntimeRequests.cs) | Selection and management bindings, request delivery and completion messages |
+| UI and requests | [BridgeBuilderUISystem](../src/BridgeBuilder/UI/BridgeBuilderUISystem.cs), [BridgeRuntimeRequests](../src/BridgeBuilder/Runtime/Infrastructure/BridgeRuntimeRequests.cs) | Selection and management bindings, request delivery and completion messages |
 | Generation | [BridgeGenerationSystem](../src/BridgeBuilder/Systems/BridgeGenerationSystem.cs), [composition](../src/BridgeBuilder/Systems/BridgeGenerationSystem.Composition.cs), [router](../src/BridgeBuilder/Bridges/BridgeGeneratorRouter.cs) | Selected road/style composition, private owned graph, style-specific transformation |
-| Preview | [preview orchestration](../src/BridgeBuilder/Systems/BridgeGenerationSystem.Preview.cs), [renderer](../src/BridgeBuilder/Runtime/BridgePreviewRenderer.cs) | Revision-bound generation work, temporary graph rendering and cleanup |
+| Preview | [preview orchestration](../src/BridgeBuilder/Systems/BridgeGenerationSystem.Preview.cs), [renderer](../src/BridgeBuilder/Runtime/Preview/BridgePreviewRenderer.cs) | Revision-bound generation work, temporary graph rendering and cleanup |
 | Publication | [BridgePublicationSystem](../src/BridgeBuilder/Systems/BridgePublicationSystem.cs), [management](../src/BridgeBuilder/Systems/BridgeGenerationSystem.Management.cs) | Native registration and scheduled readiness before creation completion/activation; deletion orchestration |
-| Persistence | [BridgePrefabPersistence](../src/BridgeBuilder/Runtime/BridgePrefabPersistence.cs), [BridgeDependencyPersistence](../src/BridgeBuilder/Runtime/BridgeDependencyPersistence.cs) | Owned native files and persisted external dependency copies with their identities |
-| Asset colors | [BridgeAssetAppearance](../src/BridgeBuilder/Runtime/BridgeAssetAppearance.cs), [BridgeAssetPaletteSurface](../src/BridgeBuilder/Runtime/BridgeAssetPaletteSurface.cs) | One persisted owner palette used by creation, management edits and self-check; native resource refresh after commit |
-| Inspection and recovery | [BridgeStartupAssetSystem](../src/BridgeBuilder/Systems/BridgeStartupAssetSystem.cs), [BridgeDiskAudit](../src/BridgeBuilder/Runtime/BridgeDiskAudit.cs) | Existing owner discovery, dependency repair, migration, disk audit and scoped recovery results |
-| Material programs | [restoration](../src/BridgeBuilder/Runtime/BridgeCustomShaderRestoration.cs), [registry](../src/BridgeBuilder/Runtime/BridgeCustomShaderRegistry.cs) | Register embedded mod-owned native material graphs and queue variants |
+| Persistence | [BridgePrefabPersistence](../src/BridgeBuilder/Runtime/Persistence/BridgePrefabPersistence.cs), [BridgeDependencyPersistence](../src/BridgeBuilder/Runtime/Persistence/BridgeDependencyPersistence.cs) | Owned native files and persisted external dependency copies with their identities |
+| Asset colors | [BridgeAssetAppearance](../src/BridgeBuilder/Runtime/Appearance/BridgeAssetAppearance.cs), [BridgeAssetPaletteSurface](../src/BridgeBuilder/Runtime/Appearance/BridgeAssetPaletteSurface.cs) | One persisted owner palette used by creation, management edits and self-check; native resource refresh after commit |
+| Inspection and recovery | [BridgeStartupAssetSystem](../src/BridgeBuilder/Systems/BridgeStartupAssetSystem.cs), [BridgeDiskAudit](../src/BridgeBuilder/Runtime/Inspection/BridgeDiskAudit.cs) | Existing owner discovery, dependency repair, migration, disk audit and scoped recovery results |
+| Material programs | [restoration](../src/BridgeBuilder/Runtime/Rendering/BridgeCustomShaderRestoration.cs), [registry](../src/BridgeBuilder/Runtime/Rendering/BridgeCustomShaderRegistry.cs) | Register embedded mod-owned native material graphs and queue variants |
 
 The `Runtime` directory contains persistence, ownership, rendering and integration helpers as well as
 runtime state; its name does not mean all its operations run on every frame. Tools under `tools` are
 offline development/build utilities, not the player's startup pipeline.
 
+## Runtime source layout
+
+Runtime files are grouped by responsibility below. These directories are navigation boundaries,
+not separate assemblies or namespaces: all moved types retain `BridgeBuilder.Runtime` and their
+existing names. Related partial files stay together.
+
+| Directory | Responsibility |
+| --- | --- |
+| `Runtime/Appearance` | Asset palette, profile, edit state and persistent appearance transactions |
+| `Runtime/Catalog` | Asset identity/catalogue metadata, native presentation, icons and unlock descriptions |
+| `Runtime/Persistence` | Owned files, dependencies, serialization references, identity allocation and export |
+| `Runtime/Inspection` | Startup inspection, migration, recovery and inspection-scoped services |
+| `Runtime/Rendering` | Material programs and generated layouts, prepared inputs, native geometry/render resources and diagnostics |
+| `Runtime/Preview` | Temporary scene, geometry sampling, drawing, rendering and preview state |
+| `Runtime/Removal` | Confirmed deletion, native retirement and deferred cleanup lifecycles |
+| `Runtime/Integration` | Scoped native/third-party railway seam integration |
+| `Runtime/Infrastructure` | Request delivery, logging fallback and restart process entry |
+
+The shader graph authoring tools accept an explicit output directory. Their generated
+`BridgeNativeProgramLayout.g.cs` and `BridgeNativePaletteLayout.g.cs` are retained under
+`Runtime/Rendering`; changing that source location does not change embedded program identity.
+
 ## Startup and lifetime
 
-[BridgeInspectionPermissions](../src/BridgeBuilder/Runtime/BridgeInspectionPermissions.cs) probes
+[BridgeInspectionPermissions](../src/BridgeBuilder/Runtime/Inspection/BridgeInspectionPermissions.cs) probes
 isolated temporary files once per startup across the configured asset root and profile working
 locations, including virtual-texture storage. It performs write/read/move/delete IO. A successful root
 probe is not proof that every child file has the same ACL. `Ready == false` returns from `OnLoad`;
@@ -58,7 +80,7 @@ See the [generation reading scope](contracts/reading-map.md#bridge-generation-co
 The generated graph has owner-scoped names/paths and native asset identities. The dependency saver
 also copies needed external inputs with their original CIDs; a copied source dependency is distinct
 from a newly generated owned identity. Persistence and native registration are separate steps.
-[Deletion intents](../src/BridgeBuilder/Runtime/BridgeDeletionIntent.cs) support removal bookkeeping;
+[Deletion intents](../src/BridgeBuilder/Runtime/Removal/BridgeDeletionIntent.cs) support removal bookkeeping;
 management and deferred removal coordinate native lifetime and file cleanup rather than treating a
 folder deletion as the whole operation.
 
@@ -79,7 +101,7 @@ Changed outcomes remain pending until the native notification UI is ready. Healt
 show an informational result without requesting a restart. The report tracks observed failed native
 loading separately from changed files; only the recovery path that requires a restart passes that
 condition to `Mod.ShowRecoveryMessage`. That dialog invokes
-[BridgeGameRestart.Run](../src/BridgeBuilder/Runtime/BridgeGameRestart.cs) only after confirmation.
+[BridgeGameRestart.Run](../src/BridgeBuilder/Runtime/Infrastructure/BridgeGameRestart.cs) only after confirmation.
 The helper's process launch and relaunch remain external failure boundaries, not universal restart
 acceptance. Agents do not start or close the player's game.
 
@@ -98,7 +120,7 @@ responsibility boundary; source audits and cold migration tests establish its im
 
 ## Asset appearance
 
-Creation, management and self-check share [BridgeAssetAppearance](../src/BridgeBuilder/Runtime/BridgeAssetAppearance.cs).
+Creation, management and self-check share [BridgeAssetAppearance](../src/BridgeBuilder/Runtime/Appearance/BridgeAssetAppearance.cs).
 The owner Prefab stores current and Reset palettes; eligible render Prefabs and owned NetworkPalette
 Surfaces store the derived values. A management commit backs up changed payloads and CID sidecars,
 writes the owned graph, then refreshes those native resources. Preview keeps separate temporary
@@ -119,12 +141,12 @@ from a separate recipe or compile HLSL.
 
 [MovableCustomShaderAsset](../src/BridgeBuilder/Bridges/Common/Movable/MovableCustomShaderAsset.cs)
 loads the embedded BoneDecal, WorldLayeredPbr and NetworkPalette graphs. The
-[program identity helper](../src/BridgeBuilder/Runtime/BridgeNativeMaterialProgram.cs) hashes the
+[program identity helper](../src/BridgeBuilder/Runtime/Rendering/BridgeNativeMaterialProgram.cs) hashes the
 logical family and full signed-int render queue independently of bundle bytes. Queue identity is
 also stored as the Surface integer property `BridgeBuilder_RenderQueue`. Runtime configuration
 changes the recorded native identity/queue fields, not compiled shader bytecode.
 
-[Startup registration](../src/BridgeBuilder/Runtime/BridgeCustomShaderRestoration.cs) runs from
+[Startup registration](../src/BridgeBuilder/Runtime/Rendering/BridgeCustomShaderRestoration.cs) runs from
 `Mod.OnLoad` and game-load completion. Each pass registers default programs, reads currently
 discovered owned current Surface headers and registers their explicit queue/template variants.
 Generation and preview prepare the required family/queue on demand through the same registry
@@ -133,7 +155,7 @@ owning native bundles while published descriptions remain in use. New bridges an
 Surface references but no owner-local program payload; Bridge Builder remains required.
 
 Legacy custom-program evidence is classified only during self-check by
-[BridgeLegacyShaderOwners](../src/BridgeBuilder/Runtime/BridgeLegacyShaderOwners.cs), using the existing
+[BridgeLegacyShaderOwners](../src/BridgeBuilder/Runtime/Inspection/BridgeLegacyShaderOwners.cs), using the existing
 owner-scoped backup/removal and restart path. Ordinary generation, preview and UI do not delete
 legacy owners. Unrelated missing-program or shader failures are not legacy-protocol evidence.
 Historical prototype and integration results remain in the

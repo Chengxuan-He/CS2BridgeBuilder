@@ -105,7 +105,7 @@ Check(composition.IndexOf("preview.SetResult(", StringComparison.Ordinal) < depe
     composition.Substring(composition.IndexOf("preview.SetResult(", StringComparison.Ordinal),
         dependencySave-composition.IndexOf("preview.SetResult(", StringComparison.Ordinal)).Contains("return true;"),
     "private preview returns before permanent persistence");
-var migration = File.ReadAllText(Path.Combine(root, "src/BridgeBuilder/Runtime/BridgePortableMigration.cs"));
+var migration = File.ReadAllText(Path.Combine(root, "src/BridgeBuilder/Runtime/Inspection/BridgePortableMigration.cs"));
 Check(migration.Split("BridgeNativePresentation.Validate(").Length == 3,
     "both existing-asset migration validation paths remain independent");
 Console.WriteLine("PASS creation source boundaries: save failure returns before publish, success has no second dependency traversal, preview remains private, both migration checks retained. Runtime publication tests use source-linked native API stand-ins.");

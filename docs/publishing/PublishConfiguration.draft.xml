@@ -230,7 +230,7 @@ The Curbside Mod 可以在 Bridge Builder 橋梁上繪製標線，但不能更�
 ]]></LongDescription>
   <Thumbnail Value="Thumbnail.png" />
   <!-- Proposed project version; confirm against the final release assembly. -->
-  <ModVersion Value="26.12.6" />
+  <ModVersion Value="26.12.8" />
   <!-- Verified current native game version 1.7.0f1; metadata uses its first two numeric components. -->
   <GameVersion Value="1.7.*" />
   <!-- Do not add Road Builder as a required dependency. Audit other requirements before release. -->

@@ -13,7 +13,7 @@ foreach($kind in $Kinds) {
     $project=Join-Path $fresh "fixed-producers/$kind"
     [IO.Directory]::CreateDirectory($project) | Out-Null
     [IO.File]::WriteAllText((Join-Path $project 'Program.cs'),[regex]::Replace($code,$pattern,'new[] { "Draw01" }'))
-    $includes=if($kind -eq 'Lanes'){'<ItemGroup><Compile Include="'+(Join-Path $repo 'src/BridgeBuilder/Runtime/BridgeSurfaceReferences.cs')+'" /></ItemGroup>'}else{''}
+    $includes=if($kind -eq 'Lanes'){'<ItemGroup><Compile Include="'+(Join-Path $repo 'src/BridgeBuilder/Runtime/Persistence/BridgeSurfaceReferences.cs')+'" /></ItemGroup>'}else{''}
     [IO.File]::WriteAllText((Join-Path $project 'Prepare.csproj'),('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets></PropertyGroup>'+$includes+'</Project>'))
     $parameters=@($GameData)
     if($kind -eq 'Cable'){$parameters+=(Join-Path $repo 'tools/PrepareCable/NativeTemplate.json')}

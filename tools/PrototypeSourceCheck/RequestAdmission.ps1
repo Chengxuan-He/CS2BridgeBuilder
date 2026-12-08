@@ -15,7 +15,7 @@ function Prefix($file, $start, $end) {
 $create = Prefix 'src/BridgeBuilder/Systems/BridgeGenerationSystem.Management.cs' 'private void CreateRuntimeBridge(' '        var doubleDeck ='
 $preview = Prefix 'src/BridgeBuilder/Systems/BridgeGenerationSystem.Preview.cs' 'private void BuildPreview(' '            var work = new GenerationWork('
 $movable = Prefix 'src/BridgeBuilder/Bridges/BridgeStyleDefinitions.cs' 'internal static bool IsMovable(' '    internal static string Family('
-$rootGate = Prefix 'src/BridgeBuilder/Runtime/BridgePreparedMaterials.cs' 'internal static bool TrySourceRoot(' '    private static ILocalAssetDatabase?'
+$rootGate = Prefix 'src/BridgeBuilder/Runtime/Rendering/BridgePreparedMaterials.cs' 'internal static bool TrySourceRoot(' '    private static ILocalAssetDatabase?'
 $header = @'
 using System;
 using System.Collections.Generic;

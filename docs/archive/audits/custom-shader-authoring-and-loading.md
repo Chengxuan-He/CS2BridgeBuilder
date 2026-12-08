@@ -19,9 +19,9 @@ records the distinct producers and intermediate artifacts; final paths appear on
 
 The graph producers also emit offline `layout.json` and generated offset source:
 `BuildNativeMaterialGraph.py` produces `BridgeNativeProgramLayout.g.cs`, retained at
-`src/BridgeBuilder/Runtime/BridgeNativeProgramLayout.g.cs`; `BuildNativePaletteGraph.py`
+`src/BridgeBuilder/Runtime/Rendering/BridgeNativeProgramLayout.g.cs`; `BuildNativePaletteGraph.py`
 produces `BridgeNativePaletteLayout.g.cs`, retained at
-`src/BridgeBuilder/Runtime/BridgeNativePaletteLayout.g.cs`. Keep these generated constants
+`src/BridgeBuilder/Runtime/Rendering/BridgeNativePaletteLayout.g.cs`. Keep these generated constants
 matched to the complete graphs. They permit only the identity/queue specialization defined above,
 not runtime shader compilation or graph reconstruction.
 
@@ -48,7 +48,7 @@ family/queue, and contains preparation exceptions in `TryPrepare`. `TryRegisterC
 at this inspection iterates default families NetworkPalette, 17 and 18; it is not evidence
 that every persisted nondefault queue has already been registered.
 
-`src/BridgeBuilder/Runtime/BridgeCustomShaderRegistry.cs` reuses an existing entry for the
+`src/BridgeBuilder/Runtime/Rendering/BridgeCustomShaderRegistry.cs` reuses an existing entry for the
 same library/identity and retains the owning bundle with its native description. For another
 library it can reuse that graph, but rejects occupied template hashes. New graphs load through
 `AssetBundle.LoadFromMemory` and publish the serialized native description without reconstructing

@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../src/BridgeBuilder/Runtime/BridgeDeletionIntent.cs" />
-    <Compile Include="../../src/BridgeBuilder/Runtime/BridgeRemovalFiles.cs" />
-    <Compile Include="../../src/BridgeBuilder/Runtime/BridgeDeferredRemoval.cs" />
-    <Compile Include="../../src/BridgeBuilder/Runtime/BridgeBulkRemoval.cs" Link="BridgeBulkRemoval.cs" />
-    <Compile Include="../../src/BridgeBuilder/Runtime/BridgeOwnedDirectoryRemoval.cs" Link="BridgeOwnedDirectoryRemoval.cs" />
-    <Compile Include="../../src/BridgeBuilder/Runtime/BridgeFileAccess.cs" Link="BridgeFileAccess.cs" />
-    <Compile Include="../../src/BridgeBuilder/Runtime/BridgeAssetInfo.cs" Link="BridgeAssetInfo.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgeDeletionIntent.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgeRemovalFiles.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgeDeferredRemoval.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgeBulkRemoval.cs" Link="BridgeBulkRemoval.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgeOwnedDirectoryRemoval.cs" Link="BridgeOwnedDirectoryRemoval.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeFileAccess.cs" Link="BridgeFileAccess.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeAssetInfo.cs" Link="BridgeAssetInfo.cs" />
   </ItemGroup>
 </Project>

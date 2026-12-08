@@ -1,0 +1,2 @@
+- Fixed a Bridge Builder null-reference error when placing NetLane assets through Extra Assets Importer by removing the retired map-instance coloring path. Supported bridge colors are managed as saved asset colors.
+- Restored double-deck rail seam compatibility with newer Node Controller versions after its geometry-job fields changed, preventing unwanted track crossovers at straight bridge joints.

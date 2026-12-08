@@ -24,7 +24,7 @@ for (const file of files(resolve(root, 'src/BridgeBuilder'))) {
 const generation = read('src/BridgeBuilder/Systems/BridgeGenerationSystem.Composition.cs');
 assert(read('src/BridgeBuilder/Bridges/Common/BridgeGeneratorBase.cs').includes('BridgeUnlockPolicy.Apply(') && generation.includes('composer.ApplyUnlocks('), 'Independent unlocking must remain');
 assert(generation.includes('node.Target.Remove<BridgeConstructionCost>()'), 'Do not persist a manager-dependent cost component');
-const migration = read('src/BridgeBuilder/Runtime/BridgePortableMigration.cs');
+const migration = read('src/BridgeBuilder/Runtime/Inspection/BridgePortableMigration.cs');
 assert(!migration.includes('m_BaseConstructionCost') && !migration.includes('PlaceableNetData'),
     'Legacy conversion must not require historical or initialized total prices');
 assert(migration.includes('BridgeNativeUnlock.Apply(') && migration.includes('node.Target.Remove<BridgeConstructionCost>()'));

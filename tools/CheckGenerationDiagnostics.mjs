@@ -8,8 +8,8 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = path => readFileSync(resolve(root, path), "utf8");
 const runtime = "src/BridgeBuilder/Runtime";
-for (const file of readdirSync(resolve(root, runtime)).filter(x => /^BridgePreview.*\.cs$/.test(x))) {
-    const source = read(`${runtime}/${file}`);
+for (const file of readdirSync(resolve(root, `${runtime}/Preview`)).filter(x => /^BridgePreview.*\.cs$/.test(x))) {
+    const source = read(`${runtime}/Preview/${file}`);
     if (file === 'BridgePreviewState.cs')
         assert(source.includes('Mod.Log.Error('), 'Visible preview errors must be error');
     else
@@ -23,7 +23,7 @@ for (const path of [...readdirSync(resolve(root, "src/BridgeBuilder/Bridges/Comm
 const generation = readGenerationSource();
 assert.equal((generation.match(/new ExportReport\(logIssues: false\)/g) || []).length, 2,
     "Reports aggregate diagnostics; permanent failures are surfaced once by Finish");
-const renderer = read(`${runtime}/BridgePreviewRenderer.cs`);
+const renderer = read(`${runtime}/Preview/BridgePreviewRenderer.cs`);
 assert(renderer.includes('Preview readback failed:') && renderer.includes('else Mod.Log.Warn(message)'),
     'Keep technical readback/render failure diagnostics without error popups');
 const deletion = generation.slice(generation.indexOf('private void FailDeletion('), generation.indexOf('private HashSet<string> LoadedExportNames'));
@@ -41,7 +41,7 @@ assert(report.includes("FailedRoads++"), "Silent reports must still count failur
 assert.equal((report.match(/if \(_logIssues\) ModHost\.Log\./g) || []).length, 3);
 console.log("PASS error panel errors and retained generation failure guards");
 
-const requests = read(`${runtime}/BridgeRuntimeRequests.cs`);
+const requests = read(`${runtime}/Infrastructure/BridgeRuntimeRequests.cs`);
 assert(requests.includes('if (_status.Text.Length != 0)') && requests.includes('Mod.Log.Error('));
 const create = generation.split('private void CreateRuntimeBridge(')[1].split('private bool CompleteRuntimeBridge(')[0];
 assert(create.indexOf('BridgeSessionState.RestartRequired') < create.indexOf('ExportStateStore.Load()'),

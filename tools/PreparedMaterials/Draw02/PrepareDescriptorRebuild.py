@@ -26,7 +26,7 @@ def main(repo):
         (folder/'Program.cs').write_text(text)
         reference=''
         if name=='Lanes':
-            reference='<ItemGroup><Compile Include="'+str(repo/'src/BridgeBuilder/Runtime/BridgeSurfaceReferences.cs')+'" Link="BridgeSurfaceReferences.cs" /></ItemGroup>'
+            reference='<ItemGroup><Compile Include="'+str(repo/'src/BridgeBuilder/Runtime/Persistence/BridgeSurfaceReferences.cs')+'" Link="BridgeSurfaceReferences.cs" /></ItemGroup>'
         (folder/(name+'.csproj')).write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>'+reference+'</Project>')
         hashes.append(dict(category=name,source=str(source),sourceSha256=hashlib.sha256(source.read_bytes()).hexdigest(),privateSha256=hashlib.sha256((folder/'Program.cs').read_bytes()).hexdigest()))
     input_dir=work/'input';input_dir.mkdir(exist_ok=True)

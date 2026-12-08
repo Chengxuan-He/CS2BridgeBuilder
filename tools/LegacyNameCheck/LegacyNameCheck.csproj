@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../src/BridgeBuilder/Runtime/BridgeLegacyNames.cs" Link="BridgeLegacyNames.cs" />
-    <Compile Include="../../src/BridgeBuilder/Runtime/BridgeSerializedReferences.cs" Link="BridgeSerializedReferences.cs" />
-    <Compile Include="../../src/BridgeBuilder/Runtime/BridgeDependencyCopies.cs" Link="BridgeDependencyCopies.cs" />
-    <Compile Include="../../src/BridgeBuilder/Runtime/BridgeFileAccess.cs" Link="BridgeFileAccess.cs" />
-    <Compile Include="../../src/BridgeBuilder/Runtime/BridgeAssetInfo.cs" Link="BridgeAssetInfo.cs" />
-  <Compile Include="../../src/BridgeBuilder/Runtime/BridgeInspectionPaths.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Inspection/BridgeLegacyNames.cs" Link="BridgeLegacyNames.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeSerializedReferences.cs" Link="BridgeSerializedReferences.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeDependencyCopies.cs" Link="BridgeDependencyCopies.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeFileAccess.cs" Link="BridgeFileAccess.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeAssetInfo.cs" Link="BridgeAssetInfo.cs" />
+  <Compile Include="../../src/BridgeBuilder/Runtime/Inspection/BridgeInspectionPaths.cs" />
 </ItemGroup>
 </Project>

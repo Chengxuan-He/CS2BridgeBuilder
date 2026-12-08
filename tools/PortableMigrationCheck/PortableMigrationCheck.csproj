@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
 <ItemGroup>
-<Compile Include="../../src/BridgeBuilder/Runtime/BridgePresentationIcons.cs" Link="BridgePresentationIcons.cs"/>
-<Compile Include="../../src/BridgeBuilder/Runtime/BridgePortableMigration.cs" Link="BridgePortableMigration.cs"/>
-<Compile Include="../../src/BridgeBuilder/Runtime/BridgeAssetMetadata.cs" Link="BridgeAssetMetadata.cs"/>
-<Compile Include="../../src/BridgeBuilder/Runtime/BridgeInspectionMetadata.cs" Link="BridgeInspectionMetadata.cs"/>
-<Compile Include="../../src/BridgeBuilder/Runtime/BridgeInspectionPaths.cs" Link="BridgeInspectionPaths.cs"/>
-<Compile Include="../../src/BridgeBuilder/Runtime/BridgeAssetInfo.cs" Link="BridgeAssetInfo.cs"/>
-<Compile Include="../../src/BridgeBuilder/Runtime/BridgeSerializedReferences.cs" Link="BridgeSerializedReferences.cs"/>
-<Compile Include="../../src/BridgeBuilder/Runtime/BridgeFileAccess.cs" Link="BridgeFileAccess.cs"/>
+<Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgePresentationIcons.cs" Link="BridgePresentationIcons.cs"/>
+<Compile Include="../../src/BridgeBuilder/Runtime/Inspection/BridgePortableMigration.cs" Link="BridgePortableMigration.cs"/>
+<Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeAssetMetadata.cs" Link="BridgeAssetMetadata.cs"/>
+<Compile Include="../../src/BridgeBuilder/Runtime/Inspection/BridgeInspectionMetadata.cs" Link="BridgeInspectionMetadata.cs"/>
+<Compile Include="../../src/BridgeBuilder/Runtime/Inspection/BridgeInspectionPaths.cs" Link="BridgeInspectionPaths.cs"/>
+<Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeAssetInfo.cs" Link="BridgeAssetInfo.cs"/>
+<Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeSerializedReferences.cs" Link="BridgeSerializedReferences.cs"/>
+<Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeFileAccess.cs" Link="BridgeFileAccess.cs"/>
 </ItemGroup></Project>

@@ -50,12 +50,12 @@ foreach (bool vt in new[] {false,true})
     w.Write((byte)0);w.Write((byte)255);w.Write(1);w.Write(BridgeNativeMaterialProgram.QueueProperty);w.Write(2007);w.Flush();
     if(!BridgeCurrentProgramSurface.TryReadSurfaceIdentity(stream.ToArray(),out int template,out var queue,out var order,out var error)||template!=id||queue!=2007||order!=null)throw new Exception("VT/plain Surface queue: "+error);
 }
-foreach(var file in new[]{"src/BridgeBuilder/Bridges/Common/Movable/MovableCustomShaderAsset.cs", "src/BridgeBuilder/Runtime/BridgeCustomShaderRestoration.cs"})
+foreach(var file in new[]{"src/BridgeBuilder/Bridges/Common/Movable/MovableCustomShaderAsset.cs", "src/BridgeBuilder/Runtime/Rendering/BridgeCustomShaderRestoration.cs"})
 {
     string source=File.ReadAllText(file);
     if(source.Contains("AddAsset<FileAsset>")||source.Contains("SearchFilter<FileAsset>")||source.Contains("TryPersist("))throw new Exception("Owner program IO returned: "+file);
 }
-if(File.ReadAllText("src/BridgeBuilder/Runtime/BridgeDependencyPersistence.cs").Contains("ProgramRoots"))throw new Exception("Owner program dependency roots returned");
+if(File.ReadAllText("src/BridgeBuilder/Runtime/Persistence/BridgeDependencyPersistence.cs").Contains("ProgramRoots"))throw new Exception("Owner program dependency roots returned");
 Console.WriteLine("PASS VT/plain Surface prefix, no program writer/reader or dependency roots");
 
 string mod = File.ReadAllText("src/BridgeBuilder/Mod.cs");
@@ -81,7 +81,7 @@ foreach (var file in new[] { "Geometry/TowerFactory.NetworkMaterials.cs", "Movab
     if (!source.Contains("MovableCustomShaderAsset.TryPrepare(") || source.Contains("MovableCustomShaderAsset.TryResolve("))
         throw new Exception("On-demand registration caller missing: " + file);
 }
-string restoration = File.ReadAllText("src/BridgeBuilder/Runtime/BridgeCustomShaderRestoration.cs");
+string restoration = File.ReadAllText("src/BridgeBuilder/Runtime/Rendering/BridgeCustomShaderRestoration.cs");
 foreach (string required in new[] { "MovableCustomShaderAsset.TryRegisterCurrent(", "SearchFilter<SurfaceAsset>", "BridgeAssetInfo.TryFileOwner(", "BridgeCurrentProgramSurface.TryReadSurfaceIdentity(", "MovableCustomShaderAsset.TryPrepare(" })
     if (!restoration.Contains(required)) throw new Exception("Three-stage restoration missing: " + required);
 Console.WriteLine("PASS three-stage registration: OnLoad and game-load owned Surface restoration plus on-demand registration");

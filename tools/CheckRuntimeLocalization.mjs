@@ -30,8 +30,8 @@ const uiSource = read("src/BridgeBuilder/UI/BridgeBuilder.mjs");
 for (const match of uiSource.matchAll(/\bt\("(\w+)"\)/g)) known(match[1]);
 const consumers = [
     "UI/BridgeBuilderUISystem.cs", "UI/BridgeBuilderUISystem.Export.cs", "Systems/BridgeGenerationSystem.cs",
-    "Runtime/BridgePreviewRenderer.cs", "Runtime/BridgePreviewState.cs", "Bridges/BridgePrototypeSource.cs",
-    "Systems/BridgeStartupAssetSystem.cs", "Runtime/BridgeSelfCheckReport.cs", "Mod.cs"
+    "Runtime/Preview/BridgePreviewRenderer.cs", "Runtime/Preview/BridgePreviewState.cs", "Bridges/BridgePrototypeSource.cs",
+    "Systems/BridgeStartupAssetSystem.cs", "Runtime/Inspection/BridgeSelfCheckReport.cs", "Mod.cs"
 ].map(path => path === "Systems/BridgeGenerationSystem.cs" ? readGenerationSource() : read(`src/BridgeBuilder/${path}`));
 for (const source of [uiSource, ...consumers.slice(0, 4)])
     assert(!/\p{Script=Han}/u.test(source), "Hardcoded Chinese remains in runtime UI");
