@@ -16,6 +16,7 @@ before publication, completing all locally testable cases. Unavailable external 
 - [Bridge Builder — publishing information entry](information-entry.md)
 - [Bridge Builder](mod-description.md)
 - [Paradox Mods Package Size](paradox-package-size.md)
+- [Bridge Builder 26.12.9](release-26-12-9.md)
 - [Bridge Builder 26.12.8](release-26-12-8.md)
 - [Bridge Builder 26.12.6](release-26-12-6.md)
 - [Bridge Builder 26.11.20](release-26-11-20.md)
