@@ -1815,7 +1815,7 @@ This is a general contract routing requirement, not a movable-bridge-only rule.
 ## Shared affine execution rules
 
 Color-capable structural output and existing placed assets follow the
-[native instance-color specification](material-spec.md#native-bridge-instance-colors) without changing structural geometry or selected-road appearance.
+[bridge asset-color specification](material-spec.md#native-bridge-instance-colors) without changing structural geometry or selected-road appearance.
 
 Related requirements: [Documentation Contract](../contracts/documentation-contract.md#contract-index-specialist-contracts), [Material Spec](material-spec.md#contract-index-specialist-contracts-part-2), [Documentation Contract](../contracts/documentation-contract.md#contract-index-specialist-contracts-part-3), [Documentation Contract](../contracts/documentation-contract.md#contract-index-specialist-contracts-part-5).
 

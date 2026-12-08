@@ -74,6 +74,21 @@ foreach(var ids in new[]{new[]{1},new[]{2},new[]{3},new[]{4},new[]{1,3},new[]{1,
         Check(ProbeJob.Calls.Single() is {Native:false,Straight:true},"NC direct partial batch: "+id);
     }
 }
+{
+    var ncType=typeof(NodeController.Main.Systems.NcGeometrySystem.CurrentCalculateEdgeGeometryJob);
+    var ncBackend=System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(backendType);
+    foreach(var (field,value) in new (string,object)[]{("SystemType",typeof(NodeController.Main.Systems.NcGeometrySystem)),("JobType",ncType),("Entities",ncType.GetField("m_Entities")!)})
+        backendType.GetField(field,BindingFlags.Instance|BindingFlags.NonPublic)!.SetValue(ncBackend,value);
+    backends.Add(ncType,ncBackend);
+    var ncSchedule=typeof(BridgeRailSeamPatch).GetMethod("Schedule",BindingFlags.Static|BindingFlags.NonPublic)!.MakeGenericMethod(ncType);
+    Check(BridgeRailSeamScope.Supports(ncType),"Node Controller revision 13 native field names supported");
+    foreach(var id in new[]{1,2,3,4})
+    {
+        var f=new Fixture(); using var batch=Batch(id);ProbeJob.Calls.Clear();
+        ncSchedule.Invoke(null,new object[]{new NodeController.Main.Systems.NcGeometrySystem.CurrentCalculateEdgeGeometryJob(f.Job),batch,1,default(JobHandle),f.System});
+        Check(ProbeJob.Calls.Single() is {Native:false,Straight:true},"NC revision 13 direct partial batch: "+id);
+    }
+}
 Console.WriteLine($"PASS {checks} topology/dispatch checks (not a game geometry or Burst acceptance test).");
 
 public class Fixture

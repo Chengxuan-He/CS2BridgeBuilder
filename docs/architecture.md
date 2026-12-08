@@ -16,6 +16,7 @@ or cloud session. Historical evidence records describe only their inspected impl
 | Preview | [preview orchestration](../src/BridgeBuilder/Systems/BridgeGenerationSystem.Preview.cs), [renderer](../src/BridgeBuilder/Runtime/BridgePreviewRenderer.cs) | Revision-bound generation work, temporary graph rendering and cleanup |
 | Publication | [BridgePublicationSystem](../src/BridgeBuilder/Systems/BridgePublicationSystem.cs), [management](../src/BridgeBuilder/Systems/BridgeGenerationSystem.Management.cs) | Native registration and scheduled readiness before creation completion/activation; deletion orchestration |
 | Persistence | [BridgePrefabPersistence](../src/BridgeBuilder/Runtime/BridgePrefabPersistence.cs), [BridgeDependencyPersistence](../src/BridgeBuilder/Runtime/BridgeDependencyPersistence.cs) | Owned native files and persisted external dependency copies with their identities |
+| Asset colors | [BridgeAssetAppearance](../src/BridgeBuilder/Runtime/BridgeAssetAppearance.cs), [BridgeAssetPaletteSurface](../src/BridgeBuilder/Runtime/BridgeAssetPaletteSurface.cs) | One persisted owner palette used by creation, management edits and self-check; native resource refresh after commit |
 | Inspection and recovery | [BridgeStartupAssetSystem](../src/BridgeBuilder/Systems/BridgeStartupAssetSystem.cs), [BridgeDiskAudit](../src/BridgeBuilder/Runtime/BridgeDiskAudit.cs) | Existing owner discovery, dependency repair, migration, disk audit and scoped recovery results |
 | Material programs | [restoration](../src/BridgeBuilder/Runtime/BridgeCustomShaderRestoration.cs), [registry](../src/BridgeBuilder/Runtime/BridgeCustomShaderRegistry.cs) | Register embedded mod-owned native material graphs and queue variants |
 
@@ -74,14 +75,13 @@ has its documented deletion fallback; required source/work-file permissions reta
 exception policy. Ordinary exceptions are still caught and logged in source. Neither this overview
 nor those catches establish an absolute absence of exceptions or certify all recovery cases.
 
-Actual changed results are presented through `Mod.ShowRecoveryMessage`. It then calls
-[BridgeGameRestart.Run](../src/BridgeBuilder/Runtime/BridgeGameRestart.cs) immediately, without waiting
-for confirmation or closing the dialog. The existing implementation launches a hidden PowerShell
-helper, requests native game quit, and has the helper wait for that process before relaunching the
-recorded executable/arguments/working directory. A scheduling guard prevents duplicate successful
-schedules. Helper launch/relaunch is an external process boundary and can fail; this is not a claim
-that restart works in every cloud host or permission configuration. Agents must still not start or
-close the player's game themselves.
+Changed outcomes remain pending until the native notification UI is ready. Healthy migrations
+show an informational result without requesting a restart. The report tracks observed failed native
+loading separately from changed files; only the recovery path that requires a restart passes that
+condition to `Mod.ShowRecoveryMessage`. That dialog invokes
+[BridgeGameRestart.Run](../src/BridgeBuilder/Runtime/BridgeGameRestart.cs) only after confirmation.
+The helper's process launch and relaunch remain external failure boundaries, not universal restart
+acceptance. Agents do not start or close the player's game.
 
 The authoritative owner outcomes, permission exceptions and subsequent unchanged-run requirements
 are in the [self-check contract](contracts/self-check-contract.md) and
@@ -95,6 +95,16 @@ Ordinary runtime consumers must not interpret older Bridge Builder representatio
 source formats and passive historical schema types needed for deserialization are separate:
 the latter expose migration input without activating old runtime behavior. This is the required
 responsibility boundary; source audits and cold migration tests establish its implementation.
+
+## Asset appearance
+
+Creation, management and self-check share [BridgeAssetAppearance](../src/BridgeBuilder/Runtime/BridgeAssetAppearance.cs).
+The owner Prefab stores current and Reset palettes; eligible render Prefabs and owned NetworkPalette
+Surfaces store the derived values. A management commit backs up changed payloads and CID sidecars,
+writes the owned graph, then refreshes those native resources. Preview keeps separate temporary
+materials. There is no map-instance palette system, shader override, prefab-archetype prevention or
+saved-instance cleanup. Native placement behavior remains native, and the mod stores no palette in
+city entities. See [asset-color requirements](specs/material-spec.md#native-bridge-instance-colors).
 
 ## Material build and runtime boundary
 

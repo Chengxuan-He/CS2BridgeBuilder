@@ -78,6 +78,8 @@ Historical package-gate and owner-ceiling statements describe the policy at the 
 
 ## Incident investigations
 
+- [NetLane placement and bridge color lookup](incidents/netlane-color-lookup-20261208.md)
+
 - [Preview caps on open native beam domains](incidents/preview-cap-open-domains-20261125.md)
 
 - [Invisible-network preview native lane import](incidents/invisible-preview-native-lanes-20261125.md)

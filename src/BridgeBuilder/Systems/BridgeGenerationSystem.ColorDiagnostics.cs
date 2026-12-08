@@ -72,12 +72,6 @@ public partial class BridgeGenerationSystem
                     var pref = EntityManager.GetComponentData<PrefabRef>(entity).m_Prefab;
                     if (_prefabSystem.TryGetPrefab<PrefabBase>(pref, out var value)) text.AppendLine("Prefab=" + value.name + "; CID=" + value.asset?.id);
                 }
-                if (EntityManager.HasBuffer<CustomMeshColor>(entity))
-                {
-                    var custom = EntityManager.GetBuffer<CustomMeshColor>(entity, true);
-                    text.AppendLine("CustomMeshColor enabled=" + EntityManager.IsComponentEnabled<CustomMeshColor>(entity) + "; count=" + custom.Length);
-                    for (int i = 0; i < custom.Length && i < 32; i++) Palette("Custom[" + i + "]", custom[i].m_ColorSet);
-                }
                 if (EntityManager.HasBuffer<MeshColor>(entity))
                 {
                     var colors = EntityManager.GetBuffer<MeshColor>(entity, true);

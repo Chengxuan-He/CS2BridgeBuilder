@@ -90,14 +90,7 @@ def main():
                         if base_samples and all(all(sw['xyzw'.index(c)]=='w' for c in dest) for _,dest,sw in base_samples):
                             report.append(dict(passName=name,record=entry_id,unchanged='Native infoview-only fragment samples source alpha, not appearance RGB'))
                             continue
-                        instance_palette = None
-                        if 'CUSTOM_INSTANCE_ID' in assembly:
-                            binding_of = lambda name: next(f[1] for _,f in fields(raw,name) if f[0]==1)
-                            instance_palette = dict(metadata=binding_of('UnityDOTSInstancing_MaterialPropertyMetadata'),
-                                visibility=binding_of('UnityInstancingDOTS_InstanceVisibility'),
-                                data=fields(raw,'unity_DOTSInstanceData')[-1][1][1],
-                                input=int(re.search(r'^//\s+CUSTOM_INSTANCE_ID\s+\d+\s+x\s+(\d+)',assembly,re.M)[1]))
-                        source=transcribe(assembly,material,'t'+str(base[1]),'t'+str(mask[1]),control_register,instance_palette=instance_palette)
+                        source=transcribe(assembly,material,'t'+str(base[1]),'t'+str(mask[1]),control_register)
                         (output/f'{name}-{entry_id}.hlsl').write_text(source)
                         pointer=C.c_void_p();error=C.c_void_p();encoded=source.encode()
                         hr=compile(encoded,len(encoded),f'{name}-{entry_id}'.encode(),None,None,b'BBFragment',b'ps_5_0',1<<15,0,C.byref(pointer),C.byref(error))
@@ -118,9 +111,6 @@ def main():
     for i in range(3):
         p=copy.deepcopy(color);p['m_Name']=p['m_Description']='_BridgeBuilderPalette'+str(i);p['m_Type']=1;p['m_Flags']=0
         for j in range(4):p['m_DefValue['+str(j)+']']=1.
-        props.append(p)
-        p=copy.deepcopy(color);p['m_Name']=p['m_Description']='_BridgeBuilderInstanceColor'+str(i);p['m_Type']=1;p['m_Flags']=0
-        for j in range(4):p['m_DefValue['+str(j)+']']=0.
         props.append(p)
     if not any(p['m_Name']=='_ControlMask' for p in props):
         texture=copy.deepcopy(next(p for p in props if p['m_Name']=='_BaseColorMap'));texture['m_Name']=texture['m_Description']='_ControlMask';texture['m_DefTexture']['m_DefaultName']='black';props.append(texture)
@@ -173,12 +163,6 @@ def extend_parameters(raw, control=None):
             assert size==1040,size
             added=b''.join(encoded('_BridgeBuilderPalette'+str(i))+struct.pack('<6I',0,1,4,0,0,1040+16*i) for i in range(3))
             blocks.append(encoded(name)+struct.pack('<II',1088,fields_count+3)+raw[fields_start:fields_end]+added+raw[fields_end:cursor])
-        elif name=='UnityDOTSInstancing_MaterialPropertyMetadata':
-            # Keep every native address and the native visibility indirection. These
-            # three extra scalar metadata entries describe independent float4 arrays.
-            assert size==64,size
-            added=b''.join(encoded('unity_DOTSInstancingF16_Metadata_BridgeBuilderInstanceColor'+str(i))+struct.pack('<6I',1,1,1,0,0,64+4*i) for i in range(3))
-            blocks.append(encoded(name)+struct.pack('<II',80,fields_count+3)+raw[fields_start:fields_end]+added+raw[fields_end:cursor])
         else:blocks.append(raw[start:cursor])
     bindings=raw[cursor:]
     if control is not None:

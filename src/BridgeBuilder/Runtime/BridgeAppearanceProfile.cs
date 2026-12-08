@@ -97,6 +97,7 @@ internal sealed class BridgeAppearanceProfile
         if (main == null) return null;
         profile.Principal = main.TryGet<ColorProperties>(out var source) && source.active
             ? BridgeAssetPalette.Read(source) : BridgeAssetPalette.White;
+        profile.Principal = BridgeAssetPalette.Original(root, profile.Principal);
         return profile;
     }
 

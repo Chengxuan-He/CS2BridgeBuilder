@@ -5,15 +5,14 @@ using Unity.Mathematics;
 
 namespace BridgeBuilder.Runtime;
 
-// The palette is native prefab data owned by the generated network. Structural
-// source ColorProperties and Surfaces remain unchanged, so Reset can read the
-// principal structure's original palette without a parallel metadata format.
+// Native variation zero is the committed palette. The root's unused second
+// variation retains its principal source default for Reset; selection ranges stay zero.
 internal static class BridgeAssetPalette
 {
     internal static ColorSet White => new() { m_Channel0 = UnityEngine.Color.white,
         m_Channel1 = UnityEngine.Color.white, m_Channel2 = UnityEngine.Color.white };
 
-    internal static System.Action Capture(NetGeometryPrefab root)
+    internal static System.Action Capture(PrefabBase root)
     {
         if (!root.TryGet<ColorProperties>(out var properties)) return () => root.Remove<ColorProperties>();
         var name = properties.name;
@@ -43,7 +42,13 @@ internal static class BridgeAssetPalette
         m_Channel2 = properties.GetColor(0, 2)
     };
 
-    internal static ColorProperties Set(NetGeometryPrefab root, ColorSet palette)
+    internal static ColorSet Original(NetGeometryPrefab root, ColorSet source)
+        => root.TryGet<ColorProperties>(out var properties) && properties.m_ColorVariations?.Count == 2
+            ? new ColorSet { m_Channel0 = properties.m_ColorVariations[1].m_Colors[0],
+                m_Channel1 = properties.m_ColorVariations[1].m_Colors[1],
+                m_Channel2 = properties.m_ColorVariations[1].m_Colors[2] } : source;
+
+    internal static ColorProperties Set(PrefabBase root, ColorSet palette, ColorSet? original = null)
     {
         var properties = root.AddOrGetComponent<ColorProperties>();
         properties.active = true;
@@ -51,6 +56,8 @@ internal static class BridgeAssetPalette
         {
             new() { m_Colors = new[] { palette.m_Channel0, palette.m_Channel1, palette.m_Channel2 } }
         };
+        if (original is { } reset)
+            properties.m_ColorVariations.Add(new() { m_Colors = new[] { reset.m_Channel0, reset.m_Channel1, reset.m_Channel2 } });
         properties.m_VariationRanges = int3.zero;
         properties.m_AlphaRanges = int3.zero;
         properties.m_VariationGroups = null;

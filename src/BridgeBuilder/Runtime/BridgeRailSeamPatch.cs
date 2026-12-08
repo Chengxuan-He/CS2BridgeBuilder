@@ -70,7 +70,8 @@ internal static class BridgeRailSeamPatch
             Mod.Log.Warn("Rail seam Node Controller adapter unavailable: geometry system not found.");
             return;
         }
-        // Verified against installed NodeController.dll SHA256 AB3E4510CF70C9C131A42230AB961D668
+        // Verified revision 13 SHA256 60CCCC7A885B9C517340110250159715426344D298041B2919333AD50C6DAEC5.
+        // Previously inspected SHA256 AB3E4510CF70C9C131A42230AB961D668
         // 280B33392CAC085F0434D6C37E9DB85 (2026-09-30). Mod.OnLoad disables GeometrySystem and
         // schedules NcGeometrySystem instead. Its CalculateEdgeGeometryJob retains the same
         // GetTopOwner/CompareLanes predicate; its other jobs implement NC's node settings.

@@ -91,9 +91,9 @@ namespace BridgeBuilder
 {
     public static class Mod
     {
-        public static List<string> Messages = new(); public static Logger Log = new();
+        public static List<string> Messages = new(); public static List<bool> Restarts = new(); public static Logger Log = new();
         public static void ShowMessage(string title, string message) => Messages.Add(message);
-        public static bool ShowRecoveryMessage(string message,bool requiresRestart) { Messages.Add(message); return true; }
+        public static bool ShowRecoveryMessage(string message,bool requiresRestart) { Messages.Add(message); Restarts.Add(requiresRestart); return true; }
     }
     public class Logger { public void Info(string s) { if(!s.StartsWith("Bridge self-check result:"))return; var fields=System.Text.RegularExpressions.Regex.Matches(s,@"(\w+Ms)=(\d+)").ToDictionary(m=>m.Groups[1].Value,m=>long.Parse(m.Groups[2].Value)); if(fields.Count!=9 || fields.Where(p=>p.Key!="elapsedMs").Sum(p=>p.Value)!=fields["elapsedMs"])throw new Exception("Self-check stages do not partition total: "+s); } public void Warn(string s) { } public void Warn(Exception e, string s) { } public void Error(string s) { } }
 }
@@ -186,7 +186,7 @@ namespace BridgeBuilder.Runtime { internal static class BridgeDeferredRemoval { 
 namespace BridgeBuilder.Runtime {
  internal static class BridgeCatalogCapture { internal static void TryWrite(Game.Prefabs.PrefabSystem system,bool refresh){} }
  internal static class BridgeRenderDiagnosticSession { internal static bool ReadOnlyAssets; }
- internal static class BridgeReceiverMigration { internal static bool Run(string owner,IEnumerable<string> paths,string backup,out bool changed,out string error){changed=false;error="";return true;} }
+ internal static class BridgeReceiverMigration { internal static bool Changed; internal static bool Run(string owner,IEnumerable<string> paths,string backup,out bool changed,out string error){changed=Changed;error="";return true;} }
 }
 
 namespace BridgeBuilder.Runtime { internal static class BridgePreparedMaterials { internal static bool Available=true; internal static bool RefreshContent(Game.Prefabs.PrefabSystem system)=>Available; } }
@@ -206,3 +206,8 @@ namespace BridgeBuilder.Runtime { internal static class BridgeLegacyShaderOwners
  internal static bool Legacy;
  internal static bool Identify(string owner,IEnumerable<string> paths,out string? evidence){evidence=Legacy?"old program":null;return Legacy;}
 } }
+namespace BridgeBuilder.Runtime {
+internal sealed class BridgeAppearanceProfile { internal int Principal; internal static bool Applicable; internal static string Style(Game.Prefabs.NetGeometryPrefab p)=>"fixture"; internal static BridgeAppearanceProfile? Read(Game.Prefabs.NetGeometryPrefab p,string s)=>Applicable?new():null; }
+internal static class BridgeAssetPalette { internal static int Read(Game.Prefabs.NetGeometryPrefab p,int v)=>v; }
+internal static class BridgeAssetAppearance { internal static bool Changed, Fail; internal static int Calls; internal static bool Save(Game.Prefabs.NetGeometryPrefab p,BridgeAppearanceProfile profile,int palette,string backup,bool refresh){if(refresh)throw new Exception("Startup must not use runtime adapter");Calls++;if(Fail)throw new IOException("palette fixture failure");return Changed;} }
+}

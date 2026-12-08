@@ -284,8 +284,7 @@ Use native edit/commit semantics; do not introduce a bespoke Save button or pers
 transient picker sample merely because it was previewed. Draft edits update the preview in real
 time on every native picker change, including continuous dragging, through [color-only refresh](preview-spec.md#color-only-preview-refresh). Preview is isolated
 from saved assets; an explicit native edit commit performs the management asset update. Selection
-changes cannot apply an old draft or late result to a different bridge. Existing native map
-instance customization remains a separate interaction, not a substitute for these asset controls.
+changes cannot apply an old draft or late result to a different bridge. Bridge Builder exposes asset-wide colors only; it does not add map-instance customization.
 
 Acceptance must cover creation and management placement, actual native picker/copy/paste/reset,
 unsupported selection hiding, uniform principal-structure defaults, same-owner instance propagation and
@@ -475,8 +474,7 @@ Search/name fields use native game components and theme instead of browser-defau
 
 ## Verification references
 
-Placed-bridge customization follows the [native instance-color specification](material-spec.md#native-bridge-instance-colors).
-Its native map entry point remains available alongside the required [Bridge Builder color controls](#bridge-component-color-editing), whose generated-asset scope is distinct.
+Asset-wide customization follows the [bridge asset-color specification](material-spec.md#native-bridge-instance-colors) and the [Bridge Builder color controls](#bridge-component-color-editing).
 
 Follow the [runtime UI verification procedure](../guides/runtime-ui-verification.md). Retained [historical check results](../archive/audits/runtime-ui-verification-history.md) have limited provenance.
 

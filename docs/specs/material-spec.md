@@ -19,7 +19,7 @@ retain original prototype materials by default. The separate non-Network convers
 a mod-owned precompiled custom program only where the compatible native network shader cannot
 preserve required source appearance semantics. It does not authorize automatic structural
 recoloring or changing the selected native road's materials. Player-selected appearance follows
-the [native instance-color requirements](#native-bridge-instance-colors). Native Default, DefaultCutout and
+the [bridge asset-color requirements](#native-bridge-instance-colors). Native Default, DefaultCutout and
 Glass are native shaders, not custom programs. Geometry adaptation alone grants no additional
 replacement permission. Read the complete [custom shader specification](custom-shader-spec.md)
 for the two classes, reuse order, program table and lifecycle requirements.
@@ -97,7 +97,7 @@ copies. Retain native shaders when they already express the required behavior. A
 palette with every RGBA component equal to one is an identity bypass for the evidenced protocol;
 an empty palette qualifies only when the actual native producer supplies that default. Neither
 case needs a palette shader for default appearance alone; interactive color support follows the
-[native instance-color specification](#native-bridge-instance-colors). Unknown valid sources require their own consumer evidence, not a
+[bridge asset-color specification](#native-bridge-instance-colors). Unknown valid sources require their own consumer evidence, not a
 style-name whitelist, assumed white palette or another source's shader recipe.
 
 Non-Network material conversion must not bake appearance at runtime: no per-pixel palette/color
@@ -130,70 +130,61 @@ evidence obligations, not runtime internal-result validation or new self-check/m
 The [native palette conversion audit](../archive/audits/native-palette-conversion.md) records a
 superseded baking experiment and its evidence limits; it supplies no current runtime permission or universal palette constants.
 
-## Native bridge instance colors
+<a id="native-bridge-instance-colors"></a>
 
-Every bridge whose original structural model has effective native color-mask channels must
-support player-selected colors through the game's native **Custom Appearance** section when
-the player selects an already placed bridge network instance on the map. This native interaction
-must not require demolition, regeneration or a new asset. In addition, the
-[Bridge Builder color controls](ui-spec.md#bridge-component-color-editing) edit creation drafts
-and generated-asset palettes. Apply both eligible paths to existing owned assets as well as
-subsequent generation; their distinct selection and persistence scopes must remain explicit.
+## Bridge asset colors
 
-Qualification follows actual source mask coverage and the rendering consumer. Retain the
-original mask, UVs, textures and all mips; do not invent channels for unmasked models. The native
-panel may expose its fixed three-color palette when only a subset of channels has visible mask
-coverage. Only the real channels affect appearance. A native shader must actually consume the
-selected instance data; adding a panel, component or unconsumed material property is insufficient.
+Bridge Builder must not customize native archetypes to prevent map-instance coloring, remove saved instance overrides at load or any alternate automatic stage, or supply instance palette shaders, uploaders, scanners or compatibility patches. Existing saved overrides remain untouched. Preserve native ColorProperties, MeshColor rendering and asset-wide palette editing; unrelated native customization remains the game's responsibility.
 
-Before customization and after Reset, every eligible structural part uses the original palette
-of the explicitly identified principal structure as one uniform bridge palette. This user-directed
-palette choice does not replace textures, invent mask channels or alter non-colorable parts.
-User-selected RGB uses native complete-palette semantics: enabling customization applies the
-palette displayed by the one native box to every effective channel throughout the bridge,
-including a value explicitly set equal to the initial value. RGB
-must retain each source channel's authored alpha and its smoothness/coating semantics, unrelated
-PBR behavior, weather and infoview handling. Apply color in the proper native linear space once;
-never recolor texture pixels or change geometry. A default identity palette does not prevent
-using the compatible instance-color program when the source has effective editable channels.
+### Asset palette persistence workflow
 
-Native map customization belongs to its selected instance or native aggregate scope. It must not
-be promoted silently into an asset-wide edit. A committed management edit instead updates all
-instances of the selected generated owner under [asset color persistence](persistence-spec.md#generated-asset-colors).
-Neither path may alter shared source Prefabs or Surfaces, another generated owner, or the selected road's paving,
-markings or unrelated attachments. Respect native ownership: separately selectable objects and
-node supports may retain their own native customization. Do not race adjacent edges to assign
-one shared node's color. Any inherited scope must have an unambiguous native owner and preserve
-the source's external-color permissions.
+```mermaid
+flowchart TD
+    A[Create or management palette commit] --> B[Select owned structural render graph]
+    B --> C[Preserve principal source default and each channel alpha]
+    C --> D[Write native owner palette and render ColorProperties]
+    D --> E[Write owned network Surface palette constants]
+    E --> F[Persist atomically and refresh native resources]
+    G[Self-check published owner] --> H{Current persisted palette representation?}
+    H -->|No| I[Back up and migrate with the same writer]
+    I --> F
+    H -->|Yes| J[No writes]
+    F --> K[Native rendering consumes persisted asset data]
+```
 
-Use native instance-color data and native save serialization, including enable/reset state.
-Reloading a city and loading an existing healthy owned asset must restore the selected colors
-without rewriting its geometry or source assets. Mod-owned programs remain subject to the
-existing startup registration and independent owner-resource rules. An event-driven adapter
-may supply missing network instance properties using the native batch interfaces; it must not
-replace native geometry/animation, mutate the fixed native property table, or rescan every
-placed network continuously. Reapply instance properties when native batch allocation or LOD
-changes require it, including all rendered LODs and relevant passes.
+Bridge Builder creation and management controls edit one generated-asset palette. There is no
+Bridge Builder map-instance coloring feature, aggregate palette scanner, instance-property
+uploader or historical material adapter. Native and third-party placement and rendering retain
+their own behavior; unrelated Prefabs, including network lanes, never enter this asset-edit path.
 
-Native storage does not imply that the rendering adapter is optional. State the minimum enabled
-runtime dependency explicitly: native selection eligibility, instance-property upload and batch
-refresh may require the mod in addition to its shader. Keep these functions independent of the
-creation and management UI lifetimes, while accepting their explicitly scoped palette edits.
-Do not claim that disabling the mod preserves this feature
-unless a separately installed runtime provides the same verified consumer.
+Eligibility follows the recorded structural source mask channels and actual rendering consumer.
+Preserve original textures, UVs, every mip and LOD, alpha, smoothness/coating semantics, PBR,
+weather and infoview behavior. Apply RGB in the native linear space once. Non-colorable parts
+and selected-road paving, markings and attachments remain unchanged.
 
-Verify source qualification, actual material consumption, two independent instances, effective
-and absent channels, original alpha, native edits and Reset, LOD changes, native serialization
-and mod-enabled cold loading. Preserve selected-road appearance. Distinguish isolated shader,
-batch, UI and serialization checks from human acceptance in the actual placed-city scene;
-metadata, compilation or a newly generated preview alone do not prove this feature.
+The owner's native palette is the edit authority. Persist its effective values into owned render
+ColorProperties and the existing `_BridgeBuilderPalette0` through `2` network Surface constants.
+Never mutate original sources or another owner's resources. Keep native asset identities and
+references, and preserve the original principal-structure palette for Reset independently of the
+currently selected palette. Source defaults are specific to each bridge's recorded principal role;
+never borrow a different bridge's default palette. A native inactive variation may retain that
+original default within the owner component, without a second configuration registry.
 
-Color-only UI edits reuse already realized rendering resources under the
-[preview refresh contract](preview-spec.md#color-only-preview-refresh). Initial ordinary assembly
-may perform its authorized material realization; a subsequent color change may not create or
-clone materials, extract textures, compile programs or regenerate assets. Update palette/render
-state rather than source textures or shared material defaults. Test uniform principal-structure defaults
-and Reset, all LODs, same-owner propagation and separate-owner isolation independently.
+Creation, management commits and self-check use the same current-format writer. Historical
+root-only palettes are converted persistently by self-check after backup; normal rendering does
+not adapt old formats or substitute per-batch private materials. Current owners are byte-stable
+on repeated inspection. Actual commit failures restore prior files and state. Native resource
+refresh after a successful edit is bounded to that asset, not a continuous map scan.
+
+Keep stable mod-owned program identities and native container layouts. Dormant published shader
+slots and override branches must be removed from the authored program and payload. Keep the stable asset program identity and native geometry instancing protocol. Asset colors render only from persisted palette constants.
+
+Color-only preview edits reuse realized private preview materials and property blocks under the
+[preview refresh contract](preview-spec.md#color-only-preview-refresh). They do not create assets,
+clone materials repeatedly, extract textures or compile programs. Test generation, management,
+Reset, commit rollback, two owners, every LOD, migration idempotence and cold loading separately.
+Offline tests are not native visual acceptance. The [retired NetLane incident](../archive/incidents/netlane-color-lookup-20261208.md)
+retains historical API evidence, not a requirement to restore the removed instance feature.
 
 ## Custom shader table
 

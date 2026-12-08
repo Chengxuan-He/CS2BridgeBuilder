@@ -75,7 +75,7 @@ that failed registration without force-loading or republishing them. Validation 
 is read-only and is separate from dependency persistence under generation contract section 17.
 
 For required null references, inspect the exact serialized CID. If its dependency is already cached,
-copy permitted source bytes without modifying live references; require restart. Complete missing
+copy permitted source bytes without modifying live references; assess confirmed live load failure separately. Complete missing
 native payloads and layout through migration before considering removal. Failed or impossible
 migration enters [section 3](self-check-contract.md#self-check-3-additive-migration-and-owner-scoped-recovery)'s per-UUID backup/move, then deletion only on backup-directory permission denial.
 Do not unregister live prefabs. Report actual removal failures and preserve healthy current assets.
@@ -87,7 +87,7 @@ Self-check must supplement missing copies of other mods' materials and their req
 dependencies for every inspected owner, including bridges with valid live references and current
 metadata. Run the creation dependency traversal before live-reference validation; do not wait for
 missing materials or a version change. Keep existing complete copies unchanged, preserve UUID/CID
-and geometry, and report new copies as migration requiring restart. Resolve original, packaged, current-owner or other-owner source files. Confirmed missing sources and byte conflicts
+and geometry, and report new copies as migration, with restart reserved for confirmed live load failure. Resolve original, packaged, current-owner or other-owner source files. Confirmed missing sources and byte conflicts
 remain migration failures under the policy above. Complete shared cache-relation preparation before
 owner migration or structural inspection; record shared preparation errors without globally retiring owners or aborting the run. Attribute an actual required owner read failure to its repair/recovery flow. A separately unresolved shadowed file identity prevents accepting that owner as current. Valid
 other-owner sources may supply the required local copy.
@@ -112,7 +112,7 @@ Legacy bridges using Bridge Builder owner-persisted custom shader programs are e
 
 Classify only after ordinary readiness and owner discovery, before attempting legacy shader restoration or dependency supplementation for that owner. Ownership still uses the established UUID path rule; content evidence selects this retirement reason, not ownership. Inspect the confirmed owner's serialized graph and associated old program protocol at the file IO boundary. A filename extension, folder name alone, source shader name or arbitrary template hash must not classify unrelated assets. Current stable mod-program identities are not legacy signatures. Record the concrete marker/reference that selected the owner.
 
-A positive classification directly enters the existing owner-scoped backup/move path; no shader migration is attempted. Preserve sources, other owners and shared unowned dependencies. Backup-directory permission denial alone permits the existing deletion fallback; other IO/permission failures retain their established handling. No live Prefab unregister or normal-runtime deletion is added. Report backed-up removal, removal without complete backup or unfinished truthfully, then apply the existing persistent-change restart rule. A second cold inspection finds removed owners absent and does not repeat the notice.
+A positive classification directly enters the existing owner-scoped backup/move path; no shader migration is attempted. Preserve sources, other owners and shared unowned dependencies. Backup-directory permission denial alone permits the existing deletion fallback; other IO/permission failures retain their established handling. No live Prefab unregister or normal-runtime deletion is added. Report backed-up removal, removal without complete backup or unfinished truthfully, then assess the actual live-reference failure under the result-notice rule. A second cold inspection finds removed owners absent and does not repeat the notice.
 
 <a id="self-check-3-additive-migration-and-owner-scoped-recovery"></a>
 
@@ -137,7 +137,7 @@ Add private dependencies and native payloads; retain original component files. B
 verify identities and CID sidecars after saving. On conversion failure, roll back the incomplete phase,
 log the actual error and move the affected bridge to backup under the recovery policy below.
 Only backup-directory permission denial permits deleting remaining confirmed owner files.
-An ordinary non-permission owner read failure prevents confirming current status and enters repair, then recovery if repair is impossible; required read permission denial propagates under section 4. Restart after successful migration; do not replace live
+An ordinary non-permission owner read failure prevents confirming current status and enters repair, then recovery if repair is impossible; required read permission denial propagates under section 4. Successful migration alone does not require restart; do not replace live
 network registrations. Healthy already converted assets need no rewrite. The explicitly
 authorized shared legacy-name cleanup still requires reference checks before retiring old files.
 
@@ -178,7 +178,7 @@ another filesystem error also prevent deletion, report removal failure and the r
 never claim success or imply that the mod can override operating-system permissions.
 
 Self-check still does not unregister live prefabs or promise to repair the current game session.
-Require restart after removal; if removal fails, restarting alone does not resolve retained assets.
+Removal alone does not mandate restart; confirmed unusable live references do; if removal fails, restarting alone does not resolve retained assets.
 
 <a id="self-check-migration-failure-falls-back-to-removal"></a>
 
@@ -186,7 +186,7 @@ Require restart after removal; if removal fails, restarting alone does not resol
 
 After failed dependency, native-conversion or legacy naming migration leaves an unusable bridge,
 restore incomplete changes from that phase, then retire only the affected owner through recursive
-backup/move. Process owners independently; do not unregister live Prefabs, and require restart.
+backup/move. Process owners independently; do not unregister live Prefabs, and assess confirmed live load failure separately.
 Only backup-directory permission denial permits deleting remaining confirmed owner paths; other backup failures retain unmoved files. Report removal
 as removal, not migration success; verify absence and report actual failures. A layout collision must never overwrite another owner; if it prevents completing the selected owner migration, recover only the selected owner. Never claim files were removed while they remain.
 
@@ -219,7 +219,7 @@ The trusted-internal-execution rule remains unchanged.
 
 ## Visible result notice and confirmed restart
 
-Always display actual migration outcomes, independently of whether they require a restart.
+Always display actual migration outcomes, independently of whether they require a restart. Healthy migration, copying, naming, layout and palette updates do not require restart merely because files changed. Require restart only when confirmed failed live loading or native registration prevents normal continuation. Do not manufacture an exception or critical diagnostic to justify restart. The session stale-write guard does not imply an unusable live graph.
 When a restart is required, invoke the existing restart mechanism only from the native result
 dialog's confirmation callback, so the player can read the result before exit. Otherwise show
 an ordinary localized OK message. Preserve a pending result until UI bindings are ready and

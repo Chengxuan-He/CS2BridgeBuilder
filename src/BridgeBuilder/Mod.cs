@@ -93,11 +93,6 @@ public sealed class Mod : IMod
         updateSystem.UpdateBefore<BridgeOwnerCleanupSystem, Game.Prefabs.PrefabSystem>(SystemUpdatePhase.MainLoop);
         updateSystem.UpdateAt<BridgeStartupAssetSystem>(SystemUpdatePhase.UIUpdate);
         updateSystem.UpdateAt<BridgeRailSeamAuditSystem>(SystemUpdatePhase.UIUpdate);
-        updateSystem.UpdateAfter<BridgeNetworkColorSystem, Game.Rendering.MeshColorSystem>(SystemUpdatePhase.PreCulling);
-        updateSystem.UpdateBefore<BridgeNetworkColorAllocationSystem, Game.Rendering.BatchManagerSystem>(SystemUpdatePhase.Rendering);
-        updateSystem.UpdateAfter<BridgeNetworkColorUploadSystem, Game.Rendering.BatchDataSystem>(SystemUpdatePhase.Rendering);
-        // Register the three optional batch properties before native materials create batches.
-        World.DefaultGameObjectInjectionWorld.GetOrCreateSystemManaged<BridgeNetworkColorUploadSystem>();
         World.DefaultGameObjectInjectionWorld.GetOrCreateSystemManaged<BridgeStartupAssetSystem>().ScheduleInspectionAfterLoad();
     }
 

@@ -240,6 +240,30 @@ permission or an in-game action that only the user can perform is genuinely miss
 unblocked repair work, then identify the specific blocker and required action. Do not guess at the
 implementation, bypass the contract or claim that an unverified change is a completed fix.
 
+## Replacement and retirement obligations
+
+The implementer owns complete retirement under the
+[constitution](../constitution.md#immediate-retirement-of-replaced-implementations) whenever a
+feature is abandoned or an implementation is replaced. Removal is part of the authorized
+replacement, not a separate optional task awaiting another confirmation. For example, replacing
+map-instance coloring with persistent asset coloring retires map-instance coloring automatically;
+it must not remain as a second feature or as a patch adapting the retired approach.
+
+Trace and remove the superseded implementation's registrations, callbacks, systems, caches,
+adapters and patches, UI entry points, dedicated shader properties and branches, offline producer
+templates, tools, and tests that exist only to exercise it. Remove dead helpers and dependencies
+created by that removal. Do not retain a disabled switch, dormant branch, substitute lifecycle hook,
+or compatibility layer. Shared code with an independently required current consumer stays scoped
+to that consumer; preserve native functionality and the chosen current implementation.
+
+Update normative descriptions and workflow diagrams in the same change so they describe one
+current implementation. Preserve unique historical evidence only in clearly labelled archive
+records. Back up original edited files and move removed originals to the user-designated backup
+location, keeping backups outside the active project and containing originals only. Review active
+source, registrations and generated payloads together and exercise the remaining functionality;
+report any unverified native behavior. Retirement is not authorization to mutate player assets or
+city saves, migrate saved entities, deploy, publish or otherwise exceed the current task scope.
+
 <a id="repository-multilingual-adaptation-is-required-for-every-change"></a>
 
 ## Multilingual adaptation is required for every change

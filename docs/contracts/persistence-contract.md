@@ -6,6 +6,23 @@ This document is normative within its stated scope. Responsibility-based placeme
 change requirement strength, existing specialist exceptions or explicit user authorizations.
 Specifications are equally normative; this separation introduces no new precedence hierarchy.
 
+## City-save isolation and writer responsibility
+
+Every producer and writer must comply with the constitution's
+[city-save isolation](../constitution.md#city-save-isolation): mod-owned data belongs only in the
+[designated persistent destinations](../specs/persistence-spec.md#persistent-data-destinations),
+never in city-save entities or city-save serialization. This includes identifiers, palette choices,
+manager settings, feature flags, bookkeeping and recovery state, whether represented by custom
+or native components, buffers or fields. Calling a native serializer does not change this boundary.
+
+Owned native Prefab files and their embedded configuration are asset files under the approved
+owner layout, not permission to copy mod-owned state into placed entities. Game-owned native
+placement/simulation data remains native data; do not repurpose it to persist or reconstruct mod
+state. The writer must complete the corresponding file transaction, preserve ownership and source
+isolation, and propagate actual IO failures. A directory failure never permits fallback storage in
+the city save. Existing owner-file self-check migration retains its scope and does not authorize
+read-time cleanup or migration of city-save entities.
+
 <a id="repository-source-input-ownership"></a>
 
 ## Source input ownership

@@ -66,12 +66,11 @@ internal sealed class BridgeRailSeamScope
         ("m_HiddenData", typeof(ComponentLookup<Hidden>)),
     };
 
-    // Node Controller replaces (and disables) Game.Net.GeometrySystem. Its inspected job has
-    // the same lookup contracts, with M-prefixed names. Bind fields, never copy its struct ABI.
-    internal static FieldInfo? Field(Type job, string nativeName) => job.GetField(
-        job.DeclaringType?.FullName == BridgeRailSeamPatch.NodeControllerSystemName
-            ? "M" + nativeName.Substring(2) : nativeName);
-
+    // Bind the actual backend type. Inspected NC revision 13 uses native m_* names;
+    // the previously inspected AB3E451 build uses M* names. Never reuse a vanilla FieldInfo for a replacement job.
+    internal static FieldInfo? Field(Type job, string nativeName)
+        => job.GetField(nativeName) ?? (job.DeclaringType?.FullName == BridgeRailSeamPatch.NodeControllerSystemName
+            ? job.GetField("M" + nativeName.Substring(2)) : null);
     internal static bool Supports(Type job) => Fields.All(f => Field(job, f.Name)?.FieldType == f.Type);
     private static T Read<T>(object job, string field) => (T)Field(job.GetType(), field)!.GetValue(job)!;
 

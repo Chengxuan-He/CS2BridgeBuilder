@@ -11,7 +11,8 @@ import re
 import sys
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--game-resources', type=Path, required=True)
+parser.add_argument('--game-resources', type=Path, required=False)
+parser.add_argument('--template-program', type=Path, help='Existing complete graph; preserves its native defaults and stable identity.')
 parser.add_argument('--program-dir', type=Path, required=True)
 parser.add_argument('--output', type=Path, required=True)
 parser.add_argument('--unitypy', type=Path)
@@ -25,7 +26,7 @@ out = args.output.resolve()
 out.mkdir(parents=True, exist_ok=True)
 name = 'NetworkPalette'
 seed = Path(__file__).with_name('NativeGraphSeed.bundle')
-env = UnityPy.load(str(seed))
+env = UnityPy.load(str(args.template_program or seed))
 objects = list(env.objects)
 def first(kind):
     return next(o for o in objects if o.type.name == kind)
@@ -33,22 +34,30 @@ material_obj, graph_obj, shader_obj = first('Material'), first('MonoBehaviour'),
 bundle_obj, script_obj = first('AssetBundle'), first('MonoScript')
 program = UnityPy.load(str(args.program_dir / (name + '.bundle')))
 program_shader = next(o for o in program.objects if o.type.name == 'Shader')
+previous_properties = {v['m_Name'] for v in shader_obj.read_typetree()['m_ParsedForm']['m_PropInfo']['m_Props']}
 shader_obj.serialized_type.node = program_shader.serialized_type.node
 shader_obj.set_raw_data(program_shader.get_raw_data())
 
-game = UnityPy.load(str(args.game_resources))
-# Native resources graph supplies the complete template, texture stacks and defaults.
-native_graph = next(o for o in game.objects if o.path_id == 124190).read_typetree(graph_obj.serialized_type.node)
-description = copy.deepcopy(next(d for d in native_graph['m_MaterialLibrary']['m_Materials'] if d['m_Hash'] == 17))
-native_material = next(o for o in game.objects if o.path_id == description['m_Material']['m_PathID'])
-material = native_material.read_typetree(material_obj.serialized_type.node)
-assert material['m_Name'] == 'NetCompositionMeshLit'
-assert all(v['m_Texture']['m_PathID'] == 0 for _, v in material['m_SavedProperties']['m_TexEnvs'])
-material['m_Name'] = name
+if args.template_program:
+    graph = graph_obj.read_typetree()
+    description = copy.deepcopy(graph['m_MaterialLibrary']['m_Materials'][0])
+    material = material_obj.read_typetree()
+    assert material['m_Name'] == name
+    # Only current material palette properties belong to this authored program.
+    shader_properties = {v['m_Name'] for v in program_shader.read_typetree()['m_ParsedForm']['m_PropInfo']['m_Props']}
+    material['m_SavedProperties']['m_Colors'] = [(k,v) for k,v in material['m_SavedProperties']['m_Colors'] if k not in (previous_properties - shader_properties)]
+else:
+    game = UnityPy.load(str(args.game_resources))
+    native_graph = next(o for o in game.objects if o.path_id == 124190).read_typetree(graph_obj.serialized_type.node)
+    description = copy.deepcopy(next(d for d in native_graph['m_MaterialLibrary']['m_Materials'] if d['m_Hash'] == 17))
+    native_material = next(o for o in game.objects if o.path_id == description['m_Material']['m_PathID'])
+    material = native_material.read_typetree(material_obj.serialized_type.node)
+    assert material['m_Name'] == 'NetCompositionMeshLit'
+    assert all(v['m_Texture']['m_PathID'] == 0 for _, v in material['m_SavedProperties']['m_TexEnvs'])
+    material['m_Name'] = name
+    for i in range(3):
+        material['m_SavedProperties']['m_Colors'].append(('_BridgeBuilderPalette' + str(i), dict(r=1., g=1., b=1., a=1.)))
 material['m_Shader'] = {'m_FileID': 0, 'm_PathID': shader_obj.path_id}
-for i in range(3):
-    material['m_SavedProperties']['m_Colors'].append(('_BridgeBuilderPalette' + str(i), dict(r=1., g=1., b=1., a=1.)))
-    material['m_SavedProperties']['m_Colors'].append(('_BridgeBuilderInstanceColor' + str(i), dict(r=0., g=0., b=0., a=0.)))
 material_obj.save_typetree(material)
 description['m_Material'] = {'m_FileID': 0, 'm_PathID': material_obj.path_id}
 graph = graph_obj.read_typetree()
@@ -105,7 +114,7 @@ manifest = dict(schema=2, program=name, producer=Path(__file__).name,
     producerSha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
     packageBytes=len(data), packageSha256=layout['sha256'], format='UnityFS', sources=sources,
     nativeInputs=dict(upstreamShaderBundle=hashlib.sha256((args.program_dir / (name + '.bundle')).read_bytes()).hexdigest(),
-                     gameResources=hashlib.sha256(args.game_resources.read_bytes()).hexdigest(),
+                     graphInput=hashlib.sha256((args.template_program or args.game_resources).read_bytes()).hexdigest(),
                      upstream=upstream.get('nativeInputs', {})), sourceTemplate=17, programFamily=0)
 (out / (name + '.manifest.json')).write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 print(json.dumps(layout))

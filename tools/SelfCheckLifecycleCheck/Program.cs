@@ -5,13 +5,15 @@ using Game.SceneFlow;
 static void Check(bool ok, string text) { if (!ok) throw new Exception(text); }
 static Probe Fresh()
 {
+    BridgeAppearanceProfile.Applicable = false; BridgeAssetAppearance.Changed = false; BridgeAssetAppearance.Fail = false; BridgeAssetAppearance.Calls = 0;
+    BridgeReceiverMigration.Changed = false;
     BridgeLegacyShaderOwners.Legacy = false;
     BridgePreparedMaterials.Available = true;
     BridgeDeferredRemoval.Hidden.Clear(); BridgeStartupAssetSystem.StopInspection();
     GameManager.instance = new() { state = GameManager.State.Booting, isGameLoading = true };
     BridgeDiskAudit.Calls = 0; BridgeDiskAudit.Incomplete = false; BridgeDiskAudit.Raise = false; BridgeDiskAudit.BackupFailed = false; BridgeDiskAudit.DeleteFailed = false; BridgeDiskAudit.Retirement = null;
     Colossal.IO.AssetDatabase.PrefabAsset.Reads = 0;
-    BridgeStartupRecovery.Retired.Clear(); BridgeBuilder.Mod.Messages.Clear();
+    BridgeStartupRecovery.Retired.Clear(); BridgeBuilder.Mod.Messages.Clear(); BridgeBuilder.Mod.Restarts.Clear();
     Game.Prefabs.PrefabSystem.Loaded = new() { new Game.Prefabs.NetGeometryPrefab { name = "bridge", asset = new() } };
     Colossal.IO.AssetDatabase.AssetDatabase.user.Assets = new() { new() {
         path = Path.Combine(BridgeAssetCatalog.Root,"bridge","bridge.Prefab"), Instance = Game.Prefabs.PrefabSystem.Loaded[0] } };
@@ -44,10 +46,10 @@ p.Complete(); p.Tick(); Check(BridgeDependencyPersistence.MigrationCalls == 0, "
 Menu(p); Check(BridgeDependencyPersistence.MigrationCalls == 1, "State transition releases check");
 p = Fresh(); BridgeLegacyShaderOwners.Legacy = true; p.ScheduleInspectionAfterLoad(); Menu(p);
 Check(BridgeStartupRecovery.Retired.Contains("bridge") && BridgeDependencyPersistence.MigrationCalls == 0
-    && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckRemoved(1)\n\nBridgeSelfCheckRestart",
+    && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckRemoved(1)",
     "Obsolete custom owner enters existing retirement before supplementation, with existing restart notice");
 p = Fresh(); BridgeDependencyPersistence.MigrationFail = true; p.ScheduleInspectionAfterLoad(); Menu(p);
-Check(BridgeStartupRecovery.Retired.Contains("bridge") && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckRemoved(1)\n\nBridgeSelfCheckRestart", "Dependency file failure retires only owned files with restart notice");
+Check(BridgeStartupRecovery.Retired.Contains("bridge") && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckRemoved(1)", "Dependency file failure retires only owned files with restart notice");
 p = Fresh(); BridgeDependencyPersistence.MigrationFail = true; BridgeDiskAudit.Incomplete = true; p.ScheduleInspectionAfterLoad(); Menu(p);
 Check(BridgeStartupRecovery.Retired.Count == 0 && BridgeBuilder.Mod.Messages.Count == 0, "Incomplete enumeration reports removal failure");
 p = Fresh(); p.ScheduleInspectionAfterLoad(); GameManager.instance.gameMode = GameMode.Game;
@@ -84,7 +86,7 @@ p.ScheduleInspectionAfterLoad(); Menu(p);
 Check(BridgeStartupRecovery.Retired.Contains("bridge"), "Explicit file damage covers missing cached object");
 p = Fresh(); BridgeDependencyPersistence.MigrationFail = true; p.ScheduleInspectionAfterLoad(); Menu(p);
 Check(BridgeStartupRecovery.Retired.Count == 1 && BridgeDiskAudit.Calls == 1 && BridgeDependencyPersistence.MigrationCalls == 1
-    && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckRemoved(1)\n\nBridgeSelfCheckRestart",
+    && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckRemoved(1)",
     "Dependency migration failure falls back to removal");
 p = Fresh(); p.ScheduleInspectionAfterLoad(); Menu(p);
 Check(BridgeDependencyPersistence.MigrationCalls == 1 && BridgeDiskAudit.Calls == 0, "Healthy bridge migrates without disk integrity audit");
@@ -105,27 +107,27 @@ GameManager.instance.modManager.isInitialized = true; p.Tick(); Check(BridgeDepe
 p = Fresh(); BridgeDependencyPersistence.MigrationChanged = true;
 p.ScheduleInspectionAfterLoad(); Menu(p);
 Check(BridgeDependencyPersistence.MigrationCalls == 1 && BridgeDiskAudit.Calls == 0 && BridgeStartupRecovery.Retired.Count == 0
-    && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckMigrated(1)\n\nBridgeSelfCheckRestart", "Dependency file supplementation reports migration, never damage repair");
+    && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckMigrated(1)", "Dependency file supplementation reports migration, never damage repair");
 p.RequestManualCheck(); p.Tick(); Check(BridgeDependencyPersistence.MigrationCalls == 1, "Same-session supplemented bridge remains idempotent");
 p = Fresh(); BridgeDependencyPersistence.MigrationFail = true;
 p.ScheduleInspectionAfterLoad(); Menu(p);
-Check(BridgeStartupRecovery.Retired.Contains("bridge") && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckRemoved(1)\n\nBridgeSelfCheckRestart", "Unsuccessful dependency file copy retires bridge");
+Check(BridgeStartupRecovery.Retired.Contains("bridge") && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckRemoved(1)", "Unsuccessful dependency file copy retires bridge");
 p = Fresh(); BridgeDependencyPersistence.MigrationFail = true;
 p.ScheduleInspectionAfterLoad(); Menu(p);
 Check(BridgeStartupRecovery.Retired.Contains("bridge") && BridgeDependencyPersistence.MigrationCalls == 1,
     "Required dependency IO failure retires owner");
 p = Fresh(); BridgeDependencyPersistence.MigrationChanged = true; p.ScheduleInspectionAfterLoad(); Menu(p);
 Check(BridgeStartupRecovery.Retired.Count == 0 && BridgeDependencyPersistence.MigrationCalls == 1
-    && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckMigrated(1)\n\nBridgeSelfCheckRestart", "Healthy dependency-only migration is not reported as damage");
+    && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckMigrated(1)", "Healthy dependency-only migration is not reported as damage");
 Check(BridgeDependencyPersistence.MigrationCalls == 1,
     "Healthy live references do not bypass external material snapshot supplementation");
 BridgeDependencyPersistence.MigrationChanged = false;
 p.RequestManualCheck(); p.Tick();
 Check(BridgeDependencyPersistence.MigrationCalls == 1 && BridgeDiskAudit.Calls == 0
-    && BridgeBuilder.Mod.Messages.Last() == "BridgeSelfCheckMigrated(1)\n\nBridgeSelfCheckRestart",
+    && BridgeBuilder.Mod.Messages.Last() == "BridgeSelfCheckMigrated(1)",
     "Migrated snapshot owners skip stale references without repeating the notice");
 p = Fresh(); BridgeLegacyNames.Changed = true; p.ScheduleInspectionAfterLoad(); Menu(p);
-Check(BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckMigrated(1)\n\nBridgeSelfCheckRestart", "Legacy rename requests restart as migration");
+Check(BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckMigrated(1)", "Legacy rename requests restart as migration");
 p.RequestManualCheck(); p.Tick();
 Check(BridgeDependencyPersistence.MigrationCalls == 1, "Renamed bridge skips stale in-memory asset index until restart");
 p = Fresh(); BridgeDependencyPersistence.MigrationFail = true;
@@ -133,22 +135,22 @@ BridgeCreationDependencies.Shadowed = true; p.ScheduleInspectionAfterLoad(); Men
 Check(BridgeStartupRecovery.Retired.Count == 1 && BridgeBuilder.Mod.Messages.Count == 1, "Unresolved required owner dependency enters recovery after attempted repair");
 BridgeCreationDependencies.Shadowed = false;
 p = Fresh(); BridgeLegacyNames.Fail = true; p.ScheduleInspectionAfterLoad(); Menu(p);
-Check(BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckRemoved(1)\n\nBridgeSelfCheckRestart" && BridgeStartupRecovery.Retired.Count == 1,
+Check(BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckRemoved(1)" && BridgeStartupRecovery.Retired.Count == 1,
     "Rename failure falls back to removal");
 p = Fresh(); BridgePortableMigration.Changed = true; p.ScheduleInspectionAfterLoad(); Menu(p);
-Check(BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckMigrated(1)\n\nBridgeSelfCheckRestart" && BridgeStartupRecovery.Retired.Count == 0,
+Check(BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckMigrated(1)" && BridgeStartupRecovery.Retired.Count == 0,
     "Additive native conversion requests restart without removing bridge");
 p.RequestManualCheck(); p.Tick();
 Check(BridgeDependencyPersistence.MigrationCalls == 1, "Converted bridge skips stale cached objects until restart");
 p = Fresh(); BridgePortableMigration.Fail = true; p.ScheduleInspectionAfterLoad(); Menu(p);
-Check(BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckRemoved(1)\n\nBridgeSelfCheckRestart" && BridgeStartupRecovery.Retired.Count == 1,
+Check(BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckRemoved(1)" && BridgeStartupRecovery.Retired.Count == 1,
     "Conversion failure falls back to removal");
 p = Fresh(); BridgePortableMigration.Changed = true; BridgeAssetLayout.Changed = true;
 p.ScheduleInspectionAfterLoad(); Menu(p);
-Check(BridgeAssetLayout.Owners == 1 && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckMigrated(1)\n\nBridgeSelfCheckRestart",
+Check(BridgeAssetLayout.Owners == 1 && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckMigrated(1)",
     "Native conversion and file layout run in the same inspection");
 p = Fresh(); BridgeAssetLayout.Changed = true; p.ScheduleInspectionAfterLoad(); Menu(p);
-Check(BridgeAssetLayout.Owners == 1 && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckMigrated(1)\n\nBridgeSelfCheckRestart",
+Check(BridgeAssetLayout.Owners == 1 && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckMigrated(1)",
     "Already native bridge still receives file layout migration");
 p.RequestManualCheck(); p.Tick();
 Check(BridgeAssetLayout.Owners == 1 && BridgeDependencyPersistence.MigrationCalls == 1, "Moved files never reenter stale asset streams");
@@ -162,7 +164,7 @@ p.RequestManualCheck(); p.Tick();
 Check(BridgeBuilder.Mod.Messages.Last().Contains("BridgeSelfCheckRemoved"), "Recovered owner is not recounted");
 p = Fresh(); BridgeDependencyPersistence.MigrationChanged = true;
 BridgeAssetLayout.Changed = true; p.ScheduleInspectionAfterLoad(); Menu(p);
-Check(BridgeAssetLayout.Owners == 1 && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckMigrated(1)\n\nBridgeSelfCheckRestart",
+Check(BridgeAssetLayout.Owners == 1 && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckMigrated(1)",
     "Dependency supplementation and layout are both migration, not damage repair");
 p = Fresh(); BridgePortableMigration.Fail = true; BridgeDiskAudit.Incomplete = true;
 p.ScheduleInspectionAfterLoad(); Menu(p);
@@ -182,7 +184,7 @@ foreach (var mask in Enumerable.Range(0, 16))
     Check(report.Total == System.Numerics.BitOperations.PopCount((uint)mask), "UUID results are mutually exclusive");
     Check(report.HasNotice == ((mask & 7) != 0), "Empty run stays silent");
     Check(!report.RequiresRestart && !report.Message().Contains("BridgeSelfCheckRestart"), "Outcome-only migration notice does not require restart");
-    if(mask!=0)report.Changed();
+    if(mask!=0){report.Changed();report.RequireRestart();}
     Check(report.Message().Contains("BridgeSelfCheckUnfinishedWarning") == ((mask & 8) != 0), "Only actual unfinished outcomes receive the warning");
     Check(report.Message().Split("BridgeSelfCheckRestart").Length - 1 == (mask == 0 ? 0 : 1), "One shared restart reminder");
     for (var i = 0; i < 4; i++) Check(report.Count((BridgeSelfCheckReport.Outcome)i) == ((mask >> i) & 1), "Only selected nonzero outcomes");
@@ -191,7 +193,7 @@ var interruptedOnly = new BridgeSelfCheckReport();
 Check(!interruptedOnly.HasNotice, "Unknown failure invents no changed owner");
 p = Fresh(); BridgeDependencyPersistence.MigrationFail = true; BridgeDiskAudit.BackupFailed = true;
 p.ScheduleInspectionAfterLoad(); Menu(p);
-Check(BridgeStartupRecovery.Retired.Contains("bridge") && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckRemovedWithoutBackup(1)\n\nBridgeSelfCheckRestart", "Backup failure with completed deletion has its own final category");
+Check(BridgeStartupRecovery.Retired.Contains("bridge") && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckRemovedWithoutBackup(1)", "Backup failure with completed deletion has its own final category");
 Check(BridgeStartupAssetSystem.HasChangedOwnerFiles("bridge") && !BridgeStartupAssetSystem.HasChangedOwnerFiles("unrelated"), "Stale-file write protection is owner-scoped, never global");
 p.RequestManualCheck(); p.Tick(); Check(BridgeBuilder.Mod.Messages.Count == 1, "Removed result does not accumulate or repeat");
 p = Fresh(); BridgeDependencyPersistence.MigrationFail = true; BridgeDiskAudit.BackupFailed = true; BridgeDiskAudit.DeleteFailed = true;
@@ -206,7 +208,7 @@ Check(BridgeBuilder.Mod.Messages.Count == 1 && BridgeStartupRecovery.Retired.Con
 p = Fresh(); BridgeDependencyPersistence.MigrationChanged = true;
 Colossal.IO.AssetDatabase.AssetDatabase.user.Assets.Add(Colossal.IO.AssetDatabase.AssetDatabase.user.Assets[0]);
 p.ScheduleInspectionAfterLoad(); Menu(p);
-Check(BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckMigrated(1)\n\nBridgeSelfCheckRestart", "Multiple Prefabs count one owner");
+Check(BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckMigrated(1)", "Multiple Prefabs count one owner");
 p.RequestManualCheck(); p.Tick(); Check(BridgeBuilder.Mod.Messages.Count == 1, "Migrated owner not notified twice");
 p = Fresh(); BridgePortableMigration.Changed = true; BridgeAssetLayout.Fail = true;
 p.ScheduleInspectionAfterLoad(); Menu(p); p.RequestManualCheck(); p.Tick();
@@ -229,7 +231,7 @@ Check(BridgeBuilder.Mod.Messages.Count == 1, "Next run skips all session-protect
 p = Fresh(); BridgeDependencyPersistence.MigrationFail = true; BridgeDiskAudit.Incomplete = true;
 p.ScheduleInspectionAfterLoad(); Menu(p);
 BridgeDiskAudit.Incomplete = false; p.RequestManualCheck(); p.Tick();
-Check(BridgeBuilder.Mod.Messages.Last() == "BridgeSelfCheckRemoved(1)\n\nBridgeSelfCheckRestart", "Read-only enumeration failure may retry, without accumulating prior unfinished result");
+Check(BridgeBuilder.Mod.Messages.Last() == "BridgeSelfCheckRemoved(1)", "Read-only enumeration failure may retry, without accumulating prior unfinished result");
 var unknown = new BridgeSelfCheckReport();
 Check(unknown.Total == 0 && !unknown.HasNotice, "Global unknown failure invents no UUID or count");
 foreach (var kind in Enumerable.Range(0, 4))
@@ -242,6 +244,7 @@ foreach (var kind in Enumerable.Range(0, 4))
     p.ScheduleInspectionAfterLoad(); Menu(p); p.RequestManualCheck(); p.Tick();
     Check(Colossal.IO.AssetDatabase.PrefabAsset.Reads == 1 && BridgeBuilder.Mod.Messages.Count == 1,
         "Every migration path filters copied owners before cached GetInstance");
+    Check(BridgeBuilder.Mod.Restarts.Single()==false && !BridgeBuilder.Mod.Messages.Single().Contains("BridgeSelfCheckRestart"), "Healthy migration uses OK only");
 }
 p = Fresh();
 Colossal.IO.AssetDatabase.AssetDatabase.user.Assets.Add(new() { path = Path.Combine(BridgeAssetCatalog.Root, "bridge-other", "bridge-other.Prefab"), Instance = new() });
@@ -260,7 +263,7 @@ Colossal.IO.AssetDatabase.AssetDatabase.user.Assets[0].Instance = null;
 p.ScheduleInspectionAfterLoad(); Menu(p);
 Check(BridgeDependencyPersistence.MigrationCalls == 1 && BridgeDiskAudit.Calls == 1 && BridgeStartupRecovery.Retired.Count == 1, "Unresolved prefab with absent optional content attempts repair then recovery");
 
-Check(BridgeBuilder.Mod.Messages.Count == 1, "Recovered unresolved owner requires restart");
+Check(BridgeBuilder.Mod.Messages.Count == 1 && BridgeBuilder.Mod.Restarts.Single(), "Recovered unresolved owner requires restart");
 p=Fresh();BridgeDependencyPersistence.MigrationChanged=true;
 Colossal.IO.AssetDatabase.AssetDatabase.user.Assets[0].Instance=null;
 p.ScheduleInspectionAfterLoad();Menu(p);
@@ -299,8 +302,21 @@ p.Tick(); Check(BridgeBuilder.Mod.Messages.Count == 1, "Delivered result is not 
 var noRestart = new BridgeSelfCheckReport(); noRestart.Set("current", BridgeSelfCheckReport.Outcome.Migrated);
 Check(noRestart.HasNotice && !noRestart.RequiresRestart && noRestart.Message()=="BridgeSelfCheckMigrated(1)", "Actual migration without restart retains visible outcome text");
 noRestart.Changed();
-Check(noRestart.RequiresRestart && noRestart.Message().Contains("BridgeSelfCheckRestart"), "Persistent migration includes restart explanation");
+Check(!noRestart.RequiresRestart && !noRestart.Message().Contains("BridgeSelfCheckRestart"), "Persistent migration alone does not require restart");
+noRestart.RequireRestart(); Check(noRestart.RequiresRestart && noRestart.Message().Contains("BridgeSelfCheckRestart"), "Explicit unusable live graph requires restart");
 Console.WriteLine("PASS migration notification independent of restart and late UI readiness");
+p=Fresh(); BridgeAppearanceProfile.Applicable=true; BridgeAssetAppearance.Changed=true; p.ScheduleInspectionAfterLoad(); Menu(p);
+Check(BridgeAssetAppearance.Calls==1 && BridgeBuilder.Mod.Messages.Count==1, "Asset palette migration is reached and announces persisted change");
+Check(!BridgeBuilder.Mod.Restarts.Single() && !BridgeBuilder.Mod.Messages.Single().Contains("BridgeSelfCheckRestart"), "Successful palette migration never forces restart");
+p=Fresh(); BridgeAppearanceProfile.Applicable=true; p.ScheduleInspectionAfterLoad(); Menu(p);
+Check(BridgeAssetAppearance.Calls==1 && BridgeBuilder.Mod.Messages.Count==0, "Current asset palette no-op retains silent inspection");
+Console.WriteLine("PASS asset palette migration startup wiring (writer boundary doubled)");
+p=Fresh(); BridgeAppearanceProfile.Applicable=true; BridgeAssetAppearance.Fail=true; bool retiredPalette=false; BridgeDiskAudit.Retirement=_=>{retiredPalette=true;return (true,true);}; p.ScheduleInspectionAfterLoad(); Menu(p);
+Check(!retiredPalette && BridgeAssetAppearance.Calls==1, "Palette migration failure does not retire owner");
+Console.WriteLine("PASS palette failure preserves owner for retry");
+p=Fresh(); BridgeReceiverMigration.Changed=true; p.ScheduleInspectionAfterLoad(); Menu(p);
+Check(BridgeBuilder.Mod.Messages.Single()=="BridgeSelfCheckMigrated(1)" && !BridgeBuilder.Mod.Restarts.Single(), "Receiver migration reports success with ordinary OK");
+Console.WriteLine("PASS healthy dependency/portable/name/layout/palette/receiver migrations never request restart; observed failed loading still does");
 class Probe : BridgeStartupAssetSystem
 {
     public void Create() => OnCreate();

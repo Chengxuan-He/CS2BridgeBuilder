@@ -245,7 +245,7 @@ public partial class BridgeGenerationSystem
             }
             if (report.FailedRoads != failuresBefore) return false;
             if (BridgeAppearanceProfile.Read(clone, style.Id) is { } appearance)
-                BridgeAssetPalette.Set(clone, palette ?? appearance.Principal);
+                BridgeAssetAppearance.Prepare(clone, appearance, palette ?? appearance.Principal);
             var pack = BridgeAssetPack.Ensure(_prefabSystem);
             if (pack == null)
             {

@@ -177,5 +177,27 @@ namespace NodeController.Main.Systems
             }
             public void Execute(int index) { var probe=new ProbeJob{m_Entities=MEntities};probe.Execute(index); }
         }
+        public struct CurrentCalculateEdgeGeometryJob : Unity.Jobs.IJobParallelForDefer
+        {
+            public Unity.Collections.NativeArray<Unity.Entities.Entity> m_Entities;
+            public Unity.Entities.ComponentLookup<Game.Net.Edge> m_EdgeData;
+            public Unity.Entities.ComponentLookup<Game.Common.Owner> m_OwnerData;
+            public Unity.Entities.ComponentLookup<Game.Prefabs.PrefabRef> m_PrefabRefDataFromEntity;
+            public Unity.Entities.ComponentLookup<Game.Net.Composition> m_CompositionDataFromEntity;
+            public Unity.Entities.ComponentLookup<Game.Prefabs.NetCompositionData> m_PrefabCompositionData;
+            public Unity.Entities.BufferLookup<Game.Prefabs.NetCompositionLane> m_PrefabCompositionLanes;
+            public Unity.Entities.BufferLookup<Game.Net.ConnectedEdge> m_Edges;
+            public Unity.Entities.BufferLookup<Game.Net.SubNet> m_SubNets;
+            public Unity.Entities.ComponentLookup<Game.Tools.Temp> m_TempData;
+            public Unity.Entities.ComponentLookup<Game.Tools.Hidden> m_HiddenData;
+            public CurrentCalculateEdgeGeometryJob(ProbeJob job)
+            {
+                m_Entities=job.m_Entities;m_EdgeData=job.m_EdgeData;m_OwnerData=job.m_OwnerData;
+                m_PrefabRefDataFromEntity=job.m_PrefabRefDataFromEntity;m_CompositionDataFromEntity=job.m_CompositionDataFromEntity;
+                m_PrefabCompositionData=job.m_PrefabCompositionData;m_PrefabCompositionLanes=job.m_PrefabCompositionLanes;
+                m_Edges=job.m_Edges;m_SubNets=job.m_SubNets;m_TempData=job.m_TempData;m_HiddenData=job.m_HiddenData;
+            }
+            public void Execute(int index) { var probe=new ProbeJob{m_Entities=m_Entities};probe.Execute(index); }
+        }
     }
 }

@@ -1,5 +1,7 @@
 # Imported Prefab color authority and original-object investigation
 
+> Historical investigation: the network instance cache, uploader, material adapter and CustomMeshColor diagnostic described below are retired. Recorded checks apply only to that inspected implementation; current behavior follows [asset-only color persistence](../../specs/material-spec.md#native-bridge-instance-colors). This record is not an active operator procedure.
+
 ## Report and limits
 
 The reported screenshot shows the original VancouverTrussBridgeComplete object with different-looking portals and a cyan span. It is not a generated-owner palette observation. Neither the screenshot nor the available log distinguishes native custom colors, per-mesh variation, lighting and selection highlighting. The screenshot's cause remains unresolved; this increment does not claim its visual repair.

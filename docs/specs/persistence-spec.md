@@ -6,6 +6,28 @@ This document is normative within its stated scope. Responsibility-based placeme
 change requirement strength, existing specialist exceptions or explicit user authorizations.
 Specifications are equally normative; this separation introduces no new precedence hierarchy.
 
+## Persistent data destinations
+
+Apply [city-save isolation](../constitution.md#city-save-isolation) to every persistent Bridge Builder
+value. Store data only at its existing designated destination; no city-save entity, native component,
+buffer or serialized save field may carry mod-owned state, even as a duplicate, cache or fallback.
+
+| Data responsibility | Existing destination and governing requirements |
+| --- | --- |
+| Generated bridge Prefabs, geometry, appearance, locales and dependency snapshots | The [approved owner directory](#persistence-6-approved-owner-directory-layout), rooted at game-derived `ImportedData/b{uuid}/`; retain the prescribed categories, CIDs and source isolation |
+| Committed asset colors and Reset state | Native owner Prefab and derived owned appearance files under [generated asset colors](#generated-asset-colors); never placed-entity palette storage |
+| Operational settings and export state | Existing files in the game-derived mod data directory under [operational configuration](#operational-configuration); configuration stays JSON and export-state records keep their existing schema |
+| Confirmed deletion intent | The existing [external deletion ledger](deletion-spec.md#deletion-confirmation-and-durable-intent), outside every target owner directory; do not create an entity marker as a substitute |
+| Logs, diagnostics and backups | Their existing separate operational destinations, outside the active bridge owner directory; backup contents remain original files only |
+| Precompiled material programs | The installed mod package, with the existing [reference-only owner boundary](../contracts/persistence-contract.md#native-shader-payload-and-registration-recipe) |
+
+This table routes existing storage responsibilities; it creates no new registry, file format or
+alternative directory. Transient preview and operation state is not serialized into city saves.
+Native game placement and simulation state keeps its original meaning and does not become a
+mod-state persistence mechanism. Tests distinguish native asset-file serialization from city-save
+serialization and verify that mod state is absent from the latter. No automatic cleanup, conversion
+or repair of existing city-save entities is authorized by this storage requirement.
+
 ## Operational configuration
 
 ```mermaid
@@ -625,7 +647,7 @@ state, a creation draft and a committed management edit. The native ColorPropert
 the generated owner's ImportedData Prefab is the sole persistent authority for its asset palette.
 Read that component by native type and active state, independently of its editor/component name.
 Do not maintain a second palette in mod JSON, UI state or runtime color snapshots. UI drafts and
-render adapters may hold temporary state but must derive committed colors from the owned Prefab.
+preview resources may hold temporary state but must derive committed colors from the owned Prefab.
 Persist the whole-bridge palette and its customization/reset state through the existing
 owned serialization lifecycle; do not invent a second bridge registry or make the management
 panel's lifetime a loading dependency. A creation action includes the committed draft in its first
@@ -643,21 +665,17 @@ Retain committed colors across city save/load, mod-enabled cold loading, managem
 new placement, and export/import of the owner's asset graph. Export includes committed state,
 not a transient preview draft. A failed commit must not publish success or leave a partially
 updated owner; retain the previous committed state through the existing save error handling.
-Native map-instance customization retains its native enable/reset semantics. On an explicit
-management commit, reconcile the selected owner's instance override state with the committed
-bridge palette so every instance visibly reflects the asset edit. Existing overrides must not
-prevent that requested update. Preserve unrelated objects, other owners and their native customizations;
-this requirement does not authorize a global override reset.
+Persist the derived native render ColorProperties and owned Surface palette constants in the same transaction. Keep the original principal palette in an inactive native owner variation with zero variation ranges; it is Reset data, not a random rendering choice. Creation, management and self-check use this single format. Self-check backs up and migrates older owner graphs before normal consumption; no runtime instance adapter supplies missing asset colors.
 
 Verify two placements of one asset, a newly placed instance, and a second asset of the same style.
 Exercise whole-bridge edits and Reset, cancellation before commit, commit failure, reload and export
 roundtrip. Confirm unchanged identity/geometry/resource dependencies and no cross-owner changes.
-Include existing instance overrides when verifying asset-wide propagation; a preview image or
+A preview image or
 one updated instance does not prove that all placements received the committed palette.
 
 ## Recorded persistence evidence
 
-Native per-instance bridge colors follow the [instance-color persistence requirements](material-spec.md#native-bridge-instance-colors).
+Bridge asset colors follow the [asset-color persistence requirements](material-spec.md#native-bridge-instance-colors).
 
 The [one-time identity migration](../archive/audits/bridge-identity-migration.md), [dependency verification](../archive/audits/dependency-persistence-verification.md), and [resource-loading observations](../archive/audits/resource-loading-order.md) retain their original historical scope and do not establish current native acceptance.
 

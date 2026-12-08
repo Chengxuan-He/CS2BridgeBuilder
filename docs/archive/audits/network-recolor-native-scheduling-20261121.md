@@ -1,3 +1,5 @@
+> Historical evidence only: the Bridge Builder instance palette uploader, shader overrides and later instance-prevention or saved-instance cleanup experiments are retired. Current behavior is asset-only; see [material specification](../../specs/material-spec.md#native-bridge-instance-colors).
+
 # Native network recolor scheduling audit
 
 ## Scope and evidence tier

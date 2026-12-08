@@ -71,7 +71,7 @@ flowchart TD
     F --> G[Current owners unchanged; removed owners absent; no repeat notice]
 ```
 
-Actual migrations are reported even when no restart is required. A required restart follows
+Actual migrations are reported even when no restart is required. A persistent write, migration count, or session stale-write guard alone must not select restart. Confirmed unusable loaded references or failed native registration are distinct recovery evidence; ordinary successful migration must not fabricate a critical error. A required restart follows
 explicit confirmation. Failed presentation retains the pending result instead of requesting exit.
 Required permission exceptions propagate without automatic retry loops.
 
@@ -157,7 +157,7 @@ flowchart TD
     B --> C{Local copies complete?}
     C -->|Yes| D[Keep unchanged]
     C -->|No| E[Supplement missing payloads and sidecars]
-    E -->|Success| F[Report migration and require restart]
+    E -->|Success| F[Report migration; assess actual live-reference failure only for confirmed unusable live references]
     E -->|Missing source or conflicting bytes| G[Migration failure policy]
 ```
 
@@ -165,7 +165,7 @@ Startup/manual self-check runs the creation dependency
 traversal for every inspected bridge before validating live references, including healthy bridges
 whose installed source mod currently hides a missing local copy. Supplement missing payloads and
 CID sidecars without changing geometry, identities or live objects. Complete snapshots remain
-unchanged on repeated checks; new copies are reported as migration and require restart. The existing
+unchanged on repeated checks; new copies are reported as migration; healthy live references do not require restart. The existing
 migration failure policy applies when permitted sources are unavailable or destination bytes conflict.
 
 Intentional identical-CID owner snapshots are not collisions and must not retire healthy bridges.
@@ -179,7 +179,7 @@ Existing checks for unintended generated-asset collisions remain separate.
 flowchart TD
     A[Inspect root and owned networks field by field] --> B[Preserve valid values and identities]
     B --> C[Write only missing required current-format data]
-    C -->|Success| D[Report migration; restart]
+    C -->|Success| D[Report migration; assess actual live-reference failure]
     C -->|Required information unavailable| E[Explicit migration failure and recovery]
     D --> F[Repeated inspection makes no changes]
 ```
@@ -206,7 +206,7 @@ dependencies, names or layout. Preserve valid values, native unlock semantics, U
 write only assets needing an upgrade. Unknown optional historical values remain empty rather than
 invented; missing required information must produce an explicit migration failure followed by removal.
 Use the same native persistence helpers and naming/layout rules as generation. Repeated migration
-must make no changes after successful completion; report it as migration and require restart.
+must make no changes after successful completion; report it as migration; restart only for confirmed unusable live references.
 
 Preserve current bridge-specific icons whose exact canonical URI resolves to a packaged file in the
 registered UI host. A shared URI prefix is not evidence of an obsolete manager-only icon. Apply the
@@ -226,7 +226,7 @@ flowchart TD
     C --> D{Old files have remaining local references?}
     D -->|Yes| E[Retain old files]
     D -->|No| F[Retire old files]
-    E --> G[Keep live prefabs unchanged; require restart]
+    E --> G[Keep live prefabs unchanged; restart only for actual load failure]
     F --> G
 ```
 
@@ -234,8 +234,7 @@ Legacy naming migration exception: self-check must replace reachable
 pre-UUID sections reached through the canonical bridge root's CID dependency graph, plus their
 derived pieces/LODs/geometry (never use section-name regexes or child-name prefixes)
 with per-bridge copies named by appending "-b{uuid}" to the first space-delimited name token. Rewrite file references to new private CIDs, back up originals,
-and remove old files only after no local prefab references remain. Do not mutate live prefabs; require
-restart. This exception permits graph-based source selection and changed identities only for
+and remove old files only after no local prefab references remain. Do not mutate live prefabs; assess confirmed live load failure separately. This exception permits graph-based source selection and changed identities only for
 these pre-UUID files during explicit rename migration; ordinary snapshots remain byte-identical.
 
 <a id="self-check-unified-file-layout-and-truthful-migration-notices"></a>
@@ -275,7 +274,7 @@ flowchart TD
     B --> C[Fresh process reads current-format files]
     C --> D{Further persistent changes?}
     D -->|No| E[No repeated notice or restart]
-    D -->|Yes| F[Report actual changes and restart]
+    D -->|Yes| F[Report actual changes; restart only for actual load failure]
 ```
 
 Published-format fixtures enter self-check migration, persist the complete current representation,
@@ -288,7 +287,7 @@ current assets remain unchanged and removed owners are absent: no repeated notic
 Do not rewrite identical files and count that as another migration.
 
 Actual migration outcomes trigger the ordinary result notice independently of restart. Persistent
-bridge-file changes require the confirmation-triggered restart described above.
+bridge-file changes alone do not require restart. Only a confirmed failed live load or native registration that cannot continue normally requires the confirmation-triggered restart. Successful palette, receiver, dependency, naming and layout migration uses the ordinary result dialog.
 Unknown ownership and unchanged recovery failures remain truthful diagnostics. After a partial move,
 record changed and remaining paths; if the next cold round makes no further change due to an ordinary
 IO limitation, do not restart again solely for that unresolved condition. Keep inspecting other

@@ -176,25 +176,7 @@ internal sealed class BridgePreviewRenderResources : IDisposable
                     lane || prefab.Has<DecalProperties>() || _animated.Contains(prefab) ? prefab : null, lane);
                 if (material == null) return Array.Empty<Material>();
                 if (network && _appearance?.Renders.Contains(prefab) == true &&
-                    !material.HasProperty(BridgeNetworkColors.PropertyIds[0]) && !surfaces[i].hasVTSurfaceAsset &&
-                    surfaces[i].materialTemplateHash == AssetDatabase.global.resources.materialLibrary.GetMaterialHash("NetCompositionMeshLit"))
-                {
-                    // Initial scene admission only: the old standalone conversion
-                    // retained source channels but its native network shader did not.
-                    // Reuse this already-private material for the compatible program.
-                    if (BridgeBuilder.Bridges.MovableCustomShaderAsset.TryPrepare(BridgeNativeMaterialProgram.NetworkPalette,
-                        material.renderQueue, out var template, out _))
-                    {
-                        material.shader = AssetDatabase.global.resources.materialLibrary.GetMaterial(template).shader;
-                        _paletteDefaults[material] = prefab.TryGet<ColorProperties>(out var colors) && colors.active
-                            ? BridgeAssetPalette.Read(colors) : BridgeAssetPalette.White;
-                        ApplyPaletteDefaults(material);
-                        ConfigurePreviewDepth(material, network, packed,
-                            lane || prefab.Has<DecalProperties>() || _animated.Contains(prefab) ? prefab : null, lane);
-                    }
-                }
-                if (network && _appearance?.Renders.Contains(prefab) == true &&
-                    material.HasProperty(BridgeNetworkColors.PropertyIds[0]) && !_paletteDefaults.ContainsKey(material))
+                    material.HasProperty("_BridgeBuilderPalette0") && !_paletteDefaults.ContainsKey(material))
                 {
                     // These Surface vectors are already linear. Keep their alpha
                     // per material slot, including slots sharing a composition mesh.

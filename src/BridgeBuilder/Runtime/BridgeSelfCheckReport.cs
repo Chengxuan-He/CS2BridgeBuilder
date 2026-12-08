@@ -13,7 +13,8 @@ internal sealed class BridgeSelfCheckReport
     internal int Total => _owners.Count;
     private bool _changed;
     internal void Changed() => _changed = true;
-    internal bool RequiresRestart => _changed;
+    internal bool RequiresRestart { get; private set; }
+    internal void RequireRestart() => RequiresRestart = true;
     internal bool HasNotice => _changed || _owners.Values.Any(value => value != Outcome.Unfinished);
     internal void Set(string owner, Outcome outcome) => _owners[owner] = outcome;
     internal void Healthy(string owner) => _owners.Remove(owner);
