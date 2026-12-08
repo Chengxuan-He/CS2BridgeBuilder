@@ -1,0 +1,1 @@
+- Fixed missing bridge-tower materials when creating bridges on maps without existing users of the source material. Preview cleanup now preserves native virtual-texture reservations when releasing the last temporary surface reference.
