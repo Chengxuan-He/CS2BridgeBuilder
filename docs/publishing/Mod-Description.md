@@ -41,6 +41,9 @@ Bridge Builder combines available roads or tracks with supported bridge styles i
 * Asset search
   * [Find It](https://mods.paradoxplaza.com/mods/77240/Windows)
 
+* Asset importing
+  * [ExtraAssetsImporter](https://mods.paradoxplaza.com/mods/80529/Windows)
+
 * Road markings
   * [The Curbside Mod](https://mods.paradoxplaza.com/mods/165355/Windows)
 
@@ -114,6 +117,9 @@ Bridge Builder 可在《城市：天际线 II》中将可用道路或轨道与�
 * 资产搜索
   * [Find It](https://mods.paradoxplaza.com/mods/77240/Windows)
 
+* 资产导入
+  * [ExtraAssetsImporter](https://mods.paradoxplaza.com/mods/80529/Windows)
+
 * 道路标线
   * [The Curbside Mod](https://mods.paradoxplaza.com/mods/165355/Windows)
 
@@ -186,6 +192,9 @@ Bridge Builder 可在《Cities: Skylines II》中將可用道路或軌道與已�
 
 * 資產搜尋
   * [Find It](https://mods.paradoxplaza.com/mods/77240/Windows)
+
+* 資產匯入
+  * [ExtraAssetsImporter](https://mods.paradoxplaza.com/mods/80529/Windows)
 
 * 道路標線
   * [The Curbside Mod](https://mods.paradoxplaza.com/mods/165355/Windows)
