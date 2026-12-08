@@ -13,6 +13,7 @@ Use these guides to add a measured bridge type or inspect source geometry.
 - [Geometry identification procedure](geometry-identification.md)
 
 - [Runtime UI verification](runtime-ui-verification.md)
+- [Resource-only bridge diagnostics](resource-only-diagnostics.md)
 
 ## Source evidence
 

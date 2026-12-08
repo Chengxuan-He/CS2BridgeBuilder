@@ -55,6 +55,12 @@ Destroy renderers and release render resources before disposing their owning mes
 and temporary database. Apply cleanup on success, failure, cancellation, selection change and panel
 closure. Borrowed game assets and existing bridges must survive preview disposal unchanged.
 
+The temporary surface owner must preserve native VT reservation reachability while balancing
+every acquired lease, including cancellation and failed acquisition cleanup. Follow the
+[surface lease lifecycle](../specs/preview-spec.md#surface-lease-lifecycle) for release ordering,
+native reset ownership and cold/warm acceptance. This responsibility changes no saved-asset
+format, city entity or instance-rendering behavior.
+
 <a id="preview-existing-material-selection"></a>
 
 ## Color-edit boundary

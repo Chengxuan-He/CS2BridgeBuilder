@@ -256,8 +256,8 @@ internal sealed class BridgePreviewRenderResources : IDisposable
         {
             if (!retained)
             {
-                if (loadStarted) surface.Unload();
-                else if (propertiesAcquired) surface.UnloadProperties();
+                if (loadStarted) BridgePreviewSurfaceLease.ReleaseMaterial(surface);
+                else if (propertiesAcquired) BridgePreviewSurfaceLease.ReleaseProperties(surface);
             }
         }
     }
@@ -386,7 +386,7 @@ internal sealed class BridgePreviewRenderResources : IDisposable
         foreach (var material in _ownedMaterials)
             if (material != null) UnityEngine.Object.DestroyImmediate(material);
         foreach (var surface in _sourceMaterials.Keys)
-            try { surface.Unload(); }
+            try { BridgePreviewSurfaceLease.ReleaseMaterial(surface); }
             catch (Exception) {  }
         foreach (var meshes in _sourceMeshes.Values)
             foreach (var mesh in meshes)

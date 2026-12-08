@@ -16,6 +16,7 @@ Specifications are equally normative; this separation introduces no new preceden
 - [4. Movable bridges](preview-spec.md#preview-4-movable-bridges)
 - [5. Geometry and appearance fidelity](preview-spec.md#preview-5-geometry-and-appearance-fidelity)
 - [6. Materials and temporary resource ownership](../contracts/preview-contract.md#preview-6-materials-and-temporary-resource-ownership)
+- [Surface lease lifecycle](#surface-lease-lifecycle)
 - [7. Rendering, framing and performance](preview-spec.md#preview-7-rendering-framing-and-performance)
 - [8. UI and errors](preview-spec.md#preview-8-ui-and-errors)
 - [9. Verification and change scope](preview-spec.md#preview-9-verification-and-change-scope)
@@ -47,6 +48,47 @@ flowchart TD
   selection. Include geometry-affecting options, including lower-deck direction, in preview identity.
 - Search, filters and locale changes must not regenerate an unchanged bridge. Keep identity keys
   unlocalized; use the project's localization system for visible labels and dialogs.
+
+## Surface lease lifecycle
+
+```mermaid
+flowchart TD
+    A[Acquire temporary native Surface lease] --> B[Use request-owned preview resources]
+    B --> C[Dispose or unwind failure cancellation or selection change]
+    C --> D{Existing active VT reservation?}
+    D -->|Yes| E[Preserve same reservation through public PreRegisterToVT]
+    D -->|No| F[Release only the acquired lease]
+    E --> F
+    F --> G[Native rendering uses active or pre-reserved lookup]
+    H[Native VT reset] --> I[Native owner clears both lookup slots and re-registers]
+```
+
+Before releasing a temporary `SurfaceAsset` material or property lease, preserve any existing
+`VTAtlassingInfos` through the public `PreRegisterToVT` API. Preserve the same reservation;
+do not allocate another atlas region. Native last-data-reference unload clears the active lookup
+without freeing its streaming reservation. The native pre-reserved slot keeps that reservation
+reachable after ordinary balanced `Load`/`Unload` or `LoadProperties`/`UnloadProperties` calls.
+Do not hold a permanent extra reference to prevent cleanup.
+
+Use the same release ordering for normal disposal, failed acquisition, cancellation, panel closure
+and selection replacement. Release only references actually acquired. Rendering must work both
+without a map object using the source material and with an existing native user; a map object's
+extra reference must not be an initialization prerequisite. Ordinary creation without a preview
+continues through its native resource lifecycle, without a separate repair path.
+
+Native VT initialization/reset owns invalidation and re-registration. It clears both active and
+pre-reserved slots. Do not retain a private copy across reset or restore an old reservation afterward.
+No material-property rewriting, fixed delay, load retry, forced streaming reset, per-frame repair,
+saved-asset migration or city-state persistence may substitute for correct lease ownership.
+
+Acceptance covers cold and warm maps, repeated preview creation/disposal, failure cleanup,
+cancellation and native reset with a new reservation. Check balanced references, identity of the
+preserved reservation, no duplicate allocation, and removal of both slots on reset. An absent
+`SurfaceAsset` object instance alone is not a rendering failure: native managed batches may own
+their material separately. Distinguish native template identity from an actual fallback identity.
+Source-linked lifecycle fixtures and real native API inspection supplement, but do not replace,
+human cold-map appearance acceptance. The [incident record](../archive/incidents/preview-vt-last-reference-20261208.md)
+provides the inspected native API provenance and bounded acceptance evidence.
 
 ## Color-only preview refresh
 

@@ -23,6 +23,7 @@ public partial class BridgeGenerationSystem
         public int captureCount = 4;
         public float intervalSeconds = 15f;
         public bool captureNativeMeshes;
+        public bool resourcesOnly;
         [NonSerialized] public int pendingReadbacks;
         [NonSerialized] public bool submitted;
     }
@@ -201,6 +202,11 @@ public partial class BridgeGenerationSystem
         if (UnityEngine.Time.realtimeSinceStartup < _nextMaterialInspection) return;
         _nextMaterialInspection = UnityEngine.Time.realtimeSinceStartup + 15f;
         ReadRenderCaptureRequest();
+        if (_renderCaptureRequest?.resourcesOnly == true)
+        {
+            CaptureRequestedResources();
+            return;
+        }
         CaptureRequestedSourceColors();
         // An absent batch is itself useful evidence: do not require a material
         // to exist before servicing an explicit owner observation request.
