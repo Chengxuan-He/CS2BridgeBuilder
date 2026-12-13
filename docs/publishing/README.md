@@ -31,6 +31,7 @@ scope and installation evidence.
 
 | Version | Revision | English changelog |
 | --- | --- | --- |
+| 26.12.13 | [28](release-26-12-13.md) | [26.12.13 text](Changelog-26.12.13.txt) |
 | 26.12.9 | [27](release-26-12-9.md) | [26.12.9 text](Changelog-26.12.9.txt) |
 | 26.12.8 | [26](release-26-12-8.md) | [26.12.8 text](Changelog-26.12.8.txt) |
 | 26.12.6 | [25](release-26-12-6.md) | [26.12.6 text](Changelog-26.12.6.txt) |
