@@ -12,9 +12,9 @@ internal static class MaterialSnapshotCheck
         var materialCid = new string('2', 32);
         var textureCid = new string('3', 32);
         var builtinCid = new string('4', 32);
-        var rootBytes = Encoding.UTF8.GetBytes("CID:" + materialCid + " CID:" + materialCid);
+        var rootBytes = NativePayloadCheck.Prefab("CID:" + materialCid + " CID:" + materialCid);
         var materialBytes = Surface(textureCid, builtinCid);
-        var textureBytes = new byte[] { 12, 34, 56, 78 };
+        var textureBytes = FixturePersistence.Texture();
         var rootPath = Path.Combine(imported, owner, "Prefabs", "Bridge.Prefab");
         Directory.CreateDirectory(Path.GetDirectoryName(rootPath)!);
         File.WriteAllBytes(rootPath, rootBytes); File.WriteAllText(rootPath + ".cid", rootCid);

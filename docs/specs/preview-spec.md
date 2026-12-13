@@ -1,5 +1,9 @@
 # Bridge preview specification
 
+After yielding during renderer initialization, start work only for a live renderer
+and a current preview revision. Ignore completions from a replaced renderer even
+if the viewport returns to its previous width during the same revision.
+
 Required companion: [Preview Contract](../contracts/preview-contract.md). Both documents are normative; read applicable requirements from both. See the [complete scope maps](../contracts/reading-map.md) for additional relocated sections.
 
 This document is normative within its stated scope. Responsibility-based placement does not
@@ -34,6 +38,8 @@ flowchart TD
     C --> E[Publish only if request identity remains current]
     D --> E
     A -->|Selection changes| F[Invalidate earlier request]
+    A -->|World changes| G[Clear outgoing requests and pending publication callbacks]
+    G --> H[Start the new catalogue loading cycle]
 ```
 
 - Creation previews use the selected road or track, bridge style, supported deck arrangement and
@@ -46,6 +52,11 @@ flowchart TD
   A missing generator route raises ERROR through the ordinary failure path.
 - Selection changes invalidate earlier requests. A late render must not overwrite the current
   selection. Include geometry-affecting options, including lower-deck direction, in preview identity.
+- On world preload, cancel preview and material preparation. Drop queued road selections,
+  catalogue refreshes, creation, activation, rename, palette and removal requests. Clear the
+  outgoing status, creation reservations and deferred publication callbacks. Resume the UI queue
+  only when loading finishes in a game or editor world. Keep saved bridge
+  assets, shared dependencies and durable removal records under their existing owners.
 - Search, filters and locale changes must not regenerate an unchanged bridge. Keep identity keys
   unlocalized; use the project's localization system for visible labels and dialogs.
 
@@ -132,7 +143,11 @@ Keep a replacement image hidden until both decoding and its final viewport posit
 are ready. The first visible image must not pass through a default-size or misplaced layout.
 Presentation-window readiness follows the [UI first-visible-frame rule](ui-spec.md#bridge-component-color-editing).
 Retain resources until outstanding draws finish.
-A genuine geometry, selection or world change still follows normal cancellation and disposal.
+A genuine geometry, selection or world change follows normal cancellation and disposal.
+A deferred deletion callback may clear only the preview still associated with its retiring
+UUID. If the player switched to a different bridge, preserve that bridge's image request,
+loading state and palette even when the first frame has yet to arrive. Exercise the switch
+between confirmation and late cleanup and check that the new preview finishes.
 
 Management borrows the saved graph read-only for preview. Its preview color state is private and
 must not mutate borrowed materials or persist a transient picker sample. Native edit commit is a
@@ -283,6 +298,30 @@ Trace missing or incorrect markings through sampled lanes, native flags, geometr
 the isolated render path. Use the same visible course boundaries as the road surface. The movable
 road appearance exceptions above remain scoped to their existing generation rules.
 
+### Native lane inputs
+
+Use the registered piece's native lane buffer when present. A registered piece without
+a buffer contributes no lanes, even if authoring references remain. Resolve active lane
+records on unregistered preview pieces through the source registry. Only private entities
+and archetypes may enter composition, lane creation or catenary adjustment. Reserve each
+private identity once, populate the dependency graph iteratively, then read linked records.
+Traverse private render LODs without recursion and preserve stable descending index count.
+
+Before the native composition job, resolve the network, selected pieces and the lane
+records read by the edge or crossing path. Every referenced piece lane requires a live
+entity with `NetLaneData`, initialized lane archetypes and the native components consumed
+by its flags. Follow auxiliary, secondary and replacement lanes without recursive calls.
+Preserve optional empty references, including the native empty crossing sentinel, and
+allow shared descendants. Apply the same rule before the straight preview's direct
+`AddCompositionLanes` call, omitting the auxiliary expansion that this path never runs.
+Once native grouping has selected a combined road and track master, require its road
+replacement before edge lane creation. Report the affected section, piece and lane slot on a bad
+piece lane and stop that private build without publishing a partial course. Return the
+reason through lane extraction to the operation report. The preview lane builder must
+not log a second warning or panel error. Never repair
+the source city or synthesize a replacement lane. Exercise this boundary with
+`tools/CheckPreviewNativeLaneImport.ps1`; its managed fixtures do not prove game rendering.
+
 Perforated grating in an original bridge is not inherently damaged geometry. Distinguish it from
 missing triangles, stretching, overlapping surfaces and material errors using original and actual
 generated data. The current selected-road conversion replaces donor road surfaces with the selected
@@ -369,12 +408,14 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A[Acquire request leases and main-thread snapshots] --> B[Batch bounded detached CPU stages]
+    A[Acquire request leases and main-thread snapshots] --> Q[Await the shared detached worker slot]
+    Q -->|Admitted| B[Batch bounded detached CPU stages]
+    Q -->|Cancelled while waiting| G[Observe completion and dispose through reachable native cleanup]
     B --> C[Continue dependent CPU work without frame round trip]
     C --> D[Asynchronously dispatch required native work]
     D --> E[Publish current results on native thread]
-    B -->|Cancellation| F[Reject publication immediately; retain worker-owned arrays until completion]
-    F --> G[Observe completion and dispose through reachable native cleanup]
+    B -->|Cancelled while running| F[Reject publication immediately and signal the worker]
+    F -->|Worker exits| G
 ```
 
 Preview uses the same [complete three-LOD road/lane reuse contract](generation-spec.md#generation-reuse-identical-selected-road-computation-across-lods)
@@ -397,13 +438,39 @@ ordering and output ownership. Avoid redundant whole-array copies when an existi
 snapshot already supplies the required lifetime.
 
 Bound concurrency and suppress nested fan-out so generation does not starve rendering or input.
-The current implementation permits one detached job at a time with whole-mesh work capped at
-two concurrent jobs; this is an implementation limit, not permission to leave other eligible
-calculations on the main thread. Independent pure-data stages may overlap within a measured
+The shared slot permits one detached job across current and superseded requests, with whole-mesh
+work capped at two concurrent jobs within it. Cancel queued jobs before they start. Running lane
+cuts check cancellation between instances, triangle groups and attribute channels. Framing checks
+between contributions and groups of indices. Release the slot when the worker exits, even on
+failure. Keep other eligible calculations off the main thread. Independent pure-data stages may overlap within a measured
 bounded schedule. Dependent pure-data stages must continue on workers when their inputs become
 ready, without an unnecessary main-thread/frame round trip merely to schedule the next worker.
 
+Route decal volumes separately before decoding lane geometry. Provide the height projection
+function with each lane evaluation and invoke it only for a nonzero native projection factor.
+Presentation clipping keeps the supplied curve height. Formal deformation samples its receiver.
+
 Batch request-owned lane mesh snapshots before scheduling packed-frame decoding and deformation. Keep dependent decoding and triangle expansion in one bounded worker job instead of returning to the main thread between source meshes. Native reads and releases remain on the main thread; workers receive owned arrays. Preserve source-cache reuse, cancellation leases and exact output ordering. Batch independent decal occurrence volume calculations into one worker dispatch after native source-policy and priority snapshots; apply returned parts in the original stable order on the main thread. Measure dispatch counts and live latency separately.
+
+Private presentation clipping follows the same batching boundary. Snapshot each distinct lane
+source mesh once per deck, share its immutable channels across tile occurrences, and calculate
+the deck's cuts in one detached batch. Publish results on the native thread in occurrence order,
+retaining each curve's culling bounds and releasing private meshes through the existing draw owner.
+An unchanged interior occurrence retains its original channels; batching must not alter boundary
+intersections, source sampling, material slots or empty-submesh handling.
+Cache repeated endpoint evaluations within clipping while retaining the original nonlinear
+station function and intersection iteration count. Reuse triangle scratch storage without
+changing output ordering or attribute interpolation. For camera framing, evaluate each referenced
+vertex once but preserve native bounds accumulation order; unused vertices do not affect framing.
+Collect detached mesh framing snapshots during their normal native assembly, rather than delaying
+all native reads into one final snapshot burst. Measure them in one request-scoped worker batch
+after scene assembly. Immediate skin, beam and other view bounds must occupy their original
+positions in the same ordered contribution stream, preserving the exact bounds reduction order.
+The batch may retain owned arrays and immutable deformation inputs, never native mesh or resource
+references. Transfer these inputs before dispatch; cancellation may dispose the draw owner while
+the worker finishes, but must prevent obsolete bounds publication. Do not retain batches across requests.
+Report completed worker counts, computation time and queue time aggregated by stage so dispatch
+overhead and geometric work can be distinguished without per-vertex logging.
 
 The asynchronous native dispatcher drains ready main-thread continuations without an artificial frame budget,
 rather than delaying each logical stage by a whole frame. Completed worker results are eligible
@@ -433,7 +500,8 @@ report wall time, active main-thread/worker work, queue wait, continuation/frame
 completion wait from their own observations. Label unmeasured or overlapping intervals. Do not
 present elapsed-minus-active time as separately measured scheduling or GPU latency. Test worker
 thread identity, bounded concurrency, continuous ready-stage progress and asynchronous host-context dispatch, no polling spin, cancellation
-with pending work, lifetime after system destruction and stale-result suppression, alongside
+with pending work, repeated supersession behind a blocked worker, lifetime after system destruction
+and stale-result suppression, alongside
 real-input output equivalence and manual game responsiveness.
 
 **Implementation status:** request-local source and appearance stage reuse now begins with the
@@ -527,9 +595,10 @@ a source change alone does not authorize deleting healthy bridges.
 
 ## Supporting records
 
-- [Runtime UI and localization](ui-spec.md): selection, loading and dialog behavior.
-
-Follow [generated material program requirements](../contracts/material-contract.md#material-dynamically-generated-and-independently-persisted-material-shaders) for stable Surface program references, Player loading and mod-owned precompiled program registration; geometry, texture and source ownership rules remain unchanged.
+- [Runtime UI and localization](ui-spec.md) covers selection, loading and dialog behavior.
+- [Precompiled material programs](../contracts/material-contract.md#material-dynamically-generated-and-independently-persisted-material-shaders)
+  govern stable Surface references, package loading and queue-specific registration.
+  Preserve geometry, texture and source ownership.
 
 <a id="movable-preview-and-performance"></a>
 

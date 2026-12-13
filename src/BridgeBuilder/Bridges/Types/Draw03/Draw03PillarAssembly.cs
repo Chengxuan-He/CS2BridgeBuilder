@@ -25,7 +25,7 @@ internal static class Draw03PillarAssembly
         for (var part = Numeric_Types_Draw03_Draw03PillarAssembly_cs.Values.I32[1]; part < generated.Length; part++)
         {
             var root = sources.Roots[part];
-            var children = root.GetComponent<LodProperties>().m_LodMeshes;
+            var children = new BridgeLodSources(root);
             var originals = new[]
             {
                 root,

@@ -5,13 +5,13 @@
 This implementation was withdrawn at the user's request. At 15:54:50 on 2026-12-02,
 native `ValidationSystem` failed because the adapter applied the original game's `m_Chunks`
 FieldInfo to a `MapExtPDX.ModeA.ValidationJob` instance. The previous offline checks did not
-exercise the installed replacement job. The [preserved native log](../../../artifacts/mapext-water-20261202/shared/SceneFlow-observed.log)
+exercise the installed replacement job. The preserved native log (`artifacts/mapext-water-20261202/shared/SceneFlow-observed.log`)
 records the actual exception. This is a Bridge Builder adapter compatibility defect.
 
 An actual-type adaptation was built and checked against the installed MapExt A/B/C/D types,
 but was not installed: the user instead directed removal of the entire adapter. Its source
 and the new test tool were moved to `E:/unused/mapext-water-20261202-withdrawn`, with
-[hash-verified move records](../../../artifacts/mapext-water-20261202/shared/withdrawal.json).
+hash-verified move records (`artifacts/mapext-water-20261202/shared/withdrawal.json`).
 Both Mod lifecycle calls were removed. The remainder below records the withdrawn build,
 not the current intended implementation or a successful native placement result.
 
@@ -49,14 +49,14 @@ actual adapter execution; installation or offline checks alone are not a game re
 
 ## Verification and installation
 
-[Production reflection check](../../../artifacts/olympic-submerged-20261202/shared/check.json)
+Production reflection check (`artifacts/olympic-submerged-20261202/shared/check.json`)
 uses the actual candidate method and native Game.dll IL. It confirms six water calls,
 copy isolation, native collision minimum preservation, dry-road/submerged-arch and flooded-road
 controls, unrelated-entity isolation and nested scope restoration. It does not execute Unity
 job scheduling or native placement. Full Release build, 12-language checks and 2,218 embedded
 typed-resource checks passed. No geometry resources were changed by this repair.
 
-[Deployment record](../../../artifacts/olympic-submerged-20261202/shared/deployment.json)
+Deployment record (`artifacts/olympic-submerged-20261202/shared/deployment.json`)
 records process count zero, original DLL/PDB backup and installed hash equality.
 Installed DLL: `D451C4F9E0D4AE666302E106219F58427D1D96B41C68FF7C604935654FFF543A`.
 Backup: `backups/olympic-submerged-20261202-installed`.

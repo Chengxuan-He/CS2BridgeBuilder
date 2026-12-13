@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -17,8 +16,11 @@ internal static partial class MovableRoadGpu
     private struct Root { internal uint First, Count; }
     private static ComputeShader? _clip, _encode;
     private const int DispatchRows = 2048;
-    // Explicit working-set guard, not an input/bridge acceptance limit: use full CPU fallback.
-    private const int MaximumTriangles = 2000000;
+    internal static void RetryCleanup(bool wait)
+    {
+        GenerationGpuLease.RetryCleanup();
+        MovableAtlasChannel.RetryCleanup(wait);
+    }
 
     internal static bool TryBuild(IReadOnlyList<MovableRoadGeometry.Triangle> source,
         MovableRoadGeometry.Partition partition, int boneCount, int materialCount,
@@ -36,12 +38,24 @@ internal static partial class MovableRoadGpu
             Mod.Log.Info($"Moving road GPU construction: input={source.Count}; output={result.Length}; doubleClip=true; connectedEncode=true; totalMs={(Stopwatch.GetTimestamp()-started)*1000.0/Stopwatch.Frequency:F3}.");
             return true;
         }
+        catch (OperationCanceledException) { throw; }
+        catch (OutOfMemoryException exception)
+        {
+            result = Array.Empty<MovableRoadGeometry.BoundTriangle>(); encoded = null;
+            error = "Road construction exhausted available memory: " + exception.Message;
+            return false;
+        }
         catch (Exception exception)
         {
             result = Array.Empty<MovableRoadGeometry.BoundTriangle>(); encoded = null;
             Mod.Log.Warn($"Moving road GPU construction: complete CPU fallback; reason={exception.GetType().Name}: {exception.Message}");
-            return MovableRoadGeometry.TryBind(source, partition, boneCount, materialCount, out result,
-                out error, allowEmpty, occurrencePartitions, trianglePartitions);
+            try
+            {
+                return MovableRoadGeometry.TryBind(source, partition, boneCount, materialCount, out result,
+                    out error, allowEmpty, occurrencePartitions, trianglePartitions);
+            }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception failure) { error = "Road reconstruction failed: " + failure.Message; return false; }
         }
     }
 
@@ -97,9 +111,11 @@ internal static partial class MovableRoadGpu
         if (!SystemInfo.supportsComputeShaders || SystemInfo.graphicsShaderLevel < 50 ||
             SystemInfo.graphicsDeviceType != GraphicsDeviceType.Direct3D11)
             throw new NotSupportedException("Validated double compute backend requires Direct3D 11 SM5.");
+        // Budget the raw input before allocating roots, materializing lists or uploading.
+        RequireGpuCapacity(source.Count);
         var steps = new List<Step>(); var paths = new List<Path>();
         var roots = new Root[source.Count]; var ranges = new Dictionary<MovableRoadGeometry.Partition,Root>();
-        await GenerationWork.Background("GPU partition input arrays", () =>
+        await GenerationWork.Background("GPU partition input arrays", cancellation =>
         {
         Root Flatten(MovableRoadGeometry.Partition tree)
         {
@@ -123,6 +139,7 @@ internal static partial class MovableRoadGpu
         long pathWork=0;
         for (var i=0;i<source.Count;i++)
         {
+            if ((i & 255) == 0) cancellation.ThrowIfCancellationRequested();
             var t=source[i];
             var tree=partition;
             if (faces!=null)
@@ -138,7 +155,11 @@ internal static partial class MovableRoadGpu
         });
         LoadPrograms();
         var lease=new GenerationGpuLease();var owned=lease.Buffers;ComputeShader? clip=null,encode=null;
-        lease.ReleaseShaders=()=>{if(clip!=null)UnityEngine.Object.Destroy(clip);if(encode!=null)UnityEngine.Object.Destroy(encode);};
+        lease.ReleaseShaders=()=>
+        {
+            try { if(clip!=null) UnityEngine.Object.Destroy(clip); clip=null; }
+            finally { if(encode!=null) UnityEngine.Object.Destroy(encode); encode=null; }
+        };
         try
         {
             clip=UnityEngine.Object.Instantiate(_clip!);encode=UnityEngine.Object.Instantiate(_encode!);
@@ -149,7 +170,7 @@ internal static partial class MovableRoadGpu
             var sourceArray=source as MovableRoadGeometry.Triangle[] ?? source.ToArray();
             preparedAt=Stopwatch.GetTimestamp();
             var input=Buffer((source.Count*57),4,ComputeBufferType.Raw);
-            if(surfaces!=null)input.SetData(sourceArray);else input.SetData(Words(sourceArray,228));
+            input.SetData(sourceArray);
             long coordinateUploadBytes=0;
             if(pose.HasValue)
             {
@@ -179,7 +200,7 @@ internal static partial class MovableRoadGpu
             Dispatch(clip.FindKernel("Count"),dummy);var cc=new uint[source.Count];await lease.Read(counts,cc);readCalls++;readBytes+=(long)cc.Length*4;countedAt=Stopwatch.GetTimestamp();
             var oo=new uint[source.Count];long total=0;
             for(int i=0;i<oo.Length;i++){oo[i]=(uint)total;total+=cc[i];}
-            if(total>MaximumTriangles)throw new InvalidOperationException("GPU output working capacity exceeded.");
+            RequireGpuCapacity(total);
             int sum=(int)total;
             if(sum==0){result=Array.Empty<MovableRoadGeometry.BoundTriangle>();encoded=Array.Empty<uint>();return;}
             offsets.SetData(oo);var bound=Buffer(((int)sum*58),4,ComputeBufferType.Raw);
@@ -204,10 +225,7 @@ internal static partial class MovableRoadGpu
             for(int first=0;first<vertices;first+=65536)
             {encode.SetInt("VertexStart",first);encode.Dispatch(kernel,(Math.Min(65536,vertices-first)+63)/64,1,1);}
             encoded=new uint[((int)sum*33)];await lease.Read(packed,encoded);
-            var words=new uint[((int)sum*58)];await lease.Read(bound,words);
-            result=new MovableRoadGeometry.BoundTriangle[sum];var handle=GCHandle.Alloc(result,GCHandleType.Pinned);
-            try {var bytes=new byte[(words.Length*4)];System.Buffer.BlockCopy(words,0,bytes,0,bytes.Length);Marshal.Copy(bytes,0,handle.AddrOfPinnedObject(),bytes.Length);}
-            finally {handle.Free();}
+            result=new MovableRoadGeometry.BoundTriangle[sum];await lease.Read(bound,result);
 
         }
         finally
@@ -218,12 +236,4 @@ internal static partial class MovableRoadGpu
         finally{output.Bound=result;output.Encoded=encoded;output.Prepared=prepared;}
     }
 
-    private static uint Bits(float value)=>unchecked((uint)BitConverter.SingleToInt32Bits(value));
-
-    private static uint[] Words(Array values,int stride)
-    {
-        var bytes=new byte[(values.Length*stride)];var pin=GCHandle.Alloc(values,GCHandleType.Pinned);
-        try{Marshal.Copy(pin.AddrOfPinnedObject(),bytes,0,bytes.Length);}finally{pin.Free();}
-        var words=new uint[bytes.Length/4];Buffer.BlockCopy(bytes,0,words,0,bytes.Length);return words;
-    }
 }

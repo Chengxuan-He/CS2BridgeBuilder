@@ -61,12 +61,12 @@ successful user-run self-check.
   link `../CS2RoadPrefabExporter` is unavailable on this machine. It was not rewritten as
   part of the cache change.
 
-Evidence: [build](../../../artifacts/material-remap/shared/native148/build.log),
-[persistence](../../../artifacts/material-remap/shared/native148/dependencies.log),
-[native identity](../../../artifacts/material-remap/shared/native148/native-identity.log),
-[localization](../../../artifacts/material-remap/shared/native148/localization.log),
-[scope](../../../artifacts/material-remap/shared/native148/scope.json),
-[deployment](../../../artifacts/material-remap/shared/native148/deployment-native148.json).
+Evidence: build (`artifacts/material-remap/shared/native148/build.log`),
+persistence (`artifacts/material-remap/shared/native148/dependencies.log`),
+native identity (`artifacts/material-remap/shared/native148/native-identity.log`),
+localization (`artifacts/material-remap/shared/native148/localization.log`),
+scope (`artifacts/material-remap/shared/native148/scope.json`),
+deployment (`artifacts/material-remap/shared/native148/deployment-native148.json`).
 
 ## Deployment
 

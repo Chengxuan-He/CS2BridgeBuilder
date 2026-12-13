@@ -98,17 +98,28 @@ and [prepared materials](docs/specs/material-spec.md) for current material requi
 The fixed catalogue also includes the GO 224m Viaduct Bridge, Nanpu Bridge and Lupu Bridge
 from the corresponding source mods. These three styles use single-deck generation.
 
-### Source content for the 37 registered styles
+<a id="source-content-for-the-37-registered-styles"></a>
+
+### Source content for the 47 registered styles
+
+The [generator router](src/BridgeBuilder/Bridges/BridgeGeneratorRouter.cs) lists the supported style IDs. The in-game list also depends on the selected decks and available sources.
 
 | Source content | Registered bridge styles |
 | --- | --- |
 | Base game (no external source entry) | ArcPedestrian, CoveredPedestrian, WoodenCovered, Suspension, Extradosed01, ExtradosedLarge, CableStayed, TrussArch01, TrussArch, TiedArch, Grand |
-| Bridges & Ports DLC | PedestrianDraw01/02, Draw01–03, Lift01–05, CoveredWood, Suspension01/02, SuspensionGolden, Extradosed02/03, TrussArch02/03 |
+| Bridges & Ports DLC | PedestrianDraw01, PedestrianDraw02, Draw01, Draw02, Draw03, Lift01, Lift02, Lift03, Lift04, Lift05, CoveredWood, Suspension01, Suspension02, SuspensionGolden, Extradosed02, Extradosed03, TrussArch02, TrussArch03 |
 | San Francisco Set DLC | GoldenGate |
-| [Bridge Expansion Pack](https://mods.paradoxplaza.com/mods/92245/Windows) | TrussViaduct, SuspensionDouble; ArtDecoViaduct and GoldenGateDouble additionally require San Francisco Set DLC |
+| [Bridge Expansion Pack](https://mods.paradoxplaza.com/mods/92245/Windows) | TrussViaduct, SuspensionDouble |
+| Bridge Expansion Pack and San Francisco Set DLC | ArtDecoViaduct, GoldenGateDouble |
 | [GO 224m Viaduct Bridge](https://mods.paradoxplaza.com/mods/166012/Windows) | GOViaduct |
 | [上海南浦大桥](https://mods.paradoxplaza.com/mods/162995/Windows) | Nanpu |
 | [卢浦大桥](https://mods.paradoxplaza.com/mods/151335/Windows) | Lupu |
+| [DIY Artdeco Bridge Kit / LA River Bridges](https://mods.paradoxplaza.com/mods/136168/Windows) | DIYArtDecoFourthStreet, DIYArtDecoOlympic |
+| [DIY Truss Bridge Kit](https://mods.paradoxplaza.com/mods/136135/Windows) | DIYTruss, DIYTrussApproach |
+| [DIY Parisian / European Arch Bridge Kit](https://mods.paradoxplaza.com/mods/135754/Windows) | DIYParisian |
+| [Generic Arched Truss Bridge](https://mods.paradoxplaza.com/mods/142603/Windows) | ArchedTruss, ArchedTrussDouble, ArchedTrussHollow. All three also require DIY Truss Bridge Kit. |
+| [Clark Street Bascule Draw Bridge Chicago](https://mods.paradoxplaza.com/mods/155250/Windows) | ClarkStreet |
+| [Functioning Swing Draw Bridge](https://mods.paradoxplaza.com/mods/153832/Windows) | SwingBridge. Also requires Bridges & Ports. |
 
 Mod links retain the authors' exact published names in their original language.
 Each listed requirement must be installed, enabled and natively available for new creation.
@@ -166,18 +177,17 @@ existing bridges keep their saved display names and stable style IDs.
 | | Straight-Tower Truss Lift Bridge | |
 | | Curved-Brace Tower Lift Bridge | |
 
-The management tab lists these bridges and supports activation, display-name changes and deletion.
-Construction inputs are read-only after creation; changing them means creating another UUID-backed
-bridge. Confirm deletion in the management tab to remove that bridge and its placed instances.
-The settings action **Remove all bridges** removes local Bridge Builder bridges in the current session after confirmation. In a city or editor, it clears their placed instances first. See [Bridge deletion](docs/contracts/reading-map.md#bridge-deletion) for the single and bulk workflows.
+### Managing saved bridges
 
-The build uses the reviewed shared-source snapshot included in this repository; see [Layout](#layout).
+Management starts with one selected bridge. Its detail pane offers a preview, name and appearance editing, construction, ZIP export and deletion. A change to the construction inputs requires a new bridge.
+
+Turn on **Multi-select** beside the search field to show checkboxes and hide the detail pane. The selection count includes checked bridges hidden by a filter. Only **Export selected** and **Delete selected** are available. Check the count before confirming deletion. Successful batch deletion returns to the list without a second dialog. The separate **Remove all bridges** action in Settings has its own confirmation and result message.
+
+Deletion hides the bridge and records a persistent deletion marker. In a loaded city or editor, the mod clears the selected bridge instances and tracks only their confirmed attached supports. Other roads and their supports remain in place. Prefabs, meshes and materials stay loaded. File cleanup waits for a verified normal exit. If ownership, saving or shutdown cannot be verified, the marker and files remain for a later session. See the [deletion rules](docs/specs/deletion-spec.md).
 
 ## One bridge at a time
 
-There is no batch mode, and that is not a simplification of one. A bridge is a **pairing** — this
-deck on top, that one underneath, in this style — and a pairing does not distribute over a list of
-roads. The page asks for the decks explicitly and builds exactly one bridge.
+Creation builds one bridge from the selected style and deck configuration. Multi-select applies only to saved bridges.
 
 ## Naming and repeated creation
 
@@ -188,14 +198,9 @@ switching language does not change asset identity or saved references.
 
 ## Reports
 
-Every run writes `ModsData\BridgeBuilder\last-export-report.txt`, including the structural
-counts that separate "the deck came out wrong" from "the style did not attach": sections, overhead
-sections, sub-objects and auxiliary nets. Generation and preview failures are recorded with their underlying diagnostics and shown
-through localized operation-failure dialogs. The preview frame remains text-free; deletion
-failures retain their operation diagnostics.
+The latest operation report is written to `ModsData\BridgeBuilder\last-export-report.txt` when diagnostics are available. Structural counts cover sections, overhead sections, sub-objects and auxiliary networks. Generation and preview errors use localized dialogs and retain the underlying diagnostics. The preview image stays free of error text.
 
-The log line `Bridge styles: N of M available, from D donor prefab(s) out of K bridge-capable
-prefab(s)`, followed by one line per style, is the authoritative record of what discovery bound.
+For missing styles, check the [required sources](#source-content-for-the-47-registered-styles) and the [diagnostic procedure](docs/guides/resource-only-diagnostics.md).
 
 ## Generation flow
 
@@ -305,7 +310,8 @@ Game assets and derived content remain subject to their original licenses.
 ## Bridge persistence
 
 Saved bridges use native game assets grouped by their immutable `b<UUID>` owner under
-`%USERPROFILE%\AppData\LocalLow\Colossal Order\Cities Skylines II\ImportedData\`.
+the game’s `ImportedData` directory. The default Windows location is
+`%USERPROFILE%\AppData\LocalLow\Colossal Order\Cities Skylines II\ImportedData`.
 The following tree shows the layout; appearance, cache and dependency entries are created
 only when needed, and filenames other than `Bridge.Prefab` are illustrative.
 
@@ -356,32 +362,21 @@ Creation atomically claims a fresh UUID directory before writing bridge assets. 
 The catalogue commits the bridge after native publication succeeds. Bridge metadata is asset-local;
 there is no separate bridge registry file or registration guard rejecting native loads.
 
-Startup self-check waits for native loading, mod initialization and PDX asset batches. It attempts
-migration first, preserving UUID/CID and valid data. Shared cache-relation preparation completes
-before owner inspection; preparation errors abort the run without retiring owners. An independently
-unresolved shadowed file identity retains its inaccessible-file handling. Confirmed failed or impossible migration enters UUID-scoped
-backup/removal; backup failure falls back to deleting the remaining selected source files. Actual
-removal failures are reported. Persistent changes require restart; self-check does not unregister
-live prefabs. See contract sections 17–19 for persistence, ownership and migration requirements.
+Startup self-check waits for native loading, mod initialization and pending asset batches. It resolves mappings inside each bridge directory before editing files. A blocked mapping protects the affected data. Existing complete bridges keep their UUIDs, CIDs and files. Incomplete dependency identifiers require independent proof of identical content before repair. A failed lookup or file lock alone cannot authorize removal.
+
+Confirmed, unrecoverable owner failures use the [recovery procedure](docs/specs/self-check-spec.md). Only permission denial while creating or probing the backup destination allows the documented deletion fallback. Successful repairs alone do not require a restart. If the loaded state cannot be used safely, the mod requests confirmation before restarting.
 
 ## Documentation
 
-The rules generation is held to are in [AGENTS.md](docs/contracts/reading-map.md#repository).
-Use the [documentation index](docs/contracts/reading-map.md#documentation-index) to distinguish current contracts, native research
-and recorded implementation evidence.
-
-Contributors can follow [Adding a bridge style with a coding agent](#adding-a-bridge-style-with-a-coding-agent)
-for the evidence, implementation and acceptance workflow.
+Start with the [documentation library](docs/README.md), [module overview](docs/architecture.md) and [required reading scopes](docs/contracts/reading-map.md). Contributor instructions start in [AGENTS.md](AGENTS.md). See [Adding a bridge style with a coding agent](#adding-a-bridge-style-with-a-coding-agent) for the complete workflow.
 
 ## Building
 
 ```powershell
-tools\Build.ps1
+.\tools\Build.ps1
 ```
 
-```powershell
-tools\Install.ps1
-```
+For installation, verify the active target and back up the original files as described in [Local installation](docs/guides/development-release-procedures.md#local-installation). Close the game manually before replacing loaded files.
 
 `Build.ps1` compiles the checked-in source snapshot at `vendor/CS2ModShared/src` and verifies its
 SHA-256 manifest with `tools/CheckSharedSources.ps1`. A sibling repository is not needed. The script
@@ -494,7 +489,7 @@ formats; do not provide only the bridge's display name:
 
 For mod-provided prototypes, include the mod page link when available. If a version is unknown,
 say so rather than guessing. Register additional required DLC or mods after the direct source in
-the same ordered array. Follow the [source availability rules](docs/specs/cross-environment-spec.md#dlc-and-mod-compatibility);
+the same ordered array. Follow the [source availability rules](docs/specs/cross-environment-spec.md#dlc-and-mod-compatibility).
 Recursively trace the prototype's actual references offline, record provider/version and reference-path
 evidence, and complete the registered array before implementation. Then verify each missing-entry
 case separately. Hardcode the reviewed ordered declaration in code or a packaged data file.
@@ -519,8 +514,10 @@ For a moving source, also follow the movable contract and specification.
 Inspect the existing generation, preview, localization, persistence and migration paths.
 Use the simplest existing extension points. Record measured parameters for this archetype;
 do not copy another style's constants or infer part identity in runtime code.
-Keep each bridge’s persisted dependencies owner-local and preserve native pricing/unlocks; require Bridge Builder for mod-owned precompiled program registration; no shader program files are saved with a bridge.
-Do not use other bridges' ImportedData Prefabs as creation or copy sources.
+Preserve native pricing and unlocks. Require Bridge Builder for mod-owned precompiled program
+registration. Keep shader program files out of bridge folders. Treat all source roads and borrowed
+assets as read-only. A valid copy from another bridge can supply input bytes. Persist every required
+external dependency independently under the new UUID and verify it with the donor absent.
 
 Follow contract section 12's optional branch policy and keep the style ID stable.
 Implement the style, build and install it locally according to the repository workflow,
@@ -676,14 +673,26 @@ outside the contract's allowed range needs investigation rather than a guessed c
 
 ### 5. Keep persistence compatible
 
-Use the existing naming, layout and native persistence helpers. Bridge asset ownership is determined
-by `b{uuid}` in the path, not metadata. Generated components must carry their bridge UUID. Do not
-truncate it or invent a separate registration store.
+Trace the [owner layout](docs/specs/persistence-spec.md#persistence-6-approved-owner-directory-layout)
+from `ImportedData/b{uuid}/Prefabs/Bridge.Prefab` and its matching `.cid`. Use the complete UUID
+directory for ownership. Keep UUID-bearing internal Prefab identities even when the
+[disk naming rules](docs/specs/persistence-spec.md#persistence-filename-and-identity-rules)
+shorten the filenames. Do not create a separate registry.
 
-External dependency snapshots retain original bytes and CIDs, deduplicated within one bridge and
-stored separately for different bridges. Stop traversal at built-in resources. Never select another
-Bridge Builder bridge's Prefab from `ImportedData`, even if its CID matches and its file is readable.
-Use original or otherwise permitted sources and fail explicitly if none is available.
+Exercise a custom road with its own Sections, Pieces and Lanes. Follow the
+[source input contract](docs/contracts/persistence-contract.md#repository-source-input-ownership).
+Check that the original road and its children retain their asset bindings. Keep the working
+road copy in memory. For an unbound non-network child, register the bridge's private clone
+before serialization. Verify repeated references resolve to that same clone within one bridge
+and that a second bridge gets its own copy.
+
+Trace [external dependency snapshots](docs/specs/persistence-spec.md#persistence-external-dependency-snapshots)
+by exact CID. A valid source may be a Prefab or snapshot in another bridge's directory.
+Use it read-only. Preserve the original bytes and CIDs, deduplicate within the target bridge
+and stop traversal at built-in resources. Check that required snapshots and cache references
+are complete under each target UUID. Fail creation if a required dependency cannot be saved.
+Repeat the check in a disposable profile with the donor absent, keeping required providers
+enabled. Follow the [ownership contract](docs/contracts/persistence-contract.md#generation-source-input-and-independent-output-ownership).
 
 Persist native unlock conditions, prices, names, descriptions and icons. Do not save Bridge Builder
 component types, custom UI-host requirements or third-party editor-only components as runtime
@@ -692,8 +701,12 @@ The known double-deck rail-seam compatibility limitation still requires explicit
 
 If a style change affects existing assets, trace self-check migration as well. Complete missing fields
 individually, preserve bridge/deck UUID and CID, and use the same layout as new generation. Successful
-migration must be idempotent. Failed migration follows the contract's backup/move and deletion fallback;
-do not use self-check to unregister live Prefabs. Persistent migration requires a restart.
+migration must be idempotent. Separate a deferred inspection from confirmed owner failure.
+Follow the [backup and removal procedure](docs/specs/self-check-spec.md#self-check-backup-and-removal)
+only for confirmed failures. Only permission denial while creating or probing the backup destination
+permits the deletion fallback. Leave live Prefabs registered. Apply the
+[restart decision](docs/specs/self-check-spec.md#self-check-completion-and-restart) to the actual
+loaded references and registration result. A successful disk migration alone requires no restart.
 
 ### 6. Build, deploy and verify
 
@@ -703,7 +716,8 @@ From the repository root, the build entry point is:
 .\tools\Build.ps1 -Configuration Release
 ```
 
-Use `-GameDir` if automatic game discovery does not find the installation. Follow contract section 13
+Use `-GameDir` if automatic game discovery does not find the installation. The build writes
+to `src/BridgeBuilder/bin/Release`. Follow the [deployment procedure](docs/guides/development-release-procedures.md#local-installation)
 for shutdown, backup, recovery and installation. Preserve healthy bridges when generation code
 changes. Only a demonstrated incompatibility permits recovery of the affected style/UUID-owned
 assets; preserve unrelated bridges and dependencies. Trace shared-code impacts before recovery.
@@ -749,7 +763,9 @@ Attach a screenshot of the prototype and a comparable screenshot of the generate
 LOD issue, include both near and far views. Provide the selected road or track, deck mode, width,
 elevation, bridge UUID if known, and whether the problem occurs immediately or only after reloading.
 Include the relevant log and export report if available; a visual defect can occur without a logged
-error. Save your city before requesting another code change, because deployment stops the game before replacing loaded binaries.
+error. Save your work and close the game yourself before installation. For an intermittent
+missing surface, preserve the affected session's logs and consult
+[resource-only diagnostics](docs/guides/resource-only-diagnostics.md) before restarting.
 
 Use this follow-up prompt:
 

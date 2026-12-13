@@ -4,25 +4,24 @@ namespace BridgeBuilder.Runtime;
 
 internal static class BridgePreviewSurfaceLease
 {
-    // Native last-data-reference unload clears VTAtlassingInfos, but not the
-    // streaming reservation itself. Preserve that same reservation through the
-    // native pre-reserved slot before releasing a temporary preview lease.
-    // Native VT reset clears both slots; no private copy survives a reset.
-    private static void PreserveReservation(SurfaceAsset surface)
+    // A cached material Load acquires only an object reference. Its Unload
+    // releases both references, so supply the missing property reference first.
+    internal static UnityEngine.Material AcquireMaterial(SurfaceAsset surface)
     {
-        if (surface.VTAtlassingInfos is { } reservation)
-            surface.PreRegisterToVT(reservation);
+        if (surface == null) throw new System.IO.InvalidDataException("Missing native Surface.");
+        if (surface.isObjectLoaded) BridgeSurfaceLease.AcquireProperties(surface);
+        try { return surface.Load(useVT: true); }
+        catch (System.Exception read)
+        {
+            try { ReleaseMaterial(surface); }
+            catch (System.Exception cleanup) { throw new System.AggregateException(read, cleanup); }
+            throw;
+        }
     }
 
     internal static void ReleaseMaterial(SurfaceAsset surface)
     {
-        PreserveReservation(surface);
-        surface.Unload();
-    }
-
-    internal static void ReleaseProperties(SurfaceAsset surface)
-    {
-        PreserveReservation(surface);
-        surface.UnloadProperties();
+        try { BridgeSurfaceLease.PreserveReservation(surface); }
+        finally { surface.Unload(); }
     }
 }

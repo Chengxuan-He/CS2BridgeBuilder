@@ -29,9 +29,9 @@ edge admission requirements; those historical differences are not attributed
 to this correction and are not reverted.
 
 Artifacts and runnable fixture:
-[arch evidence](../../../../artifacts/burrard-connection-20261202/arch/).
+arch evidence (`artifacts/burrard-connection-20261202/arch/`).
 Native consumer evidence is retained in
-[GeometrySystem](../../../../artifacts/native-bridge-lengths/native/Game.Net.GeometrySystem.cs)
+GeometrySystem (`artifacts/native-bridge-lengths/native/Game.Net.GeometrySystem.cs`)
 at lines 1945 and 2009.
 
 ## Separate unresolved placement error

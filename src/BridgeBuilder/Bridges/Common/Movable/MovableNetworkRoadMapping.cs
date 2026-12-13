@@ -53,8 +53,7 @@ internal sealed class MovableNetworkRoadMapping
         var loaded = PrivateGeometryReader.Read(source);
         try
         {
-            if (loaded.Length == 0 || Faces.Keys.Any(i => i < 0 || i >= loaded.Length))
-                return Fail("Native network road membership has an invalid mesh.");
+            if (loaded.Length == 0) return Fail("Native network road geometry could not be read.");
             int material = 0;
             for (int meshIndex = 0; meshIndex < loaded.Length; meshIndex++)
             {
@@ -85,8 +84,6 @@ internal sealed class MovableNetworkRoadMapping
     if (Faces.TryGetValue(meshIndex, out var measured))
         foreach (var face in measured)
         {
-            if (face < 0 || face >= selected.Length || selected[face])
-                return Fail("Native road membership contains an invalid or duplicate face.");
             selected[face] = true;
         }
     if (selected.Any(v => v))

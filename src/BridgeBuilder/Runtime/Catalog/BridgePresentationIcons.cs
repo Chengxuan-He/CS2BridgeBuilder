@@ -7,6 +7,8 @@ namespace BridgeBuilder.Runtime;
 
 internal static class BridgePresentationIcons
 {
+    private const string Host = "coui://bridgebuilderui/";
+    private static readonly string[] Packaged = { "BridgeNanpu.svg", "BridgeLupu.svg", "BridgeDIYArtDecoOlympic.svg", "BridgeDIYParisian.svg", "BridgeDIYTruss.svg", "BridgeDIYTrussApproach.svg", "BridgeDIYArtDecoFourthStreet.svg", "BridgeArchedTruss.svg", "BridgeArchedTrussDouble.svg", "BridgeArchedTrussHollow.svg" };
     private static readonly HashSet<string> Available = new(StringComparer.Ordinal);
     private static readonly Regex References = new("coui://bridgebuilder[^\"\\s\\\\]*", RegexOptions.IgnoreCase);
 
@@ -14,16 +16,19 @@ internal static class BridgePresentationIcons
     internal static void Register(string directory)
     {
         Available.Clear();
-        foreach (var name in new[] { "BridgeNanpu.svg", "BridgeLupu.svg", "BridgeDIYArtDecoOlympic.svg", "BridgeDIYParisian.svg", "BridgeDIYTruss.svg", "BridgeDIYTrussApproach.svg", "BridgeDIYArtDecoFourthStreet.svg", "BridgeArchedTruss.svg", "BridgeArchedTrussDouble.svg", "BridgeArchedTrussHollow.svg" })
+        foreach (var name in Packaged)
             if (File.Exists(Path.Combine(directory, name)))
-                Available.Add("coui://bridgebuilderui/" + name);
+                Available.Add(Host + name);
     }
+
+    internal static bool MissingPackaged(string? icon) => icon != null && icon.StartsWith(Host, StringComparison.Ordinal)
+        && Array.IndexOf(Packaged, icon.Substring(Host.Length)) >= 0 && !Available.Contains(icon);
 
     internal static void Clear() => Available.Clear();
 
     internal static string? ForStyle(string styleId)
     {
-        var icon = "coui://bridgebuilderui/Bridge" + styleId + ".svg";
+        var icon = Host + "Bridge" + styleId + ".svg";
         return Available.Contains(icon) ? icon : null;
     }
 

@@ -23,15 +23,18 @@ internal sealed class BridgeRoadContext
         BridgeRoadWidthSystem widths, bool leftHandTraffic)
     {
         Source = source;
-        if (!prefabs.TryGetEntity(source, out SourceEntity))
+        if (!prefabs.TryGetEntity(source, out SourceEntity) ||
+            !prefabs.EntityManager.HasComponent<NetGeometryData>(SourceEntity))
             throw new InvalidOperationException("The selected elevated road is not registered.");
-        Flags = BridgeRoadWidthSystem.ElevatedFlags(source);
         Handedness = CompositionHandedness(
             prefabs.EntityManager.GetComponentData<NetGeometryData>(SourceEntity).m_Flags, leftHandTraffic);
+        Flags = BridgeRoadWidthSystem.ElevatedFlags(source, Handedness);
         var sections = new List<(string Name, float Width)>();
         var lowerHeight = 0f;
         Width = widths.Read(source, null, sections, selectedFlags: Flags,
             lowerHeight: value => lowerHeight = value);
+        if (!(Width > 0f && Width <= float.MaxValue))
+            throw new InvalidOperationException($"No measurable elevated surface for '{source.name}'.");
         LowerHeight = lowerHeight;
         Sections = sections.ToArray();
         ExtensionWidth = widths.Read(source, null, extensions: true, selectedFlags: Flags);

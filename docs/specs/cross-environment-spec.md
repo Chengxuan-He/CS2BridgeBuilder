@@ -16,30 +16,31 @@ CUDA is prohibited, including optional acceleration paths, runtime dependencies 
 Do not assume an NVIDIA GPU is available. Use supported vendor-neutral graphics/compute APIs or
 CPU execution as appropriate; an NVIDIA-only development machine does not justify a CUDA path.
 
-Directory mappings are permitted for system-drive space management and any other user purpose.
-Do not ban mappings, require their removal, or reject a valid operation merely because a directory
-is redirected. Apply the same behavior to configured roots, owner directories, nested directories,
-backup/export destinations and state directories, including junctions, directory symbolic links
-and mapped storage paths.
+Support junctions, directory symbolic links and mapped storage paths. Keep the user's
+mappings above the bridge owner directory and outside it, including the game profile,
+`ImportedData`, backup, export and state directories. A user may redirect these locations
+to conserve system-drive space. Preserve the configured paths and their behavior.
 
-For equivalent inputs, permissions and storage availability, mapped and unmapped paths must yield
-identical discovery, reads, creation, persistence, reload, export, migration, backup and deletion
-outcomes. Preserve logical owner identities and relative references while operating on the actual
-owned payloads. Moving a link alone is not a completed backup, and unlinking alone is not completed
-deletion while the selected owner's payloads remain. A backup must retain the original files
-independently of the active source mapping. Logical drive-letter differences must not prevent an
-otherwise valid move; cross-volume operations must fulfill the same move/backup postconditions.
+At the three asset roots, apply [owner directory mapping recovery](self-check-spec.md#owner-directory-mappings)
+to each direct `b{UUID}` directory and its descendants during self-check. Leave the original
+targets intact. Once recovered, the ordinary tree under the same logical UUID is the only
+active bridge copy. Editing, backing up or deleting that bridge must leave the former
+targets unchanged. A mapped ancestor may still determine which volume holds the active copy.
 
-Mapping resolution does not grant ownership of unrelated target contents or other owners' files.
-Preserve operation scope, actual IO errors, partial-failure reporting, durable deletion intent,
-backup-first recovery and the existing permission-specific deletion fallback. Mapping support
-changes no self-check or player-deletion workflow, lifecycle boundary or authorization.
+For equivalent content, permissions and storage availability, preserve discovery, reads,
+creation, persistence, reload, export, migration, backup and deletion outcomes. A backup must
+retain the original files independently of active paths. Fulfill the same backup and move
+postconditions across volumes. Mapping resolution grants no rights over another owner or
+unrelated files. Preserve scope, IO diagnostics, partial-failure reporting, durable deletion
+intent, backup-first recovery and the existing permission-specific deletion fallback.
+A failure to detach a mapping cannot authorize removal.
 
-Acceptance compares an unmapped baseline with mappings at each affected directory boundary,
-including same-volume, cross-volume and available network destinations. Inspect actual retained,
-backed-up and removed payloads, not only link existence or success flags. Exercise subsequent reads
-and unchanged reruns, partial failures and preservation of unrelated files. Keep unavailable
-environments explicit under the evidence rules below.
+Compare an ordinary baseline with same-volume and cross-volume mappings. Test available
+network destinations separately. Check that an external mapping stays in place and a
+remote target reached from inside an owner tree is deferred without importing its files.
+Inspect retained, backed-up and removed payloads. Exercise subsequent reads, unchanged
+reruns, partial failures and preservation of unrelated files. Report unavailable
+environments under the evidence rules below.
 
 ## Local coverage and delivery
 

@@ -19,10 +19,8 @@ internal static class Draw02ApproachAssembly
         for (var family = Numeric_Types_Draw02_Draw02ApproachAssembly_cs.Values.I32[0]; family < pieces.Length; family++)
         {
             var root = (NetPiecePrefab)sources.Roots[family];
-            var originals = new[]
-            {
-                (RenderPrefab)root
-            }.Concat(root.GetComponent<LodProperties>()?.m_LodMeshes ?? Array.Empty<RenderPrefab>()).ToArray();
+            // The native intersection-middle piece has only a root mesh.
+            var originals = BridgeLodSources.Levels(root);
             var levels = new MovableRoadAssets.Level[originals.Length];
             for (var lod = Numeric_Types_Draw02_Draw02ApproachAssembly_cs.Values.I32[1]; lod < levels.Length; lod++)
             {

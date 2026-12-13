@@ -77,16 +77,27 @@ try
         var mapped=BridgeUuidReservation.Reserve(mappedGame,_=>false,NewId);
         var unrelated=Directory.CreateDirectory(Path.Combine(game,"external-target")).FullName;
         File.WriteAllText(Path.Combine(unrelated,"sentinel"),"never delete this target");
-        Junction(Path.Combine(physicalImported,mapped,"nested-link"),unrelated);
+        void Refuse(string owner)
+        {
+            try { BridgeDeletionIntent.Accept(mappedGame,owner); throw new Exception("Active mapping accepted"); }
+            catch(IOException) { }
+            if(File.Exists(Path.Combine(physicalImported,owner,BridgeDeletionIntent.Marker))
+                || !Directory.Exists(Path.Combine(physicalImported,owner))
+                || File.ReadAllText(Path.Combine(unrelated,"sentinel"))!="never delete this target")
+                throw new Exception("Unconfirmed mapping changed the source or target");
+        }
+        var nested=Path.Combine(physicalImported,mapped,"nested-link");
+        Junction(nested,unrelated);
+        Refuse(mapped);
+        Directory.Delete(nested,false);
         BridgeDeletionIntent.Accept(mappedGame,mapped);BridgeDeletionIntent.Cleanup(mappedGame,mapped);
-        if(Directory.Exists(unrelated)||Directory.Exists(Path.Combine(physicalImported,mapped)))throw new Exception("Nested mapped payload remains");
-        Directory.CreateDirectory(unrelated);File.WriteAllText(Path.Combine(unrelated,"sentinel"),"owner payload");
+        if(Directory.Exists(Path.Combine(physicalImported,mapped))
+            || !Directory.Exists(Path.Combine(mappedGame,"ImportedData")) || !Directory.Exists(BridgeDeletionIntent.Ledger(mappedGame))
+            || File.ReadAllText(Path.Combine(unrelated,"sentinel"))!="never delete this target")
+            throw new Exception("Ordinary owner cleanup must preserve external mappings");
         var linkedOwner=NewId();Junction(Path.Combine(physicalImported,linkedOwner),unrelated);
-        BridgeDeletionIntent.Accept(mappedGame,linkedOwner);
-        if(!File.Exists(Path.Combine(unrelated,BridgeDeletionIntent.Marker)))throw new Exception("Owner mapped marker missing");
-        BridgeDeletionIntent.Cleanup(mappedGame,linkedOwner);
-        if(Directory.Exists(unrelated)||Directory.Exists(Path.Combine(physicalImported,linkedOwner)))throw new Exception("Owner mapped payload remains");
-        Console.WriteLine("PASS actual Windows game-root, ImportedData and ledger junctions; owner/nested mapped payloads removed, parent mappings retained");
+        Refuse(linkedOwner);
+        Console.WriteLine("PASS Windows game-root, ImportedData and ledger junctions remain usable. Active owner and nested links refuse deletion.");
     }
     Console.WriteLine("PASS fresh allocation, active and on-disk collisions, more than sixteen retries, native EEXIST/non-collision failure, real concurrent claims and existing bytes.");
 }

@@ -76,8 +76,8 @@ internal static class MovableLaneVisuals
         try
         {
             using var composition = new BridgePreviewLanes();
-            if (!composition.Build(pieces, data, span, out var lanes, captureRenderState: true))
-            { error = "Native primary/secondary lane generation failed for the selected road."; return false; }
+            if (!composition.Build(pieces, data, span, out var lanes, out error, captureRenderState: true))
+            { error ??= "Native primary/secondary lane generation failed for the selected road."; return false; }
             return TryExtract(lanes, new float3(0f, 0f, span * .5f), null, out batches, out error);
         }
         catch (Exception exception)

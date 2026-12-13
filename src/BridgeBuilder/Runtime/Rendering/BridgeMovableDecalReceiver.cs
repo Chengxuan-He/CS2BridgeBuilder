@@ -7,6 +7,6 @@ namespace BridgeBuilder.Runtime;
 internal static class BridgeMovableDecalReceiver
 {
     internal static bool Supports(Material material)
-        => material.renderQueue <= 2500 && material.HasProperty("_SupportDecals");
+        => material != null && material.renderQueue <= 2500 && material.HasProperty("_SupportDecals");
 
 }

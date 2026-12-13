@@ -1,4 +1,5 @@
 using System;
+using BridgeBuilder.Runtime;
 using Colossal.IO.AssetDatabase;
 using UnityEngine;
 
@@ -79,8 +80,7 @@ internal static class MovableRoadRoute
         result=default;error=null;
         try
         {
-        source.LoadProperties(true);
-        try
+        using (new BridgeSurfaceLease(source))
         {
             string Id(string key)=>source.TryGetTexture(key,out var texture)&&texture!=null
                 ? texture.id.guid.ToString() : string.Empty;
@@ -92,7 +92,6 @@ internal static class MovableRoadRoute
                 MovableRoadLayerIdentity.Worldspace(cid,source.isBuiltin,worldColor,worldNormal,worldMask,string.Empty));
             return true;
         }
-        finally { source.UnloadProperties(); }
         }
         catch(Exception exception){result=default;error="Material source classification: source="+source?.id+"; "+exception;return false;}
     }

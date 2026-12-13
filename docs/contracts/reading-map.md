@@ -1,17 +1,20 @@
-# Required reading by original scope
+# Required reading by scope
 
-All documentation work additionally requires [Documentation standards](../documentation-standards.md).
+Read every destination in each applicable mandatory scope. Numbers beside links identify separate parts of the same topic. Contracts and specifications are both normative. For documentation changes, also read the [documentation standards](../documentation-standards.md).
 
-This navigation preserves the complete reading scopes of the original instruction documents. Read all listed destinations for a scope when complete reading of that scope is required. Topic-specific obligations retain their original applicability; both contracts and specifications are normative.
+- [Project obligations](#project-contract) · [Repository instructions](#repository) · [Runtime instructions](#runtime) · [Geometry metaprogram instructions](#metaprogram)
+- [Generator organization](#generator-code-contract) · [Non-Network prototypes](#non-network-bridges-contract) · [Cross-environment testing](#cross-environment-testing-contract)
+- [Startup self-check and recovery](#bridge-self-check-contract) · [Bridge assets and dependencies](#bridge-asset-persistence) · [Bridge preview](#bridge-preview-specification) · [Deletion and shutdown](#bridge-deletion)
+- [Generation and geometry](#bridge-generation-contract) · [Material generation](#material-generation-contract) · [Movable bridges](#movable-bridges-contract) · [Movable bridge runtime invariants](#movable-runtime-invariants)
+- [Specialist topics](#former-contract-index) · [Documentation requirements](#documentation-index) · [Movable sections 16–24](#movable-sections-16-24)
 
 <a id="project-contract"></a>
 
-## docs/agent-contract/project-contract.md
+## Project obligations
 
 For publishing metadata, versions, changelogs or descriptions, also read the complete [metadata specification](../specs/metadata-spec.md).
 
 - [Development and release procedures](../guides/development-release-procedures.md)
-
 - [Bridge implementation policy](generation-contract.md#project-bridge-implementation-policy)
 - [Affine geometry execution](../specs/generation-spec.md#project-affine-geometry-execution)
 - [Optional GitHub publication](development-contract.md#project-optional-github-publication)
@@ -30,7 +33,7 @@ For publishing metadata, versions, changelogs or descriptions, also read the com
 
 <a id="repository"></a>
 
-## AGENTS.md
+## Repository instructions
 
 - [Non-negotiable project rules](../constitution.md#repository-non-negotiable-project-rules)
 - [Trusted internal execution](../constitution.md#repository-trusted-internal-execution)
@@ -55,19 +58,13 @@ For publishing metadata, versions, changelogs or descriptions, also read the com
 - [Movable generation requirements](../specs/generation-spec.md#repository-movable-generation-requirements)
 - [Offline source-atlas repeat materials](../specs/material-spec.md#repository-offline-source-atlas-repeat-materials)
 - [Mod-owned precompiled material programs](../specs/material-spec.md#repository-dynamically-generated-persistent-material-shaders)
-- [Packaged textures belong to road running surfaces](../specs/material-spec.md#repository-packaged-textures-belong-to-road-running-surfaces)
-- [Packaged textures belong to road running surfaces](generation-contract.md#repository-packaged-textures-belong-to-road-running-surfaces-part-2)
-- [Packaged textures belong to road running surfaces](../constitution.md#repository-packaged-textures-belong-to-road-running-surfaces-part-3)
-- [Post-load self-check](self-check-contract.md#repository-post-load-self-check)
-- [Post-load self-check](material-contract.md#repository-post-load-self-check-part-2)
-- [Performance and deployment](development-contract.md#repository-performance-and-deployment)
-- [Performance and deployment](../specs/generation-spec.md#repository-performance-and-deployment-part-2)
-- [Performance and deployment](development-contract.md#repository-performance-and-deployment-part-3)
-- [Performance and deployment](../specs/preview-spec.md#repository-performance-and-deployment-part-4)
+- Packaged textures belong to road running surfaces — [Material specification](../specs/material-spec.md#repository-packaged-textures-belong-to-road-running-surfaces) · [Generation contract](generation-contract.md#repository-packaged-textures-belong-to-road-running-surfaces-part-2) · [Constitution](../constitution.md#repository-packaged-textures-belong-to-road-running-surfaces-part-3)
+- Post-load self-check — [Self check contract](self-check-contract.md#repository-post-load-self-check) · [Material contract](material-contract.md#repository-post-load-self-check-part-2)
+- Performance and deployment — [1. Development contract](development-contract.md#repository-performance-and-deployment) · [2. Generation specification](../specs/generation-spec.md#repository-performance-and-deployment-part-2) · [3. Development contract](development-contract.md#repository-performance-and-deployment-part-3) · [4. Preview specification](../specs/preview-spec.md#repository-performance-and-deployment-part-4)
 
 <a id="runtime"></a>
 
-## src/BridgeBuilder/AGENTS.md
+## Runtime instructions
 
 - [Generation and execution](generation-contract.md#runtime-generation-and-execution)
 - [Materials, ownership and persistence](persistence-contract.md#runtime-materials-ownership-and-persistence)
@@ -75,10 +72,9 @@ For publishing metadata, versions, changelogs or descriptions, also read the com
 
 <a id="metaprogram"></a>
 
-## tools/GeometryMetaprogram/AGENTS.md
+## Geometry metaprogram instructions
 
 - [Geometry identification procedure](../guides/geometry-identification.md)
-
 - [Scope](metaprogram-contract.md#metaprogram-scope)
 - [Identification phase](metaprogram-contract.md#metaprogram-identification-phase)
 - [Output contract](metaprogram-contract.md#metaprogram-output-contract)
@@ -87,7 +83,7 @@ For publishing metadata, versions, changelogs or descriptions, also read the com
 
 <a id="generator-code-contract"></a>
 
-## docs/agent-contract/generator-code-contract.md
+## Generator organization
 
 - [Bridge generator code organization contract](generator-contract.md#generator-bridge-generator-code-organization-contract)
 - [Inheritance and responsibilities](generator-contract.md#generator-inheritance-and-responsibilities)
@@ -98,7 +94,7 @@ For publishing metadata, versions, changelogs or descriptions, also read the com
 
 <a id="non-network-bridges-contract"></a>
 
-## docs/agent-contract/non-network-bridges-contract.md
+## Non-Network prototypes
 
 Read the complete [non-Network specification](../specs/non-network-spec.md) and [non-Network contract](non-network-contract.md), together with the complete [general bridge generation scope](#bridge-generation-contract). This includes the full general generation specification and contract and their applicable routed requirements; the topic links below do not narrow that reading obligation.
 
@@ -112,7 +108,7 @@ Read the complete [non-Network specification](../specs/non-network-spec.md) and 
 
 <a id="cross-environment-testing-contract"></a>
 
-## docs/agent-contract/cross-environment-testing-contract.md
+## Cross-environment testing
 
 - [1. Scope and activation](cross-environment-contract.md#cross-environment-1-scope-and-activation)
 - [2. One agent and isolated workspace per environment](cross-environment-contract.md#cross-environment-2-one-agent-and-isolated-workspace-per-environment)
@@ -123,12 +119,11 @@ Read the complete [non-Network specification](../specs/non-network-spec.md) and 
 
 <a id="bridge-self-check-contract"></a>
 
-## docs/agent-contract/bridge-self-check-contract.md
+## Startup self-check and recovery
 
 Read the complete [self-check contract](self-check-contract.md) and [self-check specification](../specs/self-check-spec.md) for this scope, including integrated topic details. The section routes below preserve earlier entry points.
 
 - [Self-check implementation mechanisms](self-check-contract.md)
-
 - [1. Scope, authority and implementation status](self-check-contract.md#self-check-1-scope-authority-and-implementation-status)
 - [startup permissions and readiness](../specs/self-check-spec.md#self-check-startup-permissions-and-readiness)
 - [each confirmed owner](../specs/self-check-spec.md#self-check-each-confirmed-owner)
@@ -137,6 +132,7 @@ Read the complete [self-check contract](self-check-contract.md) and [self-check 
 - [Startup filesystem permission prerequisite](self-check-contract.md#self-check-startup-filesystem-permission-prerequisite)
 - [Post-load inspection and recovery prerequisites](self-check-contract.md#self-check-post-load-inspection-and-recovery-prerequisites)
 - [Post-load self-check requirements](self-check-contract.md#self-check-post-load-self-check-requirements)
+- [Owner directory mappings](../specs/self-check-spec.md#owner-directory-mappings)
 - [Bounded discovery](../specs/self-check-spec.md#self-check-bounded-discovery)
 - [Exact owner snapshot resolution during inspection](../specs/self-check-spec.md#self-check-exact-owner-snapshot-resolution-during-inspection)
 - [Inspection cache relationships](../specs/self-check-spec.md#self-check-inspection-cache-relationships)
@@ -157,12 +153,11 @@ Read the complete [self-check contract](self-check-contract.md) and [self-check 
 
 <a id="bridge-asset-persistence"></a>
 
-## docs/agent-contract/bridge-asset-persistence.md
+## Bridge assets and dependencies
 
 Read the complete [persistence contract](persistence-contract.md) and [persistence specification](../specs/persistence-spec.md) for this scope, including integrated topic details. The section routes below preserve earlier entry points.
 
 - [Persistence implementation mechanisms](persistence-contract.md)
-
 - [Safe owned asset filename stems](../specs/persistence-spec.md#persistence-safe-owned-asset-filename-stems)
 - [Write completion before reads](persistence-contract.md#persistence-write-completion-before-reads)
 - [Contents](persistence-contract.md#persistence-contents)
@@ -192,10 +187,9 @@ Read the complete [persistence contract](persistence-contract.md) and [persisten
 
 <a id="bridge-preview-specification"></a>
 
-## docs/agent-contract/bridge-preview-specification.md
+## Bridge preview
 
 - [Runtime UI verification procedure](../guides/runtime-ui-verification.md)
-
 - [Contents](../specs/preview-spec.md#preview-contents)
 - [1. Scope and authority](preview-contract.md#preview-1-scope-and-authority)
 - [2. Preview identity and entry points](../specs/preview-spec.md#preview-2-preview-identity-and-entry-points)
@@ -215,11 +209,12 @@ Read the complete [persistence contract](persistence-contract.md) and [persisten
 
 <a id="bridge-deletion"></a>
 
-## docs/agent-contract/bridge-deletion.md
+## Deletion and shutdown
 
 - [Bridge deletion](deletion-contract.md#deletion-bridge-deletion)
 - [Confirmation and durable intent](../specs/deletion-spec.md#deletion-confirmation-and-durable-intent)
-- [Map removal and native unregistration](deletion-contract.md#deletion-map-removal-and-native-unregistration)
+- [Map removal and native visibility](deletion-contract.md#deletion-map-removal-and-native-visibility)
+- [Tool-reference release and native visibility](../specs/deletion-spec.md#tool-reference-release-and-native-visibility)
 - [Startup and interrupted operations](deletion-contract.md#deletion-startup-and-interrupted-operations)
 - [Normal-shutdown physical cleanup](deletion-contract.md#deletion-normal-shutdown-physical-cleanup)
 - [Completion, errors and verification](../specs/deletion-spec.md#deletion-completion-errors-and-verification)
@@ -227,12 +222,11 @@ Read the complete [persistence contract](persistence-contract.md) and [persisten
 
 <a id="bridge-generation-contract"></a>
 
-## docs/agent-contract/bridge-generation-contract.md
+## Generation and geometry
 
 Read the complete [generation contract](generation-contract.md), [generation specification](../specs/generation-spec.md) and [LOD specification](../specs/lod-spec.md) for this scope, including integrated topic details. The section routes below preserve earlier entry points.
 
 - [Generation implementation methods](../specs/movable-spec.md)
-
 - [Bridge generation contract](../specs/generation-spec.md#generation-bridge-generation-contract)
 - [Packaged textures belong to road running surfaces](../specs/generation-spec.md#generation-packaged-textures-belong-to-road-running-surfaces)
 - [Movable bridges: no special road-width adaptation](../specs/generation-spec.md#generation-movable-bridges-no-special-road-width-adaptation)
@@ -326,7 +320,7 @@ Read the complete [generation contract](generation-contract.md), [generation spe
 
 <a id="material-generation-contract"></a>
 
-## docs/agent-contract/material-generation-contract.md
+## Material generation
 
 Read the complete [native bridge instance-color requirements](../specs/material-spec.md#native-bridge-instance-colors)
 when changing source palettes, placed-instance appearance, native customization UI, batch color
@@ -338,13 +332,10 @@ Read the complete [material contract](material-contract.md) and [material specif
 
 - [Material Generation Contract](material-contract.md#material-material-generation-contract)
 - [Packaged textures belong to road running surfaces](../specs/material-spec.md#material-packaged-textures-belong-to-road-running-surfaces)
-- [Scope and authority](material-contract.md#material-scope-and-authority)
-- [Scope and authority](../specs/material-spec.md#material-scope-and-authority-part-2)
+- Scope and authority — [Material contract](material-contract.md#material-scope-and-authority) · [Material specification](../specs/material-spec.md#material-scope-and-authority-part-2)
 - [Physical prototype-part correspondence](../specs/material-spec.md#material-physical-prototype-part-correspondence)
 - [Complete material coverage of a replaced component](../specs/material-spec.md#material-complete-material-coverage-of-a-replaced-component)
-- [Complete material processing without propagated exceptions](material-contract.md#material-complete-material-processing-without-propagated-exceptions)
-- [Complete material processing without propagated exceptions](../specs/material-spec.md#material-complete-material-processing-without-propagated-exceptions-part-2)
-- [Complete material processing without propagated exceptions](material-contract.md#material-complete-material-processing-without-propagated-exceptions-part-3)
+- Complete material processing without propagated exceptions — [1. Material contract](material-contract.md#material-complete-material-processing-without-propagated-exceptions) · [2. Material specification](../specs/material-spec.md#material-complete-material-processing-without-propagated-exceptions-part-2) · [3. Material contract](material-contract.md#material-complete-material-processing-without-propagated-exceptions-part-3)
 - [Total material routing by part and actual source](../specs/material-spec.md#material-total-material-routing-by-part-and-actual-source)
 - [Source-preserving selected-road decals](../specs/material-spec.md#material-source-preserving-selected-road-decals)
 - [1. Full reuse of original materials must create no new materials](../specs/material-spec.md#material-1-full-reuse-of-original-materials-must-create-no-new-materials)
@@ -367,19 +358,13 @@ Read the complete [material contract](material-contract.md) and [material specif
 - [Corresponding native road materials for movable objects](../specs/material-spec.md#material-corresponding-native-road-materials-for-movable-objects)
 - [Independent persisted rendering without runtime synchronization](material-contract.md#material-independent-persisted-rendering-without-runtime-synchronization)
 - [Current multilayer compatibility limit](../specs/material-spec.md#material-current-multilayer-compatibility-limit)
-- [Mod-owned precompiled material programs](material-contract.md#material-dynamically-generated-and-independently-persisted-material-shaders)
-- [Mod-owned precompiled material programs](../specs/material-spec.md#material-dynamically-generated-and-independently-persisted-material-shaders-part-2)
-- [Mod-owned precompiled material programs](material-contract.md#material-dynamically-generated-and-independently-persisted-material-shaders-part-3)
-- [Mod-owned precompiled material programs](../specs/material-spec.md#material-dynamically-generated-and-independently-persisted-material-shaders-part-4)
+- Mod-owned precompiled material programs — [1. Material contract](material-contract.md#material-dynamically-generated-and-independently-persisted-material-shaders) · [2. Material specification](../specs/material-spec.md#material-dynamically-generated-and-independently-persisted-material-shaders-part-2) · [3. Material contract](material-contract.md#material-dynamically-generated-and-independently-persisted-material-shaders-part-3) · [4. Material specification](../specs/material-spec.md#material-dynamically-generated-and-independently-persisted-material-shaders-part-4)
 - [Prototype appearance composition](../specs/material-spec.md#material-prototype-appearance-composition)
 - [Texture content and sampling parameters must be separate](../specs/material-spec.md#material-texture-content-and-sampling-parameters-must-be-separate)
 - [Native resource implementation](../specs/material-spec.md#material-native-resource-implementation)
-- [5. Per-bridge material directory and mod packaging](material-contract.md#material-5-per-bridge-material-directory-and-mod-packaging)
-- [5. Per-bridge material directory and mod packaging](../specs/material-spec.md#material-5-per-bridge-material-directory-and-mod-packaging-part-2)
+- 5. Per-bridge material directory and mod packaging — [Material contract](material-contract.md#material-5-per-bridge-material-directory-and-mod-packaging) · [Material specification](../specs/material-spec.md#material-5-per-bridge-material-directory-and-mod-packaging-part-2)
 - [Shared immutable MidMips source cache](../specs/material-spec.md#material-shared-immutable-midmips-source-cache)
-- [Packaging and source resolution](material-contract.md#material-packaging-and-source-resolution)
-- [Packaging and source resolution](persistence-contract.md#material-packaging-and-source-resolution-part-2)
-- [Packaging and source resolution](material-contract.md#material-packaging-and-source-resolution-part-3)
+- Packaging and source resolution — [1. Material contract](material-contract.md#material-packaging-and-source-resolution) · [2. Persistence contract](persistence-contract.md#material-packaging-and-source-resolution-part-2) · [3. Material contract](material-contract.md#material-packaging-and-source-resolution-part-3)
 - [6. Verification](material-contract.md#material-6-verification)
 - [Prototype-owned mechanism wear, including fixed ends](../specs/material-spec.md#material-prototype-owned-mechanism-wear-including-fixed-ends)
 - [Stable projected coverage and preview precision](../specs/material-spec.md#material-stable-projected-coverage-and-preview-precision)
@@ -389,7 +374,7 @@ Read the complete [material contract](material-contract.md) and [material specif
 
 <a id="movable-bridges-contract"></a>
 
-## docs/agent-contract/movable-bridges-contract.md
+## Movable bridges
 
 Read the complete [movable contract](movable-contract.md) and [movable specification](../specs/movable-spec.md) for this scope, including integrated topic details. The section routes below preserve earlier entry points.
 
@@ -397,16 +382,12 @@ Read the complete [movable contract](movable-contract.md) and [movable specifica
 - [Packaged textures belong to road running surfaces](../specs/movable-spec.md#movable-packaged-textures-belong-to-road-running-surfaces)
 - [No special road-width adaptation](../specs/movable-spec.md#movable-no-special-road-width-adaptation)
 - [Contents](movable-contract.md#movable-contents)
-- [1. Authority, scope and implementation status](movable-contract.md#movable-1-authority-scope-and-implementation-status)
-- [1. Authority, scope and implementation status](../specs/movable-spec.md#movable-1-authority-scope-and-implementation-status-part-2)
+- 1. Authority, scope and implementation status — [Movable contract](movable-contract.md#movable-1-authority-scope-and-implementation-status) · [Movable specification](../specs/movable-spec.md#movable-1-authority-scope-and-implementation-status-part-2)
 - [Implementation status and evidence](movable-contract.md#movable-implementation-status-and-evidence)
 - [2. Required architecture](movable-contract.md#movable-2-required-architecture)
 - [General generation flow](../specs/movable-spec.md#movable-general-generation-flow)
-- [Non-moving parts follow the general bridge generation contract](movable-contract.md#movable-non-moving-parts-follow-the-general-bridge-generation-contract)
-- [Non-moving parts follow the general bridge generation contract](../specs/movable-spec.md#movable-non-moving-parts-follow-the-general-bridge-generation-contract-part-2)
-- [3. Archetype evidence and immutable mechanism data](../specs/movable-spec.md#movable-3-archetype-evidence-and-immutable-mechanism-data)
-- [3. Archetype evidence and immutable mechanism data](movable-contract.md#movable-3-archetype-evidence-and-immutable-mechanism-data-part-2)
-- [3. Archetype evidence and immutable mechanism data](../specs/movable-spec.md#movable-3-archetype-evidence-and-immutable-mechanism-data-part-3)
+- Non-moving parts follow the general bridge generation contract — [Movable contract](movable-contract.md#movable-non-moving-parts-follow-the-general-bridge-generation-contract) · [Movable specification](../specs/movable-spec.md#movable-non-moving-parts-follow-the-general-bridge-generation-contract-part-2)
+- 3. Archetype evidence and immutable mechanism data — [1. Movable specification](../specs/movable-spec.md#movable-3-archetype-evidence-and-immutable-mechanism-data) · [2. Movable contract](movable-contract.md#movable-3-archetype-evidence-and-immutable-mechanism-data-part-2) · [3. Movable specification](../specs/movable-spec.md#movable-3-archetype-evidence-and-immutable-mechanism-data-part-3)
 - [Source-face coverage and prevention of missing structure](../specs/movable-spec.md#movable-source-face-coverage-and-prevention-of-missing-structure)
 - [4. Resolve the selected road before mapping](../specs/movable-spec.md#movable-4-resolve-the-selected-road-before-mapping)
 - [5. Per-archetype mapping and the six-lane example](../specs/movable-spec.md#movable-5-per-archetype-mapping-and-the-six-lane-example)
@@ -423,23 +404,15 @@ Read the complete [movable contract](movable-contract.md) and [movable specifica
 - [10. Lift, rail, pedestrian and double-deck variants](../specs/movable-spec.md#movable-10-lift-rail-pedestrian-and-double-deck-variants)
 - [11. Persistence, failures and compatibility](persistence-contract.md#movable-11-persistence-failures-and-compatibility)
 - [Minimal native Prefab graph and unlocks](../specs/movable-spec.md#movable-minimal-native-prefab-graph-and-unlocks)
-- [Native serialization and reader compatibility](../specs/persistence-spec.md#movable-native-serialization-and-reader-compatibility)
-- [Native serialization and reader compatibility](movable-contract.md#movable-native-serialization-and-reader-compatibility-part-2)
-- [Native serialization and reader compatibility](../specs/persistence-spec.md#movable-native-serialization-and-reader-compatibility-part-3)
-- [Failure handling and compatibility](movable-contract.md#movable-failure-handling-and-compatibility)
-- [Failure handling and compatibility](../specs/movable-spec.md#movable-failure-handling-and-compatibility-part-2)
+- Native serialization and reader compatibility — [1. Persistence specification](../specs/persistence-spec.md#movable-native-serialization-and-reader-compatibility) · [2. Movable contract](movable-contract.md#movable-native-serialization-and-reader-compatibility-part-2) · [3. Persistence specification](../specs/persistence-spec.md#movable-native-serialization-and-reader-compatibility-part-3)
+- Failure handling and compatibility — [Movable contract](movable-contract.md#movable-failure-handling-and-compatibility) · [Movable specification](../specs/movable-spec.md#movable-failure-handling-and-compatibility-part-2)
 - [Total asset footprint](../specs/movable-spec.md#movable-total-asset-footprint)
 - [12. Integration and update scope](movable-contract.md#movable-12-integration-and-update-scope)
 - [Preview and performance](../specs/preview-spec.md#movable-preview-and-performance)
-- [Stage timing and parallel execution](movable-contract.md#movable-stage-timing-and-parallel-execution)
-- [Stage timing and parallel execution](../specs/movable-spec.md#movable-stage-timing-and-parallel-execution-part-2)
-- [13. Acceptance and completion criteria](../specs/movable-spec.md#movable-13-acceptance-and-completion-criteria)
-- [13. Acceptance and completion criteria](movable-contract.md#movable-13-acceptance-and-completion-criteria-part-2)
-- [14. Evidence references and maintenance](movable-contract.md#movable-14-evidence-references-and-maintenance)
-- [14. Evidence references and maintenance](../specs/movable-spec.md#movable-14-evidence-references-and-maintenance-part-2)
-- [14. Evidence references and maintenance](movable-contract.md#movable-14-evidence-references-and-maintenance-part-3)
-- [15. Observed failures and mandatory prevention](../specs/movable-spec.md#movable-15-observed-failures-and-mandatory-prevention)
-- [15. Observed failures and mandatory prevention](movable-contract.md#movable-15-observed-failures-and-mandatory-prevention-part-2)
+- Stage timing and parallel execution — [Movable contract](movable-contract.md#movable-stage-timing-and-parallel-execution) · [Movable specification](../specs/movable-spec.md#movable-stage-timing-and-parallel-execution-part-2)
+- 13. Acceptance and completion criteria — [Movable specification](../specs/movable-spec.md#movable-13-acceptance-and-completion-criteria) · [Movable contract](movable-contract.md#movable-13-acceptance-and-completion-criteria-part-2)
+- 14. Evidence references and maintenance — [1. Movable contract](movable-contract.md#movable-14-evidence-references-and-maintenance) · [2. Movable specification](../specs/movable-spec.md#movable-14-evidence-references-and-maintenance-part-2) · [3. Movable contract](movable-contract.md#movable-14-evidence-references-and-maintenance-part-3)
+- 15. Observed failures and mandatory prevention — [Movable specification](../specs/movable-spec.md#movable-15-observed-failures-and-mandatory-prevention) · [Movable contract](movable-contract.md#movable-15-observed-failures-and-mandatory-prevention-part-2)
 - [16. Generation pipeline and source map](../specs/movable-spec.md#movable-16-generation-pipeline-and-source-map)
 - [17. Material families, UV density and texture ownership](../specs/movable-spec.md#movable-17-material-families-uv-density-and-texture-ownership)
 - [Noexcept material routing and separate deck/head branches](../specs/movable-spec.md#movable-noexcept-material-routing-and-separate-deckhead-branches)
@@ -451,10 +424,7 @@ Read the complete [movable contract](movable-contract.md) and [movable specifica
 - [19. Common motion, stacking, visibility and underside](../specs/movable-spec.md#movable-19-common-motion-stacking-visibility-and-underside)
 - [20. LOD, topology and prototype-specific extension](../specs/movable-spec.md#movable-20-lod-topology-and-prototype-specific-extension)
 - [21. Preview, native persistence and failures](movable-contract.md#movable-21-preview-native-persistence-and-failures)
-- [22. Performance and diagnostic requirements](../specs/movable-spec.md#movable-22-performance-and-diagnostic-requirements)
-- [22. Performance and diagnostic requirements](movable-contract.md#movable-22-performance-and-diagnostic-requirements-part-2)
-- [22. Performance and diagnostic requirements](../specs/movable-spec.md#movable-22-performance-and-diagnostic-requirements-part-3)
-- [22. Performance and diagnostic requirements](movable-contract.md#movable-22-performance-and-diagnostic-requirements-part-4)
+- 22. Performance and diagnostic requirements — [1. Movable specification](../specs/movable-spec.md#movable-22-performance-and-diagnostic-requirements) · [2. Movable contract](movable-contract.md#movable-22-performance-and-diagnostic-requirements-part-2) · [3. Movable specification](../specs/movable-spec.md#movable-22-performance-and-diagnostic-requirements-part-3) · [4. Movable contract](movable-contract.md#movable-22-performance-and-diagnostic-requirements-part-4)
 - [23. Acceptance and contributor checklist](movable-contract.md#movable-23-acceptance-and-contributor-checklist)
 - [Preserve partitioned road triangles](../specs/movable-spec.md#movable-preserve-partitioned-road-triangles)
 - [Native persistence layout](../specs/persistence-spec.md#movable-native-persistence-layout)
@@ -470,51 +440,32 @@ Read the complete [movable contract](movable-contract.md) and [movable specifica
 
 <a id="movable-runtime-invariants"></a>
 
-## docs/agent-contract/movable-runtime-invariants.md
+## Movable bridge runtime invariants
 
 - [Movable runtime invariants](movable-contract.md#movable-runtime-movable-runtime-invariants)
-- [Runtime invariants](movable-contract.md#movable-runtime-runtime-invariants)
-- [Runtime invariants](../specs/movable-spec.md#movable-runtime-runtime-invariants-part-2)
-- [Runtime invariants](movable-contract.md#movable-runtime-runtime-invariants-part-3)
-- [Runtime invariants](../specs/movable-spec.md#movable-runtime-runtime-invariants-part-4)
-- [Runtime invariants](movable-contract.md#movable-runtime-runtime-invariants-part-5)
-- [Runtime invariants](../specs/movable-spec.md#movable-runtime-runtime-invariants-part-6)
-- [Runtime invariants](movable-contract.md#movable-runtime-runtime-invariants-part-7)
-- [Runtime invariants](../specs/movable-spec.md#movable-runtime-runtime-invariants-part-8)
-- [Runtime invariants](movable-contract.md#movable-runtime-runtime-invariants-part-9)
-- [Runtime invariants](persistence-contract.md#movable-runtime-runtime-invariants-part-10)
-- [Runtime invariants](movable-contract.md#movable-runtime-runtime-invariants-part-11)
+- Runtime invariants — [1. Movable contract](movable-contract.md#movable-runtime-runtime-invariants) · [2. Movable specification](../specs/movable-spec.md#movable-runtime-runtime-invariants-part-2) · [3. Movable contract](movable-contract.md#movable-runtime-runtime-invariants-part-3) · [4. Movable specification](../specs/movable-spec.md#movable-runtime-runtime-invariants-part-4) · [5. Movable contract](movable-contract.md#movable-runtime-runtime-invariants-part-5) · [6. Movable specification](../specs/movable-spec.md#movable-runtime-runtime-invariants-part-6) · [7. Movable contract](movable-contract.md#movable-runtime-runtime-invariants-part-7) · [8. Movable specification](../specs/movable-spec.md#movable-runtime-runtime-invariants-part-8) · [9. Movable contract](movable-contract.md#movable-runtime-runtime-invariants-part-9) · [10. Persistence contract](persistence-contract.md#movable-runtime-runtime-invariants-part-10) · [11. Movable contract](movable-contract.md#movable-runtime-runtime-invariants-part-11)
 
 <a id="former-contract-index"></a>
 
-## docs/agent-contract/README.md
+## Specialist topics
 
 - [Contract documents](documentation-contract.md#contract-index-contract-documents)
 - [Contents](documentation-contract.md#contract-index-contents)
 - [Current material capability boundary](material-contract.md#contract-index-current-material-capability-boundary)
 - [Shared sidewalk requirements](../specs/generation-spec.md#contract-index-shared-sidewalk-requirements)
-- [Specialist contracts](documentation-contract.md#contract-index-specialist-contracts)
-- [Specialist contracts](../specs/material-spec.md#contract-index-specialist-contracts-part-2)
-- [Specialist contracts](documentation-contract.md#contract-index-specialist-contracts-part-3)
-- [Specialist contracts](../specs/generation-spec.md#contract-index-specialist-contracts-part-4)
-- [Specialist contracts](documentation-contract.md#contract-index-specialist-contracts-part-5)
+- Specialist contracts — [1. Documentation contract](documentation-contract.md#contract-index-specialist-contracts) · [2. Material specification](../specs/material-spec.md#contract-index-specialist-contracts-part-2) · [3. Documentation contract](documentation-contract.md#contract-index-specialist-contracts-part-3) · [4. Generation specification](../specs/generation-spec.md#contract-index-specialist-contracts-part-4) · [5. Documentation contract](documentation-contract.md#contract-index-specialist-contracts-part-5)
 - [Measured fixed-bridge rules](documentation-contract.md#contract-index-measured-fixed-bridge-rules)
 - [Style registration and UI](../specs/ui-spec.md#contract-index-style-registration-and-ui)
 - [Implementation records](documentation-contract.md#contract-index-implementation-records)
-- [Documentation language and evidence labels](../constitution.md#contract-index-documentation-language-and-evidence-labels)
-- [Documentation language and evidence labels](documentation-contract.md#contract-index-documentation-language-and-evidence-labels-part-2)
-- [Documentation language and evidence labels](../specs/persistence-spec.md#contract-index-documentation-language-and-evidence-labels-part-3)
-- [Documentation language and evidence labels](material-contract.md#contract-index-documentation-language-and-evidence-labels-part-4)
+- Documentation language and evidence labels — [Constitution](../constitution.md#contract-index-documentation-language-and-evidence-labels) · [Documentation contract](documentation-contract.md#contract-index-documentation-language-and-evidence-labels-part-2) · [Persistence specification](../specs/persistence-spec.md#contract-index-documentation-language-and-evidence-labels-part-3) · [Material contract](material-contract.md#contract-index-documentation-language-and-evidence-labels-part-4)
 
 <a id="documentation-index"></a>
 
-## docs/README.md
+## Documentation requirements
 
 - [Project documentation](documentation-contract.md#documentation-index-project-documentation)
 - [Directory](documentation-contract.md#documentation-index-directory)
-- [Current requirements](documentation-contract.md#documentation-index-current-requirements)
-- [Current requirements](../specs/material-spec.md#documentation-index-current-requirements-part-2)
-- [Current requirements](../archive/audits/documentation-material-evidence.md#documentation-index-current-requirements-part-3)
+- Current requirements — [Documentation contract](documentation-contract.md#documentation-index-current-requirements) · [Material specification](../specs/material-spec.md#documentation-index-current-requirements-part-2) · [Material evidence](../archive/audits/documentation-material-evidence.md#documentation-index-current-requirements-part-3)
 - [Workflow design](documentation-contract.md#documentation-index-workflow-design)
 - [Research and implementation evidence](documentation-contract.md#documentation-index-research-and-implementation-evidence)
 - [Reading a single-style report](documentation-contract.md#documentation-index-reading-a-single-style-report)
@@ -536,10 +487,7 @@ Read each of these relocated sections, including all their linked companion frag
 - [19. Common motion, stacking, visibility and underside](../specs/movable-spec.md#movable-19-common-motion-stacking-visibility-and-underside)
 - [20. LOD, topology and prototype-specific extension](../specs/movable-spec.md#movable-20-lod-topology-and-prototype-specific-extension)
 - [21. Preview, native persistence and failures](movable-contract.md#movable-21-preview-native-persistence-and-failures)
-- [22. Performance and diagnostic requirements](../specs/movable-spec.md#movable-22-performance-and-diagnostic-requirements)
-- [22. Performance and diagnostic requirements](movable-contract.md#movable-22-performance-and-diagnostic-requirements-part-2)
-- [22. Performance and diagnostic requirements](../specs/movable-spec.md#movable-22-performance-and-diagnostic-requirements-part-3)
-- [22. Performance and diagnostic requirements](movable-contract.md#movable-22-performance-and-diagnostic-requirements-part-4)
+- 22. Performance and diagnostic requirements — [1. Movable specification](../specs/movable-spec.md#movable-22-performance-and-diagnostic-requirements) · [2. Movable contract](movable-contract.md#movable-22-performance-and-diagnostic-requirements-part-2) · [3. Movable specification](../specs/movable-spec.md#movable-22-performance-and-diagnostic-requirements-part-3) · [4. Movable contract](movable-contract.md#movable-22-performance-and-diagnostic-requirements-part-4)
 - [23. Acceptance and contributor checklist](movable-contract.md#movable-23-acceptance-and-contributor-checklist)
 - [Preserve partitioned road triangles](../specs/movable-spec.md#movable-preserve-partitioned-road-triangles)
 - [Native persistence layout](../specs/persistence-spec.md#movable-native-persistence-layout)

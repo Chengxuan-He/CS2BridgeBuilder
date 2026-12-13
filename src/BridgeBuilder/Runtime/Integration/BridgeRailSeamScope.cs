@@ -31,7 +31,7 @@ internal sealed class BridgeRailSeamScope
     private readonly BufferLookup<SubNet> _subNets;
     private readonly ComponentLookup<Temp> _temp;
     private readonly ComponentLookup<Hidden> _hidden;
-    private readonly Dictionary<Entity, Entity> _allowed = new();
+    private readonly Dictionary<(Entity Lower, Entity Upper), bool> _allowed = new();
     private readonly Dictionary<Entity, int> _indices = new();
     private static readonly HashSet<string> Reported = new();
 
@@ -41,7 +41,7 @@ internal sealed class BridgeRailSeamScope
     {
         if (Reported.Count >= 80 || !_refs.TryGetComponent(edge, out var reference)
             || _prefabs == null || !_prefabs.TryGetPrefab<NetPrefab>(reference, out var prefab)
-            || prefab == null || !prefab.name.EndsWith("_Lower", StringComparison.Ordinal)
+            || prefab == null || string.IsNullOrEmpty(prefab.name) || !prefab.name.EndsWith("_Lower", StringComparison.Ordinal)
             || !BridgeAssetInfo.IsPrefabName(prefab.name.Substring(0, prefab.name.Length - 6))) return;
         var temporary = _temp.HasComponent(edge);
         var key = prefab.name + "/" + temporary + "/" + reason;
@@ -137,25 +137,42 @@ internal sealed class BridgeRailSeamScope
             || !_refs.TryGetComponent(owner.m_Owner, out var parentRef)) return false;
         parent = owner.m_Owner;
         prefab = reference.m_Prefab;
-        if (!_allowed.TryGetValue(prefab, out var root))
+        if (prefab == Entity.Null || parentRef.m_Prefab == Entity.Null) return false;
+        var pair = (prefab, parentRef.m_Prefab);
+        if (!_allowed.TryGetValue(pair, out var allowed))
         {
-            root = Entity.Null;
-            if (_prefabs.TryGetPrefab<TrackPrefab>(prefab, out var lower) && lower != null
+            allowed = _prefabs.TryGetPrefab<TrackPrefab>(prefab, out var lower) && lower != null
                 && !lower.isBuiltin && !lower.isReadOnly
                 && _prefabs.TryGetPrefab<NetGeometryPrefab>(parentRef.m_Prefab, out var upper) && upper != null
                 && !upper.isBuiltin && !upper.isReadOnly && BridgeAssetInfo.IsPrefabName(upper.name)
                 && lower.name == upper.name + "_Lower" && upper.TryGet<AuxiliaryNets>(out var auxiliary)
-                && auxiliary.m_AuxiliaryNets != null
-                && auxiliary.m_AuxiliaryNets.Any(a => a != null && a.m_Prefab == lower && a.m_Position.y < 0f))
-                root = parentRef.m_Prefab;
-            _allowed[prefab] = root;
+                && auxiliary != null && auxiliary.m_AuxiliaryNets != null
+                && auxiliary.m_AuxiliaryNets.Any(a => a != null && a.m_Prefab == lower && a.m_Position.y < 0f);
+            _allowed[pair] = allowed;
         }
-        return root != Entity.Null && root == parentRef.m_Prefab;
+        return allowed;
+    }
+
+    private bool CanIterate(Entity node)
+    {
+        // Native EdgeIterator dereferences each edge before returning it, and
+        // follows Temp originals. A check after GetNext would already be too late.
+        if (!Live(node) || !_connected.HasBuffer(node)) return false;
+        HashSet<Entity>? visited = null;
+        while (_connected.TryGetBuffer(node, out var connections))
+        {
+            foreach (var connection in connections)
+                if (!_edges.HasComponent(connection.m_Edge)) return false;
+            if (!_temp.TryGetComponent(node, out var temp) || temp.m_Original == Entity.Null) break;
+            if (!(visited ??= new HashSet<Entity>()).Add(node)) return false;
+            node = temp.m_Original;
+        }
+        return true;
     }
 
     private void Inspect(Entity first, Entity node, Entity parentA, Entity lowerPrefab, HashSet<int> replay)
     {
-        if (Seams.Contains((first, node)) || !Live(node) || !_connected.HasBuffer(node)) return;
+        if (Seams.Contains((first, node)) || !CanIterate(node)) return;
         // Use the game's own iterator, including Temp/Hidden replacement rules. Counting raw
         // ConnectedEdge entries during construction would confuse a preview with its original.
         var iterator = new EdgeIterator(first, node, _connected, _edges, _temp, _hidden, true);
@@ -201,6 +218,9 @@ internal sealed class BridgeRailSeamScope
         // Topology is a read dependency, not a demand that all four edges are Updated.
         // Prove both sides, but calculate ONLY members requested by the native pipeline.
         var members = new[] { first, b.m_Edge, parentA, parentB };
+        foreach (var member in members)
+            if (_indices.ContainsKey(member) && (!_em.HasComponent<EdgeGeometry>(member)
+                || !_em.HasComponent<StartNodeGeometry>(member) || !_em.HasComponent<EndNodeGeometry>(member))) return;
         Seams.Add((first, node));
         // Share the proof only within the same node view. A temporary node can
         // borrow an edge from its original, whose own view may be a real junction.
@@ -234,7 +254,7 @@ internal sealed class BridgeRailSeamScope
         // node and filters replaced edges, while a permanent node sees only originals.
         var useB = !_temp.HasComponent(nodeA) && _temp.HasComponent(nodeB);
         var node = useB ? nodeB : nodeA;
-        if (!Live(node) || !_connected.HasBuffer(node)) return false;
+        if (!CanIterate(node)) return false;
         var iterator = new EdgeIterator(useB ? b : a, node, _connected, _edges, _temp, _hidden, true);
         var seen = new HashSet<Entity>();
         while (iterator.GetNext(out var next))

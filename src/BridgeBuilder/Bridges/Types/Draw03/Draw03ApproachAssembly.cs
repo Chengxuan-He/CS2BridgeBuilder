@@ -19,10 +19,7 @@ internal static class Draw03ApproachAssembly
         for (var family = Numeric_Types_Draw03_Draw03ApproachAssembly_cs.Values.I32[0]; family < pieces.Length; family++)
         {
             var root = (NetPiecePrefab)sources.Roots[family];
-            var originals = new[]
-            {
-                (RenderPrefab)root
-            }.Concat(root.GetComponent<LodProperties>()?.m_LodMeshes ?? Array.Empty<RenderPrefab>()).ToArray();
+            var originals = BridgeLodSources.Levels(root, requiredChildren: 2);
             var levels = new MovableRoadAssets.Level[originals.Length];
             for (var lod = Numeric_Types_Draw03_Draw03ApproachAssembly_cs.Values.I32[1]; lod < levels.Length; lod++)
             {

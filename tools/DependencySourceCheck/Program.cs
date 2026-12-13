@@ -7,12 +7,14 @@ UnityEngine.Application.persistentDataPath=Path.Combine(Path.GetTempPath(),"Brid
 var a=new string('a',32); var b=new string('b',32);
 var stale=new AssetData(a,()=>throw new DirectoryNotFoundException("deleted bridge directory"));
 var missing=new AssetData(a,()=>throw new FileNotFoundException("missing copy"));
-var original=new AssetData(a,()=>new MemoryStream(Encoding.UTF8.GetBytes("CID:"+b)));
-var second=new AssetData(b,()=>new MemoryStream(Encoding.UTF8.GetBytes("original bytes")));
+var parentText = "{\"$type\":\"0|Test, Game\",\"child\":\"CID:" + b + "\"}";
+var childText = "{\"$type\":\"0|Child, Game\",\"name\":\"child\"}";
+var original=new AssetData(a,()=>new MemoryStream(Encoding.UTF8.GetBytes(parentText)));
+var second=new AssetData(b,()=>new MemoryStream(Encoding.UTF8.GetBytes(childText)));
 AssetDatabase.global.Assets.AddRange(new[]{stale,missing,original,new AssetData(b,()=>throw new FileNotFoundException()),second});
 Check(FixturePersistence.Save(owner,new[]{a},out var count,out var error,out var written)&&count==2&&written==4,error);
-TimingCheck.CheckSummary(true, resolves:2, globalBuilds:0, mipBuilds:0, preflight:2, verify:2, payloadBytes:50);
-Check(File.ReadAllText(Path.Combine(BridgeDependencyCopies.Folder(UnityEngine.Application.persistentDataPath,owner),a+".Prefab"))=="CID:"+b,"alternate original bytes persisted");
+TimingCheck.CheckSummary(true, resolves:2, globalBuilds:0, mipBuilds:0, preflight:2, verify:2, payloadBytes:parentText.Length + childText.Length);
+Check(File.ReadAllText(Path.Combine(BridgeDependencyCopies.Folder(UnityEngine.Application.persistentDataPath,owner),a+".Prefab"))==parentText,"alternate original bytes persisted");
 Check(AssetDatabase.global.Scans==0,"exact database lookup for multiple missing CIDs");
 AssetDatabase.global.Assets.Clear();AssetDatabase.global.Assets.Add(stale);
 Check(!FixturePersistence.Save("b"+Guid.NewGuid(),new[]{a},out _,out error)&&error.Contains(a),"all sources missing remains failure with CID");
@@ -24,12 +26,22 @@ Check(permissionPropagated,"permission errors propagate without falling back to 
 AssetDatabase.global.Assets.Clear();AssetDatabase.global.Assets.Add(original);AssetDatabase.global.Assets.Add(second);AssetDatabase.global.Scans=0;
 Check(FixturePersistence.Save(owner,new[]{a},out _,out error)&&AssetDatabase.global.Scans==0,"readable first match avoids scanning");
 var imported=Path.Combine(UnityEngine.Application.persistentDataPath,"ImportedData");
+var dataRoot = UnityEngine.Application.persistentDataPath;
+try
+{
+    UnityEngine.Application.persistentDataPath = Path.Combine(dataRoot,"b"+Guid.NewGuid(),"Data");
+    var actual = Path.Combine(UnityEngine.Application.persistentDataPath,"ImportedData",owner,"Prefabs","Bridge.Prefab");
+    Check(BridgeDependencyPersistence.BelongsTo(actual,owner),"ancestor UUID outside game data is ignored");
+}
+finally { UnityEngine.Application.persistentDataPath=dataRoot; }
 foreach (var extension in new[]{".Prefab", ".Surface", ".Material", ".Texture", ".VTSurface", ".VTTexture", ".Geometry", ".MidMips"}) {
  var isolatedOwner="b"+Guid.NewGuid();var sourceOwner="b"+Guid.NewGuid();
- byte[] payload=extension is ".Surface" or ".Material"?MidMipSnapshotCheck.Surface():extension==".MidMips"?MidMipSnapshotCheck.Cache(b):new byte[]{4,5,6};
+ byte[] payload=extension is ".Surface" or ".Material"?MidMipSnapshotCheck.Surface():extension==".MidMips"?MidMipSnapshotCheck.Cache(b):extension==".Prefab"?Encoding.UTF8.GetBytes(childText):
+     extension==".VTTexture"?NativePayloadCheck.VTTexture():extension==".VTSurface"?NativePayloadCheck.VTSurface():
+     extension==".Geometry"?NativePayloadCheck.Geometry():FixturePersistence.Texture();
  var sourcePath=Path.Combine(imported,sourceOwner,"Dependencies",extension==".MidMips"?a+"/TS512_MB3.MidMips":a+extension);
  Directory.CreateDirectory(Path.GetDirectoryName(sourcePath)!);File.WriteAllBytes(sourcePath,payload);File.WriteAllText(sourcePath+".cid",a);
- var other=new AssetData(a,()=>File.OpenRead(sourcePath));other.Metadata.path=sourcePath;other.Metadata.extension=extension;other.Metadata.packaged=false;other.Metadata.fileName=extension==".MidMips"?"TS512_MB3":a;
+ var other=new AssetData(a,()=>File.OpenRead(sourcePath));other.Metadata.path=sourcePath;other.Metadata.subPath=isolatedOwner;other.Metadata.extension=extension;other.Metadata.packaged=false;other.Metadata.fileName=extension==".MidMips"?"TS512_MB3":a;
  AssetDatabase.global.Assets.Clear();AssetDatabase.global.Assets.Add(other);
  var creation=new BridgeCreationDependencies(_=>Array.Empty<AssetData>());
  Check(FixturePersistence.Save(isolatedOwner,new[]{a},creation,out count,out error,out written)&&count==1&&written==2,"other-owner source independently copied "+extension+": "+error);
@@ -40,6 +52,9 @@ foreach (var extension in new[]{".Prefab", ".Surface", ".Material", ".Texture", 
  AssetDatabase.global.Assets.Add(local);
  Check(FixturePersistence.Save(isolatedOwner,new[]{a},new BridgeCreationDependencies(_=>Array.Empty<AssetData>()),out count,out error,out written)&&written==0,"local snapshot survives deleted original "+extension+": "+error);
 }
+var cutTexture = FixturePersistence.Texture()[..40];
+NativePayloadCheck.Run();
+Check(!BridgeDependencyPersistence.CompletePayload(".Texture",cutTexture),"reject truncated declared texture body");
 var missingMetadata = new AssetData(new string('9',32),()=>throw new Exception("Missing metadata source must not be read"));
 missingMetadata.Metadata.extension=null!;AssetDatabase.global.Assets.Clear();AssetDatabase.global.Assets.Add(missingMetadata);
 Check(!FixturePersistence.Save("b"+Guid.NewGuid(),new[]{new string('9',32)},out _,out error)
@@ -63,9 +78,11 @@ foreach(var fixture in args) {
   var material=new AssetData(a,()=>new MemoryStream(payload));
   material.Metadata.extension=extension;material.Metadata.packaged=false;
   material.Metadata.path=Path.Combine(imported,materialOwner+extension);
+  File.WriteAllBytes(material.Metadata.path,payload);
+  File.WriteAllText(material.Metadata.path+".cid",a);
   AssetDatabase.global.Assets.Add(material);
   foreach(var cid in refs) {
-   var texture=new AssetData(cid,()=>new MemoryStream(new byte[]{4,2}));
+   var texture=new AssetData(cid,()=>new MemoryStream(FixturePersistence.Texture()));
    texture.Metadata.extension=".Texture";AssetDatabase.global.Assets.Add(texture);
   }
   Check(FixturePersistence.Save(materialOwner,new[]{a},out count,out error,out written)&&count==refs.Length&&written==refs.Length*2,

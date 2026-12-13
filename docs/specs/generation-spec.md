@@ -328,8 +328,10 @@ This user-authorized route supersedes the former child-projector prohibition. No
 receiver-only structural material copies or runtime synchronization dependency. Acceptance remains
 specific to the tested style, input and build. Material conversion follows section 4's bounded rules.
 
-Follow bridge-asset-persistence.md sections 6–7 for owner-local short filenames, VT/mid-mip
-placement and backed-up file-only migration. Legacy sibling dependency directories remain valid
+Follow the [owner directory layout](persistence-spec.md#persistence-6-approved-owner-directory-layout)
+and [migration rules](persistence-spec.md#persistence-7-legacy-to-owner-directory-migration)
+for owner-local short filenames, VT and mid-mip placement, and backed-up file-only migration.
+Legacy sibling dependency directories remain valid
 migration inputs. Layout conflicts preserve healthy bridges and report incomplete migration;
 they do not authorize damaged-asset retirement. Native cold-load acceptance remains separate.
 
@@ -405,6 +407,68 @@ variants. Include medians, carriageways and sidewalks; keep outward side extensi
 Do not infer width from lane counts, names, cached totals or universal sidewalk widths, or compress
 ground geometry into an elevated width. The zero-flags native default is only a diagnostic;
 unmeasurable external input fails rather than falling back to that total or serialized-section sums.
+
+Apply native traffic handedness before edge-state selection in the catalogue and generation
+context. Keep lateral allocations in the resulting composition order for asymmetric sidewalks.
+
+Treat each registered road, track or path as a read-only source throughout preview and
+creation, including failures. Acquire private in-memory copies of both requested decks before
+editing either deck's icon, speed, bridge components or section occurrences. Two decks that
+use the same source still need different roots. Shared section prefabs and other dependencies
+may be referenced read-only. A change to a dependency needs a separate owned copy.
+Use the native network base when a Road Builder root requires projection. Apply the
+[serialized field and child ownership rules](persistence-spec.md#persistence-owned-prefab-graph)
+to custom section records and the full retained graph. Keep borrowed provider components
+bound to their original owner. Detach borrowed references before releasing a temporary
+view. Keep that view and the editable working roots in memory only. During creation,
+transfer the finished data to fresh bridge roots under the new UUID. Only the final roots
+and necessary bridge-owned dependencies may enter permanent storage.
+
+Install the bridge's native unlock snapshot on the private root first. Copy it only to linked
+decks identified by the cloner as owned networks. An inherited auxiliary link can still point
+at a registered native or third-party network, even one with the same name as a new deck.
+Preserve its component list and every original gate. Migration updates each owned network
+individually. Verify the mixed ownership case with `tools/UnlockSnapshotCheck`.
+
+For placement, a shared auxiliary without a gate is ready only after its registered identity
+and external origin are established and the initialized entity has neither `Locked` nor an
+`UnlockRequirement` buffer. A missing gate on the bridge or a network bearing its UUID in
+its name or asset path always defers placement, including historical file layouts.
+
+Traverse unlock prerequisites iteratively during capture, conversion and evaluation. Keep
+each incoming AND/OR flag in order and process a shared prerequisite once per operation.
+Only a return to the active path indicates a cycle. Preserve native manual progression
+leaves and the initialized-buffer evaluation of implicit gates. Re-read live progression
+on each new placement attempt.
+
+For recorded viaducts, resolve each required native GUID to a live prefab of the expected
+type before reading its ID or assigning the network aggregate. A registered key can have
+an empty object slot. If a required resource, mapping or registered unlock input is missing,
+report the failed identity and stop generation. Keep the existing unlock gate intact and
+leave the affected bridge unpublished. Exercise both empty and valid resource slots with
+`tools/UnlockSnapshotCheck`.
+
+If Road Builder discovery fails on an individual configuration or section entry, isolate that
+road for the current refresh. Preserve healthy roads' registered identities, labels, speed limits
+and fingerprints. Retry the failed source on the next scan. Catalogue diagnostics use the same
+discovery rule. The source-linked `tools/OptionalRoadBuilderCheck` observes another reader's
+references during both successful and failed deck cloning. Its stand-ins exercise ownership
+and discovery without starting the game.
+
+During catalogue refresh and generation, resolve the selected native subsection chain before
+passing a source to the game's unchecked buffer lookups. Use the actual occurrence orientation,
+retain the original side of AbruptEnd, and follow only the first matching child. Each root has
+its own path. Shared children and unreachable fallback branches do not indicate a cycle. A missing
+selected buffer, piece data, cyclic selected path or non-finite source width makes that road
+unavailable. Omit an unmeasurable surface from the current catalogue and retry it on the next
+refresh. Zero-width extensions remain valid. Do not change the source road or existing bridges.
+
+Stage preview section graphs iteratively, keeping child order and conditional references.
+In private movable sampling, use the queued native edge and node masks before composition
+creation, including when a node selects a different child from the elevated edge.
+`tools/RoadContextCheck` covers the selection boundary with ECS stand-ins, and
+`tools/OptionalRoadBuilderCheck` covers catalogue isolation and recovery. Neither exercises
+the native jobs in a loaded city.
 
 `NetWidth.cs`, `BridgeRoadWidthSystem.cs` and `DeckCatalog.cs` must share these states and boundaries
 for RoadPrefab, TrackPrefab, PathwayPrefab and available Road Builder inputs. Report piece widths,
@@ -725,13 +789,15 @@ Recorded parameters must remain specific to their source family.
 Carrying a component across carries its **references** too, and those still name the archetype's
 prefabs. Repoint references to any dependency that is itself derived to that derived dependency, including every LOD.
 
-So: recorded data is for what must be reproduced when the archetype is absent. What is present is
-carried, not recalled. Where both exist, the recorded value becomes the check on the carried one — see
-`CheckStacking`, which is the floating tower turned into an assertion.
+Use recorded data to reconstruct an absent archetype. Where the source is present,
+carry its fields and compare them with the recorded values. For example,
+[`CheckStacking`](../../src/BridgeBuilder/Bridges/Common/Geometry/TowerFactory.Measurements.cs)
+reports a defect when a tower that requires stacking lacks `StackProperties` on any part.
 
-Measurements are taken by `TowerSelfTest` and `AssetAnatomy`, which write them to
-`ModsData/BridgeBuilder/`. Re-measuring is how these tables get corrected; a number that cannot
-be reconciled with a measurement is wrong even when the bridge looks right.
+Reconcile each recorded value with a measurement, even when the bridge looks right.
+Use the [offline identification procedure](../guides/geometry-identification.md#identification-phase)
+for new measurements. Treat earlier `TowerSelfTest` and `AssetAnatomy` outputs under
+`ModsData/BridgeBuilder/` as comparison evidence only.
 
 **Measured data is never deleted.** An entry that turns out to describe something other than what it was
 recorded as — a support column read as a portal — is marked, not removed. Deleting it only means it
@@ -922,7 +988,9 @@ Deriving, simplifying or supplementing movable LODs from the measured prototype'
 high-detail geometry is permitted; it is not limited to subdividing existing coarse triangles.
 Vertex/index/topology changes are limited to that measured LOD derivation. It does not change authored-part classification and width
 transforms, native skeleton/bone ownership, existing-material reuse, UV projection requirements,
-all-LOD coverage or human visual acceptance. The material contract defines the two authorized custom programs and mod-enabled startup-registration requirement. Material preparation follows that contract.
+all-LOD coverage or human visual acceptance. Use the [custom shader table](custom-shader-spec.md#custom-shader-table)
+to select the program for each surface. Follow the [material contract](../contracts/material-contract.md)
+for material preparation and mod-enabled registration.
 
 <a id="generation-measured-exceptions-to-tower-width-mapping"></a>
 
@@ -1475,17 +1543,20 @@ required geometry. Fixed segments require compatible section states and placemen
 
 ```mermaid
 flowchart TD
-A["Prepare source inputs"] --> B{"Double-capable GPU path available"}
+A["Prepare source inputs"] --> B{"Double-capable GPU path available within input budget?"}
 B -->|Yes| C["Count and prefix allocation"]
-C --> D["Emit bound triangles; encode resident attributes and group bounds"]
+C -->|Output fits| D["Emit bound triangles and encode resident attributes and group bounds"]
 D --> E["Read back owned native streams and compact metadata"]
-B -->|No| F["Diagnostic and complete CPU reconstruction"]
-C -.->|GPU operation failure or working limit| F
-D -.->|GPU operation failure or working limit| F
-E -.->|Readback failure| F
-E --> G["Normal native publication"]
-F --> G
-G --> H["Release temporary computation resources"]
+B -->|No| F["Record reason and count CPU material groups"]
+C -.->|GPU failure or working limit| R["Relinquish temporary GPU lease"]
+D -.->|GPU failure| R
+E -.->|Readback failure| R
+R --> F
+E -->|Success| G["Publish native streams on the engine thread"]
+F --> H["Repeat clipping and fill exact stream ranges"]
+H --> G
+A -.->|Any cancellation or host allocation failure| J["Discard incomplete output and release resources"]
+G --> K["Retire successful allocations once their consumers finish"]
 ```
 
 The selected-road and lane path uses generation-only GPU computation for seam clipping,
@@ -1511,11 +1582,49 @@ failure. This is a construction tool, not a custom runtime rendering shader or s
 
 Unavailable double-capable compute, unsupported graphics backends, exceeded GPU working
 limits or GPU failures select a complete CPU reconstruction with an explicit diagnostic.
+Use the two-million-triangle GPU working budget for the source before allocating the
+partition tables and upload buffers, then for the prefix total before emission. This is
+a scheduling choice. It does not truncate geometry or cap CPU output. Cancellation and
+host memory exhaustion terminate the current operation without another full allocation
+attempt. Propagate cancellation and report allocation failures to the caller.
+
+For CPU road and lane construction, including the closed-skin path, count surviving
+triangles and determine UV dimensions per canonical material. Resolve shared Surfaces to
+the first used slot even when an earlier slot is clipped away. Revisit the immutable
+source in order to write directly to the final native stream layout. Both passes use
+the same mapping, pose, seam rules and face or occurrence partition. Apply the inverse
+skin transform after binding. Keep full bound triangles only for explicitly requested
+diagnostic captures or consumers that require that representation. Check cancellation
+during detached computation. Publish only after the complete operation returns.
+
 Never silently select float clipping or publish a partial GPU result. Genuine invalid source
 resources remain failures of the normal generation path. Record backend, fallback reason,
 input/output counts and end-to-end GPU time, including transfers, prefix work and synchronization;
 do not add nested encoding time twice. Benchmark the connected path on captured real inputs,
 then verify native geometry publication and persistence. Offline replay is not game visual acceptance.
+
+### GPU readback ownership
+
+During preview, asynchronous readback callbacks own pending buffers across cancellation
+and world disposal. For posed preview framing, lease all five buffers and the kernel
+instance until the twelve local and camera-space extrema return. Only the active request
+may consume them or append draws. Keep the native low-byte bone lookup and indexed
+vertex reduction unchanged. Copy each completed atlas mip while its native data is available.
+Keep the channel texture private until all requests have completed successfully. A
+cancelled channel discards remaining callbacks' data and the last callback releases
+its resources. Synchronous callers wait only for their own requests. A failed wait
+retains the channel until completion can be established.
+
+If partial submission, readback or cleanup fails, keep any unreleased buffers, shaders,
+page targets and mip textures reachable. Retry only outstanding releases on subsequent
+engine updates and during teardown. Frame updates never wait on this retry queue.
+Keep the borrowed source separate from channel-owned resources. A completed release
+must not run twice when destruction of the same object needs a retry.
+
+Offline checks include `tools/MovableProjectionCheck` with the optional `--stress`
+case for CPU stream allocation above the GPU budget, and `tools/AtlasChannelCheck`
+for out-of-order callbacks, faults, cancellation and cleanup retries. These checks
+do not establish graphics-driver behavior, rendering quality or total process memory.
 
 Remove unnecessary texture/material generation and redundant Prefab wrappers before optimizing remaining arithmetic. This order preserves the governing appearance and graph requirements; stage measurements belong in audit records.
 

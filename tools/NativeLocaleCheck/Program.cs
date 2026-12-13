@@ -21,16 +21,53 @@ Check(!BridgeNativePresentation.Validate(id,[persisted],out _,inputs),"Unregiste
 BridgePresentationIcons.Register(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../../../../../assets")));
 Console.WriteLine("PASS serialized presentation: exact packaged icons, manager/unknown/missing URIs and legacy components.");
 var bridge = new Game.Prefabs.NetGeometryPrefab();
+foreach (var unavailable in new Game.Prefabs.PrefabBase[] { null!, bridge })
+{
+    try { BridgeNativePresentation.Validate(id,[unavailable],out _,inputs); throw new Exception("Unconfirmed root accepted"); }
+    catch (IOException) { }
+}
 var icon = new Game.Prefabs.UIObject { m_Icon = "Media/Game/Icons/FourLaneSuspension.svg" };
 bridge.components.Add(icon);
 BridgeNativePresentation.Prepare(bridge);
 Check(icon.m_Icon == "Media/Game/Icons/FourLaneSuspension.svg", "Native prototype icon was erased");
+var cancelled = "b" + Guid.NewGuid();
+var orphan = BridgePrefabPersistence.ResourcePath(cancelled + "-en-US", "Locales").Path + ".cid";
+Directory.CreateDirectory(Path.GetDirectoryName(orphan)!);
+File.WriteAllText(orphan, "original cid");
+Check(!BridgeNativePresentation.Save(new(cancelled, "Cancelled"), out _, () => false)
+    && !AssetDatabase.user.Items.Any(a => a.path.Contains(cancelled))
+    && Directory.GetFiles(Path.GetDirectoryName(orphan)!).Single() == orphan && File.ReadAllText(orphan) == "original cid",
+    "Failed initial publication must discard new locales while retaining a pre-existing CID");
 Check(BridgeNativePresentation.Save(new(id, "Old bridge"), out var error), error);
 var assets = AssetDatabase.user.Items.OfType<LocaleAsset>().ToArray();
 Check(assets.Length == 12, "Missing languages");
 var originalAssets = assets.ToArray();
 Check(BridgeNativePresentation.Save(new(id, "Renamed bridge"), out error), error);
 Check(AssetDatabase.user.Items.Count == 12 && originalAssets.SequenceEqual(assets), "Rename allocated duplicate assets");
+var beforeRename = assets.Select(a => Convert.ToHexString(a.Bytes)).ToArray();
+void CheckRestored()
+{
+    Check(beforeRename.SequenceEqual(assets.Select(a => Convert.ToHexString(a.Bytes))), "Locale payload rollback failed");
+    var key = "Assets.NAME[" + id + "]";
+    Check(assets.All(a => a.Data.entries[key] == "Renamed bridge"
+        && a.database.onAssetDatabaseChanged.Dictionaries[a.Data.localeId][key] == "Renamed bridge"), "Native locale rollback failed");
+}
+assets[1].WriteError = new IOException("injected second locale failure");
+Check(!BridgeNativePresentation.Save(new(id, "Should roll back"), out error), "Partial save returned success");
+CheckRestored();
+assets[1].WriteError = new UnauthorizedAccessException("denied");
+try { BridgeNativePresentation.Save(new(id, "Denied"), out error); throw new Exception("Permission failure hidden"); }
+catch (UnauthorizedAccessException) { CheckRestored(); }
+assets[1].WriteError = null;
+Check(!BridgeNativePresentation.Save(new(id, "Root unavailable"), out error, () => false), "Root commit failure returned success");
+CheckRestored();
+assets[1].Data.entries["Assets.NAME[" + id + "]"] = "Stale native label";
+assets[1].Save(true);
+var beforeRetry = assets.Sum(a => a.Saves);
+Check(BridgeNativePresentation.Save(new(id, "Renamed bridge"), out error)
+    && assets.Sum(a => a.Saves) == beforeRetry + 1, "Same-label retry must only repair the stale native label");
+CheckRestored();
+Console.WriteLine("PASS interrupted rename, required permission and final root failure restore locale bytes and dictionaries.");
 
 // Reproduce native cold-start registration: locales sorted by ID, first source owns the
 // SystemLanguage entry; subsequent sources with the same locale ID are allowed.
@@ -78,7 +115,7 @@ Check(first.Data.entries["Assets.NAME[" + id + "]"] == "Recovered name", "Blank 
 Check(BridgeNativePresentation.EnsureDescriptions(new(id, "Do not rename"), out changed, out error) && !changed, "Name completion not idempotent");
 
 // Startup uses the owner path list and exact CID lookup; no all-Prefab or locale filter query.
-var temp=Path.Combine(Path.GetTempPath(), "BBLocale85-"+Guid.NewGuid()); Directory.CreateDirectory(temp);
+var temp=BridgePrefabPersistence.Root;
 var paths=new HashSet<string>();
 foreach(var asset in assets) {
  asset.id=(Colossal.Hash128.Parse(Guid.NewGuid().ToString("N")),0);
@@ -124,6 +161,68 @@ foreach(var style in new[]{"Nanpu","Lupu","Grand","GoldenGate","GoldenGateDouble
 Check(BridgeNativePresentation.EnsureDescriptions(new(id,"Unchanged","Grand"),out changed,out error)&&!changed,error);
 Check(assets.All(a=>!a.Data.entries.ContainsKey(BridgeBuilder.Bridges.BridgeProperName.Key(id))),"Existing native-named bridge gained an unused private map key");
 Console.WriteLine("PASS private native aggregate ownership, localized proper-name entries, no random pool, cold no-op and player rename preservation.");
+
+// Simulate losing the process between language writes. Reopen only the durable
+// record and the native locale state, without invoking an in-memory undo delegate.
+var rootCid = Path.Combine(temp,id,"Prefabs","Bridge.Prefab.cid");
+Directory.CreateDirectory(Path.GetDirectoryName(rootCid)!);
+File.WriteAllText(rootCid, Guid.NewGuid().ToString("N"));
+var originalLabel = "Before";
+var requested = new BridgeAssetInfo(id, "After");
+Check(BridgeNativePresentation.Save(new(id, originalLabel), out error),error);
+var field = "Assets.NAME[" + id + "]";
+first.Data.entries[field] = "My translation";
+first.Save(true);
+void InterruptRename()
+{
+    var journal = BridgeRenameJournal.ForWrite(requested, originalLabel)!;
+    foreach (var asset in assets)
+        journal.Record(asset.Data.localeId, field, asset.Data.entries[field], originalLabel);
+    journal.Publish(requested, originalLabel);
+    foreach(var asset in assets.Take(2))
+    {
+        asset.Data.entries[field] = requested.DisplayName;
+        asset.Save(true);
+    }
+}
+InterruptRename();
+assets[1].WriteError = new IOException("recovery interrupted");
+Check(!BridgeNativePresentation.EnsureDescriptions(new(id,originalLabel),out _,out error)
+    && BridgeRenameJournal.Read(new(id,originalLabel)) != null,"Lost journal after recovery error");
+assets[1].WriteError = null;
+assets[2].Data.entries[field] = "Edited independently";
+assets[2].Save(true);
+var previousWrites = assets.Sum(x => x.Saves);
+Check(BridgeNativePresentation.EnsureDescriptions(new(id,originalLabel),out changed,out error) && changed,error);
+Check(first.Data.entries[field]=="My translation" && assets[1].Data.entries[field]==originalLabel
+    && assets[2].Data.entries[field]=="Edited independently" && assets.Sum(x => x.Saves)==previousWrites+2,
+    "Interrupted rename must restore only the changed labels");
+Check(BridgeRenameJournal.Read(new(id,originalLabel)) == null &&
+    BridgeNativePresentation.EnsureDescriptions(new(id,originalLabel),out changed,out error) && !changed,
+    "Recovery must finish once");
+InterruptRename();
+var retry = new BridgeAssetInfo(id,"Third");
+assets[1].WriteError = new IOException("prior recovery still blocked");
+Check(!BridgeNativePresentation.Save(retry,out error,()=>true,originalLabel) && retry.DisplayName=="Third"
+    && BridgeRenameJournal.Read(new(id,originalLabel))!.Restore(first.Data.localeId,field,"After")=="My translation",
+    "A second rename discarded earlier undo data");
+assets[1].WriteError = null;
+Check(!BridgeNativePresentation.Save(retry,out error,()=>false,originalLabel)
+    && first.Data.entries[field]=="My translation" && assets[1].Data.entries[field]==originalLabel,
+    "Retry failed to restore the first transaction before overwriting its journal");
+InterruptRename();
+File.WriteAllText(rootCid,Guid.NewGuid().ToString("N"));
+Check(BridgeNativePresentation.EnsureDescriptions(new(id,originalLabel),out changed,out error) && !changed
+    && first.Data.entries[field]==requested.DisplayName, "Stale journal changed a replacement root");
+Check(!BridgeNativePresentation.Save(new(id,"Will roll back"),out error,()=>false,originalLabel)
+    && BridgeRenameJournal.Read(new(id,originalLabel))==null,"Rolled back rename kept its journal");
+var descriptionField = "Assets.DESCRIPTION[" + id + "]";
+first.Data.entries[descriptionField] = "Custom description";
+Check(BridgeNativePresentation.Save(requested,out error,()=>BridgeRenameJournal.Read(new(id,originalLabel))!=null,originalLabel)
+    && BridgeRenameJournal.Read(requested)==null && first.Data.entries[descriptionField]=="Custom description",
+    "Preserve custom descriptions and commit root after publication and before journal cleanup");
+Console.WriteLine("PASS interrupted two-language rename, recovery retry, custom labels, changed CID and commit order.");
 GameManager.instance = null;
 Check(!BridgeNativePresentation.Save(new(id, "No manager"), out error), "Missing manager accepted");
 Console.WriteLine("PASS 12-language native headers, rename reuse, missing-only idempotence and unavailable-manager handling.");
+Directory.Delete(temp, true);

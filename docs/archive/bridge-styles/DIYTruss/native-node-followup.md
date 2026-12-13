@@ -65,7 +65,7 @@ asset changed, and no generator or numerical recipe changed as a result.
 
 ## Reproduction artifacts
 
-[Retained artifacts](../../../../artifacts/burrard-gameplay-repair-20261121/trusskit/)
+Retained artifacts (`artifacts/burrard-gameplay-repair-20261121/trusskit/`)
 contain the exact executed `BurrardNodeProbe.cs`, input/output builder and parser,
 Unity package manifest, complete report, summary JSON, zero-layer control and all
 attempt logs. Run the C# editor method `BurrardNodeProbe.Run` in an isolated Unity

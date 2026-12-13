@@ -127,8 +127,7 @@ internal abstract partial class BridgeGeneratorBase
                 target.name, markers));
         }
 
-        var subObjects = target.AddOrGetComponent<NetSubObjects>();
-        var existing = subObjects.m_SubObjects ?? Array.Empty<NetSubObjectInfo>();
+        var existing = target.GetComponent<NetSubObjects>()?.m_SubObjects ?? Array.Empty<NetSubObjectInfo>();
 
         // The road's own elevated props are its default pillars - the plain columns any road grows
         // when it is raised. They are replaced, not joined: appending left the bridge standing on its
@@ -151,6 +150,9 @@ internal abstract partial class BridgeGeneratorBase
 
         if (usable.Count == 0 && replaced == 0) return;
 
+        // Native GetDependencies reads the array even when the component has
+        // no placements. Create the component only when assigning its array.
+        var subObjects = target.AddOrGetComponent<NetSubObjects>();
         subObjects.m_SubObjects = kept.Concat(usable).ToArray();
         subObjects.active = true;
     }

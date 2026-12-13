@@ -84,7 +84,7 @@ public partial class BridgeRailSeamAuditSystem : GameSystemBase
                 {
                     var reference = EntityManager.GetComponentData<PrefabRef>(entity);
                     if (_prefabs == null || !_prefabs.TryGetPrefab<TrackPrefab>(reference, out var prefab)
-                        || prefab == null || !prefab.name.EndsWith("_Lower", StringComparison.Ordinal)
+                        || prefab == null || string.IsNullOrEmpty(prefab.name) || !prefab.name.EndsWith("_Lower", StringComparison.Ordinal)
                         || !BridgeAssetInfo.IsPrefabName(prefab.name.Substring(0, prefab.name.Length - 6))) continue;
                     var edge = EntityManager.GetComponentData<Edge>(entity);
                     Observe(edge.m_Start);
@@ -117,7 +117,7 @@ public partial class BridgeRailSeamAuditSystem : GameSystemBase
                         {
                             _prefabs.TryGetPrefab<NetPrefab>(EntityManager.GetComponentData<PrefabRef>(owner), out var parent);
                             text.Append($", parentPrefab={parent?.name}, parentReadOnly={parent?.isReadOnly}");
-                            if (parent != null && parent.TryGet<AuxiliaryNets>(out var auxiliary)
+                            if (parent != null && parent.TryGet<AuxiliaryNets>(out var auxiliary) && auxiliary != null
                                 && auxiliary.m_AuxiliaryNets != null)
                                 foreach (var deck in auxiliary.m_AuxiliaryNets)
                                     if (deck != null)

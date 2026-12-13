@@ -1,9 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using BridgeBuilder.Runtime;
 using Game.Prefabs;
-using UnityEngine;
 
 namespace BridgeBuilder.Bridges;
 
@@ -20,51 +17,20 @@ internal sealed class MovableSectionObjects
     private readonly Dictionary<NetPiecePrefab, NetPiecePrefab> _pieces = new();
     private readonly Dictionary<NetLanePrefab, NetLanePrefab> _lanes = new();
     private readonly Dictionary<ObjectPrefab, ObjectPrefab> _lighting = new();
-    private readonly HashSet<NetSectionPrefab> _visiting = new();
 
     internal MovableSectionObjects(string owner, List<PrefabBase> created)
     { _owner = owner; _created = created; }
 
     internal static bool IsNetworkSignal(ObjectPrefab prefab) => prefab.Has<TrafficLightObject>();
 
+    // Both GetDependencies and NetInitializeSystem dereference this array whenever
+    // the component exists. A missing component or an empty array is valid.
+    internal static NetPieceObjectInfo[] ObjectRules(NetPieceObjects component)
+        => component.m_PieceObjects ?? throw new InvalidOperationException("Missing road piece object array.");
+
     internal NetSectionPrefab WithoutMovingObjects(NetSectionPrefab source)
-    {
-        if (_sections.TryGetValue(source, out var known)) return known;
-        try
-        {
-            var changed = false;
-            var pieces = source.m_Pieces == null ? null : new NetPieceInfo[source.m_Pieces.Length];
-            for (var i = 0; pieces != null && i < pieces.Length; i++)
-            {
-                var entry = source.m_Pieces![i];
-                var piece = WithoutMovingObjects(entry.m_Piece);
-                changed |= piece != entry.m_Piece;
-                pieces[i] = new NetPieceInfo { m_Piece = piece, m_Offset = entry.m_Offset,
-                    m_RequireAll = entry.m_RequireAll, m_RequireAny = entry.m_RequireAny,
-                    m_RequireNone = entry.m_RequireNone };
-            }
-            var children = source.m_SubSections == null ? null : new NetSubSectionInfo[source.m_SubSections.Length];
-            for (var i = 0; children != null && i < children.Length; i++)
-            {
-                var entry = source.m_SubSections![i];
-                var section = WithoutMovingObjects(entry.m_Section);
-                changed |= section != entry.m_Section;
-                children[i] = new NetSubSectionInfo { m_Section = section,
-                    m_RequireAll = entry.m_RequireAll, m_RequireAny = entry.m_RequireAny,
-                    m_RequireNone = entry.m_RequireNone };
-            }
-            var result = source;
-            if (changed)
-            {
-                result = (NetSectionPrefab)Clone(source, "Section");
-                result.m_Pieces = pieces;
-                result.m_SubSections = children;
-            }
-            _sections.Add(source, result);
-            return result;
-        }
-        finally { _visiting.Remove(source); }
-    }
+        => MovableSectionGraph.Rewrite(source, _sections, WithoutMovingObjects,
+            section => (NetSectionPrefab)Clone(section, "Section"));
 
     private NetPiecePrefab WithoutMovingObjects(NetPiecePrefab source)
     {
@@ -72,10 +38,13 @@ internal sealed class MovableSectionObjects
         var result = source;
         if (source.TryGet<NetPieceObjects>(out var sourceObjects))
         {
+            var rules = ObjectRules(sourceObjects);
             var retained = new List<NetPieceObjectInfo>();
             var changed = false;
-            foreach (var rule in sourceObjects.m_PieceObjects)
+            foreach (var rule in rules)
             {
+                if (rule == null || rule.m_Object == null)
+                    throw new InvalidOperationException("Missing road piece object.");
                 if (IsNetworkSignal(rule.m_Object)) retained.Add(rule);
                 else if (rule.m_Object.Has<StreetLightObject>())
                 {
@@ -98,7 +67,7 @@ internal sealed class MovableSectionObjects
                     changed = true;
                 }
             }
-            if (changed || retained.Count != sourceObjects.m_PieceObjects.Length)
+            if (changed || retained.Count != rules.Length)
             {
                 result = (NetPiecePrefab)Clone(source, "Piece");
                 result.TryGet<NetPieceObjects>(out var objects);
@@ -118,6 +87,8 @@ internal sealed class MovableSectionObjects
             for (var i = 0; i < lanes.Length; i++)
             {
                 var entry = sourceLanes.m_Lanes[i];
+                if (entry == null || entry.m_Lane == null)
+                    throw new InvalidOperationException("Missing road piece lane.");
                 var lane = WithoutTrackEndObject(entry.m_Lane);
                 changed |= lane != entry.m_Lane;
                 lanes[i] = new NetLaneInfo

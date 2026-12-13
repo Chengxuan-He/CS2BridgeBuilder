@@ -20,8 +20,11 @@ It applies to every fixed and movable bridge generator, including future styles.
 - Every bridge generator must inherit `BridgeGeneratorBase`, directly or through an appropriate
   shared base. Movable generators inherit `MovableBridgeGeneratorBase<TSample>`, which itself
   inherits `BridgeGeneratorBase`. The sample type represents disposable style-specific sampling state.
-- Each concrete bridge generator is defined in one independent file,
-  `Bridges/Types/<Style>/<Style>BridgeGenerator.cs`. Do not split a concrete generator into partial
+- Define each concrete generator in its own
+  `src/BridgeBuilder/Bridges/Types/<StyleId>/<GeneratorType>.cs` file. Use the exact style ID
+  and class name from [BridgeGeneratorRouter](../../src/BridgeBuilder/Bridges/BridgeGeneratorRouter.cs).
+  For example, the `SwingBridge` route uses `SwingBridgeGenerator.cs`.
+  Do not split a concrete generator into partial
   files, combine several style generators in one file, or place another style's generator there.
 - A concrete generator contains only its bridge's unique logic: stable style identity, measured
   parameters, native source selection, sampling arrangement, motion/part rules and assembly hooks.
@@ -29,8 +32,9 @@ It applies to every fixed and movable bridge generator, including future styles.
 - `BridgeGeneratorBase` owns shared bridge generation behavior. The movable base owns the common
   movable lifecycle: variant/road validation, width delta calculation, factory initialization,
   content and selected-road resolution, sampling lifetime, material lifetime, native LOD input
-  ordering, stage timing and successful ownership transfer. Its sealed `Apply` invokes style hooks;
-  movable generators must not bypass or duplicate that lifecycle.
+  ordering, stage timing and successful ownership transfer. Its sealed `ApplyAsync` invokes
+  the sampling, mechanism and assembly hooks. Movable generators must not bypass or duplicate
+  that lifecycle.
 - Keep focused reusable algorithms and resource services in `Bridges/Common` and
   `Bridges/Common/Movable`, called by the shared bases and their hooks. This does not require moving
   mesh, GPU, persistence or network services into one oversized base class. Common lifecycle logic
@@ -67,7 +71,9 @@ the general bridge generation contract.
 Refactoring must preserve generated names, native references, stage order, LOD inputs, material
 ownership, cleanup on failure, preview behavior and persistence. Trace both preview and formal
 generation callers and build every registered generator. Do not claim visual or cold-load
-acceptance from a successful build. New styles supply their own measured rules; this shared base
+acceptance from a successful build. [CheckBridgeGeneratorStructure](../../tools/CheckBridgeGeneratorStructure.mjs)
+checks route identity, file placement and inheritance against the supported style inventory.
+New styles supply their own measured rules. This shared base
 does not imply that unimplemented styles are supported.
 
 <a id="generator-implementation-policy"></a>

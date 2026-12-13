@@ -143,12 +143,14 @@ ERROR with the style ID through ordinary operation-failure handling. See contrac
 
 ## Search, filters and text-free preview
 
-Remove the legacy operation-status subscription and its props in both views; retain preview status only to stop the spinner on failure. Removing the footer is structural, not CSS hiding. Existing bridge assets are unaffected; deployment checks do not replace human acceptance after restart.
+Keep the operation-status footer and its subscription out of both views. Preview
+status and the backend loading flag control the spinner. A failed preview stops
+the spinner without displaying inline error text.
 
 - Each upper/lower network picker has independent name/ID search and a stable network-type filter. The backend classifies RoadPrefab by HighwayRules / PublicTransport, PathwayPrefab as pedestrian, and the existing track catalogue by train/subway/tram. It does not infer a network type from a localized name or confuse RoadBuilder provenance with a transport type.
 - The creation lists sort by localized display name and use the stable ID to break ties. Bridge-style search matches the name or ID within the selected deck mode. The family filter offers only families represented in those results and returns to All if its selection disappears. Low-tower cable-stayed styles belong to the cable-stayed family. Management combines name, UUID or style search with deck count, style and availability.
 - All filter menus follow [Dropdown dimensions and interaction](#dropdown-dimensions-and-interaction).
-- Filtering changes the visible list only. It preserves selected IDs and edited names, does not publish preview requests or generate/delete assets, and resets only the list scroll position. Upper/lower picker state is independent. List layout follows [List layout and refresh](#list-layout-and-refresh).
+- Keep creation selections and edited names across search and filter changes. A filter alone cannot generate or delete assets. Reset only that list's scroll. Keep upper and lower picker state independent. Follow [List layout and refresh](#list-layout-and-refresh) for selection after a catalogue change.
 - The preview frame contains no text in idle, loading, success or failure states. A CSS spinner uses an explicit backend loading flag rather than comparing localized strings. Decode errors or failed assembly stop it; existing error dialogs and logging are retained. The create/manage panel error footer and its preview-error callback are permanently removed; do not restore inline error text below the action buttons. Image alt text is empty to prevent a broken-image text fallback; the frame retains an accessibility label.
 - Search/filter labels, options and empty results use the same 12-language dictionary and stable, nonlocalized filter IDs.
 
@@ -162,10 +164,18 @@ labels must not displace the tabs or close control and retain full tooltips.
 
 Creation presents road selection on the left and preview, deck mode, bridge selection, name and
 actions on the right. Single-deck mode shows one road picker; double-deck mode shows independent
-upper and lower pickers and the direction control. The Custom road action preserves the current
-creation draft across the Road Builder handoff. Management presents the searchable saved list on
-the left and the selected bridge's preview, editable name and fixed action row on the right.
-Selection is keyed by stable identity, never by visible position or translated text.
+upper and lower pickers and the direction control. Preserve the creation draft during
+the Road Builder handoff. On catalogue publication, clear a missing road or style ID
+while retaining valid choices and the player's name. Wait for the committed catalogue
+before discarding IDs during loading. Preview and both creation actions require the
+selected style, upper road and, in double-deck mode, lower road to resolve in the current
+choices. A retained identifier alone cannot enable submission.
+
+Management presents the searchable saved list on the left. In single-selection mode,
+show the selected bridge's preview, editable name, eligible color controls and fixed
+action row on the right. In checklist mode, remove the detail pane and use the
+[batch actions](#creation-and-placement-actions). Select by stable identity across
+sorting and language changes.
 
 Search uses every whitespace-separated term against the documented name/identity fields, ignores
 case, and Escape clears only that search. Distinguish an empty catalogue from a search/filter with
@@ -182,10 +192,11 @@ Preserve the following content order and selection behavior when integrating bri
   second picker. Its right region orders the preview, deck mode and direction, style search
   and family filters, style cards, full-width name field, then Create and Create-and-build.
   The Custom road handoff retains the creation draft.
-- Management's left region contains search, deck/status/style filters and the saved bridge
-  cards. The right detail region orders the selected UUID's preview and editable name.
-  Build, Export and Delete occupy a fixed bottom row outside the detail content. Selection
-  uses stable identity; a valid first item supplies the initial selection when available.
+- Management's left region contains search, the multi-select toggle, deck, availability
+  and style filters, and the saved bridge cards. In single-selection mode the right
+  detail region orders the selected bridge's preview, editable name and eligible color
+  controls above the fixed Build, Export and Delete row. Use stable identity and
+  select the first visible bridge initially when available.
 - Initial preview requests identify the selected recipe or saved UUID and viewport. Color-only
   refresh follows its separate appearance revision without replacing that geometry identity.
 
@@ -286,6 +297,16 @@ time on every native picker change, including continuous dragging, through [colo
 from saved assets; an explicit native edit commit performs the management asset update. Selection
 changes cannot apply an old draft or late result to a different bridge. Bridge Builder exposes asset-wide colors only; it does not add map-instance customization.
 
+An absent optional native section list contributes no render targets. An unreadable
+palette or an unavailable principal leaves the color controls hidden without blocking
+the selected preview. Reject incomplete or non-finite picker data before changing
+the draft, native presets or asset files. A queued management commit resolves its
+owner and current palette again. Check every destination and CID sidecar against
+that owner before writing. If the live graph or write fails, report the localized
+appearance failure and restore the prior committed palette only for the same edit
+revision. Clear that draft if the prior palette cannot be read. Preserve newer edits
+and selections.
+
 Acceptance must cover creation and management placement, actual native picker/copy/paste/reset,
 unsupported selection hiding, uniform principal-structure defaults, same-owner instance propagation and
 separate-owner isolation, load/export retention, and color-only resource reuse. Inspect actual
@@ -316,7 +337,13 @@ content to enlarge the panel. Preserve these rules across resolution, DPI and ga
 A background catalogue refresh retains published content while its replacement is pending. It must
 not replace populated lists with a loading spinner, empty data or recreated cards. The first load
 may show the localized loading indicator. Real deletion, a committed empty result or a filter with
-no matches takes effect immediately; retaining content while loading does not authorize stale rows.
+no matches takes effect immediately. When a managed style disappears, reset both its
+filter value and its displayed choice to All. [While renaming](#renaming-a-saved-bridge),
+keep the active card visible through name changes. Otherwise limit single-selection
+details, preview and actions to a visible card. If the preferred UUID still exists but
+a filter hides it, retain the preference and hide its controls until visible. If the UUID
+disappeared, use the first visible bridge when available. Show no target when the filtered
+list is empty. The multi-select checklist retains its independent cross-filter behavior.
 
 Use stable asset identities for cards independently of row boundaries. Insertion, deletion,
 sorting, new binding objects and unchanged periodic refreshes preserve surviving card and image
@@ -355,14 +382,28 @@ animation is unavailable.
 
 ## Export and directory dialogs
 
-Export acts on the selected saved bridge and disables repeated submission while busy. The native
-confirmation dialog contains the editable destination and top-level folder name, a native browse
-action and localized validation. Reject empty/invalid destination or folder input; preserve the
-existing folder-name length, reserved-device-name and invalid-character restrictions. Native folder
-browsing uses the focus/navigation hierarchy described above and returns to the export form without
-losing its draft. Cancellation does not export. Successful export displays the actual path with
-Open folder and Close actions; long paths wrap within the native dialog. Directory options publish
-the title of the interacted field, without overwriting unrelated native picker titles.
+Export uses the selected saved bridge or confirmed checklist. Disable repeat submission
+while busy. Keep the proposed destination and top-level folder editable in the native
+confirmation dialog, with a native browse action and localized validation. Apply the
+[archive and path rules](persistence-spec.md#persistence-bridge-zip-export). An invalid
+archive folder shows the localized `ExportFolderInvalid` error inline and disables
+confirmation. A destination component that is too long, including a filename derived
+from the bridge name, produces a localized native failure dialog. Handle this as a
+validation result without throwing.
+Keep the selection and editable path available for correction before submission. Report
+a missing or invalid root CID separately. Contain unexpected filesystem exceptions from
+preparation through publication and report an export failure in the native UI.
+
+Apply every accepted directory selection, even when the picker returns the original
+directory after a manual path edit. Preserve both editable names. Canceling the
+browser leaves all draft values unchanged. Reject a relative or drive-relative
+destination with the localized `ExportPathNotAbsolute` message in the native failure
+dialog and allow correction. Cancellation
+creates no archive. Successful export displays the actual path with Open folder and
+Close actions. Wrap long paths within the native dialog. Clear the previous world's
+result and folder action on transition and ignore late results from that world.
+Directory options publish the title of the interacted field without overwriting
+unrelated native picker titles.
 
 ## Candidate, saved asset and map names
 
@@ -405,11 +446,37 @@ Acceptance checks the complete single-deck and double-deck formulas for every st
 preservation through preview and both creation actions, saved/renamed asset names and localized
 map names as separate outcomes. No named prototype may bypass the common asset-naming path.
 
+## Renaming a saved bridge
+
+```mermaid
+flowchart TD
+A[Edit a saved bridge name] --> B[Keep the selected UUID visible during editing]
+B --> C{Nonblank draft?}
+C -->|No| D[Keep the saved name]
+C -->|Yes| E[Submit rename for that UUID]
+E -->|Success| F[Refresh the saved label without replacing newer input]
+E -->|Failure| G{Same UUID and draft?}
+G -->|Yes| H[Restore the saved name]
+G -->|No| I[Leave the current draft alone]
+B -->|Blur or change search, filter or card| J[Resume normal filtering]
+```
+
+The name field submits `RenameBridge` on every nonblank change. Clearing the input
+leaves the saved name intact. Coalesce adjacent pending renames for the same
+identity. Other requests remain ordering barriers. Keep the active UUID visible
+while editing, even if an intermediate name no longer matches the search. Resume
+normal filtering on loss of focus, a search or filter change, or selection of
+another card. A saved acknowledgement cannot replace a newer draft. On failure,
+show the localized `RenameFailed` dialog and restore the saved name only if both
+the UUID and the submitted draft still match.
+
 ## Creation and placement actions
 
 ```mermaid
 flowchart TD
-A[Submit current selections and name] --> B{Requested action}
+A[Submit current selections and name] --> S{Export history absent or readable and valid?}
+S -->|No| X[Report localized state failure without starting creation]
+S -->|Yes| B{Requested action}
 B -->|Create only| C[Create and register formal bridge; retain panel and tool]
 B -->|Create and build| D[Carry BuildAfterCreate intent through queue]
 D --> E[Complete native initialization and display-name registration]
@@ -420,16 +487,28 @@ H -->|Yes| I[Close panel idempotently and clear preview]
 H -->|No| J[Report failure and retain UI]
 ```
 
-- Management retains prefab UUIDs as opaque action/selection keys only. The detail
-  panel and create/rename success messages no longer display them.
-- The name field submits RenameBridge on every nonblank change. Clearing the input
-  leaves the saved name intact. Adjacent pending renames for the same identity are
-  coalesced; other requests remain ordering barriers. Saved acknowledgements do not
-  reset the active draft. 
-
+- Both creation actions use the localized [export state failure](persistence-spec.md#operational-configuration)
+  in every supported language. Keep catalogue refresh independent of this failure.
+- Use prefab UUIDs as opaque selection and action keys. Keep them out of the detail
+  panel and player-facing success messages.
 - `CreateBridge` creates and registers the formal bridge only; the panel and current tool remain unchanged. `CreateAndBuildBridge` carries explicit `BuildAfterCreate` intent through the queue and native publication callback. Both use the same selected networks, style and custom display name.
-- Create-and-build activates the formal prefab only after native initialization and display-name registration succeed. Successful native tool activation closes the panel idempotently and clears its preview. Validation, publication or tool activation failure does not dismiss the UI. Create-only retains the existing translated `CreatedManage` status.
-- Management has a fixed Build/Export/Delete action row outside the details scroller. Rename
+- Create-and-build activates the formal prefab only after native initialization and
+  display-name registration succeed. Successful native tool activation closes the panel
+  idempotently and clears its preview. Validation, publication or tool activation
+  failure keeps the UI open. Create-only reports success with the localized
+  `CreatedManage` dialog. Successful renames update the saved label silently.
+- Management opens in single-selection mode. The multi-select toggle sits to the right of search.
+  In multi-select mode, show a native checkbox in the upper right of each saved bridge card.
+  Clicking the card or checkbox toggles the same UUID. Keep selections across filters and show
+  the total selected count, including hidden matches. Remove stale entries on catalogue refresh.
+  Unmount the entire detail pane and release the preview. Only Export selected and Delete selected
+  are available below the list. Disable both with no selection or during export.
+  Leaving this mode clears the checklist. Closing management or changing tabs resets the mode.
+  Delete selected keeps its native confirmation and localized busy, stale-selection and failure
+  notices. Complete successful management deletion silently, including a one-item checklist.
+  The separate [settings remove-all action](deletion-spec.md#deletion-all-bridges) keeps its
+  success notice.
+- Single-selection management has a fixed Build/Export/Delete action row outside the details scroller. Rename
   is submitted from the nonblank name field without a separate Rename button. Build activates the selected existing UUID directly, without generating another bridge or temporary copy. Unavailable assets disable Build. Successful activation follows the same close/preview-cleanup path.
 - Creation buttons occupy a separate row below the name field so longer translations do not squeeze the name input. The new Create label is translated into all 12 languages.
 - Offline checks exercise both UI handlers, missing selections, existing-UUID activation, fixed action placement and request intent. Native tool switching and panel layout still require human verification after restarting the game.

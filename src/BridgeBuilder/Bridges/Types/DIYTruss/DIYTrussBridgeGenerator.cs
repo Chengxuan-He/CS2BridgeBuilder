@@ -68,7 +68,7 @@ internal sealed class DIYTrussBridgeGenerator : BridgeGeneratorBase
                 }
             }
 
-            var original = factory.ResolveOriginal<RenderPrefab>(sourceName + " Mesh").GetComponent<LodProperties>();
+            var original = new BridgeLodSources(factory.ResolveOriginal<RenderPrefab>(sourceName + " Mesh")).Profile;
             var levels = renders[Numeric_Types_DIYTruss_DIYTrussBridgeGenerator_cs.Values.I32[26]].AddComponent<LodProperties>();
             levels.m_Bias = original.m_Bias;
             levels.m_ShadowBias = original.m_ShadowBias;

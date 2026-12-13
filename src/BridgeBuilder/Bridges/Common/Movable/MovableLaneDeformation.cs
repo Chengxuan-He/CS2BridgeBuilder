@@ -12,17 +12,18 @@ internal static class MovableLaneDeformation
 {
     internal readonly struct Input
     {
-        internal readonly bool Decal,GeometryTiling,Dilated;
+        internal readonly bool GeometryTiling,Dilated;
         internal readonly Matrix4x4 Transform,CurveMatrix;
         internal readonly Vector4 Parameters,Dilation;
         internal Input(MovableLaneVisuals.Batch batch)
-        {Decal=batch.Decal;GeometryTiling=batch.GeometryTiling;Dilated=batch.Dilated;Transform=batch.Transform;CurveMatrix=batch.CurveMatrix;Parameters=batch.Parameters;Dilation=batch.Dilation;}
+        {GeometryTiling=batch.GeometryTiling;Dilated=batch.Dilated;Transform=batch.Transform;CurveMatrix=batch.CurveMatrix;Parameters=batch.Parameters;Dilation=batch.Dilation;}
     }
-    internal static MovableRoadGeometry.Vertex Evaluate(MovableLaneVisuals.Batch batch,
-        MovableRoadGeometry.Vertex vertex, Func<Vector3, float>? projectedHeight) => EvaluateInput(new Input(batch),vertex,projectedHeight);
+    // Decal volumes take the projection route before mesh decoding.
+    internal static Input? ForGeometry(MovableLaneVisuals.Batch batch) =>
+        batch.Decal ? null : new Input(batch);
 
     internal static MovableRoadGeometry.Vertex EvaluateInput(Input batch,
-        MovableRoadGeometry.Vertex vertex, Func<Vector3,float>? projectedHeight)
+        MovableRoadGeometry.Vertex vertex, Func<Vector3,float> projectedHeight)
     {
         // Native LaneSystem already puts static cable sag into Curve.m_Bezier.
         // Evaluate its closed, neutral-wind pose just like other curved geometry:

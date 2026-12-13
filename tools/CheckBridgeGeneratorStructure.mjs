@@ -12,7 +12,11 @@ const definitions = read(`${bridges}/BridgeStyleDefinitions.cs`);
 const admitted = definitions.match(/ImplementedStyles = new\(StringComparer.Ordinal\)\s*\{([^}]+)\}/)[1];
 // Routed movable implementations are incremental, not declarations of visual
 // acceptance. Other registered movable styles must still fail via the router.
-const movableRoutes = ['Draw01', 'Draw02', 'Draw03', 'Lift01', 'Lift02', 'Lift03', 'Lift04', 'Lift05', 'PedestrianDraw01', 'PedestrianDraw02'];
+const movableRoutes = ['ClarkStreet', 'Draw01', 'Draw02', 'Draw03', 'Lift01', 'Lift02', 'Lift03',
+  'Lift04', 'Lift05', 'PedestrianDraw01', 'PedestrianDraw02', 'SwingBridge'];
+const movable = definitions.match(/bool IsMovable\(string\? id\) => id is ([^;]+);/)[1];
+assert.deepEqual([...movable.matchAll(/"([^"]+)"/g)].map(x => x[1]).sort(), movableRoutes,
+  'Movable classification must match the independent mechanism inventory');
 const ids = [...admitted.matchAll(/"([^"]+)"/g)].map(x => x[1]).concat(movableRoutes).sort();
 const router = read(`${bridges}/BridgeGeneratorRouter.cs`);
 const routes = [...router.matchAll(/\["([^"]+)"\] = \(report, towers\) => new (\w+)\(report, towers\)/g)];
@@ -40,7 +44,11 @@ assert(!read(`${bridges}/Common/BridgeGeneratorBase.cs`).includes('string.Equals
 for (const part of ['Sources', 'Recorded', 'NetworkMaterials'])
   assert(existsSync(resolve(root, `${bridges}/Common/Geometry/TowerFactory.${part}.cs`)));
 assert(existsSync(resolve(root, `${bridges}/Common/Geometry/TowerFactory.Sources.cs`)));
-assert.equal(readdirSync(resolve(root, `${bridges}/Common/Geometry`)).filter(x => /^TowerWidening.*\.cs$/.test(x)).length, 6);
+const widening = readdirSync(resolve(root, `${bridges}/Common/Geometry`)).filter(x => /^TowerWidening.*\.cs$/.test(x));
+assert.deepEqual(widening.sort(), ['TowerWidening.cs', 'TowerWidening.OpenTruss.cs', 'TowerWidening.Parts.cs',
+  'TowerWidening.Profile.cs', 'TowerWidening.Topology.cs'].sort(), 'Keep the five runtime widening sources separate');
+assert(read('tests/TowerWidening.Spokes.cs').includes('partial class TowerWidening'));
+assert(read('tools/Test.ps1').includes('tests\\TowerWidening.Spokes.cs'), 'The spoke fixture must run only in tower tests');
 for (const obsolete of ['BridgeComposer.cs', 'TowerFactory.cs', 'TowerWidening.cs', 'DoubleDeckComposer.cs'])
   assert(!existsSync(resolve(root, bridges, obsolete)), `Old monolith remains: ${obsolete}`);
 console.log(`PASS ${ids.length} exact style routes, independent inherited implementations, shared generation pipeline and split geometry sources`);

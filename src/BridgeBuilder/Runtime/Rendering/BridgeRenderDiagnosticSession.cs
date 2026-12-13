@@ -21,17 +21,17 @@ internal static class BridgeRenderDiagnosticSession
     internal static void Start()
     {
         ReadOnlyAssets = false;
-        var path = Path.Combine(Application.persistentDataPath, "ModsData", "BridgeBuilder", "RenderDiagnostics", "request.json");
-        if (!File.Exists(path)) return;
         try
         {
+            var path = Path.Combine(Application.persistentDataPath, "ModsData", "BridgeBuilder", "RenderDiagnostics", "request.json");
+            if (!File.Exists(path)) return;
             var request = JsonUtility.FromJson<Request>(File.ReadAllText(path));
-            ReadOnlyAssets = request.readOnlyAssets && Guid.TryParse(request.requestId, out _)
-                && request.owner.Length == 37 && request.owner[0] == 'b'
+            ReadOnlyAssets = request != null && request.readOnlyAssets && Guid.TryParse(request.requestId, out _)
+                && request.owner != null && request.owner.Length == 37 && request.owner[0] == 'b'
                 && Guid.TryParse(request.owner.Substring(1), out _);
             if (ReadOnlyAssets)
                 Mod.Log.Info("Read-only render diagnostic session: bridge self-check migration, recovery and deferred deletion suspended until next mod load without this request. Native city saving is not disabled.");
         }
-        catch (Exception error) { Mod.Log.Warn(error, "Unable to read render diagnostic session request."); }
+        catch (Exception error) { BridgeRenderReadbacks.Warn(error, "Unable to read render diagnostic session request."); }
     }
 }

@@ -46,7 +46,6 @@ internal static class MovableStraightRoadEvaluation
     private static async Task<Evaluation> EvaluateAsync(Mesh mesh,float width,float length,int occurrence,
         MovableCompositionDeformation? deformation)
     {
-        string? error;
         try
         {
             Vector3[] positions; Vector4[] textureCoordinates; MovablePackedFrame.Snapshot packedNormals,packedTangents;
@@ -58,8 +57,6 @@ internal static class MovableStraightRoadEvaluation
             packedTangents=MovablePackedFrame.Read(mesh,raw[0],VertexAttribute.Tangent,streams);
             positions = mesh.vertices; selectors = mesh.colors32;
             var uv = new List<Vector4>(); mesh.GetUVs(0, uv);
-            if (positions.Length != mesh.vertexCount || selectors.Length != mesh.vertexCount || uv.Count != mesh.vertexCount)
-            { error = "The road composition mesh has incomplete vertex channels."; return new Evaluation(error); }
             indices = new int[mesh.subMeshCount][];
             for(int slot=0;slot<indices.Length;slot++)
             {

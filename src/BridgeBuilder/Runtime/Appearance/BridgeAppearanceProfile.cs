@@ -44,7 +44,8 @@ internal sealed class BridgeAppearanceProfile
             ? BridgeAssetPalette.Read(colors) : BridgeAssetPalette.White;
     }
 
-    internal static BridgeAppearanceProfile? Read(NetGeometryPrefab root, string style)
+    internal static BridgeAppearanceProfile? Read(NetGeometryPrefab root, string style,
+        ISet<PrefabBase>? generated = null)
     {
         var principal = style switch {
             "ArchedTruss" => " ArchedTruss-LOD0",
@@ -61,39 +62,59 @@ internal sealed class BridgeAppearanceProfile
         if (principal == null) return null;
         var profile = new BridgeAppearanceProfile { Channels = AuditedChannels(style)!.Value };
         var visited = new HashSet<PrefabBase>();
+        var pending = new Stack<PrefabBase>();
         RenderPrefab? main = null;
-        void Render(RenderPrefab render)
+
+        // Reverse each push to retain the authored depth-first order. Branches
+        // can be shared, cyclic or deeper than the managed call stack.
+        void Push<T>(T[]? records, Func<T, PrefabBase?> child, PrefabBase? requiredBy = null)
         {
-            if (render == null || !visited.Add(render)) return;
-            if (render.name == root.name + principal) main = render;
-            if (render.name.StartsWith(root.name + " ", StringComparison.Ordinal))
-                profile.Renders.Add(render);
-            if (render.TryGet<LodProperties>(out var lods))
-                foreach (var lod in lods.m_LodMeshes ?? Array.Empty<RenderPrefab>()) Render(lod);
-            if (render.TryGet<NetPieceObjects>(out var objects))
-                foreach (var entry in objects.m_PieceObjects)
-                    if (entry.m_Object is ObjectGeometryPrefab obj) Object(obj);
+            if (records == null) return;
+            for (int i = records.Length - 1; i >= 0; --i)
+            {
+                var next = child(records[i]);
+                if (next != null) pending.Push(next);
+                else if (requiredBy != null)
+                    throw new InvalidOperationException($"Missing appearance record {typeof(T).Name}[{i}] on {requiredBy.name}.");
+            }
         }
-        void Object(ObjectGeometryPrefab obj)
-        {
-            if (obj == null || !visited.Add(obj)) return;
-            foreach (var entry in obj.m_Meshes ?? Array.Empty<ObjectMeshInfo>())
-                if (entry.m_Mesh is RenderPrefab render) Render(render);
-            if (obj.TryGet<ObjectSubObjects>(out var children))
-                foreach (var entry in children.m_SubObjects ?? Array.Empty<ObjectSubObjectInfo>())
-                    if (entry.m_Object is ObjectGeometryPrefab child) Object(child);
-        }
-        void Section(NetSectionPrefab section)
-        {
-            if (section == null || !visited.Add(section)) return;
-            foreach (var entry in section.m_Pieces) Render(entry.m_Piece);
-            foreach (var entry in section.m_SubSections) Section(entry.m_Section);
-        }
-        if (root.TryGet<OverheadNetSections>(out var overhead))
-            foreach (var entry in overhead.m_Sections) Section(entry.m_Section);
+
         if (root.TryGet<NetSubObjects>(out var subObjects))
-            foreach (var entry in subObjects.m_SubObjects ?? Array.Empty<NetSubObjectInfo>())
-                if (entry.m_Object is ObjectGeometryPrefab obj && obj.Has<PillarObject>()) Object(obj);
+            Push(subObjects.m_SubObjects, e => e?.m_Object is ObjectGeometryPrefab obj && obj != null &&
+                obj.Has<PillarObject>() ? obj : null);
+        if (root.TryGet<OverheadNetSections>(out var overhead))
+            Push(overhead.m_Sections, e => e?.m_Section, root);
+        while (pending.Count != 0)
+        {
+            var current = pending.Pop();
+            if (!visited.Add(current)) continue;
+            switch (current)
+            {
+                case NetSectionPrefab section:
+                    // Both arrays are optional. Each supplied record needs its target.
+                    Push(section.m_SubSections, e => e?.m_Section, section);
+                    Push(section.m_Pieces, e => e?.m_Piece, section);
+                    break;
+                case ObjectGeometryPrefab obj:
+                    if (obj.TryGet<ObjectSubObjects>(out var children))
+                        Push(children.m_SubObjects, e => e?.m_Object as ObjectGeometryPrefab);
+                    Push(obj.m_Meshes, e => e?.m_Mesh as RenderPrefab);
+                    break;
+                case RenderPrefab render:
+                    // Borrowed branches may still lead to private descendants.
+                    if ((generated == null || generated.Contains(render)) &&
+                        render.name.StartsWith(root.name + " ", StringComparison.Ordinal))
+                    {
+                        if (render.name == root.name + principal) main = render;
+                        profile.Renders.Add(render);
+                    }
+                    if (render.TryGet<NetPieceObjects>(out var objects))
+                        Push(objects.m_PieceObjects, e => e?.m_Object as ObjectGeometryPrefab);
+                    if (render.TryGet<LodProperties>(out var lods))
+                        Push(lods.m_LodMeshes, lod => lod);
+                    break;
+            }
+        }
         if (main == null) return null;
         profile.Principal = main.TryGet<ColorProperties>(out var source) && source.active
             ? BridgeAssetPalette.Read(source) : BridgeAssetPalette.White;

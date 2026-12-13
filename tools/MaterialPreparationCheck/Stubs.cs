@@ -25,6 +25,6 @@ namespace BridgeBuilder.Systems
         internal void Stop() => CancelMaterialPreparation();
         internal void Inject(Task<BridgeMaterialFileSnapshot> task)
         { _materialRead = task; _materialCancellation = new(); _materialReady = () => { }; _materialFailed = _ => { }; }
-        private void Finish(CS2Mods.Shared.Infrastructure.ExportReport report, CS2Mods.Shared.Infrastructure.ExportStateStore state, string operation, bool showMessage) { }
+        private void Finish(CS2Mods.Shared.Infrastructure.ExportReport report, CS2Mods.Shared.Infrastructure.ExportStateStore? state, string operation, bool showMessage) { }
     }
 }

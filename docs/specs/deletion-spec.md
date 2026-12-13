@@ -12,22 +12,99 @@ Specifications are equally normative; this separation introduces no new preceden
 
 ```mermaid
 flowchart TD
-    A[Await confirmation] --> B[Record owner marker or map-only outside intent]
+    A[Await confirmation] --> Q{Management selection still ready and current?}
+    Q -->|Busy or stale| D[Report the reason without logical changes]
+    Q -->|Yes or other deletion action| B[Record marker and applicable identity evidence or outside map-only intent]
     B --> C{Durable record verified?}
-    C -->|No| D[Report failure without logical changes]
-    C -->|Yes| E[Exclude target and stop placement and preview]
-    E --> F[Keep outside ledger through deferred physical cleanup]
+    C -->|No| D
+    C -->|Yes| E[Exclude target and stop its placement and preview]
+    E --> F[Keep intent through deferred physical cleanup]
 ```
 
-Before confirmation, change neither the map, availability nor files. Confirmation identifies one bridge UUID. For an existing owner directory, create its zero-byte `.bridgebuilderdeleted` file, close the writer and verify that the marker exists as the expected zero-byte file **before** removing placed instances or unregistering the bridge. A normal owner has no marker. An existing valid marker makes a repeated request idempotent; do not truncate an unexpected file to manufacture a valid marker. If creation, durable completion, closing or verification fails, report an error and make no logical changes.
+Before confirmation, preserve the map, availability and files. Single deletion identifies
+one bridge UUID. Manager multi-select requires a native confirmation dialog showing the
+total count, up to six display names, the irreversible map and attached-pillar effects
+and the risk to other saves. Bind approval to the immutable UUID set in that world.
+Cancel on dismissal, world change before approval or a stale target. Revalidate every
+identity before creating any intent. If the world has become busy with a save, show the
+localized busy notice and leave all selected bridges unchanged. Reserve the stale-target
+notice for an actual identity or selection change. Never expand a selection by enumerating
+directories or placed owners. An empty selection cannot invoke the settings remove-all
+command. Apply the map verification and deferred cleanup rules to exactly these owners.
 
-Two records have different roles: the per-owner marker records confirmed logical deletion, while an external cleanup ledger protects intent once recursive deletion could remove that marker. Keep the ledger outside **all** target owner directories. The implementation stores zero-byte per-owner records at `ModsData/BridgeBuilder/DeletionPending/b{uuid}.pending` under the game user-data root. Before starting recursive deletion for an owner, durably record its exact UUID in this ledger; if that write fails, abort physical deletion for that owner. Do not require normal, unmarked owners to have marker files or cleanup entries.
+For an existing owner directory, create the zero-byte
+`.bridgebuilderdeleted` marker, close its writer and verify the expected zero-byte file
+before removing placed instances, releasing tool selections or hiding construction entries.
+A normal owner has no marker. Accept a valid existing marker idempotently. Never truncate
+an unexpected file to manufacture a valid marker. If creation, durable completion, closing
+or verification fails, report the error and leave logical state unchanged.
 
-For a placed, map-only owner with no directory, persist its confirmed intent in the outside record before map removal or unregistration. Do not create a fake bridge directory just to hold a marker. Keep this entry until logical removal is complete and the normal-shutdown cleanup stage has verified directory absence; absence alone must not discard unfinished map-only work. Repeated requests remain idempotent. Neither record authorizes removing another owner, a source package or unrelated files.
+The marker records confirmed intent. The outside ledger protects intent if recursive
+deletion removes the marker. Keep zero-byte `b{uuid}.pending` records under
+`ModsData/BridgeBuilder/DeletionPending/` outside **all** target directories. Commit the
+entry durably before starting recursive deletion. If the write fails, defer that owner.
+Normal unmarked bridges require no deletion records.
 
-Once recorded, the target must be unavailable in both the management list and road-creation/placement catalogues. Stop its active placement and preview. All discovery and catalogue rebuild paths must exclude an owner if its marker **or** outside ledger entry exists. Retained files must never make a logically deleted bridge selectable again. UUID allocation must continue to treat the retained directory, marker or pending outside record as occupied.
+For a directory with a root Prefab or root CID, record confirmation evidence under the
+same outside ledger as `b{uuid}.identity.bin`. Write and flush a temporary file and publish
+it atomically. The 100-byte record starts with ASCII `BBI1` followed by three SHA-256
+digests. The first binds the resolved directory, its creation time and the marker signature.
+The remaining digests bind `Prefabs/Bridge.Prefab` and its `.cid` separately. Each present
+file signature includes the resolved path, creation and last-write times and a SHA-256
+content hash. Use an empty signature for an absent file. This evidence can restrict a
+marker but never initiates deletion or excludes an owner on its own.
 
-## Tool-reference release before unregistration
+For a placed, map-only owner without a directory, persist confirmation in the outside
+record before map removal or catalogue changes. Never create a bridge directory solely
+to hold a marker. Retain the record until logical removal is complete and normal-shutdown
+cleanup has verified directory absence. Repeated requests remain idempotent. Neither
+record authorizes removing another owner, a source package or unrelated files.
+
+After recording intent, exclude the target from management and construction catalogues
+and stop only its placement and preview. Check the current preview UUID when cleanup
+runs. Keep any newer bridge's pending image, appearance draft and active request intact.
+Catalogue rebuilds must exclude an owner while either the marker or outside ledger entry
+exists. Reserve retained directories, markers and pending outside records during UUID allocation.
+
+Asset retirement and map mutation have different scopes. The confirmation dialogs must
+warn that other saves can still refer to a deleted asset. Grant map mutation only for the
+current world and clear that authority on preload. Recheck references after each transition.
+On encountering a placed instance without current-world consent, preserve its nodes,
+edges, supports and connections. Keep the durable record, block logical completion and
+diagnose the owner. A resumed tombstone still prevents new placement. At a safe phase
+release the marked asset from construction tools and hide its menu entry without
+editing that city's instances. A terminal failure must remove active work and prevent a queued callback or another
+inspection from retrying it in that session. Only a new explicit confirmation can restart it
+in the same session.
+
+If preflight rejects a request before its first map or catalogue mutation, cancel only
+records created or renewed by that request. Verify the resolved path, creation and write
+times and corresponding identity evidence against its receipt. Restore earlier evidence
+and timestamps when cancelling a renewal. Never discard a pre-existing or replaced record.
+If identity is uncertain, cancellation fails or mutation began, keep durable intent and
+report pending cleanup for interactive requests. Startup resumption stays silent.
+Successful cancellation prevents that request from triggering cleanup after restart.
+Failed creation has already changed its owner and retains its marker.
+
+Leave the marker until last during normal shutdown. A ledger alone cannot distinguish
+a directory containing Prefabs from a reinstallation. A marker alone cannot authorize
+removal of a surviving root Prefab or its CID. Keep those bridges hidden, preserve the
+files and require fresh explicit confirmation, available through Settings. Do the same
+when root content changes, even if a restore preserved the original timestamps or supplied
+older files. Apply the [clock and confirmation rules](../contracts/deletion-contract.md#bridge-deletion)
+to newer or future-dated files. Never renew consent during automatic resumption.
+
+A durable ledger can finish an interrupted cleanup of residual files or an absent owner.
+If the marker survives with a committed ledger, allow for an already removed member
+of the root pair and check every surviving member against its recorded evidence.
+Without the marker, the outside evidence cannot bind the directory. Keep any tree
+containing a `.Prefab` or `.Prefab.cid` pending, even if only a matching CID remains.
+Also defer a directory created after the ledger entry or containing a newer file.
+Recheck identity and intent before map changes and again at shutdown. Reject malformed
+records or a ledger inside a bridge tree. Remove unchanged identity evidence only after
+verifying absence of the owner directory, then clear the corresponding ledger entry.
+
+## Tool-reference release and native visibility
 
 ```mermaid
 flowchart TD
@@ -36,16 +113,169 @@ flowchart TD
     B -->|Yes| D[Switch tool and release target selections and consumed caches]
     D --> E{Target references released?}
     E -->|No| C
-    E -->|Yes| F[Unregister target; preserve unrelated tool state]
+    E -->|Yes| F[Hide owned construction entries and keep prefab registrations]
+    F --> G[Verify target unavailable through native and management placement]
 ```
 
-Before any target prefab is unregistered, stop its active placement and release all target-owner references retained by native tools, including the actual cached prefab used by tool and Tool UI queries. Public selection and the internal consumed prefab may have different update lifetimes: changing the public selection, switching to another visible road or disabling the tool alone does not establish cache release. Establish the relevant native setters, update paths and consumers from implementation evidence; do not generalize one observed field layout to every tool. Complete the normal tool switch and any necessary target-scoped cache release before invalidating native prefab registration. Preserve unrelated selected roads, other owners, original sources and shared resources.
+Use the normal tool-switch lifecycle to stop active placement. Release target-owner
+references retained by native tools, including inactive tools and the actual cached
+prefab used by Tool UI queries. A public selection setter, switching the visible road
+or disabling a tool can leave the consumed cache unchanged. Establish the relevant
+setters, update paths and consumers for each tool from native implementation evidence.
+Preserve unrelated selections, source roads and shared resources.
 
-Apply the same guarantee to single deletion, the whole-batch unregistration phase and startup tombstone retirement, including a tool that is inactive but still retains the target. Honor pending prefab initialization/replacement and safe world-transition boundaries; do not force native update systems to advance merely to delete. Keep work pending through the existing lifecycle when its preconditions are not yet met. Do not add a per-frame scan, suppress lookup exceptions, disable Tool UI or fabricate registration entries to hide stale references. This rule does not authorize live unregistration during ordinary self-check migration or alter its existing recovery workflow.
+Apply this rule to single deletion, the whole-batch visibility phase and startup
+resumption. Wait through pending native initialization, replacement, saving and world
+transitions. Never drive an extra system update, scan the registry every frame, suppress
+lookup exceptions, disable Tool UI or manufacture replacement entries. Keep work pending
+if native consumers have yet to release the selection.
 
-Acceptance must exercise deletion while the target is selected, after switching to an unrelated road, and after deactivating a tool that retains target state. Cover single, bulk and startup-resumed unregistration, active/paused city and editor contexts, and pending registration/replacement. Continue native Tool UI snapping-mask and underground-mode queries across subsequent updates after deletion; no query may consume an unregistered target prefab, while unrelated tool use remains functional. A changed public selection or one successful delete callback is insufficient evidence. Keep isolated native/lifecycle tests distinct from human in-game acceptance.
+At a safe native phase, hide only the owned network's construction entry. Verify the
+entity resolves back to the target prefab, remove its matching `UIGroupElement` entries,
+clear its `UIObjectData.m_Group` and refresh the menus. Preserve all other members and
+leave the authored `UIObject` unchanged. Keep the prefab entity, native index, object registration and resident assets
+intact. Never call `RemovePrefab` or issue an unload or destroy request for a registered
+prefab or its resources. Retain this exclusion through catalogue rebuilds and reapply it
+after a world transition if the native UI has rebuilt the group. Native initialization
+can also restore a group within one city. On a change to `UIObjectData`, check previously
+hidden entities and queue restored entries for a fresh ownership and tombstone check.
+Defer this work through saves and native updates. Clear tracked entities on world change.
+This visibility check grants no permission to edit placed instances.
+
+Use the existing toolbar lock query and management activation checks to deny placement
+of every confirmed, marked network, including its carried deck. A stale toolbar item,
+the first-unlocked-item shortcut, management activation and activation after creation
+must all respect this exclusion. Apply it with development restrictions enabled or
+disabled and with either state of the native `Locked` component. Leave progression,
+`Locked`, other roads and save data unchanged.
+
+Exercise each case during single and bulk deletion and startup resumption, in active
+and paused cities and editors, and with pending initialization or replacement. Test
+the active target, an unrelated replacement road and an inactive tool retaining the
+target. Continue snapping-mask and underground-mode queries across subsequent updates.
+Verify that tools no longer select the target, existing prefab lookups still resolve
+and unrelated tool use remains functional. Distinguish isolated lifecycle tests from
+human in-game acceptance.
 
 <a id="deletion-completion-errors-and-verification"></a>
+
+Restrict native UI changes to writable construction networks matching current generator
+names. The main network uses `b{uuid}` even on a double-deck bridge. The carried network
+uses `BridgeAssetInfo.CarriedDeckName`, currently `b{uuid}_Lower` or `b{uuid}_Upper` according
+to its position. Match exactly, without historical aliases. Directory ownership scopes
+file cleanup. Network ownership scopes map edits, tool release and native UI hiding.
+Exclude external dependency snapshots, source packages, shared rendering resources and
+section registrations. Identify placed map-only networks through actual non-preview edges
+and nodes. Verify connected edge endpoints even when junction buffers are stale, and only
+transfer a shared node to an initialized surviving prefab on a real connecting edge.
+
+Use the same network ownership check for catalogue exclusion, failed creation, tool
+release, map edits and native visibility. For a file-backed root, require a resolved path
+inside the selected owner's directory and outside dependency snapshots. A matching
+name or auxiliary link alone cannot identify a network without a path. Require its
+own UI metadata with the matching UUID or its own exclusive membership in the
+current `BridgeBuilder Native Asset Pack`. A historical pack name or a legacy
+cost component cannot authorize deletion. Preserve unrelated same-name roads. When using
+a component to establish ownership, require its prefab reference to point back to the target.
+Exercise independent UUIDs with identical player-facing labels in `tools/BulkRemovalCheck`.
+Treat an unrelated pathless road injected with a reserved bridge name as a defensive
+test fixture. Normal creation claims an unused UUID and binds its own asset paths.
+
+Single and bulk file deletion use the same exact directory name, lowercase `b`
+followed by 8-4-4-4-12 hexadecimal digits separated by hyphens. The main network
+and any carried deck share that directory. A deck suffix never identifies another
+directory to delete. No bridge metadata or asset pack is needed to select it.
+The durable intent and verified normal-exit rules still apply. After an interrupted
+exit, exclude the bridge and resume pending cleanup at the next eligible exit.
+
+### Owned structures and shared nodes
+
+```mermaid
+flowchart TD
+    A[Confirm removal in this world] --> B[Collect real topology and native owner links]
+    B --> C{SubNet and SubObject links consistent?}
+    C -->|No| D[Reject before mutation and apply cancellation rules]
+    C -->|Yes| J[Record the plan before the first map change]
+    J --> E[Transfer shared nodes and mark only retiring topology]
+    E --> F[Wait for native cleanup of observed children]
+    F --> G{Any observed or late child still dependent on a retiring owner?}
+    G -->|Yes| H[Keep observations and files pending]
+    H -->|Retry in this world| B
+    H -->|World change| K[Discard observations and map consent]
+    G -->|No| I[Recheck before native UI hiding and at final verification]
+    I --> J2{Entire request still clear?}
+    J2 -->|No| H
+    J2 -->|Yes| K2[Commit logical completion and retain identities for the exit check]
+    K2 -->|World change| K
+```
+
+For a retiring parent, verify that native `SubNet` processing can read the
+`ConnectedEdge` entries of each child, including a child already marked for deletion.
+Before flagging any network as updated or deleted, verify its own prefab and the native
+buffers used to read endpoints, intermediate nodes and connected edges. An attached
+object can cause an external owner to be queued for native processing. Validate that
+owner's chain, prefab and subobject buffer, including when the selected bridge has no
+claim over the attached object.
+
+A shared node listed by a retiring parent must have a surviving connection in its buffer as well as a real
+edge with matching endpoints. Removing `Owner` alone does not change the parent's
+`SubNet` entry. Reject a stale or ambiguous relationship before the first map mutation.
+
+For a confirmed topology change, identify piers and other structures through the retiring
+instance's native `Owner` and `SubObject` relationships. Compare the forward buffers and
+reverse links. Observe owned static objects, network objects, pillars and their nested
+children separately from direct deletion targets. A buffer may contain an externally
+owned attachment. Preserve that object and refuse retirement if its surviving owner
+still needs a private asset.
+
+On a shared junction, a matching bridge UUID or support prefab alone establishes no
+relationship to the bridge instance being removed. Wait for a private support only when
+the node's original `PrefabRef` matches an actual retiring edge, the instance ownership
+chain is confirmed and the support's asset identity matches that network. During bulk removal,
+membership in the same batch cannot replace this per-network check. Exclude built-in,
+read-only and dependency assets from private support identification. Preserve ordinary
+supports, supports belonging to a different bridge instance and supports without a confirmed owner link.
+Exclude them from both deletion and the wait for native cleanup. If native junction rebuilding
+would affect an identified private pier belonging to another bridge, reject the operation
+before mutation and retain the affected resources. Exclude preview objects,
+prefab entities and composition caches. Never infer ownership from proximity or appearance.
+
+Let native systems remove the structures. A `Deleted` tag or the disappearance of network
+edges alone is insufficient. Retain the original versioned entity identities through single
+and batch retirement. At each native completion check, include late siblings and nested
+descendants even when their parent is still waiting for destruction. When the parent has
+already disappeared, use its previously confirmed versioned entity handle to trace late
+children. A reused entity index alone cannot establish that link. Traverse retained
+anchors without requiring them to disappear. Track a reused child until final verification.
+At each check establish its live receiving owner, reverse link and independent initialized
+prefab. Check the receiving network and the observed child's private prefab against
+the entire set being retired. If a pier from A becomes private to B, it may survive
+removal of A alone. When both retire, the same pier still prevents completion. A
+temporary handoff cannot discharge a child that later depends on a retiring bridge
+or loses its receiving link. Limit this check to the observed topology and preserve
+unrelated supports.
+
+Record each applied plan with its original owners before the first map write. Keep it
+across handoffs, timeouts and failures, even after the network disappears. A new single
+or batch request must check every earlier plan for its targets. Poll all matching plans
+even when one is still waiting. A retry in the same world includes previously observed
+map-only owners whose roots have disappeared. Recheck every captured owner at batch
+completion, including those that previously passed. Require native readiness, durable
+intent and clear construction menus again. A returning edge, node or private child,
+a missing receiving link or a sibling timeout prevents the batch from committing its
+provisional completions. No provisional result authorizes shutdown cleanup.
+After the corresponding final check, release the completed removal plan and retain
+the versioned identities of observed networks, anchors and transferred children for
+the [exit check](#normal-shutdown-cleanup-workflow). Keep shared plans for the
+remaining owners. Discard all observations and map consent on world change.
+Never use this operation to scan saves or remove orphan objects on load. Objects that
+lost all links to the confirmed topology cannot be identified safely by position or appearance.
+
+Exercise complete and broken links, delayed native cleanup, foreign attachments, private
+and unrelated supports on surviving nodes, same-UUID supports with no instance link,
+different owners in a single batch and stale or destroyed connections using
+`tools/InstanceRemovalCheck`. Isolated tests verify the mod's decisions. Verify real native
+cascades and saving after removal separately in the game.
 
 ## Completion, errors and verification
 
@@ -53,30 +283,30 @@ Acceptance must exercise deletion while the target is selected, after switching 
 flowchart TD
     A[Evaluate captured logical deletion result] --> B{Failed?}
     B -->|Yes| C[Retain intent and exclusion; diagnose remaining targets]
-    B -->|No| D{Confirmed bulk request?}
+    B -->|No| D{Confirmed settings remove-all request?}
     D -->|Yes| E[Show one localized success notice]
     D -->|No| F[Complete silently]
     E --> G[Retain deferred physical-cleanup state]
     F --> G
 ```
 
-Keep the user's **pre-deletion confirmation**. Successful single deletion and startup
-resumption remain silent, including pending-normal-exit state. A confirmed **remove-all**
-request displays exactly one localized success popup after the whole batch's map,
-logical catalogue and management-list checks pass. Its body is only "Cleanup successful"
-with the requested concise Simplified Chinese translation, no pending-exit explanation and no additional success
-text. A confirmed empty target set also completes successfully. Cancellation produces no
-success popup; failures must not take this route. Do not replay the popup after a later
-UI/world transition. The confirmation retains the irreversible-deletion warning without
-adding pending-exit text.
+Keep the **pre-deletion confirmation** and interactive failure notices. Successful
+single deletion, management multi-select deletion and startup resumption are silent,
+regardless of the number of selected bridges. Only the **settings remove-all** action
+shows one localized success popup after the entire confirmed batch passes map, catalogue
+and management-list checks. Its entire body is "Cleanup successful" with the corresponding
+concise translation in each supported language. Include no pending-exit explanation.
+An empty confirmed settings batch also succeeds. Cancellation or failure never displays
+success. Never replay the popup across UI or world transitions. Retain the irreversible
+deletion warning in the confirmation without adding pending-exit text.
 
-Refresh management and placement availability normally. Retain distinct internal
-logical/physical completion states: this concise interactive acknowledgement does not
-change the deferred physical cleanup boundary. Startup tombstone handling and eventual
-physical cleanup add no success popup, self-check result, progress count or restart
-request. Genuine failures retain the error behavior below; ordinary pending-exit state
-is not an error.
-On logical failure, keep durable intent and files, maintain catalogue exclusion, and log an ERROR with owner/batch identity, failed stage and remaining targets. Interactive requests may show their normal failure notice; startup tombstone handling retains pending state and diagnostic logs only, with no popup, restart request or self-check summary/progress contribution. A legitimate save/load pause is not failure, but work must not become an indefinitely silent retry: distinguish paused, pending and failed states and diagnose stalled logical work. Cleanup failure records the affected owner and error and remains pending; it must never be reported as successful file removal. No failure may resurrect a tombstoned bridge or destroy a surviving bridge's shared resources.
+Exclude each confirmed target promptly. Coalesce full catalogue publication at batch
+completion, including terminal failure, while keeping per-owner progress and exclusion
+current. Keep logical completion and physical cleanup separate. Startup tombstone
+handling and eventual physical cleanup add no success popup, self-check result, progress
+count or restart request. Waiting for normal exit is an ordinary pending state.
+
+After mutation begins, keep durable intent and files on logical failure, maintain catalogue exclusion, and log an ERROR with owner/batch identity, failed stage and remaining targets. Interactive requests may show their normal failure notice; startup tombstone handling retains pending state and diagnostic logs only, with no popup, restart request or self-check summary/progress contribution. A legitimate save/load pause is not failure, but work must not become an indefinitely silent retry: distinguish paused, pending and failed states and diagnose stalled logical work. Cleanup failure records the affected owner and error and remains pending; it must never be reported as successful file removal. No failure may resurrect a tombstoned bridge or destroy a surviving bridge's shared resources.
 
 Implementation verification must cover cancellation, durable-write failure, active/paused city and editor contexts, main-menu deletion, transitions, shared junctions and native consumers, verified normal-shutdown ordering, renderer/VT/save-job release, callback reentrancy, mod unload and world-transition exclusion, crash/forced-termination/power-loss recovery, overlapping game instances, locked files, marker-write and ledger-write failures, partial cleanup after marker removal, already absent directories, map-only owners and legacy records. Verify both management and road-creation exclusion after catalogue rebuild and restart, and verify that startup tombstone handling emits no UI notice, restart request or self-check result/progress count on success or failure. Use isolated fixtures rather than deleting player bridges. Separate actual native tests from pending live-game acceptance. All user-visible status changes require complete translations in every supported language.
 
@@ -86,48 +316,78 @@ Implementation verification must cover cancellation, durable-write failure, acti
 
 The settings action remains available during loading, inspection and saving. Coalesce repeated clicks into one confirmation. Cancellation has no effects. On confirmation, snapshot exact immediate `ImportedData/b{UUID}` directory names, including unplaced and unregistered owners; skip flat historical files and nested matches. In a city or editor, include the relevant placed Bridge Builder networks without a directory. Do not select filesystem targets from the current map or registry instead of the directory snapshot. Preserve owners created after confirmation.
 
-Create, close and verify each confirmed directory owner's zero-byte marker, and persist outside intent for each map-only owner, before modifying any target's map or native catalogue state. If recording the batch fails partway, do not start map removal; retain and diagnose the already durable records without pretending the whole batch was accepted. Recovery must distinguish that partial state explicitly.
+If serialization is active, the settings action accepts directory intent immediately.
+Retain overlapping saves independently. Associate a start notification with the
+task returned by that invocation of `GameManager.Save`. Wait for the task to finish,
+including fault or cancellation, without altering its result. When the task cannot
+be observed, wait for the paired end notification by name. Idle state or completion
+of unrelated work in `SaveLoadGame` cannot release a recovery save. A world change
+cannot clear the wait. Also wait until the native `SaveGameSystem` is no longer
+enabled before inspecting placed networks or mutating the world. Suspend timeouts
+during these waits. On world change rebuild the barrier, discard pending placed
+discovery and account for successful silent retirements exactly once.
 
-Apply the single-bridge rules to every recorded target, with a **whole-batch map-removal barrier**: all targeted placed instances must be removed and verified before completing the batch's prefab unregistration. Do not interleave one owner's completed retirement with unfinished map removal for other targets. Preserve ordinary roads and shared junctions. Before the verified normal-shutdown cleanup boundary, every target directory remains untouched by physical cleanup.
+Before changing any map or native catalogue state, verify each confirmed directory owner's
+marker and applicable identity evidence. Persist outside intent for each map-only owner.
+If recording fails partway, apply the preflight cancellation rules to new or renewed records,
+diagnose remaining intent and stop before map removal.
+
+Apply the single-bridge rules to every recorded target. The **whole-batch map-removal
+barrier** requires verified removal of all confirmed placed bridges and their owned piers
+before finalizing native group hiding or declaring any owner logically complete. Preserve
+ordinary roads and shared junctions. Keep all prefab and resource registrations intact.
+Defer physical cleanup of every target directory to verified normal shutdown.
 
 ```mermaid
 flowchart TD
-    A[Confirm and snapshot target UUIDs] --> B{All owner markers verified and map-only intents durable?}
+    A[Confirm and snapshot target UUIDs] --> B{All applicable markers, identities and map-only records verified?}
     B -->|No| X[Report partial recording error; do not start map removal]
     B -->|Yes| C[Exclude targets from management and road creation]
-    C --> D[At safe phases remove entire targeted map batch]
-    D --> E{Whole map batch verified clear?}
+    C --> S{Save notifications resolved and native serializer idle?}
+    S -->|No| W[Keep waiting with timeouts suspended]
+    W --> S
+    S -->|Yes| D[At safe phases remove confirmed bridges and owned piers]
+    D --> E{Whole map batch and owned structures verified clear?}
     E -->|No| Y[Keep durable records and files; report remaining UUIDs]
-    E -->|Yes or main menu| F[Safely unregister all target prefabs]
-    F --> G{All targeted catalogue entries absent?}
+    E -->|Yes or main menu| F[Release selections and hide owned UI entries while retaining registrations]
+    F --> G{All targets still clear of map references, private children and catalogue entries?}
     G -->|No| Y
-    G -->|Yes| H[Show Cleanup successful once; retain internal pending-file state]
-    H --> I[Verified internal shutdown callback commits each ledger entry then synchronously deletes]
-    I --> J[Clear each ledger entry only after verified directory absence]
+    G -->|Yes| H[Show settings success once and keep pending file state]
+    H --> I[Check each owner's eligibility under the normal-shutdown workflow]
+    I -->|Verified absent after cleanup| J[Clear only that owner's ledger entry]
+    I -->|Blocked or incomplete| K[Retain intent and remaining files]
 ```
 
-Verify completion against the captured batch rather than newly created bridges. A remaining target in the map, management list or road-creation catalogue prevents logical success and must produce a stage-specific ERROR with count and UUIDs at terminal failure. Canceled requests produce no success dialog. A confirmed empty batch uses the same concise success popup. Partial success must be distinguishable from full logical completion and from physical cleanup completion. Shutdown cleanup can complete owners independently; failed owners retain their records without undoing completed owners or touching unrelated directories.
+Verify completion against the captured batch. A remaining target in the map, management
+list or road-creation catalogue prevents logical success. At terminal failure log a
+stage-specific ERROR with the count and UUIDs. Canceled requests produce no success
+dialog. A confirmed empty settings batch uses the same concise success popup. Keep
+partial progress distinct from a verified logical result. Once a batch passes final
+verification, shutdown cleanup can complete owners independently. Failed owners retain
+their records without undoing completed removals or touching unrelated directories.
 
 
 ## Single-owner deletion workflow
 
-This workflow implements the obligations in the [deletion contract](../contracts/deletion-contract.md).
+The [deletion contract](../contracts/deletion-contract.md) governs confirmation and
+logical removal. The [normal-shutdown workflow](#normal-shutdown-cleanup-workflow)
+applies to every completed request.
 
 ```mermaid
 flowchart TD
     A[Confirm one UUID] --> Q{Owner directory exists?}
-    Q -->|Yes| B{Create, close and verify zero-byte owner marker?}
+    Q -->|Yes| B{Owner marker and applicable identity evidence durable and verified?}
     Q -->|No| M[For map-only owner persist outside intent instead]
     M --> N{Outside record durable?}
     N -->|No| X
     N -->|Yes| C
     B -->|No| X[Report error without applying deletion]
     B -->|Yes| C[Hide from management and road creation; stop placement and preview]
-    C --> D[At safe native phases remove placed instances]
-    D --> E{Map removal verified?}
+    C --> D[At safe native phases remove the confirmed bridge and its owned piers]
+    D --> E{Map removal and structure cleanup verified?}
     E -->|Failure| Y[Keep marker or outside record and files; report logical-stage error]
-    E -->|Yes or no placed instances| F[Safely unregister target prefabs]
-    F --> G{Map and catalogue absence verified?}
+    E -->|Yes or no placed instances| F[Release selections and hide owned UI entries while retaining registrations]
+    F --> G{Map clear and target unavailable for management and placement?}
     G -->|No| Y
     G -->|Yes| H[Silently complete logical deletion; files pending safe shutdown]
     H --> I[Internal synchronous cleanup at verified shutdown boundary]
@@ -135,21 +395,38 @@ flowchart TD
 
 ## Normal-shutdown cleanup workflow
 
-This workflow implements the obligations in the [deletion contract](../contracts/deletion-contract.md).
+The [shutdown conditions](../contracts/deletion-contract.md#deletion-normal-shutdown-physical-cleanup)
+apply to single and bulk deletion, resumed intent and failed-creation tombstones.
+
+At mod disposal during committed normal shutdown, first confirm serialization is
+idle. For logical completions in the current city or editor, recheck placed network
+references and the retained structural links while that world remains readable.
+Include private supports that reappeared under observed anchors and children whose
+receiving prefab has since changed. When successive removals reuse a junction,
+retain each observed origin so a later handoff cannot hide an earlier owner's
+returning support. Revoke eligibility for any affected owner.
+If the check cannot run safely, keep the records and files pending. No world
+mutation, new map permission or physical cleanup occurs at this stage. A main-menu
+completion has no placed instances to inspect. World changes discard the old check
+and require verification in the new context.
 
 ```mermaid
 flowchart TD
     A[Confirmed marker or outside record; logical removal complete] --> B[Normal application shutdown begins]
-    B --> C{Native consumers quiesced, files released and ordered callback available?}
+    B --> R{Serialization idle and current map still clear where applicable?}
+    R -->|No or uncertain| P
+    R -->|Yes| C{Native consumers quiesced, files released and ordered callback available?}
     C -->|No or callback skipped| P[Keep durable intent and files pending]
-    C -->|Yes| D{Current target and intent safe; competing readers excluded?}
+    C -->|Yes| D{Unblocked ordinary owner, valid intent and competing readers excluded?}
     D -->|No| P
     D -->|Yes| L{Owner UUID durably committed to outside ledger?}
     L -->|No| P
     L -->|Yes| E[Inside callback synchronously delete exact UUID directory if present]
     E --> F{Directory verified absent?}
     F -->|No or interrupted| P
-    F -->|Yes| G[Clear completed ledger entry; record physical completion]
-    P --> H[Next enabled startup silently excludes and unregisters; no file deletion]
-    H --> B
+    F -->|Yes| G[Remove unchanged identity evidence and clear the completed ledger entry]
+    P --> H[Next enabled startup checks owner mappings before resuming deletion silently]
+    H --> I{Logical completion verified in this world?}
+    I -->|No| P
+    I -->|Yes| B
 ```

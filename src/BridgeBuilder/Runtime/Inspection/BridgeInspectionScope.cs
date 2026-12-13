@@ -20,29 +20,41 @@ internal sealed class BridgeInspectionScope
         _caches=new BridgeInspectionCaches(()=>AssetDatabase.global.GetAssets(default(SearchFilter<MidMipCacheAsset>)),()=>_paths.Values.SelectMany(x=>x));
         foreach (string category in new[] { "ImportedData", "BridgeBuilder", "StreamingData~/VT" })
         {
+            string folder = Path.Combine(root, category);
             try
             {
-            string folder = Path.Combine(root, category);
-            if (!BridgeFileAccess.Exists(folder)) continue;
-            // Historical owner files/directories live immediately below these native roots.
-            foreach (string native in Directory.GetFileSystemEntries(BridgeFileAccess.Native(folder)))
-            {
-                string path = BridgeFileAccess.Logical(native);
-                if (!BridgeAssetInfo.TryFileOwner(Path.GetFileName(path), out var owner) || !_paths.TryGetValue(owner, out var files)) continue;
-                try
+                if (!BridgeFileAccess.Exists(folder)) continue;
+                foreach (string native in Directory.GetFileSystemEntries(BridgeFileAccess.Native(folder)))
                 {
-                    if (Directory.Exists(native)) files.UnionWith(BridgeFileAccess.EnumerateFiles(path));
-                    else files.Add(path);
+                    string path = BridgeFileAccess.Logical(native);
+                    if (!BridgeAssetInfo.TryFileOwner(Path.GetFileName(path), out var owner)
+                        || !_paths.TryGetValue(owner, out var files)) continue;
+                    try
+                    {
+                        if ((File.GetAttributes(native) & FileAttributes.Directory) != 0)
+                            files.UnionWith(BridgeFileAccess.EnumerateFiles(path));
+                        else files.Add(path);
+                    }
+                    catch (Exception error) when (error is not UnauthorizedAccessException)
+                    {
+                        UnreadableOwners.Add(owner);
+                        BridgeInspectionLog.Error("Incomplete owner inventory, preserving for retry: " + path + ": " + error);
+                    }
                 }
-                catch (Exception error) when (error is not UnauthorizedAccessException)
-                { UnreadableOwners.Add(owner); BridgeInspectionLog.Error("Inspection inventory skipped: " + owner + ": " + error); }
             }
-            }
+            catch (UnauthorizedAccessException error) when (error is not BridgeRequiredFilePermissionException)
+            { throw new BridgeRequiredFilePermissionException("enumerate", folder, error); }
             catch (Exception error) when (error is not UnauthorizedAccessException)
-            { UnreadableOwners.UnionWith(_paths.Keys); BridgeInspectionLog.Error("Inspection root inventory unavailable: " + category + ": " + error); }
+            {
+                // Cached Prefab paths cannot establish a complete inventory for this storage root.
+                Complete = false;
+                BridgeInspectionLog.Error("Inspection root inventory unavailable, preserving owners: " + folder + ": " + error);
+                return;
+            }
         }
     }
 
+    internal bool Complete { get; } = true;
     internal readonly HashSet<string> UnreadableOwners = new(StringComparer.Ordinal);
     internal bool PrepareCaches(out string? error) => _caches.Prepare(out error);
 
@@ -53,16 +65,21 @@ internal sealed class BridgeInspectionScope
 
     internal string? Find(string cid, string owner)
     {
+        string? blocked = null;
         foreach (var database in AssetDatabase.global.databases)
         {
             if (!database.TryGetAsset(Colossal.Hash128.Parse(cid), out AssetData asset) || asset.isBuiltin) continue;
             var meta = asset.GetMeta();
             if (meta.packaged || string.IsNullOrEmpty(meta.path)) continue;
             string path = BridgeFileAccess.Logical(meta.path);
-            if (!BridgeFileAccess.Exists(path)) continue;
-            if (BridgeAssetInfo.MatchesOwner(path, owner)) _paths[owner].Add(path);
+            if (BridgeDependencyPersistence.TryPathOwner(path, out var sourceOwner) && BridgeFileAccess.BlockedOwner(sourceOwner))
+            { blocked = sourceOwner; continue; }
+            if (!BridgeDependencyPersistence.MatchesRegistration(path, cid))
+            { blocked ??= path; continue; }
+            if (BridgeDependencyPersistence.BelongsTo(path, owner)) _paths[owner].Add(path);
             return path;
         }
+        if (blocked != null) throw new IOException("Unconfirmed dependency source: " + blocked);
         return null;
     }
 
@@ -70,7 +87,8 @@ internal sealed class BridgeInspectionScope
     {
         var result = new BridgeCreationDependencies((AssetData asset, out IEnumerable<AssetData> caches, out string? error) => MovableLaneMidMips.TryRequiredCaches(asset, owner, out caches, out error),
             BridgePreparedMaterialFiles.CacheFor, (AssetData asset,out string? path,out string? error) => MovableLaneMidMips.TryOwnedCachePath(asset, owner,out path,out error), BridgeInspectionPaths.IsDependencyPath);
-        result.Inspect(_caches,MovableLaneMidMips.TryCachesByIdentity);
+        result.Inspect(_caches,MovableLaneMidMips.TryCachesByIdentity,
+            _paths.Where(pair => pair.Key != owner && !UnreadableOwners.Contains(pair.Key)), _paths[owner]);
         foreach (var entry in assets) result.Record(entry.Asset);
         return result;
     }

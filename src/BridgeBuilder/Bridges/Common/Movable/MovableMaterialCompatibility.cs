@@ -40,10 +40,14 @@ internal static class MovableMaterialCompatibility
     {
         result=null!;mapping=default;error=null;
         MovableSurfaceReader? decoded=null;
+        bool held = false;
         try
         {
-            source.LoadProperties(true);
+            BridgeSurfaceLease.AcquireProperties(source);
+            held = true;
             var template=AssetDatabase.global.resources.materialLibrary.GetMaterial(source.materialTemplateHash);
+            if (template == null || template.shader == null)
+            { error = "Native source material or shader is unavailable."; return false; }
             var keywords=new HashSet<string>(template.shaderKeywords);keywords.UnionWith(source.keywords);
             float Scalar(string name,float fallback) => source.floats.TryGetValue(name,out var value)?value:template.HasProperty(name)?template.GetFloat(name):fallback;
             Color ColorValue(string name,Color fallback)=>source.colors.TryGetValue(name,out var value)?value:template.HasProperty(name)?template.GetColor(name):fallback;
@@ -116,7 +120,7 @@ internal static class MovableMaterialCompatibility
                 {error="Native compatibility Surface save returned false.";return false;}
                 preview?.RetainSurfaceProperties(output);result=output;
             }
-            finally{output.UnloadProperties();}
+            finally { BridgeSurfaceLease.ReleaseProperties(output); }
             var differences="source-layer selection; unsupported blend/vertex features omitted; template textures without native identities use target defaults; "+
                 (planar?"world projection frozen in source road coordinates; ":"source UV retained; ")+
                 (projected?"source alpha represented by native deterministic cutout; soft opacity and decal blend/channel composition approximated; ":alpha?"soft transparency approximated as native alpha-cutout; ":"")+reason;
@@ -127,7 +131,8 @@ internal static class MovableMaterialCompatibility
         catch(Exception exception){result=null!;error="Compatibility material realization: "+exception;return false;}
         finally
         {
-            try{source?.UnloadProperties();}catch(Exception exception){result=null!;error=(error??"")+"; source lease cleanup: "+exception;}
+            if (held) try { BridgeSurfaceLease.ReleaseProperties(source); }
+            catch(Exception exception){result=null!;error=(error??"")+"; source lease cleanup: "+exception;}
             if(decoded!=null&&!decoded.TryDispose(out var cleanup)){result=null!;error=(error??"")+"; decoded cleanup: "+cleanup;}
         }
     }

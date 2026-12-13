@@ -13,8 +13,9 @@ namespace Game.UI {
         }
     }
 }
+namespace Game.Serialization { public class SaveGameSystem { public bool Enabled; } }
 namespace Game.SceneFlow {
-    public class GameManager { public event Action<string,string,bool,bool>? onGameSaveLoad; public void Saving(bool start)=>onGameSaveLoad?.Invoke("fixture","",start,true); public enum State { WorldReady, Loading, Quitting, Terminated } public State state = State.WorldReady; public bool isGameLoading; public Game.GameMode gameMode = Game.GameMode.MainMenu; public static GameManager instance = new(); public Interface? userInterface = new(); }
+    public partial class GameManager { public event Action<string,string,bool,bool>? onGameSaveLoad; public void Saving(bool start, string name="fixture")=>onGameSaveLoad?.Invoke(name,"",start,true); public enum State { WorldReady, Loading, Quitting, Terminated } public State state = State.WorldReady; public bool isGameLoading; public Game.GameMode gameMode = Game.GameMode.MainMenu; public static GameManager instance = new(); public Interface? userInterface = new(); }
     public class Interface { public Game.UI.Bindings? appBindings = new(); }
 }
 namespace UnityEngine { public static class Application { public static string persistentDataPath = ""; public static string dataPath=""; public static event Action? quitting; public static int Subscribers=>quitting?.GetInvocationList().Length??0; public static void QuitEvent()=>quitting?.Invoke(); } }
@@ -45,14 +46,23 @@ namespace BridgeBuilder {
 }
 
 namespace Game { [Flags] public enum GameMode { Other=0, MainMenu=1, Game=2, Editor=4 } }
-namespace Unity.Entities { public class World { public static Worlds All=new(); public bool IsCreated; public static World? DefaultGameObjectInjectionWorld; public T? GetExistingSystemManaged<T>() where T:class => null; } }
-namespace Game.Prefabs { public class PrefabSystem { private readonly Dictionary<object,object> m_UpdateMap=new(); public void Queue(){m_UpdateMap[new object()]=new object();} public void Drain()=>m_UpdateMap.Clear(); } public struct PrefabData {} public class PrefabBase { public string name=""; public Asset? asset; } public class Asset { public string path=""; } }
+namespace Unity.Entities { public class World { public static Worlds All=new(); public bool IsCreated; public static World? DefaultGameObjectInjectionWorld; public Game.Serialization.SaveGameSystem? Save; public T? GetExistingSystemManaged<T>() where T:class => Save as T; } }
+namespace Game.Prefabs { public class PrefabSystem { private readonly Dictionary<object,object> m_UpdateMap=new(); public void Queue(){m_UpdateMap[new object()]=new object();} public void Drain()=>m_UpdateMap.Clear(); } public struct PrefabData {} public partial class PrefabBase { public string name=""; public Asset? asset; } public class Asset { public string path=""; } }
 namespace CS2Mods.Shared.Infrastructure { public static class PrefabCatalog { public static IEnumerable<Game.Prefabs.PrefabBase> GetAll(Game.Prefabs.PrefabSystem s) => Array.Empty<Game.Prefabs.PrefabBase>(); } }
 namespace BridgeBuilder.Runtime {
 
  public static class BridgeAssetLoading { public static bool Ready = true; }
  public class Entry { public string PrefabName=""; }
- public static class BridgeAssetCatalog { public static Entry[] Load()=>Array.Empty<Entry>(); }
+ public static class BridgeAssetCatalog {
+  public static Entry[] Load()=>Array.Empty<Entry>();
+  public static HashSet<string> Creating = new();
+  public static bool CreatingOrRetiring(string owner) => Creating.Contains(owner) || BridgeDeferredRemoval.Excluded(owner);
+ }
+ public static class BridgeRenderDiagnosticSession { public static bool ReadOnlyAssets; }
+ public static class BridgeZipExport {
+  public static HashSet<string> Invalidated = new();
+  public static void Invalidate(string owner) => Invalidated.Add(owner);
+ }
  public enum BridgeRuntimeAction { Delete }
  public class BridgeRuntimeRequest { public long RemovalBatch;public BridgeRuntimeAction Action; public string PrefabName=""; }
  public static class BridgeRuntimeRequests { public static void Touch(){} public static Queue<BridgeRuntimeRequest> Requests=new(); public static void Enqueue(BridgeRuntimeRequest r,string s)=>Requests.Enqueue(r); }
@@ -67,8 +77,10 @@ namespace Colossal.Logging {
 }
 
 namespace Colossal.IO.AssetDatabase { public class AssetDatabase { public static AssetDatabase global=new(); public static bool exists=true; public List<object> databases=new(){new object()}; public void Dispose(){databases.Clear();exists=false;} } }
-namespace Colossal { public class TaskManager { public static TaskManager instance=new(); public QueueState taskQueue=new(); public Dictionary<string,Task> taskRegistry=new(); public Task CompleteAndClear()=>Task.CompletedTask; } public class QueueState { public int count; public Task Completion=Task.CompletedTask; public Task Complete()=>Completion; } }
-namespace HarmonyLib { public class Harmony { public string Id; public Harmony(string id){Id=id;} public void Patch(System.Reflection.MethodInfo? m,HarmonyMethod? postfix){} public void UnpatchAll(string id){} } public class HarmonyMethod { public HarmonyMethod(Type t,string n){} } }
+namespace Colossal { public class TaskManager { public static TaskManager instance=new(); public QueueState taskQueue=new(); public Dictionary<string,Task> taskRegistry=new(); public Task CompleteAndClear()=>Task.CompletedTask;
+    public Task SaveLoadGame = Task.CompletedTask;
+    public Task Complete(string name) => name == "SaveLoadGame" ? SaveLoadGame : Task.CompletedTask;
+} public class QueueState { public int count; public Task Completion=Task.CompletedTask; public Task Complete()=>Completion; } }
 namespace Game.Common { public struct Created{} public struct Updated{} }
 namespace Unity.Entities {
  public class EntityManager {

@@ -1,4 +1,5 @@
 using Colossal.AssetPipeline.Importers;
+using BridgeBuilder.Runtime;
 using Colossal.IO.AssetDatabase;
 using Game.Prefabs;
 using System;
@@ -33,8 +34,9 @@ internal sealed class PreviewGeometry : IDisposable
     internal void RetainSurfaceProperties(SurfaceAsset surface)
     {
         if (_disposed) throw new ObjectDisposedException(nameof(PreviewGeometry));
-        if (!_surfaceLeases.Add(surface)) return;
-        surface.LoadProperties(useVT: true);
+        if (_surfaceLeases.Contains(surface)) return;
+        BridgeSurfaceLease.AcquireProperties(surface);
+        _surfaceLeases.Add(surface);
     }
 
     internal bool Capture(RenderPrefab prefab, IReadOnlyList<ModelImporter.Model> models,
@@ -77,7 +79,11 @@ internal sealed class PreviewGeometry : IDisposable
         _owned.Clear();
         _meshes.Clear();
         _surfaces.Clear();
-        foreach (var surface in _surfaceLeases) surface.UnloadProperties();
+        foreach (var surface in _surfaceLeases)
+        {
+            try { BridgeSurfaceLease.ReleaseProperties(surface); }
+            catch (Exception error) { Mod.Log.Warn(error, "Could not release preview Surface properties."); }
+        }
         _surfaceLeases.Clear();
         if (_nativeAssets != null)
         {

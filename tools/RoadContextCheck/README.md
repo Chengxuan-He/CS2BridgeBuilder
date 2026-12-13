@@ -1,10 +1,12 @@
 # Elevated road context checks
 
 `dotnet run --project tools/RoadContextCheck/RoadContextCheck.csproj` compiles the production
-`BridgeRoadContext.cs` with explicit native boundary stand-ins. It checks one resolution per
+`BridgeRoadContext.cs` and `BridgeSectionSelection` with explicit native boundary stand-ins. It checks one resolution per
 source, source/entity/clone reuse, two-source isolation, nested/disposed/failed scopes,
-active-scope missing-source rejection, capture lifetime, level-only metadata and conservative
-partial requirement evaluation. Stand-ins do not establish GameDB or native renderer behavior.
+unrelated networks remaining outside the selected context, capture lifetime, level-only metadata and conservative
+partial requirement evaluation. It also checks which selected paths may reach native composition,
+including side inversion, shared sections, cycles, missing buffers, alternate pieces and non-finite
+widths. The stand-ins do not establish GameDB, native job or renderer behavior.
 
 Run `NativeLevelCheck.Editor.cs` in the existing isolated shared Unity project with
 `-executeMethod NativeLevelCheck.Run -gameManaged <game Managed> -modAssembly <candidate DLL>`.

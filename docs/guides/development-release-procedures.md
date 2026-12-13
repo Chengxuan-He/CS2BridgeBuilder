@@ -31,10 +31,32 @@ When the user requests a release, complete these four steps in order:
 3. Work on a suitable branch using offline identification and immutable measured construction data.
    Apply each visual change consistently to the full-detail mesh and every LOD. Follow the
    [generation material branch](../specs/generation-spec.md#generation-core-actual-sequence-and-branches): select original or authorized custom programs through the [custom shader table](../specs/custom-shader-spec.md#custom-shader-table), including the non-Network native conversion scope without runtime material baking.
-4. Build/deploy coherent code increments under [bridge generation contract section 13](../contracts/development-contract.md#generation-13-deploy-coherent-increments-and-preserve-healthy-assets), backing up
-   installed originals and verifying hashes. Preserve healthy assets; scope recovery to demonstrated
-   incompatibilities. Documentation-only work requires no build, shutdown or deployment.
+4. Follow [local installation](#local-installation) for coherent code increments. Documentation-only
+   work requires no build, shutdown or deployment.
 5. Report automated evidence separately from human near/far, motion and cold-load acceptance.
+
+## Local installation
+
+Apply [section 13](../contracts/development-contract.md#generation-13-deploy-coherent-increments-and-preserve-healthy-assets)
+to an authorized local deployment. Keep publication and local installation separate.
+
+1. From the repository root, run `.\tools\Build.ps1 -Configuration Release`. Supply `-GameDir`
+   with the installation root if discovery fails. Check the exit status and the new output in
+   `src/BridgeBuilder/bin/Release`. Preserve the source revision and build hashes.
+2. Ask the player to save and close the game. Verify that `Cities2` is absent before replacing
+   files. Follow the [manual-start rule](../constitution.md#repository-game-and-launcher-startup-is-manual).
+3. Inspect [Install.ps1](../../tools/Install.ps1) and confirm its target matches the active
+   profile. The script targets the current Windows user's LocalLow game directory under
+   `Mods/BridgeBuilder`. Its `-GameDir` argument selects the game binaries for the build.
+   The script also removes the exact legacy `Mods/BridgePrefabGenerator` directory if present.
+   Back up the affected originals, including that directory if present, before installation.
+   If the profile differs, resolve its active mod location before copying any files.
+4. For the verified default target, use `.\tools\Install.ps1 -SkipBuild` to install the
+   Release output just checked. Without `-SkipBuild` the script rebuilds. Compare installed
+   DLLs, UI files, icons and prepared materials with their respective source files by hash.
+   Preserve healthy bridge assets. Scope any necessary recovery to demonstrated incompatibilities.
+5. Ask the player to launch the game for native acceptance. Check the loaded build identity
+   and record the player's observations separately from the offline test results.
 
 <a id="generation-current-repository-checklist"></a>
 

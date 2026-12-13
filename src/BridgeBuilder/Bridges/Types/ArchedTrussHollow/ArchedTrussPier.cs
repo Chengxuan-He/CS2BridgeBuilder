@@ -37,7 +37,7 @@ internal static class ArchedTrussPier
         if (bearingPalette != null)
             foreach (var render in renders) ConfigureBearingColors(render, bearingPalette);
 
-        var original = factory.ResolveOriginal<RenderPrefab>("TrussBridgePier Mesh").GetComponent<LodProperties>();
+        var original = new BridgeLodSources(factory.ResolveOriginal<RenderPrefab>("TrussBridgePier Mesh")).Profile;
         var levels = renders[Numeric_Types_ArchedTrussHollow_ArchedTrussPier_cs.Values.I32[4]].AddComponent<LodProperties>();
         levels.m_Bias = original.m_Bias;
         levels.m_ShadowBias = original.m_ShadowBias;

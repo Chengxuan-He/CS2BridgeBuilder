@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Serialization;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -12,12 +13,19 @@ namespace CS2Mods.Shared.Conversion;
 
 internal sealed class PrefabGraphCloner
 {
-    private readonly PrefabSystem _prefabSystem;
+    private readonly PrefabSystem? _prefabSystem;
+    private PrefabSystem Registry => _prefabSystem ??
+        throw new InvalidOperationException("An edit must not resolve a new prefab.");
     private readonly ExportSettings _settings;
     private readonly ExportReport _report;
     private readonly bool _overwriteExisting;
     private readonly string? _dependencyOwner;
     private readonly bool _borrowRegisteredLanes;
+    private readonly bool _editing;
+    internal bool PersistentDeck => _editing || (!_borrowRegisteredLanes && !string.IsNullOrEmpty(_dependencyOwner));
+    private readonly Dictionary<object, object> _records = new(ReferenceEqualityComparer<object>.Instance);
+    private Dictionary<ComponentBase, ComponentBase>? _components;
+    private readonly HashSet<string> _privateNames = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<PrefabBase, PrefabBase> _clones =
         new(ReferenceEqualityComparer<PrefabBase>.Instance);
     private readonly List<PrefabCloneNode> _nodes = new();
@@ -40,6 +48,33 @@ internal sealed class PrefabGraphCloner
     }
 
     internal IReadOnlyList<PrefabCloneNode> Nodes => _nodes;
+
+    private PrefabGraphCloner()
+    {
+        _editing = true;
+        _settings = new ExportSettings();
+        _report = new ExportReport();
+    }
+
+    // Native Clone uses Unity JSON. Retain it for native prefabs, but avoid
+    // projecting provider components and section records through that format.
+    // The caller binds the existing asset only after receiving a private copy.
+    internal static PrefabBase? CopyProviderForEdit(PrefabBase source)
+    {
+        var native = typeof(PrefabBase).Assembly;
+        if (source.GetType().Assembly == native &&
+            !source.components.Any(c => c != null && c.GetType().Assembly != native) &&
+            !(source is NetGeometryPrefab net &&
+              net.m_Sections?.Any(s => s != null && s.GetType().Assembly != native) == true)) return null;
+        if (source.asset == null) throw new InvalidOperationException("Editing requires an existing prefab asset.");
+        var target = (PrefabBase)ScriptableObject.CreateInstance(source.GetType());
+        if (target == null || target == source || target.asset != null || ReferenceEquals(target.components, source.components))
+            throw new InvalidOperationException("Could not isolate the provider prefab for editing.");
+        var cloner = new PrefabGraphCloner();
+        cloner._clones.Add(source, target);
+        cloner.CopyPrefab(source, target, source.name, true);
+        return target;
+    }
 
     internal RoadPrefab CloneRoad(RoadPrefab source, string exportName, string registeredIcon)
     {
@@ -71,7 +106,7 @@ internal sealed class PrefabGraphCloner
         // that alter a lane must derive their own copy before changing its components.
         // Persistent exports still clone and own these external dependencies.
         if (!isRoot && _borrowRegisteredLanes && source is NetLanePrefab
-            && _prefabSystem.TryGetEntity(source, out _)) return source;
+            && Registry.TryGetEntity(source, out _)) return source;
         if (!isRoot && (source.isBuiltin || source.asset != null)) return source;
 
         // Roots deliberately skip the reuse lookup. A root is always asked for by name, so handing back
@@ -89,7 +124,10 @@ internal sealed class PrefabGraphCloner
         if (source is NetGeometryPrefab && IsRoadBuilderNetwork(source))
             while (targetType.Assembly != typeof(PrefabBase).Assembly && targetType.BaseType != null)
                 targetType = targetType.BaseType;
-        if (targetType.Assembly != typeof(PrefabBase).Assembly)
+        // CanReference may register any unbound prefab, including a provider's
+        // render mesh nested below a lane. Networks have their own root checks.
+        bool privateChild = PersistentDeck && !isRoot && source is not NetGeometryPrefab;
+        if (!privateChild && targetType.Assembly != typeof(PrefabBase).Assembly)
         {
             ReportExternalDependency(source);
             return source;
@@ -99,15 +137,18 @@ internal sealed class PrefabGraphCloner
             _settings.NamePrefix,
             targetType.Name,
             source.name ?? "Unnamed");
-        // Scope generated runtime dependencies before looking up existing assets; otherwise
-        // separate bridges can reuse the same old unowned RBBridgeDep prefab.
+        // Path ownership comes from the first b{UUID}. Escape owner tokens in
+        // provider names and prefixes, retaining the section label and stable hash.
         if (forcedName == null && !string.IsNullOrEmpty(_dependencyOwner))
+            targetName = Regex.Replace(targetName, @"b(?=[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})",
+                "b_") + "-" + _dependencyOwner;
+        // Names are not identities. Two providers can supply different children with one name.
+        if (privateChild)
         {
-            var parts = targetName.Split(' ');
-            parts[0] += "-" + _dependencyOwner;
-            targetName = string.Join(" ", parts);
+            string stem = targetName;
+            for (int i = 2; !_privateNames.Add(targetName); i++) targetName = stem + " " + i;
         }
-        var existing = FindExisting(targetType, targetName);
+        var existing = privateChild ? null : FindExisting(targetType, targetName);
         var needsSave = existing == null || _overwriteExisting;
         var replacementAsset = needsSave ? existing?.asset : null;
         var target = needsSave
@@ -120,16 +161,45 @@ internal sealed class PrefabGraphCloner
         _nodes.Add(new PrefabCloneNode(source, target, isRoot, needsSave, replacementAsset));
         if (!needsSave) return target;
 
-        CopySerializedFields(source, target);
-        target.name = targetName;
-        target.isDirty = true;
-        CloneComponents(source, target, isRoot);
+        if (privateChild && (target == null || target == source || target.asset != null ||
+            ReferenceEquals(target.components, source.components)))
+            throw new InvalidOperationException("Could not isolate road child " + targetName);
+        CopyPrefab(source, target, targetName, isRoot);
+        if (privateChild && (target.asset != null || target.components.Any(component =>
+            component == null || component.prefab != target || source.components.Contains(component))))
+            throw new InvalidOperationException("Invalid road child ownership " + targetName);
         return target;
+    }
+
+    private void CopyPrefab(PrefabBase source, PrefabBase target, string targetName, bool isRoot)
+    {
+        if (isRoot) _records.Clear();
+        var parent = _components;
+        try
+        {
+            // Components are inline objects in their owner's Odin stream. Bind
+            // every slot before following forward, self or sibling references.
+            _components = AllocateComponents(source, target, isRoot);
+            if (PersistentDeck) _records[source.components] = target.components;
+            CopySerializedFields(source, target);
+            target.prefab = target;
+            target.name = targetName;
+            target.isDirty = true;
+            foreach (var entry in _components)
+            {
+                var clone = entry.Value;
+                CopySerializedFields(entry.Key, clone);
+                clone.prefab = target;
+                clone.name = _editing ? entry.Key.name : entry.Key.GetType().Name;
+                if (!isRoot && clone is UIObject dependencyUi) ClearRoadBuilderIcon(dependencyUi);
+            }
+        }
+        finally { _components = parent; }
     }
 
     private PrefabBase? FindExisting(Type targetType, string name)
     {
-        return PrefabCatalog.GetAll(_prefabSystem).FirstOrDefault(prefab =>
+        return PrefabCatalog.GetAll(Registry).FirstOrDefault(prefab =>
             prefab != null
             && prefab.GetType() == targetType
             && string.Equals(prefab.name, name, StringComparison.Ordinal)
@@ -141,8 +211,8 @@ internal sealed class PrefabGraphCloner
     {
         foreach (var field in SerializedFields.Of(source.GetType()))
         {
-            if (field.Name == nameof(PrefabBase.components)
-                || field.Name == nameof(PrefabBase.isDirty)
+            if ((field.DeclaringType == typeof(PrefabBase) &&
+                (field.Name == nameof(PrefabBase.components) || field.Name == nameof(PrefabBase.isDirty)))
                 || !field.DeclaringType!.IsAssignableFrom(target.GetType()))
             {
                 continue;
@@ -151,7 +221,7 @@ internal sealed class PrefabGraphCloner
             try
             {
                 var value = field.GetValue(source);
-                field.SetValue(target, CloneValue(value, field.FieldType));
+                field.SetValue(target, CloneValue(value));
             }
             catch (Exception exception)
             {
@@ -162,44 +232,43 @@ internal sealed class PrefabGraphCloner
         }
     }
 
-    private object? CloneValue(object? value, Type declaredType)
+    private int _depth;
+    private object? CloneValue(object? value)
+    {
+        if (_depth >= 256) throw new InvalidOperationException("Road dependency graph exceeds safe clone depth.");
+        _depth++;
+        try { return CloneField(value); }
+        finally { _depth--; }
+    }
+
+    private object? CloneField(object? value)
     {
         if (value == null) return null;
-        if (value is PrefabBase prefab) return CloneRuntimePrefab(prefab);
+        if (value is PrefabBase prefab)
+        {
+            if (!_editing) return CloneRuntimePrefab(prefab);
+            if (_clones.TryGetValue(prefab, out var self)) return self;
+            if (prefab != null && (prefab.isBuiltin || prefab.asset != null)) return prefab;
+            throw new InvalidOperationException("An edit cannot register a new prefab dependency.");
+        }
+        if (value is ComponentBase component)
+        {
+            if (_components != null && _components.TryGetValue(component, out var copy)) return copy;
+            if (PersistentDeck) throw new InvalidOperationException("A serialized component has no private owner.");
+        }
         if (value is Object) return value;
 
         var runtimeType = value.GetType();
         if (runtimeType.IsPrimitive || runtimeType.IsEnum || runtimeType == typeof(string)
             || runtimeType == typeof(decimal) || runtimeType == typeof(DateTime)
-            || runtimeType == typeof(Guid) || runtimeType == typeof(Type)) return value;
+            || runtimeType == typeof(Guid) || value is Type or TimeSpan or DateTimeOffset) return value;
 
-        if (value is Array sourceArray)
-        {
-            var elementType = runtimeType.GetElementType() ?? declaredType.GetElementType() ?? typeof(object);
-            var targetArray = Array.CreateInstance(elementType, sourceArray.Length);
-            for (var index = 0; index < sourceArray.Length; index++)
-                targetArray.SetValue(CloneValue(sourceArray.GetValue(index), elementType), index);
-            return targetArray;
-        }
+        if (PersistentDeck && _records.TryGetValue(value, out var prior)) return prior;
+        if (value is IEnumerable sequence && SerializedContainers.TryCopy(sequence, CloneValue,
+            PersistentDeck ? _records : null, out var collection)) return collection;
 
-        if (value is IDictionary sourceDictionary)
-        {
-            if (CreateCollection(runtimeType) is not IDictionary targetDictionary) return value;
-            foreach (DictionaryEntry entry in sourceDictionary)
-                targetDictionary.Add(CloneValue(entry.Key, entry.Key?.GetType() ?? typeof(object)),
-                    CloneValue(entry.Value, entry.Value?.GetType() ?? typeof(object)));
-            return targetDictionary;
-        }
-
-        if (value is IList sourceList)
-        {
-            if (CreateCollection(runtimeType) is not IList targetList) return value;
-            var elementType = runtimeType.IsGenericType ? runtimeType.GetGenericArguments()[0] : typeof(object);
-            foreach (var item in sourceList) targetList.Add(CloneValue(item, elementType));
-            return targetList;
-        }
-
-        if (!ShouldDeepClone(runtimeType)) return value;
+        if (!ShouldDeepClone(runtimeType) && (!PersistentDeck ||
+            (runtimeType.Assembly == typeof(object).Assembly && !SerializedFields.IsTuple(runtimeType)))) return value;
 
         object clone;
         try
@@ -210,31 +279,17 @@ internal sealed class PrefabGraphCloner
         }
         catch
         {
+            if (PersistentDeck) throw;
             return value;
         }
 
+        if (PersistentDeck && !runtimeType.IsValueType) _records[value] = clone;
         foreach (var field in SerializedFields.Of(runtimeType))
         {
             var fieldValue = field.GetValue(value);
-            field.SetValue(clone, CloneValue(fieldValue, field.FieldType));
+            field.SetValue(clone, CloneValue(fieldValue));
         }
         return clone;
-    }
-
-    private static object? CreateCollection(Type type)
-    {
-        try
-        {
-            return Activator.CreateInstance(type);
-        }
-        catch
-        {
-            if (!type.IsGenericType) return null;
-            var generic = type.GetGenericTypeDefinition();
-            if (generic == typeof(IList<>) || generic == typeof(IEnumerable<>) || generic == typeof(ICollection<>))
-                return Activator.CreateInstance(typeof(List<>).MakeGenericType(type.GetGenericArguments()[0]));
-            return null;
-        }
     }
 
     private static bool ShouldDeepClone(Type type)
@@ -246,11 +301,17 @@ internal sealed class PrefabGraphCloner
             || ns.StartsWith("UnityEngine.", StringComparison.Ordinal);
     }
 
-    private void CloneComponents(PrefabBase source, PrefabBase target, bool isRoot)
+    private Dictionary<ComponentBase, ComponentBase> AllocateComponents(PrefabBase source, PrefabBase target, bool isRoot)
     {
+        var copies = new Dictionary<ComponentBase, ComponentBase>(ReferenceEqualityComparer<ComponentBase>.Instance);
         foreach (var component in source.components)
         {
-            if (component == null || ShouldStripComponent(component, isRoot)) continue;
+            if (component == null || (!_editing && ShouldStripComponent(component, isRoot))) continue;
+            if (copies.TryGetValue(component, out var existing))
+            {
+                target.components.Add(existing);
+                continue;
+            }
 
             ComponentBase clone;
             try
@@ -259,16 +320,18 @@ internal sealed class PrefabGraphCloner
             }
             catch (Exception exception)
             {
+                if (PersistentDeck) throw;
                 _report.Warning($"Skipped component {component.GetType().FullName}: {exception.Message}");
                 continue;
             }
 
-            CopySerializedFields(component, clone);
+            if (clone == null || clone == component)
+                throw new InvalidOperationException("Could not isolate a road component.");
             clone.prefab = target;
-            clone.name = component.GetType().Name;
-            if (!isRoot && clone is UIObject dependencyUi) ClearRoadBuilderIcon(dependencyUi);
+            copies.Add(component, clone);
             target.components.Add(clone);
         }
+        return copies;
     }
 
     /// <summary>

@@ -1,4 +1,5 @@
 using System.Linq;
+using BridgeBuilder.Runtime;
 using Colossal.IO.AssetDatabase;
 
 namespace BridgeBuilder.Bridges;
@@ -12,24 +13,26 @@ internal static class MovableSurfaceAssets
     internal static bool IsObjectSurface(SurfaceAsset surface)
     {
         var library = AssetDatabase.global.resources.materialLibrary;
-        var shader = library.GetMaterial(surface.materialTemplateHash).shader;
-        return shader != null && (shader == library.GetMaterial(0).shader ||
-            shader == library.GetMaterial(11).shader);
+        var template = library.GetMaterial(surface.materialTemplateHash);
+        var first = library.GetMaterial(0);
+        var second = library.GetMaterial(11);
+        return template != null && template.shader != null &&
+            ((first != null && template.shader == first.shader) || (second != null && template.shader == second.shader));
     }
     // Descriptor availability is not receiver compatibility. Only the common
     // material conversion entry may authorize binding to evaluated objects.
     internal static bool TryReadSource(SurfaceAsset source, out SurfaceAsset result, out string? error)
     {
         result=null!;error=null;
+        if (source == null) { error = "Original Surface is unavailable."; return false; }
         try
         {
             source.LoadHeader();
             var template=AssetDatabase.global.resources.materialLibrary.GetMaterial(source.materialTemplateHash);
             if(template==null || template.shader==null)
             {error="Original Surface template/shader is unavailable: "+source.materialTemplateHash;return false;}
-            try
+            using (new BridgeSurfaceLease(source))
             {
-                source.LoadProperties(true);
                 // Explicitly unbound optional slots use the original shader defaults.
                 // Only a non-null unresolved native handle is a missing dependency.
                 // VT author texture IDs can be provenance only. Their actual backing
@@ -39,7 +42,6 @@ internal static class MovableSurfaceAssets
                     if(pair.Value!=null && pair.Value.isDummy)
                     {error="Original Surface texture is unavailable: "+pair.Key;return false;}
             }
-            finally {source.UnloadProperties();}
             result=source;return true;
         }
         catch(System.Exception exception)
@@ -51,9 +53,10 @@ internal static class MovableSurfaceAssets
         try
         {
             var template = AssetDatabase.global.resources.materialLibrary.GetMaterial(surface.materialTemplateHash);
-            try
+            if (template == null || template.shader == null)
+            { error = "Native object material or shader is unavailable."; return false; }
+            using (new BridgeSurfaceLease(surface))
             {
-                surface.LoadProperties(true);
                 // These modes consume additional instance/vertex buffers. Native
                 // procedural bones alone do not supply shape, curve or flow data.
                 foreach (var keyword in new[] { "_GPU_ANIMATION_NORMAL", "_GPU_ANIMATION_SHAPE",
@@ -62,7 +65,6 @@ internal static class MovableSurfaceAssets
                     { error = "Original object material needs additional native buffers: " + keyword; return false; }
                 return true;
             }
-            finally { surface.UnloadProperties(); }
         }
         catch (System.Exception exception) { error = "Object material protocol read failed: " + exception; return false; }
     }

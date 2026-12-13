@@ -11,17 +11,39 @@ var imported=Path.Combine(sandbox,"ImportedData");
 var ui=GameManager.instance.userInterface!.appBindings!;
 try {
  BridgeBulkRemoval.NativeReady=()=>true;
- BridgeDeferredRemoval.Initialize(args.Length==2?args[1]:Path.GetFullPath("src/BridgeBuilder/bin/Release"));
+ BridgeBulkRemoval.PlacedOwners=()=>Array.Empty<string>();
+ BridgeDeferredRemoval.Initialize();
+ BridgeDeferredRemoval.MappingsReady();
+ BridgeDeferredRemoval.Resume();
  GameManager.instance.Saving(true); Check(BridgeDeferredRemoval.Saving,"Native save start observed");
  GameManager.instance.Saving(false); Check(!BridgeDeferredRemoval.Saving,"Native save end observed");
+ var serializer = new Game.Serialization.SaveGameSystem { Enabled = true };
+ Unity.Entities.World.DefaultGameObjectInjectionWorld = new Unity.Entities.World { IsCreated = true, Save = serializer };
+ Check(BridgeDeferredRemoval.Saving, "editor serialization without a save UI notification blocks mutation");
+ GameManager.instance.Saving(false); GameManager.instance.Saving(true); GameManager.instance.Saving(true);
+ serializer.Enabled = false;
+ GameManager.instance.Saving(false); Check(BridgeDeferredRemoval.Saving, "overlapping saves keep the gate closed");
+ GameManager.instance.Saving(false); Check(!BridgeDeferredRemoval.Saving, "completion releases the gate");
  foreach(var path in new string?[]{null,""," ",Path.Combine(imported,second,"Road.Surface"),Path.Combine(imported,owner+"-suffix","Road.Surface")})
   Check(BridgeOwnedDirectoryRemoval.AssetPath(sandbox,owner,path)==null,"pathless and foreign assets excluded before normalization");
  var ownedSurface=Path.Combine(imported,owner,"Appearance","Road.Surface");
  Check(BridgeOwnedDirectoryRemoval.AssetPath(sandbox,owner,ownedSurface)==Path.GetFullPath(ownedSurface),"owned nested surface selected even before file exists");
  Check(BridgeOwnedDirectoryRemoval.AssetPath(sandbox,owner,@"\\?\"+ownedSurface)==Path.GetFullPath(ownedSurface),"extended native path ownership preserved");
+ var relative = "ImportedData/" + owner + "/Prefabs/Bridge.Prefab";
+ NetworkOwnershipChecks.Run(sandbox, owner, second, relative, Check);
+ foreach (var name in new[]{owner, owner + "_Lower", owner + "_Upper"})
+     Check(BridgeOwnedDirectoryRemoval.NetworkRoot(sandbox, owner, name, relative), "exact network root " + name);
+ Check(!BridgeOwnedDirectoryRemoval.NetworkRoot(sandbox, owner, owner + "_Section", relative)
+     && !BridgeOwnedDirectoryRemoval.NetworkRoot(sandbox, owner, owner, relative.Replace("/Prefabs/", "/Dependencies/"))
+     && !BridgeOwnedDirectoryRemoval.NetworkRoot(sandbox, owner, owner, relative.Replace(owner, second)),
+     "shared sections, dependency snapshots and foreign owners are preserved");
  foreach(var id in new[]{owner,second}) {var dir=Path.Combine(imported,id);Directory.CreateDirectory(dir);File.WriteAllText(Path.Combine(dir,"bad.Prefab"),"no metadata");}
- foreach (var name in new[]{"prefix-"+owner,owner+"_Dependencies",owner+"-suffix","nested"}) {
+ foreach (var name in new[]{"prefix-"+owner,owner+"_Dependencies",owner+"-suffix","nested",
+              owner+"_Upper",owner+"_Lower","b+1234567-1234-5678-1111-222222222222",
+              "b0x012345-1234-5678-1111-222222222222"}) {
   var dir=Path.Combine(imported,name);Directory.CreateDirectory(dir);File.WriteAllText(Path.Combine(dir,"keep"),"keep");
+  try { BridgeRemovalFiles.Match(sandbox,name); throw new Exception("Invalid owner accepted: "+name); }
+  catch (InvalidDataException) { }
  }
  Directory.CreateDirectory(Path.Combine(imported,"nested",owner));
  Check(BridgeOwnedDirectoryRemoval.Owners(sandbox).Order().SequenceEqual(new[]{owner,second}.Order()),"only exact immediate owner directories selected");
@@ -34,9 +56,72 @@ try {
  Check(ui.Calls==1,"confirmation available during loading"); ui.Reply!(1);
  GameManager.instance.isGameLoading=false; int mapCalls=0; BridgeBulkRemoval.Update(()=>++mapCalls);
  Check(mapCalls==0 && Directory.Exists(Path.Combine(imported,owner)) && Directory.Exists(Path.Combine(imported,second)),"cancel changes neither map nor files");
- GameManager.instance.gameMode=Game.GameMode.Editor;BridgeBulkRemoval.RequestConfirmation();ui.Reply!(0);
+ GameManager.instance.gameMode=Game.GameMode.Editor;
+ bool Choose(bool current=true) => BridgeBulkRemoval.RequestSelection([owner,owner],"selected",()=>current);
+ Check(!BridgeBulkRemoval.RequestSelection([],"empty",()=>true),"empty cannot mean all");
+ Check(Choose() && !Choose() && !BridgeDeletionIntent.Contains(sandbox,owner),"no intent before confirmation");
+ var cancel=ui.Reply!; cancel(1); cancel(0);
+ Check(BridgeBulkRemoval.ActiveBatch==0 && !BridgeDeletionIntent.Contains(sandbox,owner),"cancel and late reply ignored");
+ Check(Choose(false),"open stale selection"); ui.Reply!(0);
+ Check(BridgeBulkRemoval.ActiveBatch==0 && !BridgeDeletionIntent.Contains(sandbox,owner),"stale selection aborted");
+ Check(Choose(),"open selection before saving");
+ GameManager.instance.Saving(true);ui.Reply!(0);GameManager.instance.Saving(false);
+ Check(Mod.Messages.Last()=="DeleteSelectionBusy" && BridgeBulkRemoval.ActiveBatch==0 &&
+     !BridgeDeletionIntent.Contains(sandbox,owner),"saving during approval does not report a missing bridge or record intent");
+ Check(Choose(),"open before world change");
+ var oldApproval=ui.Reply!;var initialCalls=ui.Calls;BridgeBulkRemoval.WorldChanging();oldApproval(0);
+ BridgeBulkRemoval.Update(()=>throw new Exception("old selection reached another world"));
+ Check(ui.Calls==initialCalls && BridgeBulkRemoval.ActiveBatch==0,"no conversion into remove-all after world switch");
+ BridgeBulkRemoval.PlacedOwners=()=>throw new Exception("must not enumerate all placed owners");
+ Check(Choose(),"open selected deletion");ui.Reply!(0);
+ Check(BridgeBulkRemoval.Targets.SequenceEqual(new[]{owner}) && BridgeDeletionIntent.Contains(sandbox,owner)
+    && !BridgeDeletionIntent.Contains(sandbox,second),"exact consent and no additional owners");
+ BridgeBulkRemoval.Update(()=>throw new IOException("selected preflight refused"));
+ Check(!BridgeDeletionIntent.Contains(sandbox,owner) && !BridgeDeletionIntent.Contains(sandbox,second),"selected preflight rollback");
+ Check(Mod.Messages.Last()=="RemoveAllBridgesFailed","selected failure retains its notice");
+ GameManager.instance.gameMode=Game.GameMode.MainMenu;
+ foreach (bool lateNetwork in new[]{true,false})
+ {
+     var committed = new List<string>();
+     void Commit(IReadOnlyList<string> ids)
+     {
+         if (lateNetwork) throw new IOException("late network");
+         committed.AddRange(ids);
+     }
+     Check(BridgeBulkRemoval.RequestSelection([owner,second],"selected",()=>true),"reconfirm selected owners");
+     ui.Reply!(0);
+     BridgeBulkRemoval.Update(()=>0); BridgeBulkRemoval.Update(()=>0);
+     int before=Mod.Messages.Count;
+     BridgeDeferredRemoval.Complete(owner,true); BridgeBulkRemoval.Completed(owner,true,Commit);
+     Check(committed.Count==0 && Mod.Messages.Count==before,"first owner cannot authorize shutdown on its own");
+     BridgeDeferredRemoval.Complete(second,true); BridgeBulkRemoval.Completed(second,true,Commit);
+     if (lateNetwork)
+         Check(committed.Count==0 && Mod.Messages.Count==before+1 && Mod.Messages.Last()=="DeletePending"
+             && Mod.Log.Lines.Last().Contains("remainingCount=2") && !BridgeDeferredRemoval.CanContinue(owner)
+             && !BridgeDeferredRemoval.CanContinue(second),"late map references retain all work for explicit retry");
+     else
+         Check(committed.SequenceEqual(new[]{owner,second}) && Mod.Messages.Count==before,
+             "a verified management selection commits once without a success popup");
+ }
+ foreach (var id in new[]{owner,second})
+ {
+     BridgeDeletionIntent.Cleanup(sandbox,id);
+     Directory.CreateDirectory(Path.Combine(imported,id));
+ }
+ GameManager.instance.gameMode=Game.GameMode.Editor;
+ BridgeBulkRemoval.PlacedOwners=()=>Array.Empty<string>();
+ Console.WriteLine("PASS selected deletion, cancellation, double reply, world change, stale target and exact UUID consent");
+ BridgeBulkRemoval.RequestConfirmation();ui.Reply!(0);
  BridgeBulkRemoval.Update(()=>throw new IOException("fixture map failure"));
  Check(Mod.Messages.Last()=="RemoveAllBridgesFailed" && BridgeRuntimeRequests.Requests.Count==0 && Directory.Exists(Path.Combine(imported,owner)) && Directory.Exists(Path.Combine(imported,second)),"batch map failure keeps every directory");
+ Check(!BridgeDeletionIntent.Contains(sandbox, owner) && !BridgeDeletionIntent.Contains(sandbox, second),
+     "rejected batch preflight leaves no new durable consent for silent restart");
+ BridgeBulkRemoval.RequestConfirmation(); ui.Reply!(0);
+ BridgeBulkRemoval.Update(() => { BridgeBulkRemoval.BeginMapMutation(); throw new IOException("partial map application"); });
+ Check(Mod.Messages.Last() == "DeletePending" && BridgeDeletionIntent.Contains(sandbox,owner)
+     && BridgeDeletionIntent.Contains(sandbox,second), "failure after map mutation explicitly reports pending intent");
+ BridgeDeletionIntent.Cleanup(sandbox,owner); BridgeDeletionIntent.Cleanup(sandbox,second);
+ foreach (var id in new[]{owner, second}) Directory.CreateDirectory(Path.Combine(imported,id));
  GameManager.instance.isGameLoading=true; BridgeBulkRemoval.RequestConfirmation(); ui.Reply!(0);
  BridgeBulkRemoval.WorldChanging();GameManager.instance.isGameLoading=false;
  BridgeBuilder.Systems.BridgeStartupAssetSystem.IsStartupInspection=true;BridgeBulkRemoval.Update(()=>0);
@@ -55,7 +140,8 @@ try {
  var first=BridgeRuntimeRequests.Requests.Dequeue();BridgeBulkRemoval.Completed(first.PrefabName,false);BridgeBulkRemoval.Update(()=>0);
  Check(BridgeRuntimeRequests.Requests.Count==1,"failure does not skip remaining bridge");
  var last=BridgeRuntimeRequests.Requests.Dequeue();BridgeBulkRemoval.Completed(last.PrefabName,true);BridgeBulkRemoval.Update(()=>0);
- Check(Mod.Messages.Last()=="RemoveAllBridgesFailed" ,"partial failure not success");
+ Check(Mod.Messages.Last()=="DeletePending" && BridgeDeletionIntent.Contains(sandbox, owner)
+     && BridgeDeletionIntent.Contains(sandbox, second), "partial failure preserves earlier confirmed requests and reports pending cleanup");
  BridgeBulkRemoval.RequestConfirmation();ui.Reply!(0);BridgeBulkRemoval.Update(()=>0);
  void FinishOwner(string id,bool last) {
    string p=Path.Combine(imported,id);
@@ -115,10 +201,16 @@ try {
  BridgeDeferredRemoval.Complete(second,true);BridgeBulkRemoval.Completed(second,true);
  GameManager.instance.Saving(true);
  typeof(BridgeBulkRemoval).GetField("_progress",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static)!.SetValue(null,DateTime.UtcNow.AddMinutes(-4));
+ int beforePause = Mod.Messages.Count;
  BridgeBulkRemoval.Update(()=>0);GameManager.instance.Saving(false);
+ Check(Mod.Messages.Count == beforePause && BridgeDeferredRemoval.Pending(owner), "save suspends timeout and preserves work");
+ typeof(BridgeBulkRemoval).GetField("_progress",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static)!.SetValue(null,DateTime.UtcNow.AddMinutes(-4));
+ BridgeBulkRemoval.Update(()=>0);
  Check(Mod.Messages.Last()=="RemoveAllBridgesFailed" && Mod.Log.Lines.Last().Contains("remainingCount=1")
    && Mod.Log.Lines.Last().Contains(owner) && !Mod.Log.Lines.Last().Contains(second) && !Mod.Log.Lines.Last().Contains(third)
-   && !BridgeStartupRecovery.Retired.Contains(owner) && Directory.Exists(Path.Combine(imported,third)),"timeout while saving logs precise remaining owner and restores retry");
+   && !BridgeStartupRecovery.Retired.Contains(owner) && Directory.Exists(Path.Combine(imported,third)),"timeout after resumption logs precise remaining owner");
+ BridgeDeferredRemoval.Resume();
+ Check(!BridgeDeferredRemoval.Pending(owner) && !BridgeDeferredRemoval.CanContinue(owner), "terminal failure cannot retry on the next inspection");
  BridgeRemovalFiles.Clear(sandbox,third);
  BridgeDeletionIntent.Cleanup(sandbox,second);
  BridgeBulkRemoval.RequestConfirmation();ui.Reply!(0);BridgeBulkRemoval.Update(()=>0);
@@ -133,7 +225,9 @@ try {
  var legacyInbox=Directory.CreateDirectory(Path.Combine(sandbox,"ModsData","BridgeBuilder","PendingRemoval"));
  var token=Guid.NewGuid().ToString("N");File.WriteAllText(Path.Combine(legacyDir.FullName,"BridgeRemoval.pending"),token);
  File.WriteAllText(Path.Combine(legacyInbox.FullName,owner+".ticket"),token);
- BridgeDeferredRemoval.Stop();BridgeDeferredRemoval.Initialize("");
+ BridgeDeferredRemoval.Stop();BridgeDeferredRemoval.Initialize();
+ BridgeDeferredRemoval.MappingsReady();
+ BridgeDeferredRemoval.Resume();
  Check(!BridgeDeferredRemoval.Pending(owner),"normal initialization does not interpret old tickets");
  Check(Directory.Exists(legacyDir.FullName)&&File.Exists(Path.Combine(legacyInbox.FullName,owner+".ticket")),"uninterpreted historical files remain unchanged");
  var failed="b66666666-2222-3333-4444-555555555555";
@@ -146,6 +240,10 @@ try {
  File.WriteAllText(Path.Combine(imported,healthy,"Prefabs","Bridge.Prefab"),"keep");
  BridgeDeferredRemoval.MarkFailedCreation(absent);
  Check(!Directory.Exists(Path.Combine(imported,absent)) && !BridgeDeletionIntent.Contains(sandbox,absent),"absent output untouched");
+ BridgeAssetCatalog.Creating.Add(failed);
+ BridgeDeferredRemoval.DiscoverIncompleteCreations();
+ Check(!BridgeDeletionIntent.Contains(sandbox, failed), "active creation is never discovered as abandoned");
+ BridgeAssetCatalog.Creating.Clear();
  BridgeDeferredRemoval.DiscoverIncompleteCreations();
  Check(File.Exists(Path.Combine(failedDir,BridgeDeletionIntent.Marker)) && BridgeDeferredRemoval.Pending(failed) && BridgeDeferredRemoval.IsSilent(failed),"geometry-only output silently queued");
  Check(!BridgeDeletionIntent.Contains(sandbox,healthy),"healthy prefab preserved");

@@ -2,6 +2,9 @@
   <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
   <ItemGroup><Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgePresentationIcons.cs" />
   <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeNativePresentation.cs" Link="BridgeNativePresentation.cs" />
+  <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeRenameJournal.cs" Link="BridgeRenameJournal.cs" />
+  <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeAssetEdits.cs" />
+  <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeFileAccess.cs" />
   <Compile Include="../../src/BridgeBuilder/Bridges/BridgeProperName.cs" />
   <Compile Include="../../src/BridgeBuilder/Settings/RuntimeUiText.cs" Link="RuntimeUiText.cs" /></ItemGroup>
 </Project>

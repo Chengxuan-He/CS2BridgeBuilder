@@ -101,6 +101,11 @@
 .bb-empty { padding: 24rem; text-align: center; color: var(--textColorDisabled); }
 .bb-list-loading { min-height: 120rem; display: flex; align-items: center; justify-content: center; padding: 24rem; }
 .bb-manage-list { display: flex; flex-direction: column; min-width: 0; min-height: 0; flex: 1.2 1 0; margin-right: 16rem; background-color: var(--sectionBackgroundColor); }
+.bb-panel .bb-batch-toggle { flex: 0 0 32%; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bb-card-check { position: absolute; top: 8rem; right: 12rem; display: flex; align-items: center; justify-content: center; padding: 3rem; background-color: var(--panelColorDark); border-radius: var(--panelRadiusInner); }
+.bb-batch-actions { align-items: center; }
+.bb-batch-actions > span { flex: 0 1 auto; margin-right: 12rem; color: var(--textColor); font-size: var(--fontSizeS); }
+.bb-batch-actions button { white-space: normal; }
 .bb-manage-right { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .bb-manage-detail { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; min-height: 0; padding: 12rem; overflow: hidden; background-color: var(--sectionBackgroundColor); }
 .bb-manage-detail .bb-preview { flex: 0 1 auto; overflow: hidden; }

@@ -1,4 +1,22 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
-  <ItemGroup><Compile Include="../../src/BridgeBuilder/Bridges/Types/Lift01/Lift01SectionRoles.cs" Link="Lift01SectionRoles.cs" /></ItemGroup>
+  <PropertyGroup>
+    <GameManagedDir Condition="'$(GameManagedDir)' == ''">$(CSII_MANAGEDPATH)</GameManagedDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(GameManagedDir)/Game.dll"><Aliases>Native</Aliases></Reference>
+    <Reference Include="$(GameManagedDir)/Unity.Entities.dll" />
+    <Reference Include="$(GameManagedDir)/Unity.Mathematics.dll" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Common/BridgeSectionSelection.cs" Link="BridgeSectionSelection.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Types/Lift01/Lift01SectionRoles.cs" Link="Lift01SectionRoles.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Types/Lift03/Lift03SectionRoles.cs" Link="Lift03SectionRoles.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableSectionGraph.cs" Link="MovableSectionGraph.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableBones.cs" Link="MovableBones.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableNestedPlan.cs" Link="MovableNestedPlan.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableRoadObjectCarrier.cs" Link="MovableRoadObjectCarrier.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableStreetLights.cs" Link="MovableStreetLights.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableSectionObjects.cs" Link="MovableSectionObjects.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableSectionConversion.cs" Link="MovableSectionConversion.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableBarrierRules.cs" Link="MovableBarrierRules.cs" />
+  </ItemGroup>
 </Project>

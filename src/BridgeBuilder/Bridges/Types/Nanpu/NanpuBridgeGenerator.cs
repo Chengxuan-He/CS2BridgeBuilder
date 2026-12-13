@@ -36,7 +36,7 @@ internal sealed class NanpuBridgeGenerator : BridgeGeneratorBase
                 renders[lod] = await factory.CreateRecordedRenderAsync(source, name, NanpuConstruction.Side(part) == Numeric_Types_Nanpu_NanpuBridgeGenerator_cs.Values.F32[3] ? half : Numeric_Types_Nanpu_NanpuBridgeGenerator_cs.Values.F32[4], new[] { NanpuConstruction.Data(lod, part, "Displacement").F32 }, new[] { NanpuConstruction.Data(lod, part, "Frames").F32 }, xShearYCoefficients: new[] { NanpuConstruction.Data(lod, part, "ShearY").F32 }, xShearZCoefficients: new[] { NanpuConstruction.Data(lod, part, "ShearZ").F32 }, recordedOrigins: new[] { NanpuConstruction.Origins(lod, part) }, sourceFrame: sourceFrame, sourceTriangleVertices: new[] { NanpuConstruction.Data(lod, part, "SourceTriangles").I32 }, sourceTriangleWeights: new[] { NanpuConstruction.Data(lod, part, "Weights").F32 }, explicitTriangleIndices: new[] { NanpuConstruction.Data(lod, part, "Triangles").I32 }, sourceFaceIndices: new[] { NanpuConstruction.Data(lod, part, "SourceFaces").I32 }, renderType: part == Numeric_Types_Nanpu_NanpuBridgeGenerator_cs.Values.I32[6] && lod == Numeric_Types_Nanpu_NanpuBridgeGenerator_cs.Values.I32[7] ? typeof(NetPiecePrefab) : typeof(RenderPrefab), receivingSurfaces: receiving);
             }
 
-            var original = factory.ResolveOriginal<RenderPrefab>(NanpuConstruction.ResourceAnchorName).GetComponent<LodProperties>();
+            var original = new BridgeLodSources(factory.ResolveOriginal<RenderPrefab>(NanpuConstruction.ResourceAnchorName)).Profile;
             var levels = renders[Numeric_Types_Nanpu_NanpuBridgeGenerator_cs.Values.I32[8]].AddComponent<LodProperties>();
             levels.m_Bias = original.m_Bias;
             levels.m_ShadowBias = original.m_ShadowBias;

@@ -20,12 +20,13 @@ internal static class BridgeLegacyNames
 
     internal static bool Run(string gameRoot, IEnumerable<string> owners, string backup,
         out HashSet<string> changed, out string error, Func<string, string> prefabPath,
-        IEnumerable<string>? roots = null, Func<string, string?>? exactPath = null, ISet<string>? paths = null)
+        IEnumerable<string>? roots = null, Func<string, string?>? exactPath = null, ISet<string>? paths = null,
+        Action? unconfirmed = null)
     {
         changed = new(StringComparer.Ordinal);
         error = "";
         var originals = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
-        var created = new List<string>();
+        var edits = new BridgeAssetEdits();
         try
         {
             var selected = owners.Distinct().ToArray();
@@ -35,6 +36,19 @@ internal static class BridgeLegacyNames
             var files = (roots ?? BridgeFileAccess.EnumerateFiles(imported).Concat(BridgeFileAccess.EnumerateFiles(geometry)))
                 .Where(p => p.EndsWith(".Prefab", StringComparison.OrdinalIgnoreCase)
                     || p.EndsWith(".Geometry", StringComparison.OrdinalIgnoreCase)).ToArray();
+            // A modern bridge can use ordinary external sections with no bridge UUID
+            // in their names. Stop at its own exact snapshots before a global lookup
+            // can substitute the original or a different owner's same-CID copy.
+            var current = selected.Where(owner => files.Any(path =>
+                Path.GetFullPath(BridgeFileAccess.Logical(path)).Equals(
+                    Path.GetFullPath(Path.Combine(imported, owner, "Prefabs", "Bridge.Prefab")),
+                    BridgeFileAccess.PathComparison))).ToHashSet(StringComparer.Ordinal);
+            bool Snapshot(string owner, string cid)
+            {
+                if (!current.Contains(owner)) return false;
+                var stem = Path.Combine(BridgeDependencyCopies.Folder(gameRoot, owner), cid);
+                return BridgeFileAccess.Exists(stem + ".Prefab") || BridgeFileAccess.Exists(stem + ".Geometry");
+            }
             var assets = new List<Asset>();
             var pendingFiles = new Queue<string>(files);
             var readPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -57,6 +71,7 @@ internal static class BridgeLegacyNames
                 if (exactPath != null && asset.Text.Length != 0)
                     foreach (string reference in BridgeDependencyCopies.References(asset.Bytes))
                     {
+                        if (selected.Length == 1 && Snapshot(selected[0], reference)) continue;
                         string? target = exactPath(reference);
                         if (target == null || (!target.EndsWith(".Prefab", StringComparison.OrdinalIgnoreCase)
                             && !target.EndsWith(".Geometry", StringComparison.OrdinalIgnoreCase))) continue;
@@ -75,14 +90,15 @@ internal static class BridgeLegacyNames
                     .GroupBy(a => a.Cid, StringComparer.OrdinalIgnoreCase)
                     .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
                 if (!BridgeAssetInfo.IsPrefabName(owner)) continue;
-                var owned = assets.Where(a => BridgeAssetInfo.MatchesOwner(a.Path, owner)).ToArray();
+                var owned = assets.Where(a => BridgeAssetInfo.MatchesOwner(a.Path, owner)
+                    && !BridgeAssetInfo.IsDependencyPath(a.Path, owner)).ToArray();
                 var reachable = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 var pending = new Stack<string>(owned.Where(a => a.Name == owner
                     && !BridgeInspectionPaths.IsDependencyPath(a.Path, owner)).Select(a => a.Cid));
                 while (pending.Count != 0)
                 {
                     var cid = pending.Pop();
-                    if (!reachable.Add(cid) || !byCid.TryGetValue(cid, out var asset)) continue;
+                    if (!byCid.TryGetValue(cid, out var asset) || Snapshot(owner, cid) || !reachable.Add(cid)) continue;
                     if (asset.Text.Length != 0)
                         foreach (var reference in BridgeDependencyCopies.References(asset.Bytes)) pending.Push(reference);
                 }
@@ -95,7 +111,7 @@ internal static class BridgeLegacyNames
                 while (pending.Count != 0)
                 {
                     var cid = pending.Pop();
-                    if (!visited.Add(cid) || !byCid.TryGetValue(cid, out var part)) continue;
+                    if (!visited.Add(cid) || !byCid.TryGetValue(cid, out var part) || Snapshot(owner, cid)) continue;
                     if (part.Type != "Game.Prefabs.NetSectionPrefab, Game"
                         && part.Type != "Game.Prefabs.NetPiecePrefab, Game"
                         && part.Type != "Game.Prefabs.RenderPrefab, Game"
@@ -116,6 +132,7 @@ internal static class BridgeLegacyNames
                 var legacy = components.Values.ToArray();
                 if (legacy.Length == 0) continue;
                 var mapping = legacy.ToDictionary(a => a.Cid, a => NewCid(owner, a.Cid), StringComparer.OrdinalIgnoreCase);
+                var targets = new List<string>();
                 foreach (var asset in legacy)
                 {
                     var oldName = asset.Name.Length == 0 ? Path.GetFileNameWithoutExtension(asset.Path) : asset.Name;
@@ -136,6 +153,8 @@ internal static class BridgeLegacyNames
                         { error = "Cannot read legacy prefab: " + asset.Path; return false; }
                         bytes = Encoding.UTF8.GetBytes(Repoint(doc.WithName(name), mapping));
                     }
+                    targets.Add(path);
+                    targets.Add(path + ".cid");
                     writes.Add(path, bytes);
                     writes.Add(path + ".cid", Encoding.UTF8.GetBytes(mapping[asset.Cid]));
                     destinations.Add(path);
@@ -148,8 +167,13 @@ internal static class BridgeLegacyNames
                 foreach (var asset in owned.Where(a => a.Text.Length != 0 && !mapping.ContainsKey(a.Cid)))
                 {
                     var text = Repoint(asset.Text, mapping);
-                    if (text != asset.Text) writes[asset.Path] = Encoding.UTF8.GetBytes(text);
+                    if (text != asset.Text)
+                    {
+                        targets.Add(asset.Path);
+                        writes[asset.Path] = Encoding.UTF8.GetBytes(text);
+                    }
                 }
+                BridgeFileAccess.RequireOwnerWrite(gameRoot, owner, targets);
                 changed.Add(owner);
             }
             if (changed.Count == 0) return true;
@@ -173,7 +197,7 @@ internal static class BridgeLegacyNames
             var retiredFiles = retire.SelectMany(p => new[] { p, p + ".cid" }).ToArray();
             var backupRoot = Path.GetFullPath(Path.Combine(backup, "LegacyNames"));
             if (BridgeFileAccess.WithinAssetStorage(backupRoot, gameRoot))
-            { error = "Legacy migration backup must be outside game data"; return false; }
+            { unconfirmed?.Invoke(); changed.Clear(); error = "Legacy migration backup must be outside game data"; return false; }
             // Save all originals before any replacement. New copies may not overwrite unrelated assets.
             foreach (var path in writes.Keys.Concat(retiredFiles).Distinct(StringComparer.OrdinalIgnoreCase))
             {
@@ -192,36 +216,45 @@ internal static class BridgeLegacyNames
             foreach (var pair in writes)
             {
                 Directory.CreateDirectory(BridgeFileAccess.Native(Path.GetDirectoryName(pair.Key)!));
-                if (!originals.ContainsKey(pair.Key)) created.Add(pair.Key);
-                File.WriteAllBytes(BridgeFileAccess.Native(pair.Key), pair.Value);
+                if (originals.TryGetValue(pair.Key, out var original))
+                {
+                    edits.Protect(pair.Key, original);
+                    BridgeAssetEdits.Replace(pair.Key, pair.Value);
+                }
+                else
+                {
+                    var target = BridgeFileAccess.Native(pair.Key);
+                    using var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                    edits.OnRollback(() => File.Delete(target));
+                    output.Write(pair.Value, 0, pair.Value.Length);
+                }
             }
             foreach (var path in retiredFiles)
-                if (BridgeFileAccess.Exists(path)) File.Delete(BridgeFileAccess.Native(path)); // Original is backed up above.
-            if (paths != null)
             {
-                foreach (string path in retiredFiles) paths.Remove(path);
-                foreach (string path in writes.Keys) paths.Add(path);
+                if (!originals.TryGetValue(path, out var original)) continue;
+                File.Delete(BridgeFileAccess.Native(path));
+                edits.Protect(path, original);
+                edits.OnRollback(() => Directory.CreateDirectory(BridgeFileAccess.Native(Path.GetDirectoryName(path)!)));
             }
             foreach (var directory in retire.Select(Path.GetDirectoryName).Distinct())
                 if (directory != null && directory != imported && directory != geometry
                     && !Directory.EnumerateFileSystemEntries(BridgeFileAccess.Native(directory)).Any())
                     Directory.Delete(BridgeFileAccess.Native(directory));
+            if (paths != null)
+            {
+                foreach (string path in retiredFiles) paths.Remove(path);
+                foreach (string path in writes.Keys) paths.Add(path);
+            }
             return true;
         }
-        catch (Exception exception) when (exception is not UnauthorizedAccessException)
+        catch (Exception exception)
         {
             error = exception.Message;
-            foreach (var pair in originals)
-                try
-                {
-                    Directory.CreateDirectory(BridgeFileAccess.Native(Path.GetDirectoryName(pair.Key)!));
-                    File.WriteAllBytes(BridgeFileAccess.Native(pair.Key), pair.Value);
-                }
-                catch (Exception rollback) when (rollback is not UnauthorizedAccessException) { error += "; rollback failed: " + rollback.Message; }
-            foreach (var path in created)
-                try { File.Delete(BridgeFileAccess.Native(path)); }
-                catch (Exception rollback) when (rollback is not UnauthorizedAccessException) { error += "; copy cleanup failed: " + rollback.Message; }
             changed.Clear();
+            try { edits.Rollback(exception); }
+            catch (AggregateException rollback) { error = rollback.ToString(); }
+            if (exception is UnauthorizedAccessException) throw;
+            unconfirmed?.Invoke();
             return false;
         }
     }

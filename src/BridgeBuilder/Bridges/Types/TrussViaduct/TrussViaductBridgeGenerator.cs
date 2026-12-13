@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using CS2Mods.Shared.Infrastructure;
@@ -10,11 +11,19 @@ internal sealed class TrussViaductBridgeGenerator : BridgeGeneratorBase
     protected override bool HasRecordedConstruction => true;
     protected override async Task ConstructRecordedAsync(NetGeometryPrefab target, BridgeStyleVariant variant, TowerFactory factory, float targetWidth, RoadEdge left, RoadEdge right)
     { await TrussViaductConstruction.ApplyAsync(target,factory,targetWidth); }
-    internal override bool ApplyUnlocks(NetGeometryPrefab target, BridgeStyleVariant variant,List<PrefabBase> created)
+    internal override bool ApplyUnlocks(NetGeometryPrefab target, BridgeStyleVariant variant, List<PrefabBase> created)
+    {
+        try
         {
-        Colossal.IO.AssetDatabase.AssetDatabase.global.resources.prefabsMap.TryGetObject("971bf1cf514571340be61c80b7c703d7",out var value);
-        var prerequisite = (PrefabBase)value;
-        return MovableUnlockInputs.Apply(target,_report,created,System.Array.Empty<PrefabID>(),new[]{prerequisite.GetPrefabID()},System.Array.Empty<PrefabID>(),false);
+            var prerequisite = BridgeRecordedPrefabs.Require<PrefabBase>("971bf1cf514571340be61c80b7c703d7");
+            return MovableUnlockInputs.Apply(target, _report, created, Array.Empty<PrefabID>(),
+                new[] { prerequisite.GetPrefabID() }, Array.Empty<PrefabID>(), false);
+        }
+        catch (Exception error)
+        {
+            _report.Failed(target.name, error);
+            return false;
+        }
     }
 }
 

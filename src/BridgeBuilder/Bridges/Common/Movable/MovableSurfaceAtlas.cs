@@ -148,11 +148,15 @@ internal sealed class MovableSurfaceAtlas
             if(surface==null||objectSurfaces.ContainsKey(surface))return;
             surface.LoadHeader();objectSurfaces.Add(surface,MovableSurfaceAssets.IsObjectSurface(surface));
         }
-        foreach(var input in inputs)
+        for (int level = 0; level < inputs.Length; level++)
         {
+            var input = inputs[level];
             foreach(var slot in input.Faces.Select(face=>face.Geometry.Material).Distinct())
             {
-                var surface=input.Materials[slot];SnapshotSurface(surface);
+                var surface=input.Materials[slot];
+                if (surface == null)
+                    return Reject($"{owner.StyleId} LOD{level} is missing the source surface in material slot {slot}.");
+                SnapshotSurface(surface);
                 if(input.SelectedInput&&!routeSources.ContainsKey(surface))
                 {
                     if(!MovableRoadRoute.TryRead(surface,out var identity,out var error))return Reject(error!);
@@ -300,15 +304,17 @@ internal sealed class MovableSurfaceAtlas
                 // mixed selected-road layers still require mask-aware composition.
                 bool repeat=!nativeRoad && (patch.SourceUv || patch.PreparedUnit ||
                     MovableRoadGeometry.CanRepeatProjection(patch.U,patch.V,normal,t.A.Normal,t.B.Normal,t.C.Normal));
-                var repeatSource=source==ownerAsset ? native : source;
+                var chartSource=repeat && source==ownerAsset ? native : source;
+                if (chartSource == null)
+                    return $"{styleId} LOD{level} domain {domain}, material slot {t.Material} is missing its atlas source surface.";
                 var repeatCutout=patch.Repeat || source!=ownerAsset;
-                var chart = charts.FirstOrDefault(c => c.NativeRoad==nativeRoad && c.Supported==supported && c.RoadSource==roadSource && c.RoadPatch.Equals(roadPatch) && c.Frame==input.SourceFrame && c.Source==(repeat ? repeatSource : source) && c.Origin==origin && c.U==u && c.V==v &&
+                var chart = charts.FirstOrDefault(c => c.NativeRoad==nativeRoad && c.Supported==supported && c.RoadSource==roadSource && c.RoadPatch.Equals(roadPatch) && c.Frame==input.SourceFrame && c.Source==chartSource && c.Origin==origin && c.U==u && c.V==v &&
                     c.Repeat==repeat && c.RepeatCutout==repeatCutout &&
                     c.Patch.Min==patch.Min && c.Patch.Max==patch.Max &&
                     c.Patch.U==patch.U && c.Patch.V==patch.V && c.Patch.Bands==patch.Bands && c.Patch.BandRows==patch.BandRows && c.Patch.SourceUv==patch.SourceUv && c.Patch.SourceAtlasRepeat==patch.SourceAtlasRepeat && c.Patch.ProjectTangent==patch.ProjectTangent && System.Nullable.Equals(c.Patch.SourceTangent,patch.SourceTangent) && c.Patch.PreparedUnit==patch.PreparedUnit && c.Patch.RepeatU==patch.RepeatU && c.Patch.RepeatV==patch.RepeatV && c.Patch.Tangent==patch.Tangent && c.Patch.FiniteSamplingMin==patch.FiniteSamplingMin && c.Patch.FiniteSamplingMax==patch.FiniteSamplingMax);
                 if (chart == null)
                 {
-                    chart = new Chart { Supported=supported, RoadSource=roadSource, RoadPatch=roadPatch, NativeRoad=nativeRoad, Frame=input.SourceFrame, Origin=origin,U=u,V=v,Normal=normal,Min=min,Max=max,Patch=patch,Source=repeat ? repeatSource : source };
+                    chart = new Chart { Supported=supported, RoadSource=roadSource, RoadPatch=roadPatch, NativeRoad=nativeRoad, Frame=input.SourceFrame, Origin=origin,U=u,V=v,Normal=normal,Min=min,Max=max,Patch=patch,Source=chartSource };
                     chart.Repeat=repeat;
                     // The old composite path was cutout/double-sided. Preserve it
                     // for local prototype patches; only asphalt uses opaque Default.
@@ -370,8 +376,7 @@ internal sealed class MovableSurfaceAtlas
             void Inspect(SurfaceAsset asset)
             {
                 if(worldspaceTypes.ContainsKey(asset))return;
-                asset.LoadProperties(true);
-                try
+                using (new BridgeSurfaceLease(asset))
                 {
                     string TextureId(string property) => asset.TryGetTexture(property,out var texture) && texture!=null
                         ? texture.id.guid.ToString() : string.Empty;
@@ -380,7 +385,6 @@ internal sealed class MovableSurfaceAtlas
                         owner.AsphaltTexture.id.guid.ToString()));
                     baseChannels.Add(asset,(TextureId("_BaseColorMap"),TextureId("_NormalMap"),TextureId("_MaskMap")));
                 }
-                finally {asset.UnloadProperties();}
             }
             Material Load(SurfaceAsset asset) => sources[asset];
             bool TryLoad(SurfaceAsset asset)
@@ -470,8 +474,11 @@ internal sealed class MovableSurfaceAtlas
                 {
                     if (!TryLoad(group.Key)) return null;
                     mask=Load(group.Key).GetTexture("_MaskMap");
-                    using var boundsBuffer=new ComputeBuffer(footprints.Count,16);
-                    using var resultBuffer=new ComputeBuffer(unique.Count,4);
+                    using var classifierLease = new GenerationGpuLease();
+                    var boundsBuffer=new ComputeBuffer(footprints.Count,16);
+                    classifierLease.Buffers.Add(boundsBuffer);
+                    var resultBuffer=new ComputeBuffer(unique.Count,4);
+                    classifierLease.Buffers.Add(resultBuffer);
                     boundsBuffer.SetData(footprints);
                     var classifier=Program().FindKernel("ClassifyAsphaltTriangles");
                     Program().SetTexture(classifier,"_MaskMap",mask);
@@ -481,7 +488,7 @@ internal sealed class MovableSurfaceAtlas
                     Program().SetBuffer(classifier,"AsphaltTriangles",boundsBuffer);
                     Program().SetBuffer(classifier,"AsphaltOnly",resultBuffer);
                     Program().Dispatch(classifier,unique.Count,1,1);
-                    resultBuffer.GetData(pure);
+                    await classifierLease.Read(resultBuffer, pure);
                 }
                 var repeating=new Dictionary<Chart,Chart>();
                 int tiled=0;
@@ -818,7 +825,7 @@ internal sealed class MovableSurfaceAtlas
                     bool unusedControl=zeroControl && i==3;
                     targets[i]=new RenderTexture(unusedControl?1:width,unusedControl?1:height,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Linear)
                     { enableRandomWrite=true,useMipMap=false,autoGenerateMips=false,wrapMode=TextureWrapMode.Clamp };
-                    targets[i].Create();
+                    if(!targets[i].Create())return Reject("Atlas target allocation failed at channel " + i);
                     var previous=RenderTexture.active;
                     try {RenderTexture.active=targets[i];GL.Clear(false,true,i==1?new Color(.5f,.5f,1,1):Color.clear);}
                     finally {RenderTexture.active=previous;}
@@ -926,7 +933,8 @@ internal sealed class MovableSurfaceAtlas
                         while(nextChannel<channelCount && pending.Count<2)
                         {
                             var submitClock=System.Diagnostics.Stopwatch.StartNew();
-                            if(!MovableAtlasChannel.TryCreate(Program(),targets[nextChannel],nextChannel,tiled,out var submitted,out var submitError))return Reject(submitError!);
+                            if(!MovableAtlasChannel.TryCreate(Program(),targets[nextChannel],nextChannel,tiled,out var submitted,out var submitError,
+                                deferred: GenerationWork.Current != null))return Reject(submitError!);
                             pending.Enqueue(submitted);
                             submitMs+=submitClock.ElapsedMilliseconds;
                             nextChannel++;
@@ -936,6 +944,7 @@ internal sealed class MovableSurfaceAtlas
                         try
                         {
                             var readbackClock=System.Diagnostics.Stopwatch.StartNew();
+                            while (!channel.Ready) await GenerationWork.NextFrame("atlas channel GPU readback");
                             if(!channel.TryRead(out var readError))return Reject(readError!);
                             readbackMs+=readbackClock.ElapsedMilliseconds;
                             // The next channel is already submitted while this native save runs.
@@ -959,8 +968,7 @@ internal sealed class MovableSurfaceAtlas
                     ? owner.TrySaveRepeat(textures,page,pages[page][0].Periodic || pages[page][0].Patch.Repeat, out composite)
                     : owner.TrySaveComposite(textures,page, out composite))) return null;
                 composites.Add(composite);
-                foreach(var target in targets){target.Release();UnityEngine.Object.Destroy(target);}
-                Array.Clear(targets,0,targets.Length);
+                if (!MovableAtlasChannel.ReleasePage(targets, null, out var pageError)) return Reject(pageError!);
                 Mod.Log.Info($"Moving-road appearance VT page {page}: size={width}x{height}; charts={pages[page].Count}; totalMs={pageClock.ElapsedMilliseconds}; GPU-readbackMs={readbackMs}; texture-saveMs={textureSaveMs}.");
             }
             if (!owner.TryCompleteComposites(composites.Where(surface=>surface.hasVTSurfaceAsset).ToArray())) return null;
@@ -1074,12 +1082,8 @@ internal sealed class MovableSurfaceAtlas
         finally
         {
             foreach(var reader in sourceReaders)if(!reader.TryDispose(out var cleanupError))owner.Fail("source-cleanup",cleanupError);
-            foreach(var target in targets)if(target!=null)
-            {
-                try{target.Release();}catch(Exception exception){owner.Fail("target-release",exception.ToString());}
-                try{UnityEngine.Object.Destroy(target);}catch(Exception exception){owner.Fail("target-destroy",exception.ToString());}
-            }
-            if(program!=null)try{UnityEngine.Object.Destroy(program);}catch(Exception exception){owner.Fail("program-destroy",exception.ToString());}
+            if(!MovableAtlasChannel.ReleasePage(targets,program,out var releaseError))
+                owner.Fail("atlas-page-cleanup",releaseError);
         }
         }
         finally { composition.Materials = materials; }

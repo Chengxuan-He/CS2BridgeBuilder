@@ -6,6 +6,10 @@
     <Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgeDeferredRemoval.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgeBulkRemoval.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgeOwnedDirectoryRemoval.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgeRemovalNetwork.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeAssetMetadata.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeSerializedReferences.cs" />
+    <Compile Include="../BulkRemovalCheck/NetworkFakes.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeFileAccess.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeAssetInfo.cs" />
   </ItemGroup>

@@ -15,13 +15,143 @@ flowchart TD
     A[Mod startup: once-only temporary read/write/move/delete probes] --> B{Required permissions?}
     B -->|Denied| X[Throw required filesystem permission exception]
     B -->|Other probe error| Y[Report actual error; do not start inspection]
-    B -->|Available| C[Wait for native assets and ready main menu]
-    C --> D[Discover confirmed owners; enter owner module]
+    B -->|Available| C[Observe native save events and wait for assets and ready main menu]
+    C --> M[Recover owner directory mappings and exclude unresolved UUIDs]
+    M -->|Required permission denied| X
+    M --> T[Discover incomplete creations and resume pending deletion silently]
+    T --> D{Complete registered Prefab and shared directory inventories?}
+    D -->|No| Z[Log unavailable scope and retain bridges for retry]
+    D -->|Yes| E{Localization and native asset pack ready?}
+    E -->|No| Z
+    E -->|Yes| F[Inspect each owner with a complete local inventory]
+    D -->|Required permission denied| X
+    E -->|Required permission denied| X
 ```
+
+A partial native asset list, failure to enumerate a shared storage root, or an unavailable shared
+service gives no evidence of damage to any bridge. End the dependent pass before owner repairs or
+removals. Retry on the next manual or startup check. Keep the separate bounded cache fallback below.
+
+Prepare the native asset pack once per inspection and pass the same instance to every migration.
+If a canonical pack or its sidecar exists without a registered pack, preserve its identity until
+registration succeeds. Reuse the owner inventory to locate identical-CID copies. Read the full
+change set and back up each original before changing any copy. Require the matching sidecar for
+each replacement. Invalidate outstanding ZIP exports before the first replacement. Replace files
+atomically, restore committed copies on failure and report any restoration failures. A locked copy
+or unavailable backup leaves the shared repair unfinished and cannot select owners for removal.
+
+## Owner directory mappings
+
+```mermaid
+flowchart TD
+    A[Inspect exact UUID directories under the three asset roots] --> B{Directory mappings inside the owner boundary?}
+    B -->|None| C[Continue ordinary owner discovery]
+    B -->|Present| D[Invalidate pending owner exports and check local targets]
+    A -->|Interrupted conversion or uncertain scope| X[Preserve contents and block that UUID for the session]
+    D -->|Conflict or unsupported target| X
+    D -->|Isolated| E[Stage independent copies with ordinary directories]
+    E -->|Incomplete| R[Reverse changes where safe and retain unresolved evidence]
+    E -->|Complete| F[Recheck each mapping and exchange its entry with the staged directory]
+    F -->|Exchange failed| R
+    F -->|Committed| G[Remove only the saved link entries and empty stage]
+    G -->|Cleanup incomplete| X
+    G -->|Complete| C
+    R --> X
+    X --> H[Protect overlapping paths and continue independent owners]
+    C --> L{Legacy recovery directory present?}
+    H --> L
+    L -->|No| Z[Continue inspection]
+    L -->|Yes| M{Resolved source and destination isolated?}
+    M -->|Yes| N[Move legacy recovery copies]
+    M -->|No or uncertain| P[Leave in place and diagnose the conflict]
+    N --> Z
+    P --> Z
+```
+
+Apply this step during startup and manual self-check after native readiness and before
+bridge recovery copies, failed-creation discovery, tombstone processing and per-owner
+inspection. Start observing save events during initialization. Resume pending deletions
+only after this step has established which owners can proceed.
+Check immediate directories whose names exactly match `b{UUID}` under
+`ImportedData`, `BridgeBuilder` and `StreamingData~/VT`. Include the owner entry itself
+and its descendants. Leave every ancestor and every mapping outside that boundary in
+place. An ordinary tree requires no staging or rewrite.
+
+Resolve a directory link before reading its contents. Accept only a confirmed local,
+isolated target. Check overlap in both directions, including siblings, other owners,
+saves and other protected storage. Defer a remote or unsupported target, a file link,
+a cycle, a shared target, a redirect back into the parent tree or any unresolved
+ownership. A UUID in the logical path cannot authorize copying an unrelated file.
+Require recognized bridge payloads with their valid CID sidecars and verify the owner
+name of private Prefabs. Keep dependency snapshots under their original identities.
+Preserve the root's zero-byte deletion marker and any existing legacy cache relationship
+file for their separate handling. Defer the entire affected owner if a mapped subtree
+contains unexpected or incomplete data.
+
+Stage copies beside the UUID directory on the parent volume. Preserve relative paths,
+file bytes, identities and applicable timestamps. Replace only the outermost mapped
+entries. Expand nested mappings into ordinary directories in the staged copy without
+editing any external tree. Complete all copies for that tree before exchanging entries.
+Recheck each mapping before the exchange. Move the old link aside, install the local
+copy and remove only the saved link entry without recursion. Keep every original target
+intact. The independent local tree becomes the source for later operations, including
+export, ordinary repair and authorized removal.
+
+If copying or exchange fails, reverse completed exchanges and remove only temporary
+objects that still belong to that operation. Retain evidence if rollback or cleanup
+cannot finish. A surviving conversion stage blocks that UUID on the next inspection.
+Log the cause, invalidate its pending exports, preserve deletion intent and exclude
+the unresolved owner from use for the session, including the final shutdown callback.
+Continue unrelated owners. An excluded owner still occupies its physical paths.
+If a blocked owner's mapping points into another owner's tree, keep that overlap
+protected from the other owner's writes, moves and cleanup through shutdown. Apply
+the required-permission exception at the inspection boundary. Failure to recover
+a mapping cannot authorize migration, failed-creation retirement or removal of the
+affected tree. Only self-check may convert mappings.
+If an external tool adds a mapping after inspection, defer physical cleanup until a
+later self-check can handle it. Preserve the new target and any existing deletion intent.
+
+For an eligible bridge, report a successful conversion as migration only after the rest
+of its inspection succeeds. Keep tombstone handling silent. Never refresh deletion
+consent during conversion. A changed physical identity remains subject to the
+[confirmation rules](deletion-spec.md#deletion-confirmation-and-durable-intent).
+
+Before moving the legacy `RemovedBridgeFiles` recovery directory, resolve both ends
+of the move. Check for overlap in either direction between them and with protected
+storage, including active bridge data, saves and pending records. Require a
+destination outside game data. A redirect can make two different logical names
+refer to the same tree. If separation cannot be established or the source contains
+nested links, leave the data in place and diagnose the conflict. No deletion
+fallback applies to this move.
 
 <a id="self-check-each-confirmed-owner"></a>
 
 ## Each confirmed owner
+
+After a cold start the native database may assign a session ID when a private
+asset's CID is missing or malformed. A failed lookup by the original ID may then
+have no registered candidate to check. Before classifying a failed dependency
+save as permanent, use the existing owner inventory to check private pairs.
+Keep the owner for retry if any such identity is missing, malformed or unreadable.
+This fallback runs only on failure. It adds no directory scan on healthy startup.
+
+For a dependency copy with an intact payload, treat a missing sidecar, an empty
+value or a proper prefix of the expected 32-digit CID as incomplete. Trim whitespace
+and compare hexadecimal digits without regard to case. Require an independent source
+of the same kind with the expected CID and exactly matching payload bytes before
+restoring the sidecar. Without proof, preserve the owner for retry. Never overwrite
+a conflicting identity or relabel different bytes. Preserve malformed values that
+are not valid prefixes for review. Stage the new sidecar beside its
+destination, flush it and publish it atomically. Check that the payload still matches
+and any prefix remains unchanged before replacement. Verify the completed pair.
+Apply the [dependency body and length checks](persistence-spec.md#persistence-external-dependency-snapshots)
+when reading actual files.
+Check text Prefab structure, Surface references and cache membership. A complete header
+with a missing required body fails the file check. Finish cache discovery before judging
+a missing identity so another independent copy can supply proof regardless of traversal order.
+A sidecar alone cannot establish payload completeness. Unsupported or uncertain reads must
+not authorize owner removal. Skip writes for complete pairs. Verify restored pairs and test
+a fresh inspection with all donor bridges absent. A recovery that still requires a donor fails.
 
 ```mermaid
 flowchart TD
@@ -30,10 +160,25 @@ flowchart TD
     B -->|No / unreadable / unresolved / missing content| D[Attempt durable migration or repair using permitted sources]
     D --> E{Complete repair?}
     E -->|Yes| F[Record persistent migration]
-    E -->|No| G[Roll back incomplete phase; enter backup module]
+    E -->|Confirmed unrepairable| G[Roll back incomplete phase and enter backup module]
+    E -->|Unconfirmed or blocked| H[Roll back incomplete phase and retain owner for retry]
     A -->|Required permission denied| X[Throw permission exception]
     D -->|Required permission denied| X
 ```
+
+Keep a cached Prefab's path and CID as input to dependency repair even when obtaining its
+instance throws or returns null. If repair succeeds but an instance is still unavailable, preserve
+the owner and skip further conversion. Only a loaded, privately owned bridge network can produce
+a registration failure for that owner. Ignore registration status on borrowed snapshots.
+
+A failed dependency save with `Unconfirmed` set has an incomplete lookup or inaccessible source.
+Retain the owner, report the blocked stage and skip later writes and recovery. An independently
+confirmed missing required item, a proven conflicting pair or an obsolete owner program still
+uses owner-scoped recovery. Apply the same distinction after native conversion. Failed description
+or locale persistence, cache exceptions and failed obsolete relationship cleanup are retryable.
+On any blocked phase with earlier changes, report unfinished and protect against stale writes.
+After an ordinary read-only failure, allow a manual retry. Keep the session exclusion
+for an [unresolved directory mapping](#owner-directory-mappings). Keep other owners independent.
 
 Unknown ownership never authorizes file operations. Missing optional content is not a separate
 inspection exemption: try available independent snapshots and repair, then recover the confirmed
@@ -57,23 +202,44 @@ flowchart TD
     D -->|Other IO failure| E
 ```
 
+Only permission denial while creating or probing the backup destination permits the deletion
+fallback. A failed containment check, source traversal or mapping check must preserve the source.
+Propagate required permission errors through the inspection boundary.
+
 <a id="self-check-completion-and-restart"></a>
 
 ## Completion and restart
 
 ```mermaid
 flowchart TD
-    A[Continue independent owners and finalize actual results] --> B{Actual migration or persistent bridge-file changes?}
-    B -->|No| C[Diagnostics only; no restart loop]
-    B -->|Yes| D[Display localized result]
-    D --> E[Request existing restart on player confirmation when required]
-    E --> F[Cold next session reads disk]
-    F --> G[Current owners unchanged; removed owners absent; no repeat notice]
+    A[Continue independent owners and finalize actual results] --> B{Migration, removal or persistent bridge-file changes?}
+    B -->|No| C[Diagnostics only]
+    B -->|Yes| D{Native result dialog available?}
+    D -->|No or presentation failed| P[Keep the result pending]
+    P --> D
+    D -->|Yes| E{Confirmed live failure requires restart?}
+    E -->|No| N[Show the localized result with OK]
+    E -->|Yes| R[Show the result with restart confirmation]
+    R -->|Confirmed| T[Request normal exit and relaunch once]
+    T --> F[Cold next session reads disk]
+    F --> G[Current owners unchanged and removed owners absent]
 ```
 
 Actual migrations are reported even when no restart is required. A persistent write, migration count, or session stale-write guard alone must not select restart. Confirmed unusable loaded references or failed native registration are distinct recovery evidence; ordinary successful migration must not fabricate a critical error. A required restart follows
 explicit confirmation. Failed presentation retains the pending result instead of requesting exit.
 Required permission exceptions propagate without automatic retry loops.
+
+After successfully supplementing dependencies, check each cached, non-snapshot network
+of that owner. An entity can already be registered while a required Section, Piece,
+lane or network attachment still has a missing target. Apply the same required-field
+rules as generation, read-only, once per distinct reachable object. Do not load assets,
+write cached objects back or edit a shared provider. A confirmed missing required field
+or unregistered network requests reload through the existing confirmation dialog and
+leaves a pending creation uncommitted. Keep the repaired files. An absent cached handle,
+an optional empty field or a file copy alone does not establish that failure.
+
+Exercise the decision in `tools/SelfCheckLifecycleCheck` with a healthy restored graph,
+a missing Section, Piece and lane, an incomplete creation and a repeat in the same session.
 
 <a id="self-check-bounded-discovery"></a>
 
@@ -82,11 +248,15 @@ Required permission exceptions propagate without automatic retry loops.
 ```mermaid
 flowchart TD
     A[List immediate storage-root children once] --> B[Retain confirmed owner candidates including failed live instances]
-    B --> C[Reuse inventory and exact dependency lookups]
+    B --> E{Selected owner directory fully enumerated?}
+    E -->|No| F[Retain unfinished owner and continue independent owners]
+    E -->|Yes| C[Reuse inventory and exact dependency lookups]
     C --> D[Normalize path aliases before layout comparison]
 ```
 
-Retain confirmed owner/path entries even when obtaining a live instance fails. List immediate children of relevant storage roots and enter only selected owner directories; reuse this inventory for backup, layout and retirement. Normalize physical path aliases before layout comparison so an already-correct destination is not deleted as a duplicate.
+An incomplete owner directory listing, including a mapped directory cycle, must never form a
+whole-directory removal plan from the subset already seen. Retain confirmed owner/path entries
+even when obtaining a live instance fails. List immediate children of relevant storage roots and enter only selected owner directories; reuse this inventory for backup, layout and retirement. Normalize physical path aliases before layout comparison so an already-correct destination is not deleted as a duplicate.
 
 Startup self-check and historical migration follow each bridge's serialized dependency chain and the native cache provenance described below. Use current-owner direct paths, exact CID lookups and the selected native material's indexed cache provenance. A once-per-inspection discovery of registered bridge prefab identities and historical owner-file locations may establish roots and migration candidates. Reuse those candidates throughout the pass. Do not build a global all-asset/CID index, reread every Prefab per owner, or repeatedly scan all owner directories. The bounded inspection-only MidMips fallback below is the sole cache-index exception. Retain unowned shared legacy sources when their other consumers cannot be proven without a global reverse scan; migrate only the selected bridge closure. Preserve the separate discovery and handling of orphaned legacy components and the existing migration-first recovery and retirement semantics. Do not persist cache relations or an inspection index. Include dependency, validation, portable migration, name/layout migration and retirement costs in the self-check timings.
 
@@ -98,14 +268,32 @@ Startup self-check and historical migration follow each bridge's serialized depe
 flowchart TD
     A[Prepare shared cache relations] --> B[Resolve exact owner dependency]
     B --> C{Canonical owner snapshot present?}
-    C -->|Yes| D[Read snapshot and validate matching sidecar]
+    C -->|Yes| D[Check the actual payload and current sidecar]
     C -->|No| E[Use permitted native or prepared source]
-    D --> F[Attempt owner repair with available evidence]
+    D -->|Agrees| V[Use the owner snapshot]
+    D -->|Malformed or unreadable| H
+    D -->|Absent or matching short prefix| K{Independent same-kind and same-CID source with identical bytes?}
+    K -->|Yes| R[Restore sidecar atomically and verify]
+    K -->|No or uncertain| H[Leave owner unfinished]
+    R -->|Success| V
+    R -->|Failed| H
+    D -->|Other damage or conflict| F[Attempt owner repair with available evidence]
     E --> F
-    F -->|Unrepairable| G[Owner-scoped recovery]
+    F -->|Confirmed unrepairable| G[Owner-scoped recovery]
+    F -->|Incomplete lookup| H
+    F -->|Repaired| V
 ```
 
-During inspection, an existing canonical current-owner CID-named snapshot with its matching sidecar is authoritative over an external native handle sharing that CID. Read and validate that snapshot first, preserving durable material migrations instead of comparing them against an obsolete external descriptor. If the snapshot is absent, use the permitted native and prepared sources. An invalid or unreadable snapshot remains an explicit repair input, not a silent fallback or healthy verdict. Parse saved Surface/VT bytes and resolve cache membership from exact native/prepared provenance or the one-per-inspection ephemeral cache fallback defined below. No cache-edge file or additional persisted self-check data is allowed. Foreign-owner handles alone cannot establish that a dependency has disappeared. Complete shared cache-relation preparation before owner dependency migration and structural inspection; shared preparation failure is not a global owner verdict; attempt each confirmed owner using available direct sources and recover an owner whose required inputs cannot be repaired. Confirmed corruption and genuinely missing dependencies retain the [section 3](../contracts/self-check-contract.md#self-check-3-additive-migration-and-owner-scoped-recovery) migration policy.
+When resolving a registered loose source, require the current payload and match
+the sidecar to the registered CID. This applies to private assets, alternate donors
+and loose cache and VT inputs. A stale handle cannot supply replacement bytes.
+Keep built-in resolution and native packaged reads independent of loose sidecars.
+If a handle is stale or locked, try other permitted exact-CID sources using the
+existing path inventory. Do not start another directory traversal or build a
+reverse index. If access or identity remains uncertain, report the dependency
+as unconfirmed.
+
+During inspection, an existing canonical current-owner CID-named snapshot with its matching sidecar is authoritative over an external native handle sharing that CID. Read and validate that snapshot first, preserving durable material migrations instead of comparing them against an obsolete external descriptor. If the snapshot is absent, use the permitted native and prepared sources. Validate any alternate source against the owner destination before writing. An inaccessible snapshot remains an unresolved input until a complete comparison is possible. Parse saved Surface/VT bytes and resolve cache membership from exact native/prepared provenance or the one-per-inspection ephemeral cache fallback defined below. No cache-edge file or additional persisted self-check data is allowed. Foreign-owner handles alone cannot establish that a dependency has disappeared. Complete shared cache-relation preparation before owner dependency migration and structural inspection; shared preparation failure is not a global owner verdict; attempt each confirmed owner using available direct sources and recover an owner whose required inputs cannot be repaired. Confirmed corruption and genuinely missing dependencies retain the [section 3](../contracts/self-check-contract.md#self-check-3-additive-migration-and-owner-scoped-recovery) migration policy.
 
 <a id="self-check-inspection-cache-relationships"></a>
 
@@ -116,10 +304,15 @@ flowchart TD
     A[Native loading complete] --> B[Use exact native or prepared cache provenance]
     B --> C{Inspection fallback necessary?}
     C -->|Yes| D[Read relevant MidMips headers once into ephemeral map]
-    C -->|No| E[Inspect owner closures]
+    C -->|No| E[Resolve exact cache membership]
     D --> E
-    E --> F[Discard ephemeral map after inspection]
-    E -->|Owner inspection succeeds| G[Back up then remove obsolete relationship file]
+    E --> H{Current owner has a path for this cache CID?}
+    H -->|Yes| I[Read that owner's payload and sidecar]
+    H -->|No| J[Use permitted independent sources]
+    I --> K[Inspect owner closure or retain unresolved input]
+    J --> K
+    K --> F[Discard ephemeral map after inspection]
+    K -->|Owner inspection succeeds| G[Back up then remove obsolete relationship file]
 ```
 
 `BridgeCacheEdges.txt` must not be read or written by current dependency resolution.
@@ -138,6 +331,14 @@ for inspection, without another directory scan per owner. Read no unrelated asse
 for this fallback. Complete this shared cache-relation preparation at the inspection
 entry, after native asset-batch loading and before owner dependency migration or structural
 checks. Reuse the map for every owner and discard it after inspection. Partial preparation failures log a warning. Failed shared cache reads retain usable independent entries. Attribute missing required inputs during each owner repair attempt; shared preparation failure alone cannot remove all owners or emit a global failure popup.
+
+Retain the current owner's physical cache path alongside the membership inventory, even
+when its header or sidecar could not be read. Resolve that path first and use it for
+the final payload read. A native handle for the same CID can point to a different owner.
+Its visibility, registration order, truncation or conflicting bytes cannot invalidate a
+complete local cache. If a local lookup remains uncertain, defer the affected owner.
+Only use a permitted independent source to supplement a missing copy when its identity
+and destination are established. Keep blocked owners out of donor selection.
 
 Original cache payloads and CIDs remain in their existing native paths, one dependency
 copy per owner. A snapshot Surface needs no live native handle to resolve its cache.
@@ -158,7 +359,8 @@ flowchart TD
     C -->|Yes| D[Keep unchanged]
     C -->|No| E[Supplement missing payloads and sidecars]
     E -->|Success| F[Report migration; assess actual live-reference failure only for confirmed unusable live references]
-    E -->|Missing source or conflicting bytes| G[Migration failure policy]
+    E -->|Confirmed missing source or conflicting bytes| G[Migration failure policy]
+    E -->|Blocked read or write| H[Preserve owner for retry]
 ```
 
 Startup/manual self-check runs the creation dependency
@@ -181,6 +383,7 @@ flowchart TD
     B --> C[Write only missing required current-format data]
     C -->|Success| D[Report migration; assess actual live-reference failure]
     C -->|Required information unavailable| E[Explicit migration failure and recovery]
+    C -->|Recovered disk references still stale in memory| G[Preserve repaired files for next native load]
     D --> F[Repeated inspection makes no changes]
 ```
 
@@ -204,15 +407,23 @@ Inspect each persisted field/component independently on the root and its owned n
 marker or one complete root must not skip checks of other fields, auxiliary networks, locales,
 dependencies, names or layout. Preserve valid values, native unlock semantics, UUID/CID and geometry;
 write only assets needing an upgrade. Unknown optional historical values remain empty rather than
-invented; missing required information must produce an explicit migration failure followed by removal.
+invented. Confirmed absent required information after exhausting repair sources triggers recovery.
 Use the same native persistence helpers and naming/layout rules as generation. Repeated migration
 must make no changes after successful completion; report it as migration; restart only for confirmed unusable live references.
+
+Use the [isolated edit copy](persistence-spec.md#persistence-owned-prefab-graph)
+for private Prefabs with provider-defined types, components or Section records.
+After dependency supplementation, a required clone with stale live references must wait for a
+fresh native load. Preserve the repaired files and report the owner as unfinished. A missing
+cached root alone cannot select a bridge for recovery. Preserve native construction, elevation
+and upkeep fields when stripping obsolete manager components.
 
 Preserve current bridge-specific icons whose exact canonical URI resolves to a packaged file in the
 registered UI host. A shared URI prefix is not evidence of an obsolete manager-only icon. Apply the
 same icon decision to migration eligibility and serialized presentation checks. Legacy manager-only
-icons still migrate to an available supported icon; unknown or missing required icon resources retain
-the ordinary repair-failure policy. Register packaged availability once at the UI-host IO boundary,
+icons still migrate to an available supported icon. An exact known package URI that failed
+registration blocks conversion and leaves the owner unfinished. Unknown or irreparable historical
+icons follow the ordinary repair policy. Register packaged availability once at the UI-host IO boundary,
 without a per-owner directory scan or changing healthy bridge files merely to inspect them.
 
 <a id="self-check-legacy-naming-migration-exception"></a>
@@ -230,7 +441,16 @@ flowchart TD
     F --> G
 ```
 
-Legacy naming migration exception: self-check must replace reachable
+For a canonical `<owner>/Prefabs/Bridge.Prefab` root, resolve the current owner's local CID
+paths before any global lookup. Treat matching `<owner>/Dependencies/<cid>.Prefab` and
+`<owner>/Dependencies/<cid>.Geometry` paths as boundaries of legacy naming traversal. Preserve opaque
+external Section, Piece, Render and Geometry snapshots in `<owner>/Dependencies/<cid>.<ext>`
+byte-for-byte, including non-UUID serialized names. A global CID hit or a short component name
+alone cannot classify these copies as private legacy components. Keep provider files unchanged.
+Historical sibling `<owner>_Dependencies` folders, explicit old-layout evidence and genuine
+pre-UUID components still enter the applicable migration.
+
+The legacy naming exception requires self-check to replace reachable
 pre-UUID sections reached through the canonical bridge root's CID dependency graph, plus their
 derived pieces/LODs/geometry (never use section-name regexes or child-name prefixes)
 with per-bridge copies named by appending "-b{uuid}" to the first space-delimited name token. Rewrite file references to new private CIDs, back up originals,
@@ -243,12 +463,27 @@ these pre-UUID files during explicit rename migration; ordinary snapshots remain
 
 ```mermaid
 flowchart TD
-    A[Select current shared layout] --> B[Back up before relocation]
+    A[Select current shared layout] --> P{Private sidecars valid and observed identities match?}
+    P -->|No or uncertain| U[Keep files for retry]
+    P -->|Yes| B[Back up before relocation]
     B --> C{Collision with unrelated owner?}
     C -->|Yes| D[Preserve other owner; report failed migration]
     C -->|No| E[Persist matching naming and sidecar conventions]
     E --> F[Repeat migration unchanged]
+    B -->|Lock or incomplete IO| G[Restore interrupted writes and retain owner]
 ```
+
+Preflight source and destination ownership for a whole layout transaction before changes.
+For recognized private assets, including pairs already at the destination, require
+a readable, nonzero, 32-digit hexadecimal CID. If dependency traversal recorded an
+expected CID for this path, require the sidecar to match it. Do not assume every
+private file has a registered handle. An inconclusive identity check leaves the
+owner unfinished. Dependency snapshots retain their separate identity rules above.
+For a current pair check readability and physical aliases once. When comparing different pairs,
+distinguish proven conflicting content from a blocked comparison. A lock on a CID file, an
+inaccessible backup or an incomplete move cannot authorize retirement. Roll back both payload
+and sidecar where necessary. Preserve remaining copies if rollback fails and log the affected
+paths. Report the same decision that the recovery loop executes.
 
 After successful self-check migration or repair, an old bridge must use the same directory layout,
 file naming rules, CID sidecars and dependency-copy layout as a newly generated bridge. Generation
@@ -302,10 +537,10 @@ self-check ledger is needed to suppress repeat notices.
 ```mermaid
 flowchart TD
     A[Fresh per-run reporting state] --> B[Finalize one mutually exclusive outcome per UUID]
-    B --> C{Actual migration or persistent file changes?}
+    B --> C{Migration, removal or persistent bridge-file changes?}
     C -->|No| D[Diagnostics only]
     C -->|Yes| E[Display nonzero localized categories in prescribed order]
-    E --> F[Restart on confirmation only when required; retain unfinished-path diagnostics]
+    E --> F[Offer restart confirmation only for a required reload]
 ```
 
 Automatic and manual self-checks report only this run's final result per bridge UUID, exactly once
@@ -315,14 +550,14 @@ required dependency, native-format, naming and layout work succeeds. A layout co
 migration is unfinished, even if earlier phases wrote files. Removal supersedes earlier migration;
 backup-directory permission denial followed by verified deletion belongs to removed without complete backup, not
 unfinished. Remaining or inaccessible selected files, incomplete enumeration and owner-scoped
-repair failures with remaining files are unprocessed. An ordinary read failure is an unresolved owner input, not a healthy verdict. Attempt repair and then recover the confirmed owner; record unknown scope and actual remaining files without invented outcomes. No-change recovery failures alone do not mandate restart. Use deletion fallback only for backup-directory permission denial.
+repair failures with remaining files are unprocessed. Attempt repair on unresolved inputs, retain blocked owners and recover only confirmed unrepairable owners. Record actual remaining paths. No-change recovery failures alone do not mandate restart. Use deletion fallback only for backup-directory permission denial.
 
-Show one native localized dialog containing only nonzero categories, each with its count, in the
-order above. Require confirmation before a required restart under section 4; otherwise show an OK
-message. Migration outcomes remain visible even without restart. Append the explanation that restarting alone
-does not resolve unfinished processing only when the unfinished-owner count is greater than zero.
-Completed migration/removal outcomes, including removal without complete backup, receive only
-the confirmation-triggered restart when required. Normal finalization must not emit a global failure or interruption
+Show one native localized dialog containing only nonzero categories, each with its count,
+in the order above. Follow [completion and restart](#self-check-completion-and-restart).
+In the restart confirmation, append the warning that restarting alone cannot resolve
+unfinished work only when at least one owner is unfinished. Otherwise omit the warning.
+A migration or removal without a required restart uses the ordinary OK dialog.
+Normal finalization must not emit a global failure or interruption
 dialog. Unknown discovery scope is logged without invented owner counts. Migration text must explicitly say migrated
 to the latest format (English semantics: `Migrated {0} bridges to the latest format.`). Provide all twelve supported
 languages with identical count placeholders. Do not claim incomplete backups are complete or that
@@ -345,6 +580,26 @@ cache preparation pass, exact-CID recovery, healthy-owner supplementation, addit
 migration and idempotence. Cover unknown ownership, unavailable optional content, failed enumeration
 and owner/program/cache reads: unresolved confirmed owners attempt repair/recovery; unowned shared failures must not select every bridge for removal or cause global interruption.
 
+Test ordinary owners and isolated directory mappings at the UUID root and below it,
+including a mapped ancestor that must remain in place. Verify unchanged external bytes
+after repeated inspection, export, owner edits and authorized cleanup. Include foreign
+files, another UUID, file links, conflicting routes, incomplete staging and interrupted
+exchange. Check owner isolation and retained evidence on failure. With two local cache
+copies sharing a CID, vary which handles the native inventory exposes. Damage only the
+foreign copy and verify that no recovery plan names the healthy owner. Test truncated
+binary Prefab, Geometry and VT bodies with their headers and CIDs retained.
+
+Exercise all three shared storage roots, a partial native enumeration, unavailable localization,
+an exclusively locked pack copy and a successful retry. Assert zero removal plans for shared
+failures. Verify independent confirmed damage still reaches recovery when one owner directory
+cannot be inventoried. Check that a no-op pack update leaves concurrent exports valid.
+
+Exercise null and throwing cached handles, transient dependency reads, a locked root CID,
+failed language writes before and after conversion, a blocked naming step and retry after unlock.
+Include a separate confirmed missing dependency and a proven content conflict as recovery controls.
+Compare two passes over isolated current owner copies by relative path and payload/sidecar digest.
+Verify a current non-UUID external snapshot survives both passes unchanged.
+
 Inject repair failures, partial moves, backup-directory permission denial, other backup failures and
 delete denial. Confirm owner containment, retained source mods/other owners, actual remaining paths
 and truthful mutually exclusive results. Exercise all exception/report/cleanup boundaries, failed
@@ -361,9 +616,27 @@ offline fixtures and builds are not native game acceptance. Agents must not star
 
 ## Failed creation discovery
 
-Apply the contract's failed-creation tombstone exception before cached-prefab discovery. Enumerate
-confirmed owner directories, retain existing tombstones, and inspect directory contents recursively.
+```mermaid
+flowchart TD
+    A[Exclude unresolved mappings, active creation and player deletion] --> B{Successful inventory with no Prefabs?}
+    B -->|Yes| C[Queue silent tombstone cleanup]
+    B -->|No| D{Pending root passes ordinary inspection and final layout?}
+    D -->|Yes| E[Match root UUID and CID then back up and clear pending bit]
+    D -->|No| F[Keep ordinary inspection outcome]
+    E -->|Write blocked| G[Keep pending for retry]
+```
+
+After [owner directory recovery](#owner-directory-mappings), apply the contract's
+failed-creation exception before cached-prefab discovery. Enumerate eligible owner
+directories, retain existing tombstones and inspect ordinary directory contents recursively.
 Only successful enumeration with no `.Prefab` files selects an incomplete owner. Read errors must
 not be treated as an empty directory. Queue silently, preserve healthy owners, and leave physical
 cleanup to the common normal-shutdown pipeline. Cover geometry-only remnants, healthy prefabs,
 existing markers, absent output directories and repeat inspection in offline tests.
+
+A persisted root with `Pending=1` can survive an interrupted publication. Exclude any creation
+still in flight. Once registration, dependencies, native presentation, naming and layout succeed,
+reopen the final root and match its UUID and CID. Back it up and clear only the pending bit by
+atomic replacement. A mismatched identity or failed final write leaves the owner unfinished for
+retry. Verify unchanged identities and other metadata, an interrupted final write, recovery after
+a fresh load and an unchanged second inspection.

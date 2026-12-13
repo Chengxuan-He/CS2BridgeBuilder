@@ -65,25 +65,20 @@ internal static class MovableRoadGeometry
 
     // Clip and choose the native bone in the physical closed frame first. The
     // selected road then enters the source mechanism's authored skin space.
-    internal static BoundTriangle[] InBindPose(IReadOnlyList<BoundTriangle> source, Matrix4x4[] inverse)
+    internal static BoundTriangle InBindPose(BoundTriangle bound, Matrix4x4[] inverse)
     {
-        var result = new BoundTriangle[source.Count];
-        for (var i = 0; i < result.Length; i++)
+        var t = bound.Geometry;
+        var matrix = inverse[bound.Bone];
+        var normalMatrix = matrix.inverse.transpose;
+        Vertex Move(Vertex v)
         {
-            var bound = source[i]; var t = bound.Geometry;
-            var matrix = inverse[bound.Bone];
-            var normalMatrix = matrix.inverse.transpose;
-            Vertex Move(Vertex v)
-            {
-                var normal = normalMatrix.MultiplyVector(v.Normal).normalized;
-                var tangent = matrix.MultiplyVector((Vector3)v.Tangent).normalized;
-                return new Vertex(matrix.MultiplyPoint3x4(v.Position), normal,
-                    new Vector4(tangent.x, tangent.y, tangent.z, v.Tangent.w), v.UV, v.Color);
-            }
-            result[i] = new BoundTriangle(new Triangle(Move(t.A), Move(t.B), Move(t.C),
-                t.Material, t.Occurrence, t.SourceTriangle), bound.Bone);
+            var normal = normalMatrix.MultiplyVector(v.Normal).normalized;
+            var tangent = matrix.MultiplyVector((Vector3)v.Tangent).normalized;
+            return new Vertex(matrix.MultiplyPoint3x4(v.Position), normal,
+                new Vector4(tangent.x, tangent.y, tangent.z, v.Tangent.w), v.UV, v.Color);
         }
-        return result;
+        return new BoundTriangle(new Triangle(Move(t.A), Move(t.B), Move(t.C),
+            t.Material, t.Occurrence, t.SourceTriangle), bound.Bone);
     }
 
     // A repeating UV projection must stay invertible over the interpolated normal
@@ -108,23 +103,22 @@ internal static class MovableRoadGeometry
     // Texture coordinates and source provenance are preserved after appearance evaluation.
     internal static Triangle[] InFrame(IReadOnlyList<Triangle> source, Pose pose)
     {
-        var offset = pose.position;
-        var q = pose.rotation;
-        q = q.normalized;
+        var q = pose.rotation.normalized;
+        var result = new Triangle[source.Count];
+        for (var i = 0; i < result.Length; i++) result[i] = Transform(source[i], q, pose.position);
+        return result;
+    }
+
+    internal static Triangle Transform(Triangle t, Quaternion q, Vector3 offset)
+    {
         Vertex Move(Vertex v)
         {
             var tangent = q * new Vector3(v.Tangent.x, v.Tangent.y, v.Tangent.z);
             return new Vertex(q * v.Position + offset, q * v.Normal,
                 new Vector4(tangent.x, tangent.y, tangent.z, v.Tangent.w), v.UV, v.Color);
         }
-        var result = new Triangle[source.Count];
-        for (var i = 0; i < result.Length; i++)
-        {
-            var t = source[i];
-            result[i] = new Triangle(Move(t.A), Move(t.B), Move(t.C),
-                t.Material, t.Occurrence, t.SourceTriangle);
-        }
-        return result;
+        return new Triangle(Move(t.A), Move(t.B), Move(t.C),
+            t.Material, t.Occurrence, t.SourceTriangle);
     }
 
     // Compose measured trees before clipping. Intermediate physical polygons are
@@ -158,24 +152,34 @@ internal static class MovableRoadGeometry
         IReadOnlyDictionary<(int Occurrence, int SourceTriangle), Partition>? trianglePartitions = null)
     {
         result = Array.Empty<BoundTriangle>(); error = null;
-        if (source != null && source.Count == 0) return true;
-        var output = new List<BoundTriangle>();
-        for (var i = 0; i < source.Count; i++)
+        if (source.Count == 0) return true;
+        var count = 0;
+        // These callers need a flat array. Count first so a geometric List growth and
+        // a final ToArray never coexist with another full set of bound triangles.
+        void Visit(Action<BoundTriangle> emit)
         {
-            var triangle = source[i];
-            var selected = partition;
-            if (trianglePartitions != null)
-            {
-                selected = trianglePartitions[(triangle.Occurrence, triangle.SourceTriangle)];
-            }
-            else if (occurrencePartitions != null)
-            {
-                selected = occurrencePartitions[triangle.Occurrence];
-            }
-            if (!Split(new List<ClipVertex> { new(triangle.A), new(triangle.B), new(triangle.C) }, selected, triangle, output))
-            { error = $"Road triangle {i} could not be transformed into its recorded seam frame."; return false; }
+            for (var i = 0; i < source.Count; i++)
+                Emit(source[i], partition, occurrencePartitions, trianglePartitions, emit);
         }
-        result = output.ToArray(); return true;
+        Visit(_ => count = checked(count + 1));
+        var output = new BoundTriangle[count];
+        int index = 0;
+        Visit(t => output[index++] = t);
+        result = output;
+        return true;
+    }
+
+    internal static void Emit(Triangle triangle, Partition partition,
+        IReadOnlyList<Partition>? occurrences,
+        IReadOnlyDictionary<(int Occurrence, int SourceTriangle), Partition>? faces,
+        Action<BoundTriangle> emit)
+    {
+        var selected = faces != null ? faces[(triangle.Occurrence, triangle.SourceTriangle)]
+            : occurrences != null ? occurrences[triangle.Occurrence] : partition;
+        if (selected.IsGap) return;
+        if (selected.Bone >= 0) emit(new BoundTriangle(triangle, (uint)selected.Bone));
+        else Split(new List<ClipVertex>(3) { new(triangle.A), new(triangle.B), new(triangle.C) },
+            selected, triangle, emit);
     }
 
     // Keep construction positions in double precision through every partition node.
@@ -193,19 +197,19 @@ internal static class MovableRoadGeometry
             Attributes.Normal, Attributes.Tangent, Attributes.UV, Attributes.Color);
     }
 
-    private static bool Split(List<ClipVertex> polygon, Partition partition, Triangle source,
-        List<BoundTriangle> output)
+    private static void Split(List<ClipVertex> polygon, Partition partition, Triangle source,
+        Action<BoundTriangle> output)
     {
-        if (polygon.Count < 3 || partition.IsGap) return true;
+        if (polygon.Count < 3 || partition.IsGap) return;
         if (partition.Bone >= 0)
         {
             for (var i = 1; i + 1 < polygon.Count; i++)
             {
                 var a = polygon[0].Finish(); var b = polygon[i].Finish(); var c = polygon[i + 1].Finish();
-                output.Add(new BoundTriangle(new Triangle(a, b, c, source.Material,
+                output(new BoundTriangle(new Triangle(a, b, c, source.Material,
                     source.Occurrence, source.SourceTriangle), (uint)partition.Bone));
             }
-            return true;
+            return;
         }
 
         var negative = new List<ClipVertex>(); var positive = new List<ClipVertex>();
@@ -239,9 +243,12 @@ internal static class MovableRoadGeometry
         }
         // A coplanar triangle is assigned once. Border vertices may be duplicated on two leaves;
         // this is deliberate: their bone indices must remain independent when the bridge opens.
-        if (!hasNegative && !hasPositive) return Split(polygon, partition.Positive!, source, output);
-        return (!hasNegative || Split(negative, partition.Negative!, source, output)) &&
-            (!hasPositive || Split(positive, partition.Positive!, source, output));
+        if (!hasNegative && !hasPositive) Split(polygon, partition.Positive!, source, output);
+        else
+        {
+            if (hasNegative) Split(negative, partition.Negative!, source, output);
+            if (hasPositive) Split(positive, partition.Positive!, source, output);
+        }
     }
 
     private static double[] SeamDistances(Matrix4x4 frame,IReadOnlyList<ClipVertex> polygon)

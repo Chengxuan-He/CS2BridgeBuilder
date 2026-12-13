@@ -30,8 +30,8 @@ the existing native-expression writer owns equivalent-group deduplication.
 
 Native implementation was inspected with ILSpy 9.1.0.7988 against Game.dll SHA-256
 `F076DF4B70AA0F21A80345E03A052CA2273BC6754F41DAB7E63D837837A43745`.
-The retained [native extracts](../../../../artifacts/recorded-runtime-failure/clark/native)
-and [extract hashes](../../../../artifacts/recorded-runtime-failure/clark/native-extract-hashes.json)
+The retained native extracts (`artifacts/recorded-runtime-failure/clark/native`)
+and extract hashes (`artifacts/recorded-runtime-failure/clark/native-extract-hashes.json`)
 cover the following behavior:
 
 - `NetGeometryPrefab.GetDependencies` includes sections, aggregate and non-null style;

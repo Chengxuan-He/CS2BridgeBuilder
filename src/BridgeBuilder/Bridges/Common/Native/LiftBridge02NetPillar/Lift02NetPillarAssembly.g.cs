@@ -31,7 +31,7 @@ internal static class Lift02NetPillarAssembly
     private static async System.Threading.Tasks.Task<RenderPrefab?> CreatePartAsync(TowerFactory factory, string name, RenderPrefab source, int part, float halfWidthDelta)
     {
         await GenerationWork.Next("support Lift02NetPillarAssembly.CreatePart");
-        var lods = source.GetComponent<LodProperties>()?.m_LodMeshes;
+        var lods = new BridgeLodSources(source);
         var originals = new[]
         {
             source,

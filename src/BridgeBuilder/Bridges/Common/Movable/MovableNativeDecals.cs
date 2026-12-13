@@ -79,16 +79,14 @@ internal static class MovableNativeDecals
     internal static bool IsLaneColor(MovableLaneVisuals.Batch batch)
     {
         if (!batch.Decal || batch.Surfaces.Length != 1) return false;
-        batch.Surfaces[0].LoadHeader();
         var source=batch.Surfaces[0];
-        try
+        using (new BridgeSurfaceLease(source))
         {
-            source.LoadProperties(true);
             var template=AssetDatabase.global.resources.materialLibrary.GetMaterial(source.materialTemplateHash);
+            if (template == null) throw new InvalidOperationException("Native lane marking material is unavailable.");
             bool Keyword(string name)=>template.IsKeywordEnabled(name)||source.keywords.Contains(name);
             return Keyword("_MATERIAL_AFFECTS_ALBEDO") && !Keyword("_MATERIAL_AFFECTS_NORMAL") && !Keyword("_MATERIAL_AFFECTS_MASKMAP");
         }
-        finally{source.UnloadProperties();}
     }
 
     internal static List<Region> Regions(MovableLaneVisuals.Batch batch, Pose roadToObject, float texelsPerMeter)

@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using BridgeBuilder.Bridges;
-namespace BridgeBuilder { internal static class Mod { internal static readonly LogStub Log = new(); } internal sealed class LogStub { internal void Warn(string text) { Console.WriteLine(text); } internal void Info(string text) { Console.WriteLine(text); } } }
+namespace BridgeBuilder { internal static class Mod { internal static readonly LogStub Log = new(); } internal sealed class LogStub { internal readonly System.Collections.Generic.List<string> Messages=new(); internal void Warn(string text) { Console.WriteLine(text); } internal void Info(string text) { Messages.Add(text);Console.WriteLine(text); } } }
 public static class GenerationWorkCheck
 {
     private static int _checks;
@@ -105,6 +105,7 @@ public static class GenerationWorkCheck
             Check(Thread.CurrentThread.ManagedThreadId==thread,"worker result published off main thread");});
         var until=DateTime.UtcNow.AddSeconds(5);while(!successful.IsComplete&&DateTime.UtcNow<until){successful.Tick();Thread.Sleep(1);}
         successful.Completion!.GetAwaiter().GetResult();Check(workerResult==42,"worker result lost");successful.Report();
+        Check(BridgeBuilder.Mod.Log.Messages.Exists(s=>s.Contains("Preview worker stage: request=background success; stage=sum; jobs=1; workerMs=")),"completed stage timing absent");
         // Batched dependent stages keep native publication out of the worker and retain stable order.
         int[]? batchOutput=null;int dispatches=0;var batched=new GenerationWork("batched snapshots",()=>true);
         var snapshots=new[]{new[]{3,1},new[]{9,2},new[]{4,7}};
@@ -124,6 +125,19 @@ public static class GenerationWorkCheck
         Check(dispatches==1&&batchOutput!=null&&string.Join(",",batchOutput)=="7,3,19,5,9,15","batch ordering or dispatch count changed");
         // Engine context dispatch resumes native work without a GenerationWork.Tick.
         var host = new NativeDispatchContext(); SynchronizationContext.SetSynchronizationContext(host);
+        var inlineDispatch = new GenerationWork("completion during registration", () => true);
+        SynchronizationContext? pump = null;
+        var inlinePosted = false;
+        inlineDispatch.Start(async () =>
+        {
+            pump = SynchronizationContext.Current;
+            await GenerationWork.NextFrame("external wait");
+        });
+        using (ExecutionContext.SuppressFlow()) pump!.Post(_ => inlinePosted = true, null);
+        host.Drain();
+        Check(inlinePosted && !ExecutionContext.IsFlowSuppressed(), "inline completion stranded a native dispatch");
+        inlineDispatch.Tick();
+        inlineDispatch.Completion!.GetAwaiter().GetResult();
         var continuous = new GenerationWork("host-dispatch",()=>true);
         using(var workerReady=new ManualResetEventSlim())
         {
@@ -182,6 +196,86 @@ public static class GenerationWorkCheck
         stages.Clear();
         Check(stages.Get("decode",new object[]{immutableInput,7},()=>Task.FromResult(++executions)).Result==3,"cleared request retained stage");
         SynchronizationContext.SetSynchronizationContext(null);
+        // A cancelled worker still owns its input lease and the only worker slot until
+        // its indivisible call returns. Superseded waiters must neither run nor leak.
+        using (var entered = new ManualResetEventSlim())
+        using (var release = new ManualResetEventSlim())
+        {
+            int staleRuns = 0, latestRuns = 0;
+            var old = new GenerationWork("previous selection", () => true);
+            old.Start(async () => await GenerationWork.Background("hold", token =>
+            {
+                entered.Set();
+                release.Wait();
+                token.ThrowIfCancellationRequested();
+                return 1;
+            }));
+            Check(entered.Wait(5000), "first worker not admitted");
+            old.Cancel();
+            Check(old.IsComplete, "cancel joined running work");
+            var sessions = new System.Collections.Generic.List<GenerationParameters.Session>();
+            var latest = new GenerationWork("current selection", () => true);
+            try
+            {
+                for (int index = 0; index < 64; index++)
+                {
+                    var queued = new GenerationWork("obsolete selection", () => true);
+                    queued.Start(async () =>
+                    {
+                        using var scope = GenerationParameters.Begin();
+                        sessions.Add(GenerationParameters.Capture()!);
+                        await GenerationWork.Background("waiting", () => Interlocked.Increment(ref staleRuns));
+                    });
+                    queued.Cancel();
+                    Check(queued.IsComplete && queued.Completion!.IsCanceled, "queued cancellation was not immediate");
+                }
+                latest.Start(async () => await GenerationWork.Background("current", () => Interlocked.Increment(ref latestRuns)));
+                Check(SpinWait.SpinUntil(() => sessions.TrueForAll(s => {lock(s.Values)return s.Closed;}), 5000),
+                    "cancelled waiters retained input sessions behind an unfinished worker");
+                Check(staleRuns == 0 && latestRuns == 0, "concurrent detached previews");
+            }
+            finally { release.Set(); }
+            var deadline = DateTime.UtcNow.AddSeconds(5);
+            while(!latest.IsComplete && DateTime.UtcNow < deadline){ latest.Tick(); Thread.Sleep(1); }
+            Check(latest.IsComplete, "worker slot not returned");
+            latest.Completion!.GetAwaiter().GetResult();
+            Check(staleRuns == 0 && latestRuns == 1, "obsolete worker displaced the new selection");
+        }
+        foreach(bool cancel in new[]{false,true})
+        {
+            using var entered=new ManualResetEventSlim();using var release=new ManualResetEventSlim();using var finished=new ManualResetEventSlim();
+            var framingPending=new System.Collections.Generic.List<BridgeBuilder.Runtime.BridgePreviewFraming.Contribution>();
+            bool framingPublished=false;int measured=0,workerThread=0;
+            for(int index=0;index<84;index++)
+            {
+                int snapshot=index;
+                framingPending.Add(new BridgeBuilder.Runtime.BridgePreviewFraming.Contribution(_=>{
+                    workerThread=Thread.CurrentThread.ManagedThreadId;
+                    if(snapshot==0){entered.Set();release.Wait();}
+                    measured++;return new UnityEngine.Bounds(new UnityEngine.Vector3(snapshot,0,0),UnityEngine.Vector3.zero);
+                }));
+            }
+            var batchWork=new GenerationWork("framing request batch",()=>true);
+            batchWork.Start(async()=>{
+                var detached=framingPending.ToArray();framingPending.Clear();
+                var result=await GenerationWork.Background("preview visible framing batch",token=>{
+                    try{return BridgeBuilder.Runtime.BridgePreviewFraming.MeasureBatch(detached,token);}finally{finished.Set();}
+                });
+                Check(Thread.CurrentThread.ManagedThreadId==thread,"framing framingPublished on worker");
+                Check(result.min.x==0&&result.max.x==83,"framing batch lost contribution");framingPublished=true;
+            });
+            Check(entered.Wait(5000),"framing batch not started");
+            Check(framingPending.Count==0,"framing inputs not transferred");
+            if(cancel){batchWork.Cancel();Check(batchWork.IsComplete&&!framingPublished,"framing cancel framingPublished or waited");}
+            framingPending.Clear(); // Native draw owner can be disposed while detached computation is framingPending.
+            release.Set();Check(finished.Wait(5000),"framing batch did not finish");
+            var deadline=DateTime.UtcNow.AddSeconds(5);
+            while(!batchWork.IsComplete&&DateTime.UtcNow<deadline){batchWork.Tick();Thread.Sleep(1);}
+            Check(workerThread!=thread&&measured==(cancel?1:84),"framing batch ignored cancellation or lost detached input");
+            if(cancel){batchWork.Tick();Check(!framingPublished,"obsolete framing result framingPublished");}
+            else{batchWork.Completion!.GetAwaiter().GetResult();Check(framingPublished,"framing result not framingPublished");batchWork.Report();
+                Check(BridgeBuilder.Mod.Log.Messages.Exists(s=>s.Contains("request=framing request batch; stage=preview visible framing batch; jobs=1;")),"framing dispatched more than one job");}
+        }
         return "PASS GenerationWork checks="+_checks+" runtime="+Environment.Version;
     }
 }

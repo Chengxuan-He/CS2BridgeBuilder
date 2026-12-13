@@ -20,8 +20,8 @@ internal static class BridgeUnlockSnapshot
         rule = new();
         var children = new List<BridgeUnlockExpression>();
         var flags = new List<byte>();
-        var budget = 4096;
-        var path = new HashSet<Entity>();
+        var captured = new Dictionary<Entity, BridgeUnlockExpression>();
+        var completed = new HashSet<Entity>();
         bool Append(IEnumerable<PrefabBase> inputs, byte flag)
         {
             foreach (var source in inputs)
@@ -29,8 +29,8 @@ internal static class BridgeUnlockSnapshot
                 if (source == null) return false;
                 if (!prefabs.IsUnlockable(source)) continue;
                 if (!prefabs.TryGetEntity(source, out var entity) ||
-                    !Capture(entity, prefabs, manager, path, ref budget, out var child)) return false;
-                children.Add(child);
+                    !Capture(entity, prefabs, manager, captured, completed)) return false;
+                children.Add(captured[entity]);
                 flags.Add(flag);
             }
             return true;
@@ -47,44 +47,50 @@ internal static class BridgeUnlockSnapshot
     {
         rule = new();
         if (source == null || !prefabs.TryGetEntity(source, out var entity)) return false;
-        var budget = 4096;
-        return Capture(entity, prefabs, manager, new HashSet<Entity>(), ref budget, out rule);
+        var captured = new Dictionary<Entity, BridgeUnlockExpression>();
+        if (!Capture(entity, prefabs, manager, captured, new HashSet<Entity>())) return false;
+        rule = captured[entity];
+        return true;
     }
 
-    private static bool Capture(Entity entity, PrefabSystem prefabs, EntityManager manager,
-        HashSet<Entity> path, ref int budget, out BridgeUnlockExpression rule)
+    private static bool Capture(Entity root, PrefabSystem prefabs, EntityManager manager,
+        Dictionary<Entity, BridgeUnlockExpression> captured, HashSet<Entity> completed)
     {
-        rule = new();
-        if (!manager.Exists(entity)
-            || !prefabs.TryGetPrefab<PrefabBase>(entity, out var source)
-            || manager.HasComponent<Game.Common.Created>(entity)) return false;
-        if (!manager.HasComponent<Locked>(entity)) return true;
-        if (!manager.HasBuffer<UnlockRequirement>(entity)) return false;
-        var requirements = manager.GetBuffer<UnlockRequirement>(entity, true);
-        // Native manual/progression prefabs use a self-edge and are changed by their own systems.
-        // Preserve those leaves by VALUE identity, never by their current unlocked state.
-        for (var i = 0; i < requirements.Length; i++)
-            if (requirements[i].m_Prefab == entity)
-            {
-                // Do not silently reintroduce a network dependency for an unsupported manual donor.
-                if (source is NetPrefab) return false;
-                rule.Kind = 1;
-                rule.Identity = source.GetPrefabID().ToUrlSegment();
-                return true;
-            }
-        if (!path.Add(entity)) return false;
-        rule.Children = new BridgeUnlockExpression[requirements.Length];
-        rule.Flags = new byte[requirements.Length];
-        for (var i = 0; i < requirements.Length; i++)
+        Entity[]? Expand(Entity entity)
         {
-            var edge = requirements[i];
-            var flags = (uint)edge.m_Flags;
-            rule.Flags[i] = (byte)flags;
-            if (!Capture(edge.m_Prefab, prefabs, manager, path, ref budget, out rule.Children[i]))
-            { path.Remove(entity); return false; }
+            if (!manager.Exists(entity)
+                || !prefabs.TryGetPrefab<PrefabBase>(entity, out var source) || source == null
+                || manager.HasComponent<Game.Common.Created>(entity)) return null;
+            var rule = new BridgeUnlockExpression();
+            captured.Add(entity, rule);
+            if (!manager.HasComponent<Locked>(entity)) return Array.Empty<Entity>();
+            if (!manager.HasBuffer<UnlockRequirement>(entity)) return null;
+            var requirements = manager.GetBuffer<UnlockRequirement>(entity, true);
+            // Native manual/progression prefabs use a self-edge. Preserve their
+            // identity, never their current state or a manually gated network.
+            for (var i = 0; i < requirements.Length; i++)
+                if (requirements[i].m_Prefab == entity)
+                {
+                    if (source is NetPrefab) return null;
+                    rule.Kind = 1;
+                    rule.Identity = source.GetPrefabID().ToUrlSegment();
+                    return Array.Empty<Entity>();
+                }
+            var children = new Entity[requirements.Length];
+            rule.Flags = new byte[requirements.Length];
+            for (var i = 0; i < requirements.Length; i++)
+            {
+                var edge = requirements[i];
+                rule.Flags[i] = (byte)edge.m_Flags;
+                children[i] = edge.m_Prefab;
+            }
+            return children;
         }
-        path.Remove(entity);
-        return true;
+        return BridgeUnlockGraph.Visit(root, Expand, (entity, children) =>
+        {
+            captured[entity].Children = Array.ConvertAll(children, child => captured[child]);
+            return true;
+        }, completed);
     }
 
     internal static bool? IsUnlocked(string identity, PrefabSystem prefabs, EntityManager manager)
@@ -93,7 +99,7 @@ internal static class BridgeUnlockSnapshot
         if (parts.Length < 2 || parts.Length > 3) return null;
         var id = new PrefabID(Uri.UnescapeDataString(parts[0]), Uri.UnescapeDataString(parts[1]),
             parts.Length == 3 ? Colossal.Hash128.Parse(parts[2]) : default);
-        if (!prefabs.TryGetPrefab(id, out var source) || source is NetPrefab
+        if (!prefabs.TryGetPrefab(id, out var source) || source == null || source is NetPrefab
             || !prefabs.TryGetEntity(source, out var entity) || !manager.Exists(entity)
             || manager.HasComponent<Game.Common.Created>(entity)) return null;
         return !manager.HasComponent<Locked>(entity) || !manager.IsComponentEnabled<Locked>(entity);

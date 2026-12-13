@@ -7,14 +7,14 @@ preservation of unrelated selected-road objects. The original edge-end object
 placements and singleton native fixed sequence are restored. Fourth Street's
 nine pillar-origin resources are byte-identical to the pre-candidate resources.
 Both `SpanCount` references and resources remain in use. The production identity
-list is [retained here](../../../artifacts/arch-assembly-20261122/artdeco/safe-production-snapshot.json).
+list is retained here (`artifacts/arch-assembly-20261122/artdeco/safe-production-snapshot.json`).
 All 345 source recipe resources and the 18 bearing cases pass again after this
-separation; see [the safe recipe check](../../../artifacts/arch-assembly-20261122/artdeco/safe-recipe-verification.json).
+separation; see the safe recipe check (`artifacts/arch-assembly-20261122/artdeco/safe-recipe-verification.json`).
 
 The Node representation described below is an archived experiment, not shipping
 production and not a completed overlap repair. Its complete source, numerical
 resources, metaprograms and evidence were preserved before restoration. The
-[archive locator](../../../artifacts/arch-assembly-20261122/artdeco/node-candidate-archive.txt)
+archive locator (`artifacts/arch-assembly-20261122/artdeco/node-candidate-archive.txt`)
 records the unique `E:/unused` location. Native node instance, orientation and
 collision investigation continues independently of the safe height repair.
 
@@ -55,7 +55,7 @@ Fourth Street `[-14.000244140625,0]` m and Olympic
 `[-12.000045776367188,0]` m. No fixed road-thickness guess or runtime source
 geometry classification is introduced.
 
-The offline [bearing check](../../../artifacts/arch-assembly-20261122/artdeco/bearing-regression.json)
+The offline bearing check (`artifacts/arch-assembly-20261122/artdeco/bearing-regression.json`)
 compares all three source LODs and the stored numerical origins, verifies the
 actual saved road bottom, and checks reference bearing placement at lower
 envelopes -2, -1.8 and 0 m. All 18 cases pass. These checks establish the coordinate
@@ -66,20 +66,20 @@ supports being replaced. The old blanket removal of every elevated-required
 object could remove unrelated road attachments. This is a separate preservation
 repair, not evidence that connected-span collision is solved.
 
-The [support clearance measurement](../../../artifacts/arch-assembly-20261122/artdeco/support-road-clearance.json)
+The support clearance measurement (`artifacts/arch-assembly-20261122/artdeco/support-road-clearance.json`)
 confirms that Olympic has no support vertex above its bearing. Fourth Street's
 crosswall reaches only 0.005859375 m above its bearing, below the recorded road's
 running surface at +1.8 m. Its decorative side towers intentionally rise higher.
 Their original near-LOD ornament projects 0.139892578125 m inward from the
 measured deck-edge width even above that running surface, as retained in the
-[height-clipped measurement](../../../artifacts/arch-assembly-20261122/artdeco/fourth-upper-ornament-clearance.json).
+height-clipped measurement (`artifacts/arch-assembly-20261122/artdeco/fourth-upper-ornament-clearance.json`).
 The fix preserves this source contour. Native adjacency collision handling must
 be checked; deduplicating supports alone is not evidence of collision acceptance.
 
 ## Boundary collision evidence and unresolved work
 
 Fifteen actual Artdeco collision pairs are retained in
-[the scoped record](../../../artifacts/arch-assembly-20261122/artdeco/source-collision-pairs.json).
+the scoped record (`artifacts/arch-assembly-20261122/artdeco/source-collision-pairs.json`).
 Olympic support roles 1 and 5 have identical world poses but different edge owners;
 their lower footings overlap. Fourth Street portals at the common boundary have
 opposite headings and positions approximately 4 m apart, reflecting each edge's
@@ -99,12 +99,12 @@ acceptance. An ordinary node is not a promise of a fixed endpoint reservation.
 Fourth Street moves the three rigid source roles' local origins by exactly +2 m
 along Z, across all three LODs. This puts the node plane inside the original
 transverse wall rather than changing its geometry. X, Y, UV and material data
-are unchanged. The [contact check](../../../artifacts/arch-assembly-20261122/artdeco/node-contact-regression.json)
+are unchanged. The contact check (`artifacts/arch-assembly-20261122/artdeco/node-contact-regression.json`)
 verifies 54 terminal pose identities at 48, 80 and 112 m under the explicitly
 assumed terminal headings. Forty-eight ray intersections at all four arch stations through actual source
 triangles establish that the contact plane is enclosed by wall material. This
 is stronger than a bounding-box overlap but does not execute the native node job.
-The later [captured-node check](../../../artifacts/arch-assembly-20261122/artdeco/captured-node-contacts.json)
+The later captured-node check (`artifacts/arch-assembly-20261122/artdeco/captured-node-contacts.json`)
 shows that these assumed opposite terminal headings are not provided by ordinary
 Node placement: the stored node forward vector follows the same course direction
 at both ends. Therefore the 54 conditional identities are not evidence of actual
@@ -117,8 +117,8 @@ The Olympic candidate uses source end roles 1–4 as its complete shared-node te
 Its upper pier begins at the arch contact plane and extends 1.25 m outward;
 unlike Fourth Street, this plane is not inside a symmetric support. The original
 opposite end uses a different atlas location and an independently simplified
-far LOD. The [surface comparison](../../../artifacts/arch-assembly-20261122/artdeco/olympic-end-surface-comparison.json)
-and [UV comparison](../../../artifacts/arch-assembly-20261122/artdeco/olympic-end-uv-comparison.json)
+far LOD. The surface comparison (`artifacts/arch-assembly-20261122/artdeco/olympic-end-surface-comparison.json`)
+and UV comparison (`artifacts/arch-assembly-20261122/artdeco/olympic-end-uv-comparison.json`)
 retain these differences. Reusing one original template preserves that template's
 own UV and LOD chain, but is not proof of complete original-assembly appearance
 identity. This deliberate template unification retains the selected source end's
@@ -126,12 +126,12 @@ complete LOD/UV chain; it does not claim the two original atlas locations are
 interchangeable. The opposite-end resources remain intact. Native contact
 behavior remains under evaluation.
 
-The [arch-to-template contact measurement](../../../artifacts/arch-assembly-20261122/artdeco/olympic-template-contact.json)
+The arch-to-template contact measurement (`artifacts/arch-assembly-20261122/artdeco/olympic-template-contact.json`)
 finds zero vertex-to-support-surface distance for both source arch ends in LOD0/1.
 In LOD2 the selected template's original end remains coincident, while the other
 end has a maximum 0.0795831004 m surface distance in the column domain. This is
 a specific far-LOD interface discrepancy, not merely a texture-atlas difference.
-The [reproducible checker](../../../artifacts/arch-assembly-20261122/artdeco/check_olympic_template_contact.py)
+The reproducible checker (`artifacts/arch-assembly-20261122/artdeco/check_olympic_template_contact.py`)
 measures surface distance only; it does not classify closed-solid containment or
 prove a rendered hole. Native ownership and interface acceptance remain separate.
 
@@ -142,14 +142,14 @@ native placement, near/far appearance and saved reload remain pending verificati
 ## Isolated native node probe
 
 After production was frozen to the height-only repair, the retained
-[probe source](../../../artifacts/arch-assembly-20261122/artdeco/ArtdecoNodeProbe.cs)
+probe source (`artifacts/arch-assembly-20261122/artdeco/ArtdecoNodeProbe.cs`)
 executed the game's actual `UpdateSubObjectsJob.CreateSubObjects` and command-buffer
 playback in a separate Unity 2022.3.62f2 project. Three node calls with three roles
 created nine objects, and three node calls with four roles created twelve. Two
 edge calls per role count created none. Reading the 21 resulting ECS transforms
 confirmed owner Y=30 plus local Y=-2 yields Y=28 exactly once. All retained the
 same yaw-pi rotation; no terminal reversal was introduced by ordinary Node flags.
-The [native summary](../../../artifacts/arch-assembly-20261122/artdeco/native-node-summary.json)
+The native summary (`artifacts/arch-assembly-20261122/artdeco/native-node-summary.json`)
 records all ten calls and the limits of this result.
 
 These are controlled native function executions, not live repaired bridges.
@@ -162,8 +162,8 @@ the log and summary explicitly retain that failure. This is not a claim that a
 complete game world or clean editor shutdown passed. Production remains the
 safe height-only repair.
 
-The retained [bearing checker](../../../artifacts/arch-assembly-20261122/artdeco/check_bearing.py)
-and [contact checker](../../../artifacts/arch-assembly-20261122/artdeco/check_node_contacts.py)
+The retained bearing checker (`artifacts/arch-assembly-20261122/artdeco/check_bearing.py`)
+and contact checker (`artifacts/arch-assembly-20261122/artdeco/check_node_contacts.py`)
 take explicit source and repository paths; their help lists the required inputs.
 They can be rerun after scratch-directory cleanup without assuming an installation
 drive or user profile.

@@ -6,7 +6,7 @@
 
 The reported screenshot shows the original VancouverTrussBridgeComplete object with different-looking portals and a cyan span. It is not a generated-owner palette observation. Neither the screenshot nor the available log distinguishes native custom colors, per-mesh variation, lighting and selection highlighting. The screenshot's cause remains unresolved; this increment does not claim its visual repair.
 
-The source COK SHA-256 remains `C25192CF278662E3471EDEB27D95C054A84430723EEEBE0F608E14814E78F9C7`, equal to the [complete source audit](../../../artifacts/appearance-channels-20261122/catalog/complete-bridge-channel-map.json). No source asset or player color was rewritten during investigation. Two actual generated root Prefabs were captured read-only with hashes in [saved-owner-colors.json](../../../artifacts/imported-prefab-colors-20261122/shared/saved-owner-colors.json).
+The source COK SHA-256 remains `C25192CF278662E3471EDEB27D95C054A84430723EEEBE0F608E14814E78F9C7`, equal to the complete source audit (`artifacts/appearance-channels-20261122/catalog/complete-bridge-channel-map.json`). No source asset or player color was rewritten during investigation. Two actual generated root Prefabs were captured read-only with hashes in saved-owner-colors.json (`artifacts/imported-prefab-colors-20261122/shared/saved-owner-colors.json`).
 
 ## Authority correction
 
@@ -32,19 +32,19 @@ The existing fifteen-second diagnostic pump consumes that request once, scans ma
 
 ## Verification
 
-Production `BridgeAppearanceProfile`, `BridgeAssetPalette` and `BridgeNetworkColors` sources pass the [bounded graph fixture](../../../artifacts/imported-prefab-colors-20261122/shared/graph-check.log): native component renaming, active-state handling, existing saved custom colors, immediate root-data reads without cache invalidation, two-owner isolation, unchanged source defaults, three-channel binding, reset/rollback and detached draft isolation. The fixture uses managed stand-ins, not a Unity world. Actual source and captured saved-owner files remain unchanged.
+Production `BridgeAppearanceProfile`, `BridgeAssetPalette` and `BridgeNetworkColors` sources pass the bounded graph fixture (`artifacts/imported-prefab-colors-20261122/shared/graph-check.log`): native component renaming, active-state handling, existing saved custom colors, immediate root-data reads without cache invalidation, two-owner isolation, unchanged source defaults, three-channel binding, reset/rollback and detached draft isolation. The fixture uses managed stand-ins, not a Unity world. Actual source and captured saved-owner files remain unchanged.
 
-The earlier [native save/unload/load fixture](../../../artifacts/asset-recolor-20261121/native/palette-report.txt) proves the unchanged native representation can preserve three RGBA values and identity through PrefabAssetWriter. It is reused evidence, not a new run of this candidate or a city cold-load test. The new reader's component-name behavior is covered separately above.
+The earlier native save/unload/load fixture (`artifacts/asset-recolor-20261121/native/palette-report.txt`) proves the unchanged native representation can preserve three RGBA values and identity through PrefabAssetWriter. It is reused evidence, not a new run of this candidate or a city cold-load test. The new reader's component-name behavior is covered separately above.
 
 Release build and the current runtime localization checker pass. The older LocalizationCheck project fails because its stand-in model lacks Game.Rendering required by an already existing runtime request field; that failure is retained, not represented as a pass. At that delivery the read-only capture had not yet executed in the player's scene; the later observation is recorded below. No new GPU or Cohtml visual acceptance is claimed. Deployment hashes and process/backup records are retained with the artifacts.
 
 ## Installed increment
 
-That increment's installed DLL SHA-256 was `AC85F310F72AFA2F63FA7EB5B4C34BFD37D866097FD63036A816265E51EC0654`. Two immediate Cities2 absence checks preceded replacement; the game was not launched or closed. Only DLL/PDB contents changed; MJS/CSS were verified identical. The [deployment record](../../../artifacts/imported-prefab-colors-20261122/shared/deployment.json) contains all hashes and the originals-only E:/unused backup. Generated owners and original source files were not modified.
+That increment's installed DLL SHA-256 was `AC85F310F72AFA2F63FA7EB5B4C34BFD37D866097FD63036A816265E51EC0654`. Two immediate Cities2 absence checks preceded replacement; the game was not launched or closed. Only DLL/PDB contents changed; MJS/CSS were verified identical. The deployment record (`artifacts/imported-prefab-colors-20261122/shared/deployment.json`) contains all hashes and the originals-only E:/unused backup. Generated owners and original source files were not modified.
 
 ## Live source observation
 
-The explicitly armed [native color snapshot](../../../artifacts/parisian-appearance-20261122/shared/original-object-live-colors.txt)
+The explicitly armed native color snapshot (`artifacts/parisian-appearance-20261122/shared/original-object-live-colors.txt`)
 at 2026-11-22T07:09:32Z found one VancouverTrussBridgeComplete, Entity(111765:51), outside BB owner
 filtering. CustomMeshColor was disabled with zero entries. Both portal MeshColor entries were
 identical in all three RGBA channels; their native ColorVariation and source ColorProperties

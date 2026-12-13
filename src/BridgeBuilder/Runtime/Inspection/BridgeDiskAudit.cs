@@ -105,11 +105,37 @@ internal sealed class BridgeDiskAudit
         return candidate;
     }
 
-    // Shared by explicit deletion and the self-check fallback after backup/move failure.
-    internal bool DeleteFiles(ISet<string> owners, out string error)
+    private string DestinationRoot(string source, string backup) => Below(source, _geometry)
+        ? Path.Combine(backup, "BridgeBuilder")
+        : Below(source, _virtual) ? Path.Combine(backup, "VT") : backup;
+
+    // Check every selected route before touching the first one. Each individual operation
+    // also rechecks its source in case a mapping changed after this preflight.
+    private bool CanRemove(ISet<string> owners, out string error)
     {
         error = "";
         if (!Complete) { error = Error; return false; }
+        var root = Path.GetDirectoryName(_imported)!;
+        try
+        {
+            foreach (string owner in owners)
+            {
+                var paths = FileOwners.Where(p => p.Value == owner).Select(p => p.Key).ToArray();
+                if (!Failures.ContainsKey(owner) || paths.Length == 0)
+                { error = "No matching paths for requested bridge group"; return false; }
+                BridgeFileAccess.RequireOwnerRemoval(root, owner, paths);
+            }
+            return true;
+        }
+        catch (BridgeRequiredFilePermissionException) { throw; }
+        catch (UnauthorizedAccessException e) { throw new BridgeRequiredFilePermissionException("inspect removal scope", root, e); }
+        catch (Exception e) { error = "Unsafe removal scope, sources retained: " + e.Message; return false; }
+    }
+
+    // Shared by explicit deletion and the self-check fallback after backup/move failure.
+    internal bool DeleteFiles(ISet<string> owners, out string error)
+    {
+        if (!CanRemove(owners, out error)) return false;
         var errors = new List<string>();
         foreach (var pair in FileOwners.Where(p => owners.Contains(p.Value)))
         {
@@ -135,20 +161,31 @@ internal sealed class BridgeDiskAudit
     // the backup is incomplete; false means removal itself did not complete.
     internal bool RetireFiles(ISet<string> owners, string backup, out string error)
     {
-        error = "";
-        if (!Complete || owners.Any(o => !Failures.ContainsKey(o)))
-        { error = "No matching paths for requested bridge group"; return false; }
+        if (!CanRemove(owners, out error)) return false;
         try
         {
             backup = Path.GetFullPath(backup);
             var gameRoot = Path.GetDirectoryName(_imported)!;
-            if (BridgeFileAccess.WithinAssetStorage(backup, gameRoot))
-            { error = "Unsafe backup destination"; return false; }
-            foreach (var selected in FileOwners.Where(p => owners.Contains(p.Value)))
+            var sources = FileOwners.Where(p => owners.Contains(p.Value)).ToArray();
+            var destinations = new HashSet<string>(BridgeFileAccess.PathComparer) { backup };
+            foreach (var selected in sources)
+            {
+                destinations.Add(DestinationRoot(selected.Key, backup));
                 if (BridgeFileAccess.WithinTree(backup, selected.Key)) throw new IOException("Backup aliases selected payload: " + backup);
-            PrepareBackupDirectory(backup);
+            }
+            foreach (string directory in destinations)
+                if (BridgeFileAccess.WithinAssetStorage(directory, gameRoot))
+                { error = "Unsafe backup destination: " + directory; return false; }
+            try { PrepareBackupDirectory(backup); }
+            catch (UnauthorizedAccessException e)
+            {
+                error = "Backup destination permission denied: " + e.Message;
+                return DeleteAfterBackupFailure(owners, ref error);
+            }
         }
-        catch (UnauthorizedAccessException e) { error = "Backup destination permission denied: " + e.Message; return DeleteAfterBackupFailure(owners, ref error); }
+        // A denied source traversal or alias check is not a failed destination write.
+        catch (BridgeRequiredFilePermissionException) { throw; }
+        catch (UnauthorizedAccessException e) { throw new BridgeRequiredFilePermissionException("inspect backup containment", backup, e); }
         catch (Exception e) { error = "Backup unavailable; sources retained: " + e.Message; return false; }
         var errors = new List<string>();
         foreach (var pair in FileOwners.Where(p => owners.Contains(p.Value)))
@@ -160,9 +197,7 @@ internal sealed class BridgeDiskAudit
                 if (!Below(source, _imported) && !Below(source, _geometry) && !Below(source, _virtual))
                 { errors.Add("Source outside asset roots: " + source); continue; }
                 BridgeRemovalFiles.RequireExclusive(Path.GetDirectoryName(_imported)!, source, pair.Value);
-                var destinationRoot = Below(source, _geometry)
-                    ? Path.Combine(backup, "BridgeBuilder")
-                    : Below(source, _virtual) ? Path.Combine(backup, "VT") : backup;
+                var destinationRoot = DestinationRoot(source, backup);
                 if (BridgeFileAccess.WithinAssetStorage(destinationRoot, Path.GetDirectoryName(_imported)!)) throw new IOException("Backup aliases asset storage: " + destinationRoot);
                 try { PrepareBackupDirectory(destinationRoot); }
                 catch (UnauthorizedAccessException e)

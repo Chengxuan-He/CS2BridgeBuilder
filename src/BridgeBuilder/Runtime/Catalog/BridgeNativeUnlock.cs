@@ -12,39 +12,38 @@ internal static class BridgeNativeUnlock
     // gates use initialized dependency buffers and the same current-state test as UnlockSystem.
     internal static bool? Evaluate(PrefabBase root, PrefabSystem system, Unity.Entities.EntityManager manager)
     {
-        var path = new HashSet<PrefabBase>();
-        bool? Visit(PrefabBase prefab)
+        var values = new Dictionary<PrefabBase, bool>();
+        PrefabBase[]? Expand(PrefabBase prefab)
         {
-            if (!path.Add(prefab)) return null;
-            try
+            if (prefab == null) return null;
+            var gate = prefab.GetComponent<Unlockable>();
+            if (gate == null || !gate.m_IgnoreDependencies)
             {
-                var gate = prefab.GetComponent<Unlockable>();
-                if (gate == null)
-                    return BridgeUnlockSnapshot.IsUnlocked(prefab.GetPrefabID().ToUrlSegment(), system, manager);
-                // Other native gates include implicit dependencies in their initialized buffer.
-                // A current-state query is not a portable snapshot: expanding that graph rejects
-                // Created/self/cyclic nodes which the native UnlockSystem simply keeps locked.
-                if (!gate.m_IgnoreDependencies)
-                    return EvaluateInitialized(prefab, system, manager);
-                var all = true;
-                var any = false;
-                foreach (var child in gate.m_RequireAll ?? Array.Empty<PrefabBase>())
-                {
-                    var value = Visit(child);
-                    if (!value.HasValue) return null;
-                    all &= value.Value;
-                }
-                foreach (var child in gate.m_RequireAny ?? Array.Empty<PrefabBase>())
-                {
-                    var value = Visit(child);
-                    if (!value.HasValue) return null;
-                    any |= value.Value;
-                }
-                return all && (gate.m_RequireAny == null || gate.m_RequireAny.Length == 0 || any);
+                // Implicit gates read the initialized native buffer, including
+                // Created/self/cyclic nodes kept locked by the native system.
+                var value = gate == null
+                    ? BridgeUnlockSnapshot.IsUnlocked(prefab.GetPrefabID().ToUrlSegment(), system, manager)
+                    : EvaluateInitialized(prefab, system, manager);
+                if (!value.HasValue) return null;
+                values.Add(prefab, value.Value);
+                return Array.Empty<PrefabBase>();
             }
-            finally { path.Remove(prefab); }
+            return (gate.m_RequireAll ?? Array.Empty<PrefabBase>())
+                .Concat(gate.m_RequireAny ?? Array.Empty<PrefabBase>()).ToArray();
         }
-        return Visit(root);
+        bool Resolve(PrefabBase prefab, PrefabBase[] children)
+        {
+            if (values.ContainsKey(prefab)) return true;
+            var allCount = prefab.GetComponent<Unlockable>()!.m_RequireAll?.Length ?? 0;
+            var all = true;
+            var any = false;
+            for (var i = 0; i < children.Length; i++)
+                if (i < allCount) all &= values[children[i]];
+                else any |= values[children[i]];
+            values.Add(prefab, all && (allCount == children.Length || any));
+            return true;
+        }
+        return BridgeUnlockGraph.Visit(root, Expand, Resolve) ? values[root] : null;
     }
 
     private static bool? EvaluateInitialized(PrefabBase prefab, PrefabSystem system,
@@ -79,12 +78,16 @@ internal static class BridgeNativeUnlock
         return all && (!hasAny || any);
     }
 
+    // An auxiliary link can refer to a registered source. Installing a snapshot
+    // on one network never implies permission to change any other network.
     internal static bool Apply(NetGeometryPrefab root, BridgeUnlockExpression rule, PrefabSystem system,
-        List<PrefabBase> created, out string error, bool includeAuxiliary = true)
+        List<PrefabBase> created, out string error)
     {
         error = "";
-        var groups = new List<PrefabBase>();
-        var failure = "";
+        var groups = new List<(PrefabBase Prefab, Unlockable Gate, HashSet<PrefabBase> All, HashSet<PrefabBase> Any)>();
+        var failure = "Invalid or cyclic unlock expression.";
+        var resolved = new Dictionary<BridgeUnlockExpression, PrefabBase>();
+        bool adopted = false;
         PrefabBase? ConvertRule(BridgeUnlockExpression expression)
         {
             if (expression.Kind == 1)
@@ -99,53 +102,85 @@ internal static class BridgeNativeUnlock
             var all = new List<PrefabBase>(); var any = new List<PrefabBase>();
             for (var i = 0; i < expression.Children.Length; i++)
             {
-                var child = ConvertRule(expression.Children[i]);
-                if (child == null) return null;
+                var child = resolved[expression.Children[i]];
                 if ((expression.Flags[i] & 1) != 0) all.Add(child);
                 if ((expression.Flags[i] & 2) != 0) any.Add(child);
             }
             // Equal native requirement sets share one owned node within this bridge.
             // Never share private nodes across independently persisted bridge owners.
-            all = all.Distinct().ToList(); any = any.Distinct().ToList();
             foreach (var existing in groups)
-            {
-                var prior = existing.GetComponent<Unlockable>();
-                if (new HashSet<PrefabBase>(prior.m_RequireAll).SetEquals(all)
-                    && new HashSet<PrefabBase>(prior.m_RequireAny).SetEquals(any)) return existing;
-            }
+                if (existing.All.SetEquals(all) && existing.Any.SetEquals(any)) return existing.Prefab;
             var group = ScriptableObject.CreateInstance<AssetPackPrefab>();
             group.name = root.name + " Unlock " + groups.Count;
-            groups.Add(group);
             var gate = group.AddComponent<Unlockable>();
-            gate.m_IgnoreDependencies = true; gate.m_RequireAll = all.ToArray(); gate.m_RequireAny = any.ToArray();
+            gate.m_IgnoreDependencies = true;
+            gate.m_RequireAll = all.Distinct().ToArray();
+            gate.m_RequireAny = any.Distinct().ToArray();
+            groups.Add((group, gate, new HashSet<PrefabBase>(all), new HashSet<PrefabBase>(any)));
             return group;
         }
         try
         {
-            var requirement = ConvertRule(rule);
-            if (requirement == null) { error = failure; return false; }
-            var rootGroup = groups.Contains(requirement) ? requirement.GetComponent<Unlockable>() : null;
-            var rootAll = rootGroup?.m_RequireAll ?? new[] { requirement };
-            var rootAny = rootGroup?.m_RequireAny ?? Array.Empty<PrefabBase>();
-            foreach (var net in new[] { root }.Concat(includeAuxiliary ? root.GetComponent<AuxiliaryNets>()?.m_AuxiliaryNets?
-                .Select(a => a.m_Prefab).OfType<NetGeometryPrefab>() ?? Enumerable.Empty<NetGeometryPrefab>() : Enumerable.Empty<NetGeometryPrefab>()))
+            if (!rule.Visit(expression =>
             {
-                net.components.RemoveAll(c => c is UnlockableBase);
-                var gate = net.AddComponent<Unlockable>();
-                gate.m_IgnoreDependencies = true; gate.m_RequireAll = rootAll.ToArray();
-                gate.m_RequireAny = rootAny.ToArray();
-            }
+                var converted = ConvertRule(expression);
+                if (converted == null) return false;
+                resolved.Add(expression, converted);
+                return true;
+            })) { error = failure; return false; }
+            var requirement = resolved[rule];
+            var rootGroup = groups.Find(group => group.Prefab == requirement);
+            var rootAll = rootGroup.Gate?.m_RequireAll ?? new[] { requirement };
+            var rootAny = rootGroup.Gate?.m_RequireAny ?? Array.Empty<PrefabBase>();
+            Install(root, rootAll, rootAny);
             // The outer AND/OR gate belongs on the network itself; no extra Prefab
             // is required to wrap the same native component.
-            if (rootGroup != null)
+            if (rootGroup.Gate != null)
             {
-                groups.Remove(requirement);
-                UnityEngine.Object.DestroyImmediate(rootGroup);
+                groups.Remove(rootGroup);
+                UnityEngine.Object.DestroyImmediate(rootGroup.Gate);
                 UnityEngine.Object.DestroyImmediate(requirement);
             }
-            created.AddRange(groups);
+            created.AddRange(groups.Select(group => group.Prefab));
+            adopted = true;
             return true;
         }
         catch (Exception exception) { error = exception.Message; return false; }
+        finally
+        {
+            // A later unresolved or cyclic branch can invalidate a completed
+            // sibling. Release only the groups allocated by this conversion.
+            if (!adopted)
+                foreach (var group in groups)
+                {
+                    UnityEngine.Object.DestroyImmediate(group.Gate);
+                    UnityEngine.Object.DestroyImmediate(group.Prefab);
+                }
+        }
+    }
+
+    internal static void ApplyOwnedAuxiliaries(NetGeometryPrefab root, HashSet<PrefabBase> ownedNets)
+    {
+        if (!ownedNets.Contains(root))
+            throw new InvalidOperationException("Missing private bridge root for unlock snapshot.");
+        var links = root.GetComponent<AuxiliaryNets>()?.m_AuxiliaryNets;
+        if (links == null || links.Length == 0) return;
+        var gate = root.GetComponent<Unlockable>();
+        if (gate == null || !gate.m_IgnoreDependencies || gate.m_RequireAll == null || gate.m_RequireAny == null)
+            throw new InvalidOperationException("Missing bridge unlock snapshot.");
+        var visited = new HashSet<PrefabBase>(ownedNets.Comparer) { root };
+        foreach (var link in links)
+            if (link?.m_Prefab is NetGeometryPrefab deck && deck != null &&
+                ownedNets.Contains(deck) && visited.Add(deck))
+                Install(deck, gate.m_RequireAll, gate.m_RequireAny);
+    }
+
+    private static void Install(NetGeometryPrefab net, PrefabBase[] all, PrefabBase[] any)
+    {
+        net.components.RemoveAll(c => c is UnlockableBase);
+        var gate = net.AddComponent<Unlockable>();
+        gate.m_IgnoreDependencies = true;
+        gate.m_RequireAll = all.ToArray();
+        gate.m_RequireAny = any.ToArray();
     }
 }

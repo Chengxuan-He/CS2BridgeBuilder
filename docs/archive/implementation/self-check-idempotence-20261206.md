@@ -12,7 +12,7 @@ read-only and ran mutation tests exclusively on isolated copies.
   selected source `BXP Quad Train Track`, created `2026-12-05T17:45:39.5535742Z`.
 - Its material-footprint `GeneratorBuild` matches the candidate MVID. All three generated
   MidMips directories match their cache CID sidecars before inspection.
-- Artifact root: [self-check verification artifacts](../../../work/selfcheck-idempotence-20261206/).
+- Artifact root: self-check verification artifacts (`work/selfcheck-idempotence-20261206/`).
 
 ## Observed initial failure and correction
 
@@ -43,8 +43,8 @@ The full log was cleared by the subsequent user restart before it was archived. 
 for these counts is the root-agent tool output, not a retained complete log file.
 
 The independently compared manifests
-[before-first.json](../../../work/selfcheck-idempotence-20261206/fixed-native/before-first.json)
-and [after-first.json](../../../work/selfcheck-idempotence-20261206/fixed-native/after-first.json)
+before-first.json (`work/selfcheck-idempotence-20261206/fixed-native/before-first.json`)
+and after-first.json (`work/selfcheck-idempotence-20261206/fixed-native/after-first.json`)
 contain 2,882 files each: the complete ImportedData inventory plus 36 RoadBuilder source
 JSON files. Comparison of exact path, length and SHA-256 found zero added, removed or changed
 files. This covers the fixed fixture's full owner payload/CID/dependency closure, the other
@@ -53,12 +53,12 @@ roots are not owner-asset changes and were not treated as such.
 
 ## Fixed candidate: second cold native inspection
 
-The retained [second-selfcheck.log](../../../work/selfcheck-idempotence-20261206/fixed-native/second-selfcheck.log)
+The retained second-selfcheck.log (`work/selfcheck-idempotence-20261206/fixed-native/second-selfcheck.log`)
 records completion at `2026-12-06 02:05:10,834`: `owners=17`, `removed=0`, `migrated=0`,
 `copiedAwaitingRestart=0`, `removalErrors=0`, `migrationErrors=0`, `results=0`,
 `restartRecommended=False`. The user performed the intervening cold restart.
 
-Comparing [after-second.json](../../../work/selfcheck-idempotence-20261206/fixed-native/after-second.json)
+Comparing after-second.json (`work/selfcheck-idempotence-20261206/fixed-native/after-second.json`)
 directly against the original `before-first.json` again found 2,882 files, zero added,
 zero removed and zero byte changes. Thus both native inspections preserve the complete
 captured inventory for this candidate and fixture. Custom-road generation is covered separately below.
@@ -85,17 +85,17 @@ created `2026-12-05T18:10:32.8123729Z`, with pending state false. Its `Generator
 candidate MVID `ad729ed1-e581-4b28-aa88-cbcaee06fdea`. The root agent captured 3,010 files
 before its first inspection in `roadbuilder-native/before-first.json`.
 
-The retained [first-selfcheck.log](../../../work/selfcheck-idempotence-20261206/roadbuilder-native/first-selfcheck.log)
+The retained first-selfcheck.log (`work/selfcheck-idempotence-20261206/roadbuilder-native/first-selfcheck.log`)
 records completion at `2026-12-06 02:22:58,980`: `owners=18`, `removed=0`, `migrated=0`,
 `copiedAwaitingRestart=0`, `removalErrors=0`, `migrationErrors=0`, `results=0`,
 `restartRecommended=False`. Independent comparison of
-[before-first.json](../../../work/selfcheck-idempotence-20261206/roadbuilder-native/before-first.json)
-and [after-first.json](../../../work/selfcheck-idempotence-20261206/roadbuilder-native/after-first.json)
+before-first.json (`work/selfcheck-idempotence-20261206/roadbuilder-native/before-first.json`)
+and after-first.json (`work/selfcheck-idempotence-20261206/roadbuilder-native/after-first.json`)
 found 3,010 files in each, zero added, zero removed and zero byte changes. The requested
 first-inspection exact-file preservation test passes for this custom-road fixture, including
 the captured source RoadBuilder JSON inventory.
 
-The preserved [creation material footprint](../../../work/selfcheck-idempotence-20261206/roadbuilder-native/creation-material-footprint.tsv)
+The preserved creation material footprint (`work/selfcheck-idempotence-20261206/roadbuilder-native/creation-material-footprint.tsv`)
 reports `CompleteMaterialGraph=False` because six external `.VTTexture` nodes have no expanded
 reference edges in that report. `BridgeMaterialFootprint.Write` explicitly flags this condition.
 It is not an unknown-material-property warning and does not itself establish missing payloads;
@@ -108,11 +108,11 @@ invalidate the observed native inspection result or the complete captured file-b
 
 ## RoadBuilder fixture: second cold native inspection
 
-The retained [second-selfcheck.log](../../../work/selfcheck-idempotence-20261206/roadbuilder-native/second-selfcheck.log)
+The retained second-selfcheck.log (`work/selfcheck-idempotence-20261206/roadbuilder-native/second-selfcheck.log`)
 records completion at `2026-12-06 02:32:24,224`: `owners=18`, `removed=0`, `migrated=0`,
 `copiedAwaitingRestart=0`, `removalErrors=0`, `migrationErrors=0`, followed by `results=0`
 and `restartRecommended=False`. Independent comparison of
-[after-second.json](../../../work/selfcheck-idempotence-20261206/roadbuilder-native/after-second.json)
+after-second.json (`work/selfcheck-idempotence-20261206/roadbuilder-native/after-second.json`)
 against the original `before-first.json` found 3,010 files, zero added, zero removed and zero
 byte changes, including the captured RoadBuilder source JSON inventory.
 

@@ -92,7 +92,7 @@ structural HeightRange, source faces and selected-road bearing.
 uses the previously captured actual native edge matrices for 144 endpoint/LOD
 cases, with two widths, two course lengths and three slopes. The maximum contact
 residual is 0.0000021779318846171236 m. The
-[result](../../../../artifacts/preview-faces-20261123/parisian/endpoint-contact.json)
+result (`artifacts/preview-faces-20261123/parisian/endpoint-contact.json`)
 also checks that each half extends towards its corresponding raw node rather
 than adding the next span's half. This is a bounded straight-course matrix replay,
 not execution of secondary-object creation, collision acceptance, preview rendering
@@ -134,13 +134,13 @@ from below; adding the running-surface value again would be a second displacemen
 The original transverse end closures are retained at every LOD. Only selected-road
 pillar objects are replaced; unrelated elevated road attachments remain present.
 
-The [candidate graph](../../../../artifacts/paris-artdeco-final-20261122/parisian/fixed-node-candidate.json),
-[current offline checks](../../../../artifacts/paris-artdeco-final-20261122/parisian/verification.json)
-and [indexed all-LOD comparison](../../../../artifacts/paris-artdeco-final-20261122/parisian/node-all-lods.png)
+The candidate graph (`artifacts/paris-artdeco-final-20261122/parisian/fixed-node-candidate.json`),
+current offline checks (`artifacts/paris-artdeco-final-20261122/parisian/verification.json`)
+and indexed all-LOD comparison (`artifacts/paris-artdeco-final-20261122/parisian/node-all-lods.png`)
 record this increment. Source reconstruction differs by at most 0.0000019073486328125 m;
 fixed-reservation construction-frame interfaces agree at six widths and three raw
 course lengths. These checks do not establish actual native node orientation,
-handedness, composition selection, collision or game appearance. The [actual native matrix replay](../../../../artifacts/paris-artdeco-final-20261122/parisian/native-fixed-contact.json)
+handedness, composition selection, collision or game appearance. The actual native matrix replay (`artifacts/paris-artdeco-final-20261122/parisian/native-fixed-contact.json`)
 covers 144 all-LOD endpoint cases at two widths, two lengths and three slopes,
 with maximum contact residual 0.000010387145967051243 m under the retained
 seven-significant-digit export precision. Its nodes have controlled identity
@@ -150,7 +150,7 @@ failed; this is not a clean process-exit or game-acceptance result. The earlier
 PreserveShape fixture used the old graph and does not validate this different
 NetObject representation.
 
-The [controlled collision replay](../../../../artifacts/paris-artdeco-final-20261122/shared/parisian-hidden-state.txt)
+The controlled collision replay (`artifacts/paris-artdeco-final-20261122/shared/parisian-hidden-state.txt`)
 uses the measured indexed node bounds and the captured road composition height
 range [-2, 5]. Across three LODs, three node stations and two slopes (24 adjacent
 edge checks), retaining the old support as visible yields OverlapExisting at the
@@ -162,7 +162,7 @@ the isolated native hidden-propagation job failed, so these reports do not estab
 that job or a game-world placement result. Collision flags and indexed bounds
 remain unchanged. Ordinary Node placement also follows native AbruptEnd suppression;
 special abrupt-end and mixed-style connections remain outside this acceptance.
-The [captured node orientation check](../../../../artifacts/paris-artdeco-final-20261122/parisian/captured-node-orientation.json)
+The captured node orientation check (`artifacts/paris-artdeco-final-20261122/parisian/captured-node-orientation.json`)
 confirms that the three nodes in the reported failing straight run share the raw
 course direction, including antipodal quaternion representations. The native Node
 attachment consumer uses that rotation directly. This corroborates the repaired
@@ -176,7 +176,7 @@ without the matching cached mesh encoding, swaps the asymmetric ends and fails;
 it is not a valid completed native cache representation. The arch now explicitly
 declares both axes in AsymmetricPieceMesh. NetCompositionMeshRefSystem.Equals
 (388-390) therefore permits rotated reuse only when both section Invert and
-FlipMesh differ appropriately. The [cache-condition check](../../../../artifacts/paris-artdeco-final-20261122/parisian/asymmetric-cache-validation.json)
+FlipMesh differ appropriately. The cache-condition check (`artifacts/paris-artdeco-final-20261122/parisian/asymmetric-cache-validation.json`)
 verifies all four flag combinations and eight actual captured-heading matrix
 pairs: the correctly compensated normal/rotated positions differ by at most
 7.11e-15 m. No mesh, material, collider, or numerical resource was changed for
@@ -196,9 +196,9 @@ sheet rather than inventing a replacement face or moving the whole structure.
 The same owner requested `StraightNodeEnd`. Native `CalculateNodeGeometryJob`
 selects `CalculateStraightSegment` for this flag instead of the ordinary rounded
 terminal curves. It is removed; `FixedNodeSize` and the measured rigid-node offset
-remain. The independent [native fixture](../../../../artifacts/parisian-endcaps-20261123/parisian/fixed-only.txt)
+remain. The independent native fixture (`artifacts/parisian-endcaps-20261123/parisian/fixed-only.txt`)
 executes both terminal ends and internal two-edge nodes at two widths, two lengths
-and three slopes. The [all-LOD contact replay](../../../../artifacts/parisian-endcaps-20261123/parisian/native-fixed-contact.json)
+and three slopes. The all-LOD contact replay (`artifacts/parisian-endcaps-20261123/parisian/native-fixed-contact.json`)
 still passes 144 cases with maximum residual 0.000010387145967051243 m.
 It proves controlled native curves, not rendered selected-road terminal meshes or
 mixed-road/bridge connection acceptance. Native jobs complete before a Unity
@@ -214,17 +214,17 @@ composition height metadata. No vertical adjustment, material change or collisio
 suppression accompanies this repair. The ordinary node object's own bounds remain
 unchanged by restoring the top faces.
 
-The [terminal/bounds/payload audit](../../../../artifacts/parisian-endcaps-20261123/parisian/terminal-bounds-saved-owner.json)
+The terminal/bounds/payload audit (`artifacts/parisian-endcaps-20261123/parisian/terminal-bounds-saved-owner.json`)
 checks 24 actual rounded terminal cases, four finished native edge bounds and all
-nine pre-repair saved Geometry payloads. The [new collision replay](../../../../artifacts/parisian-endcaps-20261123/parisian/collision-summary.json)
+nine pre-repair saved Geometry payloads. The new collision replay (`artifacts/parisian-endcaps-20261123/parisian/collision-summary.json`)
 uses the new height range: all 24 adjacent new-object reverse checks and the
 explicitly Hidden old-object checks have zero errors. Two unrelated solid controls
 still report a collision in both directions. The visible-old-object control still
 reports overlap; Hidden assignment is a bounded model of the documented lifecycle,
 not execution or acceptance of the whole replacement pipeline.
 
-[Face accounting and identity](../../../../artifacts/parisian-endcaps-20261123/parisian/geometry.json)
-and [six-width verification](../../../../artifacts/parisian-endcaps-20261123/parisian/verification.json)
+Face accounting and identity (`artifacts/parisian-endcaps-20261123/parisian/geometry.json`)
+and six-width verification (`artifacts/parisian-endcaps-20261123/parisian/verification.json`)
 cover every source LOD. Fresh game preview, culling, terminal mesh coverage,
 ordinary-road connections, both directions and cold-load acceptance remain to be
 verified; the screenshot itself is not proof of which rendering mechanism caused

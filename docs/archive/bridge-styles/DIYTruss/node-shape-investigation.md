@@ -80,7 +80,7 @@ composition width and the native road/bridge priority contributions.
 
 ## Evidence and status
 
-[Captured logs, saved Prefabs, decoder, native sources and tests](../../../../artifacts/burrard-node-shape-20261121/shared/)
+Captured logs, saved Prefabs, decoder, native sources and tests (`artifacts/burrard-node-shape-20261121/shared/`)
 retain the inspection inputs and outputs. InvalidShape causality, native-only
 junction acceptance, Node Controller compatibility and the approach contact
 repair remain unresolved at this investigation stage. Healthy saved owners were
@@ -91,7 +91,7 @@ not removed or rewritten.
 At 20:46 local time, with Cities2 absent, the diagnostic and node-placement
 increment was installed. DLL SHA-256:
 `806CEB8637D6AF4570F40178FB59CD7F0DA4F7DE7A69F6ABB2B35F3A5113CC8A`.
-[Deployment record](../../../../artifacts/burrard-node-shape-20261121/shared/deployment.json)
+Deployment record (`artifacts/burrard-node-shape-20261121/shared/deployment.json`)
 contains both installed hashes and the originals-only backup path. The native
 color feature and embedded programs remain in this build. Build/resource/material
 checks, native localization checks and the production main-generator orchestration

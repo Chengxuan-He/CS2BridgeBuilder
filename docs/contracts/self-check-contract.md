@@ -18,11 +18,9 @@ file-layout transactions remain in the [generation contract](reading-map.md#brid
 [persistence policy](../specs/persistence-spec.md#persistence-6-approved-owner-directory-layout). Explicit player
 deletion remains governed by [bridge deletion](reading-map.md#bridge-deletion).
 
-The normal-completion, permission-exception and automatic restart requirements below are approved specifications,
-not a statement that the current runtime implements them or has passed acceptance. Historical test
-records establish only their recorded behavior. Consolidating these documents changes no runtime code.
-The [trusted internal execution rule](../constitution.md#repository-trusted-internal-execution) remains unchanged:
-exception boundaries do not authorize internal result validators.
+Historical tests establish only the behavior of the inspected version. Follow the
+[trusted internal execution rule](../constitution.md#repository-trusted-internal-execution).
+Exception boundaries do not authorize internal result validators.
 
 <a id="self-check-startup-filesystem-permission-prerequisite"></a>
 
@@ -52,33 +50,43 @@ mod loading cannot miss inspection. Include cached user PrefabAssets that failed
 not only PrefabSystem's registered list. Do not force-load, republish, repair live references,
 reject registration or quarantine assets to perform inspection.
 
+At the start of the ready-menu inspection, run [owner directory recovery](../specs/self-check-spec.md#owner-directory-mappings)
+before bridge file edits, failed-creation discovery, inspection of pending deletion or
+collection of owner dependencies. Preserve mappings outside the UUID trees and leave
+the original targets untouched. Isolate an unresolved UUID from ordinary use for the
+session. Keep its physical paths protected even when the owner is excluded. Check the
+[legacy recovery directory](../specs/self-check-spec.md#owner-directory-mappings)
+before moving any old backups. An incomplete or conflicting mapping supplies no
+evidence for asset retirement. Keep required permission failures visible under the
+existing startup policy.
+
 Inspect required live references read-only. When no cached prefab instance exists, a targeted
-serialized inspection is permitted. For a required null slot, read its exact original serialized
-CID and check whether the dependency already has a cached instance. If it does, recursively copy
-permitted unchanged dependency sources under the owning bridge UUID. Keep live references unchanged
-and require restart; never serialize a still-null live reference over the recovered disk data.
+serialized inspection is permitted. Inspect the original serialized CID for a required null
+slot. Supplement missing owner copies from permitted sources without changing live references.
+Never serialize a still-null live reference over recovered disk data. Apply the
+[reload criteria](../specs/self-check-spec.md#self-check-completion-and-restart)
+to confirmed live failures separately from successful file repairs.
 
 Follow [section 3](self-check-contract.md#self-check-3-additive-migration-and-owner-scoped-recovery) below to complete missing fields and dependencies while preserving UUID/CID and valid
-values. Do not invent historical recipe data. Healthy current assets remain unchanged. Unavailable or unresolved required content must enter the owner repair/recovery flow; explicit nulls without recoverable CIDs, failed registration, unknown required
-serialization, or migration/copy failures enter removal when migration fails or is impossible.
-Process each bridge independently. File ownership is determined by generation contract section 18, not an additional
-content, hash or concurrent-snapshot verdict. Actual filesystem failures must be reported.
+values. Do not invent historical recipe data. Healthy current assets remain unchanged. Attempt
+repair for unavailable or unresolved required content. Distinguish a missing cached instance from
+an explicit null in the required serialized graph. Recovery requires positive evidence that the
+owner cannot be repaired, such as a required reference with no recoverable CID, a confirmed
+registration failure of a loaded private network, or an unreadable format confirmed from
+successfully read bytes.
+Process each bridge independently. Determine local file ownership under
+[section 18](persistence-contract.md#generation-18-bridge-asset-file-ownership-is-determined-only-by-buuid-text).
+Verifying a redirected input before copying it cannot establish ownership of its
+external target. Report actual filesystem failures.
 
 <a id="self-check-post-load-self-check-requirements"></a>
 
 ## Post-load self-check requirements
 
-[Section 3](self-check-contract.md#self-check-3-additive-migration-and-owner-scoped-recovery) below defines migration-first self-check and its backup/removal fallback. Wait for
-native loading, mod initialization, PDX caching and active asset batches; observe both current
-readiness and completion events so late mod loading is covered. Include cached user PrefabAssets
-that failed registration without force-loading or republishing them. Validation of live references
-is read-only and is separate from dependency persistence under generation contract section 17.
-
-For required null references, inspect the exact serialized CID. If its dependency is already cached,
-copy permitted source bytes without modifying live references; assess confirmed live load failure separately. Complete missing
-native payloads and layout through migration before considering removal. Failed or impossible
-migration enters [section 3](self-check-contract.md#self-check-3-additive-migration-and-owner-scoped-recovery)'s per-UUID backup/move, then deletion only on backup-directory permission denial.
-Do not unregister live prefabs. Report actual removal failures and preserve healthy current assets.
+Apply the [post-load prerequisites](#self-check-post-load-inspection-and-recovery-prerequisites)
+and [owner recovery rules](#self-check-3-additive-migration-and-owner-scoped-recovery).
+Keep live-reference inspection separate from [dependency persistence](persistence-contract.md#generation-17-persist-external-dependencies-as-identical-cid-copies-owned-by-each-bridge).
+Preserve healthy current assets and keep live Prefabs registered throughout repair and recovery.
 
 Source reads may use other bridges' valid ImportedData copies. Output ownership remains
 path-string-only; supplement the current owner's independent snapshots before acceptance.
@@ -87,20 +95,24 @@ Self-check must supplement missing copies of other mods' materials and their req
 dependencies for every inspected owner, including bridges with valid live references and current
 metadata. Run the creation dependency traversal before live-reference validation; do not wait for
 missing materials or a version change. Keep existing complete copies unchanged, preserve UUID/CID
-and geometry, and report new copies as migration, with restart reserved for confirmed live load failure. Resolve original, packaged, current-owner or other-owner source files. Confirmed missing sources and byte conflicts
-remain migration failures under the policy above. Complete shared cache-relation preparation before
-owner migration or structural inspection; record shared preparation errors without globally retiring owners or aborting the run. Attribute an actual required owner read failure to its repair/recovery flow. A separately unresolved shadowed file identity prevents accepting that owner as current. Valid
-other-owner sources may supply the required local copy.
+and geometry. Report new copies as migration and reserve restart for confirmed live load failure.
+Resolve original, packaged, current-owner or other-owner source files. An existing owner's
+cache path must remain authoritative through the final payload read, even if the native
+database exposes only another owner's same-CID handle. Never attribute a foreign copy's
+condition to the local owner. Complete shared cache preparation before dependency migration
+or structural inspection and retain independent usable entries on partial failure.
+A blocked lookup leaves the affected owner unfinished. A short sidecar alone cannot
+establish an identity conflict. Require [independent proof](../specs/self-check-spec.md#self-check-each-confirmed-owner)
+before restoring a missing or incomplete dependency identity. Confirmed missing sources
+or conflicts in the owner's own required data still follow the repair and recovery policy.
 
 <a id="self-check-unavailable-optional-content"></a>
 
 ## Unavailable optional content
 
-During self-check, every confirmed owner must either already have the current format and complete
-required resources, migrate successfully, or enter owner-scoped recovery. Do not defer or silently
-skip an owner because DLC/mod/VT content is unavailable, its cached Prefab is unresolved, or an
-ordinary owner read failed. Try existing owner snapshots and permitted alternate sources first.
-If these cannot supply the required data, back up/remove that owner under [section 3](self-check-contract.md#self-check-3-additive-migration-and-owner-scoped-recovery). This supersedes
+Inspect every confirmed owner even if optional content is unavailable or a cached Prefab is
+unresolved. Try existing owner snapshots and permitted alternate sources first. When a completed
+lookup confirms a required dependency is missing and no repair is possible, recover that owner under [section 3](self-check-contract.md#self-check-3-additive-migration-and-owner-scoped-recovery). This supersedes
 the former optional-content deferral. Material availability rules still apply to actual material
 loading and generation; they do not exempt saved owners from self-check.
 
@@ -108,9 +120,20 @@ loading and generation; they do not exempt saved owners from self-check.
 
 ## Obsolete custom-program bridge retirement
 
-Legacy bridges using Bridge Builder owner-persisted custom shader programs are explicitly outside backward compatibility, including previously published versions. Self-check alone identifies this obsolete protocol from concrete owned program payloads or serialized legacy program/template references and removes the affected owner through its existing backup/removal and restart flow. Do not migrate, restore or reinterpret those programs. Age, style, a missing mod program or an unrelated shader error is not sufficient evidence. Healthy noncustom bridges retain the ordinary additive migration and preservation policy. This exception grants no deletion authority to generation, preview, loading, export or UI operations.
+Legacy bridges with owner-persisted custom shader programs are outside backward compatibility,
+including published versions. Only self-check may identify this obsolete protocol from concrete
+owned program payloads or serialized legacy program or template references and retire the
+affected owner. Do not migrate, restore or reinterpret these programs. Age, style, a missing
+mod program or an unrelated shader error cannot establish this classification. Preserve
+the ordinary additive migration policy for healthy noncustom bridges. This exception grants
+no deletion authority to generation, preview, loading, export or UI operations.
 
-Classify only after ordinary readiness and owner discovery, before attempting legacy shader restoration or dependency supplementation for that owner. Ownership still uses the established UUID path rule; content evidence selects this retirement reason, not ownership. Inspect the confirmed owner's serialized graph and associated old program protocol at the file IO boundary. A filename extension, folder name alone, source shader name or arbitrary template hash must not classify unrelated assets. Current stable mod-program identities are not legacy signatures. Record the concrete marker/reference that selected the owner.
+Classify after native readiness and owner discovery, before dependency supplementation.
+Use the established UUID path rule for ownership. Inspect the confirmed owner's serialized
+graph and program references at the file IO boundary. A filename extension, folder name,
+source shader name or arbitrary template hash alone cannot establish the old protocol.
+Exclude current stable program identities and record the concrete marker or reference
+that established the classification.
 
 A positive classification directly enters the existing owner-scoped backup/move path; no shader migration is attempted. Preserve sources, other owners and shared unowned dependencies. Backup-directory permission denial alone permits the existing deletion fallback; other IO/permission failures retain their established handling. No live Prefab unregister or normal-runtime deletion is added. Report backed-up removal, removal without complete backup or unfinished truthfully, then assess the actual live-reference failure under the result-notice rule. A second cold inspection finds removed owners absent and does not repeat the notice.
 
@@ -135,9 +158,10 @@ Legacy migration during post-load self-check is **additive**: preserve bridge an
 CID, native prefab version, name and geometry. Save into the existing asset, never a new bridge identity.
 Add private dependencies and native payloads; retain original component files. Back up existing files,
 verify identities and CID sidecars after saving. On conversion failure, roll back the incomplete phase,
-log the actual error and move the affected bridge to backup under the recovery policy below.
+log the actual error and use the recovery policy below only for confirmed unrepairable damage.
 Only backup-directory permission denial permits deleting remaining confirmed owner files.
-An ordinary non-permission owner read failure prevents confirming current status and enters repair, then recovery if repair is impossible; required read permission denial propagates under section 4. Successful migration alone does not require restart; do not replace live
+If inspection cannot finish, retain the owner for retry. Required read permission denial propagates
+under section 4. Successful migration alone does not require restart. Do not replace live
 network registrations. Healthy already converted assets need no rewrite. The explicitly
 authorized shared legacy-name cleanup still requires reference checks before retiring old files.
 
@@ -145,26 +169,43 @@ authorized shared legacy-name cleanup still requires reference checks before ret
 
 ## Self-check order: migrate, back up/move, delete
 
-**Except for the explicit required-filesystem-permission exception in section 4, self-check must finish normally: retire explicitly classified obsolete custom-program owners and attempt repair of every other non-current or unresolved confirmed owner, and move repair-failed bridges to backup. Only permission denial at the backup directory permits deletion of that failed bridge's confirmed owned files.**
+**Self-check must finish normally except for the required-filesystem-permission exception in
+section 4. Retire explicitly classified obsolete custom-program owners. Attempt repair of other
+non-current or unresolved owners. Move only confirmed unrepairable bridges to backup. Only
+backup-directory permission denial permits deleting that failed bridge's confirmed owned files.**
 
-Apply this sequence per bridge. First apply [obsolete custom-program retirement](#self-check-obsolete-custom-program-retirement); all other owners attempt version migration using the shared generation
-format: complete missing fields and dependencies, preserve bridge UUID/CID and valid values,
+An incomplete inspection is a separate outcome. A lock, transient read or write failure, incomplete
+source lookup, unavailable cached instance, failed localization update or unexpected inspection
+exception cannot establish permanent damage. Keep the available serialized identity as a dependency
+seed. Preserve an unresolved owner in place, log the specific stage and classify it as unfinished.
+Do not clear pending creation, run later migration stages on uncertain data, schedule retirement or
+request restart solely for that condition. Continue unrelated owners. Ordinary read-only
+failures allow immediate manual retry. For unresolved directory mappings, retain the
+session exclusion described in [owner directory mappings](../specs/self-check-spec.md#owner-directory-mappings).
+Protect earlier writes or incomplete rollback from stale cached access until the next native load.
+
+For each eligible owner with a safe local tree and no pending deletion, apply
+[obsolete custom-program retirement](#self-check-obsolete-custom-program-retirement)
+first. Other owners attempt migration using the shared generation format. Complete
+missing fields and dependencies, preserve bridge UUID/CID and valid values,
 and normalize file layout/naming. Already valid current assets remain unchanged. Successful
-migration is reported as migration and must not fall through to removal. If migration fails or
-required information/dependencies make migration impossible, record the reason, roll back the
+migration is reported as migration and must not fall through to removal. If the evidence confirms
+missing information or another unrepairable condition, record the reason, roll back the
 incomplete migration phase, and proceed to recursive backup/move. Do not skip possible migration
 merely because an asset is old or has missing fields. A backup copy alone does not complete removal;
 the failed asset must also leave the active asset directories.
 
-For a bridge positively classified for obsolete custom-program retirement or whose repair actually failed, move only its confirmed UUID-owned files and
-owner-local dependency snapshots to the backup directory. An ordinary owner read failure must first attempt permitted repair sources; if repair is impossible, recover that confirmed owner. Unknown discovery scope is not an owner verdict. Required read/write/move/delete permission denial instead follows section 4.
+For a bridge positively classified for obsolete custom-program retirement or confirmed unrepairable,
+move only its confirmed UUID-owned files and owner-local snapshots to the backup directory. Unknown
+discovery scope cannot identify failed owners. Required read/write/move/delete permission denial
+instead follows section 4.
 Never move/delete a source mod, another bridge's copies, shared unowned dependencies or paths
 whose ownership cannot be established. A copied backup with the source still active is not a
 completed move. Keep a truthful account of each successful move and every remaining source.
 
-If the backup directory denies permission to create/write the destination, delete the remaining
-confirmed files of that repair-failed owner under the user's explicit fallback policy. Do not
-generalize this authorization to disk-full errors, locks, missing volumes, path errors, source
+If creating the backup directory or opening its write probe fails for lack of permission,
+delete only the remaining confirmed files of that selected owner under the explicit fallback
+policy. Do not generalize this authorization to disk-full errors, locks, missing volumes, path errors, source
 read failures or arbitrary backup exceptions. For non-permission backup failure, retain unmoved
 files and record them as unprocessed; preserve successful partial backups. If deletion also lacks required owner permissions, retain the remaining paths and raise the
 explicit exception in section 4. Other deletion failures remain unprocessed while independent work continues. Never pretend to override OS permissions or report successful deletion without it.
@@ -195,8 +236,9 @@ as removal, not migration success; verify absence and report actual failures. A 
 ## Operational meaning of noexcept
 
 Self-check must normally complete; merely catching a top-level exception and returning with a
-half-repaired bridge does not satisfy the requirement. Expected owner read failures enter repair or owner-scoped recovery;
-repair failures follow the existing rollback and owner-scoped backup/removal flow. Continue
+half-repaired bridge does not satisfy the requirement. Attempt permitted repair after owner read
+failures. Roll back incomplete work and distinguish blocked inspection from confirmed unrepairable
+damage before any owner-scoped backup or removal. Continue
 independent work, preserve completed results and normally finalize. Do not invent success, silently
 leave partial changes unexplained, or emit the old global `Interrupted` result for controlled failures.
 
@@ -205,7 +247,8 @@ specific required-filesystem-permission exception. Required owner/source reads m
 as ordinary read skips; required writes and source moves must not be hidden as repair outcomes. Preserve the original permission error, owner and remaining paths.
 All outer entry/callback/report boundaries must let this exception propagate. Do not swallow it,
 continue silently, or automatically restart to retry unchanged permissions. Backup-directory denial
-with successful owner deletion is normal fallback. Ordinary non-permission owner read failures follow repair/recovery. Locks, full disks,
+with successful owner deletion is normal fallback. Treat incomplete reads as unfinished after
+attempting available repair sources. Locks, full disks,
 missing volumes and other IO failures are not automatically permission failures.
 
 Contain other ordinary managed exceptions at automatic/manual entries, readiness/load callbacks,
@@ -226,17 +269,16 @@ an ordinary localized OK message. Preserve a pending result until UI bindings ar
 presentation succeeds; missing bindings or formatting/display failure must not silently consume
 the notice or immediately exit the game. Prevent duplicate restart requests per process.
 
-The latest user instruction authorizes the product's existing normal-exit and relaunch helper,
-overriding the prior product-only helper prohibition and manual-relaunch alternative. Agents still
-must not start or close the player's game. This task does not introduce a global Harmony Load gate,
-world-transition lock or generation-isolation subsystem. Keep inspection at its existing ready-main-
-menu boundary; automatic restart does not authorize discarding unsaved city/editor progress.
+The product may use its existing normal-exit and relaunch helper after confirmation.
+Agents must never start or close the player's game. Keep inspection at the ready main
+menu and preserve unsaved city and editor progress. Do not introduce a global Harmony
+load gate, world-transition lock or generation-isolation subsystem.
 
 <a id="self-check-ordinary-runtime-behavior-after-inspection"></a>
 
 ## Ordinary runtime behavior after inspection
 
-The automatic restart request handles the post-inspection transition. Do not latch a global
+After inspection, do not latch a global
 `RestartRequired` flag that rejects preview, creation, regeneration, activation, unlock evaluation,
 loading, deletion or pack management merely because inspection ran or changed files. Do not emit
 `BridgeRestartRequired` as a synthetic runtime error or silently fail those operations for that reason.
@@ -255,8 +297,8 @@ bookkeeping for inspection retries also remains distinct from ordinary runtime e
 
 Related requirements: [Material Contract](material-contract.md#repository-post-load-self-check-part-2).
 
-Follow the [self-check contract](reading-map.md#bridge-self-check-contract) for all
-inspection, migration/recovery, normal-completion, result UI and mandatory restart requirements.
+Follow the [self-check contract](reading-map.md#bridge-self-check-contract) for inspection,
+migration, recovery, normal completion, result UI and confirmation of required restarts.
 
 
 ## Failed creation tombstones
@@ -267,9 +309,14 @@ silent retirement through the existing tombstone lifecycle. Do not create an emp
 an external deletion record when no output directory exists. Do not delete or unregister directly
 from the failure handler.
 
-At ready-main-menu self-check, enumerate UUID-owned directories independently of cached PrefabAssets.
-A directory containing no Prefab files is an incomplete creation, including geometry/material-only
+After [owner directory recovery](../specs/self-check-spec.md#owner-directory-mappings),
+enumerate eligible UUID directories independently of cached PrefabAssets. An unresolved
+mapping cannot qualify as an empty owner. A directory containing no Prefab files after
+a complete inventory is an incomplete creation, including geometry/material-only
 outputs. Silently mark it and resume the common tombstone queue. Existing Prefab-bearing owners
 retain ordinary repair/migration rules; absence from a runtime catalog alone is not failure evidence.
 Actual IO failures remain diagnostics. Marking alone is not completed removal and does not request
-a recovery dialog or restart. Common retirement owns native unregister and normal-shutdown cleanup.
+a recovery dialog or restart. Common retirement hides the owner and releases tool selection
+while keeping native registrations and resident assets intact. Only the [verified normal
+shutdown callback](deletion-contract.md#deletion-normal-shutdown-physical-cleanup) may
+delete the tombstoned directory.

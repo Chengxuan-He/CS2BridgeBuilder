@@ -77,11 +77,13 @@ public partial class BridgeGenerationSystem
             text.AppendLine($"observedRenders={Math.Min(renders, 256)}; observedSlots={Math.Min(slots, 1024)}; batchSystemPresent={manager != null}; observedBatches={Math.Min(selected, 512)}");
             Directory.CreateDirectory(folder);
             File.WriteAllText(Path.Combine(folder, capture + "-resources.txt"), text.ToString());
-            if (capture == request.captureCount)
-                File.WriteAllText(Path.Combine(folder, "complete.json"), JsonUtility.ToJson(request));
             Mod.Log.Info($"Resource-only observation written: request={request.requestId}; capture={capture}; folder={folder}");
         }
-        catch (Exception error) { Mod.Log.Warn(error, "Unable to write requested resource observation."); }
+        catch (Exception error) { request.readbacks.Fail(error, "Unable to write requested resource observation."); }
+        finally
+        {
+            if (capture == request.captureCount) request.readbacks.Close();
+        }
 
         static string Identity(Material? material) => material == null ? "null" :
             $"{material.name}#{material.GetInstanceID()} shader={material.shader?.name}";

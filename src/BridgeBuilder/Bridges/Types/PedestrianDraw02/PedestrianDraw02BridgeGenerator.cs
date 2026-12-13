@@ -20,6 +20,7 @@ internal sealed class PedestrianDraw02BridgeGenerator : MovableBridgeGeneratorBa
     protected override string NativeAggregateName => "Bridge";
     protected override string NativeIcon => "Media/Game/Icons/PedestrianDrawBridge02.svg";
     protected override float NativeRoadWidth => BridgeMeasurements.PedestrianDraw02RoadWidth;
+    protected override int RequiredMechanismChildren => 1;
 
     protected override RenderSources ResolveRenderRoots(TowerFactory factory)
     {

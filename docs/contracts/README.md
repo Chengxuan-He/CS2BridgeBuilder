@@ -1,21 +1,22 @@
 # Contracts
 
-Contracts define boundaries and obligations. Specifications define required behavior, algorithms, formats and acceptance details. Both are normative and preserve existing exceptions; this organization creates no precedence hierarchy.
+Contracts define obligations and ownership. Specifications define behavior and acceptance criteria. Both are normative. Existing specialist exceptions still apply.
 
-| Topic | Contract | Specification |
-| --- | --- | --- |
-| Development | [Contract](development-contract.md) | See topic scope map |
-| General generation | [Contract](generation-contract.md) | [Spec](../specs/generation-spec.md) |
-| Generator organization | [Contract](generator-contract.md) | [Spec](../specs/generator-spec.md) |
-| Movable bridges | [Contract](movable-contract.md) | [Spec](../specs/movable-spec.md) |
-| Non-Network prototypes | [Contract](non-network-contract.md) | [Spec](../specs/non-network-spec.md) |
-| Materials | [Contract](material-contract.md) | [Spec](../specs/material-spec.md) |
-| Persistence | [Contract](persistence-contract.md) | [Spec](../specs/persistence-spec.md) |
-| Preview | [Contract](preview-contract.md) | [Spec](../specs/preview-spec.md) |
-| Self-check | [Contract](self-check-contract.md) | [Spec](../specs/self-check-spec.md) |
-| Deletion | [Contract](deletion-contract.md) | [Spec](../specs/deletion-spec.md) |
-| Cross-environment testing | [Contract](cross-environment-contract.md) | [Spec](../specs/cross-environment-spec.md) |
-| Metaprogramming | [Contract](metaprogram-contract.md) | See topic scope map |
-| Documentation | [Contract](documentation-contract.md) | See topic scope map |
+| Contract or reading scope | Related requirements |
+| --- | --- |
+| [Development](development-contract.md) | [Logging recovery](../specs/logging-spec.md) · [Publishing metadata](../specs/metadata-spec.md) |
+| [Runtime instructions](reading-map.md#runtime) | [Native game UI](../specs/ui-spec.md) |
+| [General generation](generation-contract.md) | [Generation](../specs/generation-spec.md) · [LOD selection](../specs/lod-spec.md) |
+| [Generator organization](generator-contract.md) | [Generator organization](../specs/generator-spec.md) |
+| [Movable bridges](movable-contract.md) | [Movable bridges](../specs/movable-spec.md) |
+| [Non-Network prototypes](non-network-contract.md) | [Non-Network prototypes](../specs/non-network-spec.md) |
+| [Materials](material-contract.md) | [Materials](../specs/material-spec.md) · [Custom shaders](../specs/custom-shader-spec.md) |
+| [Persistence](persistence-contract.md) | [Persistence](../specs/persistence-spec.md) |
+| [Preview](preview-contract.md) | [Preview](../specs/preview-spec.md) |
+| [Self-check](self-check-contract.md) | [Self-check](../specs/self-check-spec.md) |
+| [Deletion](deletion-contract.md) | [Deletion](../specs/deletion-spec.md) |
+| [Cross-environment testing](cross-environment-contract.md) | [Testing](../specs/cross-environment-spec.md) |
+| [Metaprogramming](metaprogram-contract.md) | [Geometry metaprogram scope](reading-map.md#metaprogram) |
+| [Documentation](documentation-contract.md) | [Documentation standards](../documentation-standards.md) |
 
-[Complete original reading scopes](reading-map.md) retain every applicable entry and original complete-reading obligation. [Constitution](../constitution.md) defines stable governance; [documentation index](../README.md) separates current requirements and historical evidence.
+The [reading map](reading-map.md) lists every mandatory scope. See the [constitution](../constitution.md) for governance and the [documentation index](../README.md) for procedures and historical evidence.

@@ -32,6 +32,8 @@ internal static class MovableRoadObjectCarrier
         {
             copiedEffects.m_Effects = new List<EffectSource.EffectSettings>();
             foreach (var effect in effects.m_Effects)
+            {
+                if (effect?.m_Effect == null) continue;
                 copiedEffects.m_Effects.Add(new EffectSource.EffectSettings
                 {
                     m_Effect = effect.m_Effect, m_PositionOffset = effect.m_PositionOffset,
@@ -39,12 +41,15 @@ internal static class MovableRoadObjectCarrier
                     m_Intensity = effect.m_Intensity, m_ParentMesh = effect.m_ParentMesh,
                     m_AnimationIndex = effect.m_AnimationIndex
                 });
+            }
         }
-        result.m_Meshes = new ObjectMeshInfo[source.m_Meshes?.Length ?? 0];
+        var meshes = source.m_Meshes ?? Array.Empty<ObjectMeshInfo>();
+        result.m_Meshes = new ObjectMeshInfo[meshes.Length];
         for (int i = 0; i < result.m_Meshes.Length; i++)
         {
-            var info = source.m_Meshes[i];
-            var original = (RenderPrefab)info.m_Mesh;
+            var info = meshes[i];
+            if (info?.m_Mesh is not RenderPrefab original || original == null)
+                throw new InvalidOperationException("Missing attachment render on " + source.name + " at index " + i + ".");
             var render = (RenderPrefab)original.Clone(owner + " Utility Bounds " + created.Count);
             created.Add(render);
             foreach (var component in render.components) component.prefab = render;

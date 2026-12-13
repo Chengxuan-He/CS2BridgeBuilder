@@ -18,11 +18,12 @@ internal static class MovableRoadReceiverMaterial
         List<AssetData> assets, out SurfaceAsset result, out string? error)
     {
         result = source; error = null;
-        bool held = false;
+        if (source == null) { error = "Native receiver Surface is unavailable."; return false; }
         try
         {
             source.LoadHeader();
             var template = AssetDatabase.global.resources.materialLibrary.GetMaterial(source.materialTemplateHash);
+            if (template == null) { error = "Native receiver material is unavailable."; return false; }
             if (!BridgeMovableDecalReceiver.Supports(template)) return true;
             // Conversion may return a shared, already-object source. Only assets made
             // by this creation transaction may be updated without a private descriptor.
@@ -37,7 +38,7 @@ internal static class MovableRoadReceiverMaterial
                 assets.Add(result);
                 if (!MovableMaterialConversion.TryWriteDescriptor(data, source.materialTemplateHash, result, out error)) return false;
             }
-            held = true; result.LoadProperties(true);
+            using var properties = new BridgeSurfaceLease(result);
             var floats = new Dictionary<string, float>(result.floats) { ["_SupportDecals"] = 1f };
             var keywords = new HashSet<string>(result.keywords);
             keywords.Remove("_DISABLE_DECALS");
@@ -48,11 +49,6 @@ internal static class MovableRoadReceiverMaterial
             preview?.RetainSurfaceProperties(result);
             return true;
         }
-        catch (Exception exception) { error = "Moving road receiver material: " + exception; return false; }
-        finally
-        {
-            if (held) try { result.UnloadProperties(); }
-            catch (Exception exception) { error = "Moving road receiver material release: " + exception; }
-        }
+        catch (Exception exception) { result = null!; error = "Moving road receiver material: " + exception; return false; }
     }
 }

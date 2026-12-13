@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using BridgeBuilder.Runtime;
 using Colossal.AssetPipeline;
 using Colossal.AssetPipeline.Native;
 using Colossal.IO.AssetDatabase;
@@ -44,14 +45,16 @@ internal sealed class MovableSurfaceReader : IDisposable
     private bool Read(SurfaceAsset source, out string? error)
     {
         error = null;
+        if (source == null) { error = "Native source Surface is unavailable."; return false; }
         source.LoadHeader();
         var library = AssetDatabase.global.resources.materialLibrary;
         var template = library.GetMaterial(source.materialTemplateHash);
+        if (template == null || template.shader == null)
+        { error = "Native source material or shader is unavailable."; return false; }
         Material = new Material(template);
         try
         {
-            source.LoadProperties(true);
-            try
+            using (new BridgeSurfaceLease(source))
             {
                 foreach (var item in source.floats) Material.SetFloat(item.Key, item.Value);
                 foreach (var item in source.ints) Material.SetInt(item.Key, item.Value);
@@ -80,6 +83,7 @@ internal sealed class MovableSurfaceReader : IDisposable
                     return true;
                 }
                 var description = library.GetMaterialDescription(source.materialTemplateHash);
+                if (description == null) { error = "Native source description is unavailable."; return false; }
                 // VT channels are declared by stacks. Ordinary materials above use
                 // their authored TextureAsset bindings; their stack list may be empty.
                 foreach (var stack in description.m_Stacks)
@@ -116,7 +120,6 @@ internal sealed class MovableSurfaceReader : IDisposable
                     Material.SetTexture(description.m_Stacks[stack].m_PropertyNames[layer], texture);
                 }
             }
-            finally { source.UnloadProperties(); }
         }
         catch (Exception exception) { error = exception.GetType().Name + ": " + exception.Message; return false; }
         return true;

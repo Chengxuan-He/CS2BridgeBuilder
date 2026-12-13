@@ -46,8 +46,10 @@ namespace Unity.Entities
     }
 }
 
+namespace Colossal.Serialization.Entities { public enum Purpose { LoadGame } }
 namespace Game
 {
+    public enum GameMode { Game }
     public abstract class GameSystemBase
     {
         public Unity.Entities.World World { get; private set; } = null!;
@@ -55,6 +57,8 @@ namespace Game
         public bool Enabled { get; set; } = true;
         public void Initialize(Unity.Entities.World world) { World = world; OnCreate(); }
         protected virtual void OnCreate() { }
+        protected virtual void OnGamePreload(Colossal.Serialization.Entities.Purpose purpose, GameMode mode) { }
+        public void Preload() => OnGamePreload(Colossal.Serialization.Entities.Purpose.LoadGame, GameMode.Game);
         protected abstract void OnUpdate();
         public void Update() { if (Enabled) OnUpdate(); }
     }

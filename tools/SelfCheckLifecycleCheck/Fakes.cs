@@ -1,5 +1,24 @@
 // Narrow game/disk adapters. The lifecycle under test is the actual production system.
-namespace BridgeBuilder.Runtime { internal static class BridgeAssetPack { internal static object Ensure(Game.Prefabs.PrefabSystem system) => new(); } }
+namespace BridgeBuilder.Runtime {
+ internal static class BridgeAssetPack {
+    internal static bool Unavailable, Denied;
+    internal static int Calls;
+    internal static object? Ensure(Game.Prefabs.PrefabSystem system,IEnumerable<string> paths) {
+        Calls++;
+        if (Denied) throw new UnauthorizedAccessException("fixture");
+        return Unavailable ? null : new object();
+    }
+ }
+ internal static class BridgeInspectionMetadata {
+    internal static bool Fail;
+    internal static int Calls;
+    internal static bool CommitPending(string root,string owner,string cid,string backup) {
+        Calls++;
+        if (Fail) throw new IOException("fixture");
+        return true;
+    }
+ }
+}
 namespace Colossal.Serialization.Entities { public enum Purpose { Cleanup } }
 namespace Game
 {
@@ -25,6 +44,7 @@ namespace Game.SceneFlow
         public Game.GameMode gameMode;
         public bool isGameLoading; public enum State { Booting, WorldReady } public State state;
         public FakeUI userInterface = new();
+        public object? localizationManager = new();
         public FakeConfig configuration = new();
         public FakeModManager modManager = new();
         private System.Threading.Tasks.Task m_CachingPdxDatabaseTask = System.Threading.Tasks.Task.CompletedTask;
@@ -36,15 +56,16 @@ namespace Game.SceneFlow
 }
 namespace Game.Prefabs
 {
-    public class PrefabBase
+    public class ComponentBase { public bool active = true; }
+    public class PrefabBase : ComponentBase
     {
+        public List<ComponentBase> components = [];
         public string name = "";
         public bool isBuiltin, isReadOnly; public bool Registered = true, Available = true;
         public Asset? asset;
         public T? GetComponent<T>() where T : class => null;
     }
     public class Asset { public string path = ""; }
-    public class NetGeometryPrefab : PrefabBase { }
     public class Unlockable { public bool active; }
     public class PrefabSystem
     {
@@ -62,8 +83,9 @@ namespace CS2Mods.Shared.Infrastructure
 namespace UnityEngine { public static class Application { public static string persistentDataPath = "unused"; } }
 namespace Colossal.IO.AssetDatabase
 {
-    public class PrefabAsset { public AssetDatabase database = new(); public Meta GetMeta()=>new(){subPath=System.IO.Path.GetDirectoryName(path)!,fileName=System.IO.Path.GetFileNameWithoutExtension(path),extension=System.IO.Path.GetExtension(path)}; public static int Reads; public string path = ""; public AssetId id = new(); public Game.Prefabs.PrefabBase? Instance;
-        public T? GetInstance<T>() where T : class { Reads++; return Instance as T; } }
+    public class PrefabAsset { public AssetDatabase database = new(); public bool FailMeta, FailInstance;
+        public Meta GetMeta()=>FailMeta ? throw new IOException("failed native enumeration") : new(){subPath=System.IO.Path.GetDirectoryName(path)!,fileName=System.IO.Path.GetFileNameWithoutExtension(path),extension=System.IO.Path.GetExtension(path)}; public static int Reads; public string path = ""; public AssetId id = new(); public Game.Prefabs.PrefabBase? Instance;
+        public T? GetInstance<T>() where T : class { Reads++; if (FailInstance) throw new IOException("file locked"); return Instance as T; } }
     public class Meta { public string subPath="",fileName="",extension=""; }
     public enum EscapeStrategy { None }
     public class AssetDataPath { string value=""; public static AssetDataPath Create(string p,string n,EscapeStrategy e)=>new(){value=System.IO.Path.Combine(p,n)}; public string ToPath(object p)=>value; }
@@ -107,9 +129,19 @@ namespace BridgeBuilder.Runtime
 {
     public static class BridgeStartupRecovery { public static HashSet<string> Retired = new(); }
     public static class BridgeAssetCatalog
-    { public static string Root => System.IO.Path.GetFullPath("unused/ImportedData");  }
-    public static class BridgeFileAccess { public static int ReadFailures; public static string Logical(string p) => p; public static string LogicalUnder(string p,string root) => p; }
-    public static class BridgeAssetInfo { public static bool IsDependencyPath(string p,string o)=>false; public static bool TryFileOwner(string n, out string owner) { owner = n.Split(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar).FirstOrDefault(part => part == "bridge" || part.StartsWith("bridge-")) ?? ""; return owner.Length != 0; } public static bool IsPrefabName(string? n) => n?.StartsWith("b") == true; }
+    { public static string Root => System.IO.Path.GetFullPath("unused/ImportedData");
+      public static bool Creating;
+      public static bool CreatingOrRetiring(string owner) => Creating || BridgeDeferredRemoval.Excluded(owner); }
+    public static class BridgeFileAccess { public static int ReadFailures; public static string Logical(string p) => p; public static string LogicalUnder(string p,string root) => p;
+        internal static bool BlockedOwner(string owner) => BridgeOwnerMappings.Blocked.Contains(owner);
+    }
+    internal static class BridgeZipExport { internal static void Invalidate(string owner) { } }
+    internal static class BridgeOwnerMappings
+    {
+        internal static HashSet<string> Blocked = new();
+        internal static HashSet<string> Run(string root, Action<string> invalidate, Action<string> error) => new();
+    }
+    public static class BridgeAssetInfo { public static bool IsDependencyPath(string p,string o)=>p.Contains("Dependencies"); public static bool TryFileOwner(string n, out string owner) { owner = n.Split(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar).FirstOrDefault(part => part == "bridge" || part.StartsWith("bridge-")) ?? ""; return owner.Length != 0; } public static bool IsPrefabName(string? n) => n?.StartsWith("b") == true; }
     public class BridgeDiskAudit
     {
         public bool Changed {get;private set;}
@@ -126,21 +158,26 @@ namespace BridgeBuilder.Runtime
 namespace BridgeBuilder.Runtime
 {
     public static class BridgePortableMigration {
-        public static bool Fail, Changed;
-        internal static bool Run(string owner, Game.Prefabs.PrefabSystem system, string backup, out bool changed, out string error, BridgeInspectionAssets.Entry[]? assets=null, BridgeCreationDependencies? deps=null, ISet<string>? paths=null, bool diskReferencesRecovered=false) {
+        internal enum FollowUp { None, CommitPending, RetryAfterReload, Retry }
+        public static bool Fail, Changed, Pending, Retry;
+        internal static bool Run(string owner, Game.Prefabs.PrefabSystem system, object pack, string backup, out bool changed, out string error, out FollowUp followUp, BridgeInspectionAssets.Entry[]? assets=null, BridgeCreationDependencies? deps=null, ISet<string>? paths=null, bool diskReferencesRecovered=false) {
+            followUp = Retry ? FollowUp.Retry : Fail && diskReferencesRecovered ? FollowUp.RetryAfterReload : Pending ? FollowUp.CommitPending : FollowUp.None;
             changed = Changed; error = "fixture"; return !Fail && (assets == null || assets.Any(a=>a.Prefab?.name==owner));
         }
     }
     public static class BridgeLegacyNames {
-        public static bool Fail, Changed;
-        public static bool Run(string root, IEnumerable<string> owners, string backup, out HashSet<string> changed, out string error, Func<string,string>? prefabPath = null, IEnumerable<string>? roots=null, Func<string,string?>? find=null, ISet<string>? paths=null) {
+        public static bool Fail, Changed, Blocked;
+        public static bool Run(string root, IEnumerable<string> owners, string backup, out HashSet<string> changed, out string error, Func<string,string>? prefabPath = null, IEnumerable<string>? roots=null, Func<string,string?>? find=null, ISet<string>? paths=null, Action? unconfirmed=null) {
+            if (Blocked) unconfirmed?.Invoke();
             changed = Changed ? new(owners) : new(); error = "fixture"; return !Fail;
         }
     }
     public static class BridgeAssetLayout {
-        public static bool Fail, Changed; public static int Owners;
+        public static bool Fail, Changed, Blocked; public static int Owners;
         public static bool Run(string root, IEnumerable<string> owners, string backup, Func<string,string> path,
-            out HashSet<string> changed, out string error, ISet<string>? paths=null, Action<string,string>? moved=null) {
+            out HashSet<string> changed, out string error, ISet<string>? paths=null, Action<string,string>? moved=null, Action? unconfirmed=null,
+            Func<string,string,bool>? matchesIdentity=null) {
+            if (Blocked) unconfirmed?.Invoke();
             Owners += owners.Count(); changed = Changed ? new(owners) : new(); error = "fixture"; return !Fail;
         }
     }
@@ -168,19 +205,23 @@ namespace BridgeBuilder.Runtime {
 
 namespace BridgeBuilder.Runtime {
  internal sealed class BridgeCreationDependencies {
-  internal static bool Shadowed; internal static bool RemoveObsoleteRelations(string owner,string backup,out bool changed,out string error){changed=false;error="";return true;}
+  internal static bool Shadowed, ObsoleteBlocked; internal static bool RemoveObsoleteRelations(string owner,string backup,out bool changed,out string error){changed=false;error="";return !ObsoleteBlocked;}
   internal bool Unconfirmed => Shadowed;
   internal readonly HashSet<string> Files=new(); internal void SaveRelations(string owner) {} internal void Relocate(string a,string b) {}
+  internal bool MatchesObservedIdentity(string path, string identity) => true;
  }
  internal sealed class BridgeInspectionScope {
+  internal static bool Incomplete;
+  internal bool Complete => !Incomplete;
+  internal static string? Unreadable;
   internal HashSet<string> UnreadableOwners = new(); internal int CacheTraversals=>1;internal int CacheHeaders=>0;internal bool PrepareCaches(out string error){error="";return true;} private readonly Dictionary<string,HashSet<string>> paths=new();
-  internal BridgeInspectionScope(string root,IEnumerable<string> owners) {foreach(var owner in owners) paths[owner]=new();}
+  internal BridgeInspectionScope(string root,IEnumerable<string> owners) {foreach(var owner in owners) paths[owner]=new(); if(Unreadable!=null) UnreadableOwners.Add(Unreadable);}
   internal HashSet<string> Paths(string owner)=>paths[owner]; internal string? Find(string cid,string owner)=>null;
   internal BridgeCreationDependencies Dependencies(string owner,IEnumerable<BridgeInspectionAssets.Entry> assets)=>new();
  }
 }
 
-namespace BridgeBuilder.Runtime { internal static class BridgeDeferredRemoval { internal static HashSet<string> Hidden=new(); internal static int Resumes; internal static void Resume(){Resumes++;} internal static void DiscoverIncompleteCreations(){} internal static bool Excluded(string owner)=>Hidden.Contains(owner); } }
+namespace BridgeBuilder.Runtime { internal static class BridgeDeferredRemoval { internal static HashSet<string> Hidden=new(); internal static int Resumes; internal static void MappingsReady(){} internal static void Resume(){Resumes++;} internal static void DiscoverIncompleteCreations(){} internal static bool Excluded(string owner)=>Hidden.Contains(owner); } }
 
 // Only lifecycle adapters: these do not establish byte-level asset idempotence.
 namespace BridgeBuilder.Runtime {

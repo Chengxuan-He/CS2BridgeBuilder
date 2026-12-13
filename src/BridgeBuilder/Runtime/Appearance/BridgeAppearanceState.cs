@@ -58,7 +58,7 @@ internal static class BridgeAppearanceState
         var edit = JsonUtility.FromJson<Edit>(json);
         if (edit == null || _snapshot.channels == 0 || edit.key != _snapshot.key ||
             edit.selection != _snapshot.selection || edit.selection != BridgePreviewState.Revision ||
-            edit.sequence <= _sequence || edit.colors.Length != 3) return;
+            edit.sequence <= _sequence || !Complete(edit.colors)) return;
         _sequence = edit.sequence;
         _snapshot.sequence = edit.sequence;
         var colors = edit.reset ? To(_principal) : edit.colors;
@@ -78,13 +78,20 @@ internal static class BridgeAppearanceState
                 Palette = From(colors), AppearanceRevision = Revision }, string.Empty);
     }
 
-    internal static void RestoreFailedCommit(int revision, ColorSet committed)
+    internal static void RestoreFailedCommit(int revision, ColorSet? committed)
     {
         if (revision != Revision) return;
-        _snapshot.colors = To(committed);
-        _snapshot.overridden = !Same(_principal, committed);
+        if (committed == null) { Clear(); return; }
+        _snapshot.colors = To(committed.Value);
+        _snapshot.overridden = !Same(_principal, committed.Value);
         Revision++;
     }
+
+    internal static bool Complete(Color[]? colors) => colors is { Length: 3 }
+        && Finite(colors[0]) && Finite(colors[1]) && Finite(colors[2]);
+    internal static bool Finite(Color color) =>
+        Valid(color.r) && Valid(color.g) && Valid(color.b) && Valid(color.a);
+    private static bool Valid(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
     internal static Color[] To(ColorSet value) => new[] { value.m_Channel0, value.m_Channel1, value.m_Channel2 };
     internal static ColorSet From(Color[] value) => new() {

@@ -27,9 +27,42 @@ read-time cleanup or migration of city-save entities.
 
 ## Source input ownership
 
+Treat the selected road and all borrowed children as read-only, including native asset
+bindings. Keep valid built-in and asset-backed references. For permanent creation,
+privately clone unbound non-network prefabs by source identity, including provider-defined
+Sections, Pieces, Lanes and render meshes. Preserve the [serialized graph](../specs/persistence-spec.md#persistence-owned-prefab-graph),
+including references to the same component, its owning Prefab and the meaning of
+collection entries. Both decks may share a private child within one bridge. Never reuse
+that instance across UUIDs.
+Register the private outputs before serialization. Stop publication if a required copy or
+binding cannot be established. The temporary road view stays in memory. An external type
+can still require its defining assembly after restart.
+
 Follow [source input and independent output ownership](persistence-contract.md#generation-source-input-and-independent-output-ownership): accept valid other-owner copies as inputs,
 without a backend provenance gate. Persist independent target-owner snapshots and preserve
 all write/delete boundaries; source access never authorizes mutation of the source.
+
+Selected networks, including the same road selected twice, are shared read-only inputs
+even when they have no asset on disk. Preview and composition may edit only private
+working decks. A permanent build creates fresh native bridge roots under the reserved
+UUID and its optional carried-deck name. Creation, save validation, pack discovery
+and manual removal share the same carried-deck naming rule in `BridgeAssetInfo`.
+Transfer only private components, bind each
+to its final root and redirect the carried-deck link before publishing. Neither the
+selected network nor a working deck may be registered or saved. Use the same serialized
+members for copying and for checking outgoing references before the first prefab write.
+Native reference serialization can implicitly register any unbound prefab during a
+nonrecursive save. Prevent the writer from acquiring a borrowed source, even when that
+source is reachable only through a provider-defined member or render mesh.
+Preserve the independent dependency snapshots described below.
+
+At the shared prefab writer, match every new network to the exact bridge instances
+created by this build. A name, a path, or a root flag alone grants no write access.
+Palette edits and legacy migrations must supply distinct clones backed by the
+existing owned assets. Preserve provider-defined records and aliases on these
+[edit copies](../specs/persistence-spec.md#persistence-owned-prefab-graph).
+An edit cannot register a new dependency. Apply the same implicit-registration
+check on all paths.
 
 <a id="runtime-materials-ownership-and-persistence"></a>
 
@@ -129,6 +162,15 @@ existing-asset validator after successful dependency persistence.
 `src/BridgeBuilder/Runtime/Catalog/BridgeAssetCatalog.cs` invokes the native presentation save path when
 writing catalog metadata. These responsibilities are separate from material export.
 
+Creation completion and explicit rename write the native language set before committing the
+root metadata. A failed locale write leaves a creation pending. A failed rename must restore
+the affected locale files, CID sidecars and live dictionary sources. Repeat requests for the
+same label still reconcile the native entries, without rewriting matching payloads. Self-check
+retains its missing-only policy for player names and descriptions, except when restoring
+the exact labels affected by an [interrupted rename](../specs/persistence-spec.md#interrupted-rename).
+Permission failures on
+required inspection paths propagate under the [self-check contract](self-check-contract.md).
+
 Native persisted presentation must survive mod-enabled cold loading; mod-owned programs use Bridge Builder startup registration. Required
 game/DLC content remains a prerequisite. Copying an external file also does not supply a missing
 runtime class or an unsupported third-party behavior.
@@ -151,9 +193,11 @@ does not relax per-owner snapshots. Report owner and complete SDK package bytes 
 
 Create a category directory only when its first actual payload is written. No placeholder files
 or empty directory skeletons. Missing optional directories are not damage; validate required
-references and payloads instead. Failed generation removes only its own created files and then
-its newly empty directories. Successful migration removes emptied source directories only after
-verification, within verified owner-scoped boundaries. Never remove unrelated or nonempty folders.
+references and payloads instead. Route failed permanent creation through
+[failed creation tombstones](self-check-contract.md#failed-creation-tombstones).
+Keep its owner files until [verified normal shutdown](deletion-contract.md#deletion-normal-shutdown-physical-cleanup).
+Successful migration may remove emptied source directories only after verification
+within the confirmed owner scope. Never remove unrelated or nonempty source folders.
 
 An asset is owned by the UUID path context even when its basename no longer contains a UUID.
 Update ownership, cleanup, export, audit and source-isolation code accordingly before deployment.
@@ -163,8 +207,8 @@ Keep logs, manager state, reports, backups and preview caches outside the active
 
 ## VT and packaging boundary
 
-Generated `.VTSurface` and `.VTTexture` files use `Appearance/VT/`; native `.MidMips`
-files use `Appearance/MidMips/`. These optional directories are created only when needed.
+Generated `.VTSurface` and `.VTTexture` files use `Appearance/VT/`. Native `.MidMips`
+files use `Appearance/MidMips/<cacheCID>/`. Create these directories only when needed.
 The native file data source enumerates supported extensions recursively. Surface headers resolve
 VT by CID; `TextureStreamingSystem` discovers mid-mip caches by the tag assigned from the cache
 filename by `MidMipCacheAsset.PostCreate`. Preserve that filename, tag, payload and CID.
@@ -187,6 +231,27 @@ and packaging with Bridge Builder enabled in game before claiming that acceptanc
 ## Transaction and collision rules
 
 The writer owns the complete owner-scoped transaction and its rollback outcomes.
+
+For palette edits, finish all backups before changing the active asset graph. A backup failure
+alone must not rewrite any active file. Keep original Prefab registrations, palette data,
+Surface vectors and native files available until the edit completes. If a write or refresh
+fails, attempt every remaining restoration independently and report all failures together.
+Keep the initial error and any required permission denial visible. Do not rewrite untouched
+files during rollback.
+
+For [ZIP export](../specs/persistence-spec.md#persistence-bridge-zip-export), register the
+confirmed request before queuing its worker. An owner edit or deletion invalidates that
+owner's pending archive. A world change invalidates outstanding requests. Before publishing,
+compare the source inventory, file lengths and modification timestamps and serialize the
+final publication with invalidation. On cancellation discard the temporary archive and
+report the failed export. The inventory check can detect ordinary external edits but does
+not guarantee a snapshot against third-party writers that preserve timestamps and lengths.
+Use the [ordinary owner tree](../specs/self-check-spec.md#owner-directory-mappings) as
+the archive source. Contain path and worker failures in the localized export result.
+Stop on an inaccessible descendant or cycle. Preserve the prepared-material reader's
+support for valid source mappings outside bridge owner trees.
+
+The following rules apply to layout migrations.
 
 1. Inventory the selected owner's files and required references; construct the full mapping before
    writing. Keep originals and CID sidecars paired. Missing required payloads/sidecars are errors.
@@ -235,6 +300,15 @@ implementation, deployment and game acceptance as separate statuses.
 - Normal root lookup accepts only `Prefabs/Bridge.Prefab`. Self-check alone discovers the legacy UUID
   filename and interprets historical dependency layouts before migrating to the current layout. Legacy-name migration recognizes short-named
   owned geometry, avoiding unnecessary new identities after layout migration.
+- For a current root under `<UUID>/Prefabs/Bridge.Prefab`, stop legacy name traversal at
+  its exact `<UUID>/Dependencies/<CID>.Prefab` and `.Geometry` copies before a global lookup
+  can select a different source. External Section, Piece and Render names can be free of
+  bridge UUIDs in either binary or text serialization. Preserve their names, bytes, sidecars
+  and incoming references. Historical layouts, including `<UUID>_Dependencies`, retain the
+  [legacy naming exception](../specs/self-check-spec.md#self-check-legacy-naming-migration-exception).
+  Finish all legacy backups before writing. If a later write or retirement fails, restore
+  affected references and retired payloads, remove only newly created copies and propagate
+  required permission failures after attempting all restorations.
 Recorded automation and native inspection limits are retained in [layout verification evidence](../archive/audits/persistence-implementation-records.md#layout-verification-scope).
 
 <a id="generation-17-persist-external-dependencies-as-identical-cid-copies-owned-by-each-bridge"></a>
@@ -316,6 +390,24 @@ an unavailable dependency is an explicit persistence failure, not permission to 
 sub-object, light, material or other dependency. Do not report successful bridge creation until the
 required copies have been saved and verified.
 
+A loose asset registration locates a candidate. Verify the current file and its
+sidecar against the required kind and CID before relying on that identity. A stale
+registration cannot authorize copying the new contents under the old CID. Preserve
+native access to built-in and packaged resources. For a missing or incomplete identity
+on a local dependency copy, follow the [sidecar repair rules](../specs/self-check-spec.md#self-check-each-confirmed-owner).
+
+During inspection, read the exact owner snapshot first. When a source cannot be read,
+try remaining distinct recorded, prepared and native handles for the same CID, including
+virtual texture headers. If native lookup exposes only a shadowing registration, probe
+exact CID filenames in the already collected path inventories of other readable owners.
+Do not build an additional index or rescan directories. A lock on an earlier source must
+not hide a readable later one.
+Required permission denials propagate immediately. A readable alternative cannot bypass
+verification of any existing destination. If source or destination IO still prevents
+verification, mark the inspection unfinished and preserve the owner for retry. Confirmed
+missing dependencies and conflicting bytes or identities retain the
+[owner recovery rules](self-check-contract.md#self-check-3-additive-migration-and-owner-scoped-recovery).
+
 For a newly generated bridge, successful completion of this creation call's normal native
 persistence establishes its dependency guarantee. Proceed to native publication without a
 second independence/dependency traversal or global cache re-indexing of that same output.
@@ -349,15 +441,19 @@ initialization. File equality, a DAG check or a successful build alone does not 
 
 ## Asset file ownership
 
-A bridge asset file belongs to Bridge Builder if its relative asset path contains
-`b{uuid}`. For one bridge, use literal substring matching with the fixed bridge UUID.
+Determine ownership from the asset path relative to its designated asset root. Ignore
+UUIDs in the root itself and in its ancestors, including a redirected parent or a user
+profile directory. A bridge asset file belongs to Bridge Builder if that relative path
+contains `b{uuid}`. For one bridge, use literal substring matching with the fixed bridge UUID.
 For all bridge assets, use the unanchored regex
 `b[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}`.
 Do not require token boundaries, exact filenames, metadata, components, registration,
 CID contents, hashes, dependency graphs or successful deserialization to establish ownership.
-A matching ancestor directory owns its entire subtree, including empty directories and
-CID-named dependency copies. Apply this rule before every bridge asset read, write, move
-or delete, including startup recovery, management, generation and maintenance scripts.
+A matching ancestor directory owns its local subtree, including empty directories and
+CID-named dependency copies. A redirect does not extend this rule to the external target.
+Apply the [self-check boundary](../specs/self-check-spec.md#owner-directory-mappings)
+before consuming redirected owner contents. Apply these rules to every bridge asset read,
+write, move or deletion, including startup recovery, management, generation and maintenance.
 
 Keep operation scope restricted to intended asset roots; paths outside those roots and
 unsafe destinations are not authorized by an incidental match. Path containment and IO
@@ -381,18 +477,15 @@ inspect contents, hashes or tree snapshots to establish ownership. Report real m
 Generate a new UUID after every occupied identity or native directory-name collision, with no
 attempt limit. Keep the atomic OS directory claim: an already-existing directory/file retries,
 whereas real permission, IO or native errors terminate allocation with their actual diagnostics.
-Do not describe collisions as allocation exhaustion. Normal game roots, ImportedData, auxiliary
-owner roots and deletion-ledger directories may be directory mappings/junctions; their presence
-alone must not reject creation or management.
-
-Preserve logical owner containment under configured roots and apply
-[mapped-directory equivalence](../specs/cross-environment-spec.md#always-applicable-portability-requirements)
-to the actual owned payloads, including owner and nested directory mappings. Writers and recovery
-operations must fulfill the same persistence, backup and removal postconditions as unmapped paths;
-moving or removing only a link does not fulfill those postconditions. Never treat a mapping target's
-unrelated contents as owned. Preserve other owners and source assets through resolved IO boundaries.
-Deletion consent records themselves retain their non-link format checks. See
-[deletion](reading-map.md#bridge-deletion) for durable intent and shutdown timing.
+Do not describe collisions as allocation exhaustion. Preserve dedicated mappings outside
+the bridge tree, including the game profile, `ImportedData` and deletion ledger, under
+the [portability rules](../specs/cross-environment-spec.md#always-applicable-portability-requirements).
+Self-check handles the UUID directory and all internal directory mappings before ordinary
+consumers use that owner. Its [mapping recovery](../specs/self-check-spec.md#owner-directory-mappings)
+preserves external originals and publishes independent local contents under the same UUID.
+Defer unresolved owners. Writers, exporters and recovery operations must respect those
+exclusions and may never claim the former targets. Deletion consent records retain their
+non-link format checks. See [deletion](reading-map.md#bridge-deletion) for consent and timing.
 
 <a id="generation-source-input-and-independent-output-ownership"></a>
 
@@ -440,12 +533,13 @@ Self-check and legacy conversion follow the [self-check contract](reading-map.md
 
 ## Permanent creation identity
 
-Create, Create and Build, and the settings export action share the same allocator. It checks loaded
-prefab owners, export state, the canonical user asset registration, pending creation/removal and
-retired session identities. It also checks immediate names under ImportedData, BridgeBuilder and
-StreamingData~/VT for owner residue and checks the native95 removal ticket for that UUID.
-
-The claimed directory remains the owner boundary during generation and asynchronous publication. Partial output is left for startup recovery. Test collision cases with `dotnet run --project tools/UuidReservationCheck`.
+Create, Create and Build, and the settings export action share the same allocator.
+Check loaded prefab owners, export state, the canonical user asset registration,
+pending creation or removal, retired session identities and the
+[owner marker and outside ledger](../specs/deletion-spec.md#deletion-confirmation-and-durable-intent).
+Check immediate entries in `ImportedData`, `BridgeBuilder` and `StreamingData~/VT`
+for owner residue. The claimed directory remains the owner boundary during generation
+and asynchronous publication. Test collisions with `dotnet run --project tools/UuidReservationCheck`.
 
 All permanent creation entry points use [atomic UUID reservation](#generation-uuid-reservation-and-mapped-directories)
 before writing bridge assets. In-flight owners, pending removal, incomplete files and older layouts
@@ -466,9 +560,10 @@ conversion, not full reuse.
 
 Keep built-in resources as original native references. Snapshot external resources, including
 ordinary Bridge Builder resources but excluding its mod-owned precompiled program graphs, byte-for-byte with their original CIDs under each current bridge owner.
-Copy all required non-built-in texture, VT and mip dependencies. Reuse complete current-owner
-copies; never borrow another generated bridge's files or read deleted resources. Copies for
-ownership are not newly authored materials and must not modify the source.
+Copy all required non-built-in texture, VT and mip dependencies. Reuse complete
+current-owner copies. A valid [foreign input](#generation-source-input-and-independent-output-ownership)
+may supply the bytes for a missing snapshot. Never modify the source, rely on its
+continued availability or read deleted resources.
 
 Self-check supplementation and recovery follow the [self-check contract](reading-map.md#bridge-self-check-contract).
 Copying assets does not supply a missing third-party shader or runtime class.
@@ -519,8 +614,8 @@ Old owner-program protocols have no compatibility adapter. Self-check alone iden
 
 ## Native asset pack membership
 
-- The shared persistent AssetPackPrefab is named BridgeBuilder Asset Pack, with
-  localized asset title BridgeBuilder and a dedicated blue-bordered pack icon. The
+- The shared persistent `AssetPackPrefab` is named `BridgeBuilder Native Asset Pack`, with
+  localized asset title `BridgeBuilder` and a dedicated blue-bordered pack icon. The
   toolbar keeps its separate, tightly cropped white mask. Existing pack UIObject
   icon references are updated in place without reinitializing network entities.
   The pack is saved and
@@ -528,13 +623,11 @@ Old owner-program protocols have no compatibility adapter. Self-check alone iden
 - Every generated permanent NetGeometryPrefab receives exactly that AssetPackItem.
   Preview graphs never enter this persistence path. Prototype dependencies and
   ContentPrerequisite components are unchanged.
-- On catalogue refresh, exact export-state/registration identities and their exact
-  generated carried-deck names receive the same membership. Only loaded writable
-  assets are changed. Unregistered UUID-looking names, source roads, archetypes,
-  saves and mod caches are not modified.
-- Live migration updates only AssetPackElement, matching the decompiled native
-  AssetPackItem.LateInitialize behavior (clear buffer, append pack entity). It does
-  not replace or reinitialize a live network prefab entity.
+- On catalogue refresh, mirror `AssetPackItem.LateInitialize` only for loaded writable
+  networks matching [the exact owner or carried-deck identity](../specs/persistence-spec.md#catalogue-refresh-and-shared-pack-ownership).
+  Update only the live entity's `AssetPackElement` buffer. Creation and backed-up self-check
+  persist the component. Never serialize or reinitialize networks during refresh. Preserve
+  unregistered UUID-looking names, source roads, archetypes, saves and mod caches.
 
 ## Legacy custom-program compatibility exception
 

@@ -56,6 +56,25 @@ try
         "native cache CID directory and tag-bearing filename migrate unchanged");
     Check(File.ReadAllBytes(Path.Combine(backup, "Layout", "ImportedData", "old-" + owner, owner + ".Prefab")).SequenceEqual(before), "original bytes backed up outside active asset tree");
     Check(BridgeAssetLayout.Run(game, new[] { owner }, backup, PrefabPath, out changed, out error) && changed.Count == 0, "second pass is read-only and idempotent");
+    bool unconfirmed=false;
+    foreach (var value in new[] { "", "01234567", new string('0',32), new string('e',32) })
+    {
+        File.WriteAllText(target + ".cid",value);
+        unconfirmed=false;
+        Check(!BridgeAssetLayout.Run(game,new[]{owner},backup,PrefabPath,out changed,out error,
+            unconfirmed:()=>unconfirmed=true, matchesIdentity:(file,id)=>file!=Path.GetFullPath(target) || id==new string('a',32))
+            && unconfirmed && changed.Count==0 && File.ReadAllText(target+".cid")==value,
+            "unconfirmed current root identity preserves every file, length=" + value.Length);
+    }
+    File.WriteAllBytes(target+".cid",cid);
+    unconfirmed=false;
+    using (File.Open(target + ".cid", FileMode.Open, FileAccess.Read, FileShare.None))
+        Check(!BridgeAssetLayout.Run(game,new[]{owner},backup,PrefabPath,out changed,out error,unconfirmed:()=>unconfirmed=true)
+            && unconfirmed && changed.Count==0 && File.Exists(target),"A locked current root sidecar is retryable");
+    Check(BridgeAssetLayout.Run(game,new[]{owner},backup,PrefabPath,out changed,out error)
+        && changed.Count==0 && File.ReadAllBytes(target).SequenceEqual(before)
+        && File.ReadAllBytes(target+".cid").SequenceEqual(cid),"An unlocked pair is unchanged on retry");
+    unconfirmed=false;
     var lodName = owner + " Fixed Base 0 LOD1";
     var oldLod = Save(Path.Combine("ImportedData", owner + " Fixed Base 0", lodName + ".Prefab"), Doc(lodName));
     var lodBytes = File.ReadAllBytes(oldLod);
@@ -67,8 +86,8 @@ try
         && !File.Exists(duplicate) && File.ReadAllBytes(target).SequenceEqual(before), "identical payload and CID deduplicate after backup");
     source = Save(Path.Combine("ImportedData", "old-" + owner, owner + ".Prefab"), Doc(owner));
     File.WriteAllText(source + ".cid", new string('b',32));
-    Check(!BridgeAssetLayout.Run(game, new[] { owner }, Path.Combine(sandbox, "collision"), PrefabPath, out changed, out error)
-        && error.Contains("already exists") && changed.Count == 0 && File.Exists(source)
+    Check(!BridgeAssetLayout.Run(game, new[] { owner }, Path.Combine(sandbox, "collision"), PrefabPath, out changed, out error,unconfirmed:()=>unconfirmed=true)
+        && !unconfirmed && error.Contains("already exists") && changed.Count == 0 && File.Exists(source)
         && File.ReadAllBytes(target).SequenceEqual(before), "CID conflict preserves both assets");
     File.Delete(source); File.Delete(source + ".cid");
     var vt = Save(Path.Combine("StreamingData~","VT",owner + " Road Surface.VTSurface"), new byte[]{1,2,3});
@@ -141,8 +160,8 @@ try
     var first = Save(Path.Combine("ImportedData", "old-" + owner, owner+" First.Prefab"), Doc(owner + " First"));
     var locked = Save(Path.Combine("ImportedData", "old-" + owner, owner+" Second.Prefab"), Doc(owner + " Second"));
     using (var stream = new FileStream(locked, FileMode.Open, FileAccess.Read, FileShare.Read))
-        Check(!BridgeAssetLayout.Run(game, new[] { owner }, Path.Combine(sandbox, "locked"), PrefabPath, out changed, out error)
-            && changed.Count == 0 && File.Exists(first) && File.Exists(first + ".cid") && File.Exists(locked)
+        Check(!BridgeAssetLayout.Run(game, new[] { owner }, Path.Combine(sandbox, "locked"), PrefabPath, out changed, out error,unconfirmed:()=>unconfirmed=true)
+            && unconfirmed && changed.Count == 0 && File.Exists(first) && File.Exists(first + ".cid") && File.Exists(locked)
             && !File.Exists(Path.Combine(game, PrefabPath(owner + " First"))), "failed move restores earlier moves without losing payload or CID");
 }
 finally

@@ -89,6 +89,52 @@ foreach(var ids in new[]{new[]{1},new[]{2},new[]{3},new[]{4},new[]{1,3},new[]{1,
         Check(ProbeJob.Calls.Single() is {Native:false,Straight:true},"NC revision 13 direct partial batch: "+id);
     }
 }
+foreach (string fault in new[] { "null prefab", "missing prefab", "wrong type", "dangling lower", "dangling parent", "missing geometry", "cyclic temp" })
+{
+    var f = new Fixture();
+    switch (fault)
+    {
+        case "null prefab": f.Job.m_PrefabRefDataFromEntity[new(1)] = default; break;
+        case "missing prefab": f.System.World.Prefabs.Values.Remove(new(51)); break;
+        case "wrong type": f.System.World.Prefabs.Values[new(50)] = new NetGeometryPrefab(); break;
+        case "dangling lower": f.Job.m_Edges[new(11)].Add(new() { m_Edge = new(500) }); break;
+        case "dangling parent": f.Job.m_Edges[new(21)].Add(new() { m_Edge = new(500) }); break;
+        case "missing geometry": f.System.EntityManager.RemoveComponent<EndNodeGeometry>(new(1)); break;
+        case "cyclic temp": f.Job.m_TempData[new(11)] = new() { m_Original = new(11) }; break;
+    }
+    using var batch = Batch(1,2,3,4);
+    var scope = new BridgeRailSeamScope(f.System, f.Job, batch);
+    Check(scope.Seams.Count == 0 && scope.Indices.Count == 0, fault + " leaves native dispatch intact");
+}
+foreach (var fault in new[] { "null", "obsolete", "bad index", "null cast", "missing node", "missing composition", "missing mesh data", "healthy" })
+{
+    var search = new SearchSystem();
+    var manager = search.EntityManager;
+    var prefab = fault switch { "null" => Entity.Null, "obsolete" => new Entity(60), "bad index" => new Entity(9999), _ => new Entity(50) };
+    search.World.Prefabs.Values[new(50)] = fault == "null cast" ? null! : new NetPrefab { name="b11111111-1111-1111-1111-111111111111" };
+    var edge = new Entity(1);
+    manager.SetComponentData(edge, new PrefabRef { m_Prefab=prefab });
+    manager.SetComponentData(edge, new Composition { m_Edge=new(2), m_StartNode=new(3), m_EndNode=new(4) });
+    manager.SetComponentData(edge, new EdgeGeometry());
+    manager.SetComponentData(edge, new StartNodeGeometry());
+    if (fault != "missing node") manager.SetComponentData(edge, new EndNodeGeometry());
+    for(int i=2; i<=4; i++)
+    {
+        if (i==4 && fault=="missing composition") continue;
+        manager.SetComponentData(new(i), new NetCompositionData { m_HeightRange=new(){min=-2,max=3} });
+        manager.SetComponentData(new(i), new NetCompositionMeshRef { m_Mesh=new(i+10) });
+    }
+    manager.SetComponentData(new(14), new DynamicBuffer<NetCompositionPiece>{new(){m_Piece=new(15)}});
+    if (fault != "missing mesh data") manager.SetComponentData(new(15), new MeshData{m_Bounds=new(){min=new(){y=-8}}});
+    var query=new EntityQuery(edge);
+    typeof(BridgeRenderBounds).GetMethod("BeforeSearch", BindingFlags.Static|BindingFlags.NonPublic)!
+        .Invoke(null,new object[]{search,true,query,query});
+    bool healthy=fault=="healthy";
+    Check(manager.GetComponentData<EdgeGeometry>(edge).m_Bounds.min.y==(healthy?-2:0)
+        && manager.GetComponentData<StartNodeGeometry>(edge).m_Geometry.m_Bounds.max.y==(healthy?3:0)
+        && (fault=="missing node" || manager.GetComponentData<EndNodeGeometry>(edge).m_Geometry.m_Bounds.min.y==(healthy?-8:0)),
+        "all three bounds change together: "+fault);
+}
 Console.WriteLine($"PASS {checks} topology/dispatch checks (not a game geometry or Burst acceptance test).");
 
 public class Fixture

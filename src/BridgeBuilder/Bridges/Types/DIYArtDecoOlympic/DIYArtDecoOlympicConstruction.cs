@@ -55,7 +55,7 @@ internal static class DIYArtDecoOlympicConstruction
             renders[lod] = await factory.CreateRecordedRenderAsync(source, name, halfDelta, new[] { Data(lod, part, "Displacement").F32 }, new[] { Data(lod, part, "Frames").F32 }, xShearYCoefficients: new[] { Data(lod, part, "ShearY").F32 }, xShearZCoefficients: new[] { Data(lod, part, "ShearZ").F32 }, recordedOrigins: new[] { Origins(lod, part) }, sourceFrame: frame, sourceTriangleVertices: new[] { Data(lod, part, "SourceTriangles").I32 }, sourceTriangleWeights: new[] { Data(lod, part, "Weights").F32 }, explicitTriangleIndices: new[] { Data(lod, part, "Triangles").I32 }, sourceFaceIndices: new[] { Data(lod, part, "SourceFaces").I32 }, renderType: part == Numeric_Types_DIYArtDecoOlympic_DIYArtDecoOlympicConstruction_cs.Values.I32[22] && lod == Numeric_Types_DIYArtDecoOlympic_DIYArtDecoOlympicConstruction_cs.Values.I32[23] ? typeof(NetPiecePrefab) : typeof(RenderPrefab), receivingSurfaces: surfaces, recordedFrameTransforms: new[] { FrameMaps(lod, part) });
         }
 
-        var authored = original.GetComponent<LodProperties>();
+        var authored = new BridgeLodSources(original).Profile;
         var levels = renders[Numeric_Types_DIYArtDecoOlympic_DIYArtDecoOlympicConstruction_cs.Values.I32[24]].AddComponent<LodProperties>();
         levels.m_Bias = authored.m_Bias;
         levels.m_ShadowBias = authored.m_ShadowBias;

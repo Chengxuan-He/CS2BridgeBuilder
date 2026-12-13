@@ -12,7 +12,7 @@ internal static class Draw03SupportAssembly
     internal static async System.Threading.Tasks.Task<RenderPrefab?> CreateAsync(TowerFactory factory, string name, RenderPrefab source, bool footing, float halfWidthDelta)
     {
         await GenerationWork.Next("support Draw03SupportAssembly.Create");
-        var lods = source.GetComponent<LodProperties>()?.m_LodMeshes;
+        var lods = new BridgeLodSources(source);
         var originals = new[]
         {
             source,

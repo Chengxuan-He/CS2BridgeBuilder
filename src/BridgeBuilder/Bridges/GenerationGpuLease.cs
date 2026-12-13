@@ -12,6 +12,7 @@ internal sealed class GenerationGpuLease : IDisposable
 {
     internal readonly List<ComputeBuffer> Buffers = new();
     internal Action? ReleaseShaders;
+    private static readonly List<GenerationGpuLease> PendingCleanup = new();
     private int _pending;
     private bool _dispose, _released;
     internal async Task Read<T>(ComputeBuffer buffer,T[] destination) where T:struct
@@ -44,9 +45,26 @@ internal sealed class GenerationGpuLease : IDisposable
     {
         if(!_dispose||_pending!=0||_released)return;
         _released=true;
-        foreach(var buffer in Buffers)try{buffer.Dispose();}catch(Exception error){Mod.Log.Warn("Generation GPU resource release: "+error.Message);}
-        Buffers.Clear();
-        try{ReleaseShaders?.Invoke();}catch(Exception error){Mod.Log.Warn("Generation shader release: "+error.Message);}
-        ReleaseShaders=null;
+        if (!Release(logFailure: true)) PendingCleanup.Add(this);
+    }
+
+    // Retries own only failed disposals. An in-flight readback stays exclusively
+    // under its callback's lease, including after the originating world disappears.
+    internal static void RetryCleanup()
+    {
+        for (int i = PendingCleanup.Count - 1; i >= 0; i--)
+            if (PendingCleanup[i].Release(logFailure: false)) PendingCleanup.RemoveAt(i);
+    }
+
+    private bool Release(bool logFailure)
+    {
+        for (int i = Buffers.Count - 1; i >= 0; i--)
+        {
+            try { Buffers[i].Dispose(); Buffers.RemoveAt(i); }
+            catch (Exception error) { if (logFailure) Mod.Log.Warn("Generation GPU resource release: " + error.Message); }
+        }
+        try { ReleaseShaders?.Invoke(); ReleaseShaders = null; }
+        catch (Exception error) { if (logFailure) Mod.Log.Warn("Generation shader release: " + error.Message); }
+        return Buffers.Count == 0 && ReleaseShaders == null;
     }
 }

@@ -28,6 +28,13 @@ internal static partial class BridgePreviewScene
 
     internal static async System.Threading.Tasks.Task<bool> BuildAsync(BridgePreviewSession session, BridgePreviewDrawList draws)
     {
+        if (!await BuildSceneAsync(session, draws)) return false;
+        await draws.CompleteFramingAsync();
+        return true;
+    }
+
+    private static async System.Threading.Tasks.Task<bool> BuildSceneAsync(BridgePreviewSession session, BridgePreviewDrawList draws)
+    {
         if (session.Root == null || !session.Root.TryGet<Bridge>(out var bridge))
             return false;
         // A waterway mechanism is placed at a fixed-size crossing NODE, not on an

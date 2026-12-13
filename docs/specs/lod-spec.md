@@ -27,6 +27,53 @@ renaming it does not change this restriction. Keep source assets and global qual
 unchanged; no per-frame LOD controller is permitted. The game's normal native selection and
 player-controlled graphics/LOD quality settings remain available.
 
+## Required and optional source levels
+
+Use the source contract for the part being assembled. A recorded child slot requires
+a live root, its native `LodProperties`, an array covering that slot and a live mesh
+at that exact index. Report the source render and missing component or level through
+the existing generation failure path. Do not pad, reorder or synthesize geometry.
+When the recording resolves each mesh separately by name, require the root's descriptor
+for its authored biases without requiring an unused nested mesh list.
+
+The recorded moving mechanisms require LOD1 and LOD2 except for PedestrianDraw02,
+whose mechanism and footing require only LOD1. Its column still requires both lower
+levels. Keep all declared levels when assembling an entire chain. The Draw02 approach
+includes a root-only intersection piece. Native roads, lanes and attachments may have
+no lower meshes. In that case use the root, and for a distance beyond a nonempty native
+list use its last mesh. An unresolved reference inside a selected slot cannot stand in
+for a missing optional list.
+
+Private sampling preserves source order, shared references and separate ownership
+using iterative graph copying. Rebind every output slot within its owned render
+group before publication. A missing source-to-owned mapping fails the graph without
+assigning a partial list. The managed cases in `tools/DerivedGeometryCheck`
+exercise these rules independently of live renderer selection.
+
+## Generated geometry and level ownership
+
+For every generated render level, preview and permanent creation must use the same final
+model buffers for geometry and metadata. Follow `Game.AssetPipeline.AssetImportPipeline.CreateRenderPrefab`
+for generated geometry. Use the model array length for the mesh count and the native
+`Colossal.AssetPipeline.Geometry` methods `CalcTotalVertices`, `CalcTotalIndices` and
+`CalcSurfaceArea` for the remaining statistics. Include all emitted models, retained
+positions and final index buffers after widening, railing removal and recorded face
+selection or subdivision. Preserve an authored LOD index override independently of the
+actual index count. Keep authored placement and stacking bounds under the geometry rules.
+
+For widened structures, the root's `LodProperties.m_LodMeshes` lists the replacement
+meshes in authored order. Each listed mesh contributes one owned level using that root's
+profile and railing plan. Its own LOD list belongs to its role as a separate root and must
+never be copied, measured or expanded when deriving a child. This keeps self-references
+and mutual references finite and allows separate roots to share a source mesh without
+sharing derived state. Keep all other required components and preserve the source graph.
+
+Offline checks must cover filtered and unfiltered geometry, changed area with unchanged
+index count, multiple models, self-references, mutual references and shared sources.
+Compare persisted metadata with the corresponding decoded geometry. Existing assets
+remain subject to the [self-check migration rules](../contracts/self-check-contract.md).
+A statistics discrepancy alone does not authorize removing a bridge or changing its identity.
+
 ## Native calculation sources and notation
 
 The following are forward calculations transcribed from the inspected native implementation,

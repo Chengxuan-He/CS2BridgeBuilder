@@ -8,6 +8,19 @@ namespace BridgeBuilder.Runtime;
 // Manual deletion only. Startup inspection retains its legacy-aware disk audit.
 internal static class BridgeOwnedDirectoryRemoval
 {
+    // Only these network roots are registered for construction. Dependency snapshots,
+    // sections, render prefabs and source packages may be consumed by other owners.
+    internal static bool RootName(string owner, string name) =>
+        BridgeAssetInfo.IsPrefabName(owner)
+        && (name == owner || BridgeAssetInfo.IsCarriedDeckName(owner, name));
+
+    internal static bool NetworkRoot(string gameRoot, string owner, string name, string? path)
+    {
+        if (!RootName(owner, name) || string.IsNullOrWhiteSpace(path)) return false;
+        var owned = AssetPath(gameRoot, owner, path);
+        return owned != null && !BridgeAssetInfo.IsDependencyPath(owned, owner);
+    }
+
     internal static string? AssetPath(string gameRoot, string owner, string? path)
     {
         // The native database also contains transient/dummy entries without files.
@@ -15,19 +28,19 @@ internal static class BridgeOwnedDirectoryRemoval
         if (string.IsNullOrWhiteSpace(path) || !BridgeAssetInfo.IsPrefabName(owner)) return null;
         var directory = Path.GetFullPath(Path.Combine(gameRoot, "ImportedData", owner))
             + Path.DirectorySeparatorChar;
+        if (path.StartsWith("ImportedData/", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("ImportedData\\", StringComparison.OrdinalIgnoreCase))
+            path = Path.Combine(gameRoot, path);
         var full = BridgeFileAccess.LogicalUnder(path, directory.TrimEnd(Path.DirectorySeparatorChar));
         return full.StartsWith(directory, StringComparison.OrdinalIgnoreCase) ? full : null;
     }
-
-    private static readonly System.Text.RegularExpressions.Regex OwnerName = new(
-        @"\Ab[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\z");
 
     internal static IEnumerable<string> Owners(string gameRoot)
     {
         var root = Path.Combine(Path.GetFullPath(gameRoot), "ImportedData");
         if (!BridgeFileAccess.Exists(root)) return Array.Empty<string>();
         return Directory.GetDirectories(BridgeFileAccess.Native(root))
-            .Select(Path.GetFileName).Where(name => name != null && OwnerName.IsMatch(name)).ToArray()!;
+            .Select(Path.GetFileName).Where(BridgeAssetInfo.IsPrefabName).ToArray()!;
     }
 
 }

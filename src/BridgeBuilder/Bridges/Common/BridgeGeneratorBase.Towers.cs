@@ -322,24 +322,4 @@ internal abstract partial class BridgeGeneratorBase
             + "side moves out {2:0.#} m.",
             targetWidth, authoredWidth, (targetWidth - authoredWidth) * 0.5f));
     }
-
-    /// <summary>
-    /// Says that the towers do not span the road, on a bridge that was still generated.
-    ///
-    /// Only reached when no tower could be built for this deck. Raised at error level so it reaches
-    /// the player in the game, and carrying no failure count, because the bridge exists and is usable.
-    /// </summary>
-    private void ReportTooNarrow(string name, float deckWidth, float towerWidth)
-    {
-        if (towerWidth <= 0f || deckWidth - towerWidth <= NoticeableWidthDifference) return;
-
-        _report.Defect(string.Format(
-            CultureInfo.InvariantCulture,
-            "'{0}' was generated, but its towers are too narrow for it: the deck is {1:0.#} m and the "
-            + "widest tower available is {2:0.#} m, so the road hangs {3:0.#} m out past it. A tower "
-            + "wide enough could not be built for this style either. Pick another style, or use the "
-            + "bridge as it is.",
-            name, deckWidth, towerWidth, deckWidth - towerWidth));
-    }
-
 }

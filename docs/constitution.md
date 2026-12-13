@@ -80,10 +80,12 @@ permissions, directory mappings, compilers, runtimes and architectures under the
 [required environment matrix](specs/cross-environment-spec.md#cross-environment-3-required-matrix-and-evidence-limits).
 A candidate environment is not automatically a supported or verified host.
 CUDA use is prohibited throughout the project; users cannot be assumed to have an NVIDIA GPU.
-Directory mappings must not be prohibited or treated as a reason to reject an otherwise valid
-operation. Users may map directories to avoid system-drive growth or for other purposes. Mapped
-and unmapped directories must have identical observable behavior for equivalent inputs, permissions
-and storage availability, including persistence, backup and removal.
+Preserve user-configured directory mappings outside bridge asset trees. At the boundary of
+each bridge's UUID directory and below it, [self-check](specs/self-check-spec.md#owner-directory-mappings)
+must give the bridge an independent ordinary directory tree before use. Keep external targets
+intact. If ownership or safe separation is uncertain, defer that bridge. For equivalent inputs,
+permissions and storage availability, preserve the same bridge identities, contents and operations
+as for an ordinary directory.
 Every agent must read the complete [cross-environment specification](specs/cross-environment-spec.md)
 for every task, including resumed and delegated work. These principles and the specification's
 design requirements apply continuously, independently of compatibility-suite activation.

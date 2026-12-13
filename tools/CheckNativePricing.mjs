@@ -16,14 +16,17 @@ function files(path) {
 for (const file of files(resolve(root, 'src/BridgeBuilder'))) {
     const source = readFileSync(file, 'utf8');
     const manager = !file.replaceAll('\\', '/').includes('/Bridges/Types/');
-    assert(!manager || !/\bm_(?:DefaultConstructionCost|DefaultUpkeepCost|ConstructionCost|ElevationCost|UpkeepCost)\s*(?:[+*/-]?=|\+\+|--)/.test(source),
+    assert(!/\b(?:AddComponent|AddOrGetComponent|CreateInstance)\s*<\s*(?:[\w.]+\.)?BridgeConstructionCost\s*>|\bnew\s+(?:[\w.]+\.)?BridgeConstructionCost\b/.test(source),
+        `Do not attach a legacy cost component: ${file}`);
+    assert(!manager || !/\bm_(?:BaseConstructionCost|DefaultConstructionCost|DefaultUpkeepCost|ConstructionCost|ElevationCost|UpkeepCost)\s*(?:[+*/-]?=(?![=>])|\+\+|--)/.test(source),
         `Manager must not rewrite native fees: ${file}`);
     assert(!/BridgeNativePrice|BridgeBasePrice|BridgePriceSystem|new BridgeEconomy\b/.test(source), file);
     assert(!/Native (?:Piece|Section|Object) /.test(source), `Pricing-only copies returned: ${file}`);
 }
 const generation = read('src/BridgeBuilder/Systems/BridgeGenerationSystem.Composition.cs');
 assert(read('src/BridgeBuilder/Bridges/Common/BridgeGeneratorBase.cs').includes('BridgeUnlockPolicy.Apply(') && generation.includes('composer.ApplyUnlocks('), 'Independent unlocking must remain');
-assert(generation.includes('node.Target.Remove<BridgeConstructionCost>()'), 'Do not persist a manager-dependent cost component');
+assert(/BridgeDeckProducts\.Create\(nodes,[\s\S]*BridgeNativePresentation\.Prepare\(node\.Target\);[\s\S]*BridgePrefabPersistence\.Save\(nodes, products\)/.test(generation),
+    'Prepare the generated native nodes before saving');
 const migration = read('src/BridgeBuilder/Runtime/Inspection/BridgePortableMigration.cs');
 assert(!migration.includes('m_BaseConstructionCost') && !migration.includes('PlaceableNetData'),
     'Legacy conversion must not require historical or initialized total prices');

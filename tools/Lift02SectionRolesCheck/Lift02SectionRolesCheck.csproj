@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
-  <ItemGroup><Compile Include="../../src/BridgeBuilder/Bridges/Types/Lift02/Lift02SectionRoles.cs" Link="Lift02SectionRoles.cs" /></ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/BridgeBuilder/Bridges/Types/Lift02/Lift02SectionRoles.cs" Link="Lift02SectionRoles.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Types/Lift04/Lift04SectionRoles.cs" Link="Lift04SectionRoles.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Types/Lift05/Lift05SectionRoles.cs" Link="Lift05SectionRoles.cs" />
+  </ItemGroup>
 </Project>

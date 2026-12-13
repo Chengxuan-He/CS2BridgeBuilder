@@ -20,9 +20,8 @@ internal static class MovableRoadSurface
         try
         {
         var textures = new Dictionary<string, TextureAsset>();
-        try
+        using (new BridgeSurfaceLease(source))
         {
-            source.LoadProperties(useVT: true);
             if (source.materialTemplateHash != 17)
                 { error = "Source does not provide the required prototype worldspace layer."; return false; }
             foreach (var pair in new[] { ("_WorldspaceAlbedo", "_BaseColorMap"),
@@ -33,10 +32,13 @@ internal static class MovableRoadSurface
                 textures.Add(pair.Item2, texture);
             }
             asphalt = textures["_BaseColorMap"];
-            uvScale = source.TryGetFloatProperty("_WorldspaceUVScale", out var value) ? value :
-                AssetDatabase.global.resources.materialLibrary.GetMaterial(17).GetFloat("_WorldspaceUVScale");
+            if (!source.TryGetFloatProperty("_WorldspaceUVScale", out uvScale))
+            {
+                var template = AssetDatabase.global.resources.materialLibrary.GetMaterial(17);
+                if (template == null) { error = "Native worldspace material is unavailable."; return false; }
+                uvScale = template.GetFloat("_WorldspaceUVScale");
+            }
         }
-        finally { source.UnloadProperties(); }
 
         stage = "original-shader";
         // Keep metadata used by prototype composition, but do not replace the

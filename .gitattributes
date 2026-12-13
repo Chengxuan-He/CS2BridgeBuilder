@@ -10,6 +10,7 @@ tools/NetworkStateCheck/Native132States.tsv whitespace=-blank-at-eol
 
 # Generated material program manifests fingerprint exact authoring-source bytes.
 tools/MaterialShaders/BuildNativeDecal.py -text whitespace=cr-at-eol,-blank-at-eof
+tools/MaterialShaders/BuildNativePalette.py -text whitespace=cr-at-eol,-blank-at-eof
 tools/MaterialShaders/MaterialFunctions.hlsl -text whitespace=cr-at-eol,-blank-at-eof
 tools/MaterialShaders/NativeDecalTranscription.py -text whitespace=cr-at-eol,-blank-at-eof
 tools/MaterialShaders/NativeDecalVertex.hlsl -text whitespace=cr-at-eol,-blank-at-eof

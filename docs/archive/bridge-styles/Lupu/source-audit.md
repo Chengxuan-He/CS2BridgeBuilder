@@ -2,6 +2,8 @@
 
 ## Scope and source
 
+The [measurement data](measurements.json) and [partition diagram](partitions.png) preserve the source inspection inputs.
+
 Measured on 2026-11-16 from installed Paradox Mods source `151335`, revision `2`.
 The literal source title and BuildingPrefab identifier are `卢浦大桥` (Lupu Bridge).
 The official source is [Paradox Mods 151335](https://mods.paradoxplaza.com/mods/151335/Windows).

@@ -12,7 +12,7 @@ used by formal creation; preview and creation do not require separate material f
 The installed long and short far-LOD VTSurfaces have one allocated 2048-square stack and a
 second unallocated stack with width, height and tile count -1. Its layer has no locally
 preprocessed data. The converter checked dimensions before recognizing that empty native
-representation. The [native reader/writer evidence](../../../artifacts/parisian-appearance-20261122/native/findings.json)
+representation. The native reader/writer evidence (`artifacts/parisian-appearance-20261122/native/findings.json`)
 confirms that negative tile counts consume zero footer offsets. Layer byte zero means
 isPreProcessed, not a universal material-enabled flag; external texture references remain
 handled by the existing source resolver.
@@ -31,7 +31,7 @@ catalogue lists retain their existing tracks and fixed gutter.
 
 ## Verification and limits
 
-[Retained evidence](../../../artifacts/parisian-appearance-20261122/shared) includes the original
+Retained evidence (`artifacts/parisian-appearance-20261122/shared`) includes the original
 logs, failing baseline, production converter runs and independent decoder comparison.
 
 - All six Parisian Surfaces produce 28 complete channel textures: 12 mips each, 336 authored
@@ -55,6 +55,6 @@ No healthy generated owner or original source was rewritten or removed.
 
 ## Delivery
 
-The [deployment record](../../../artifacts/parisian-appearance-20261122/shared/deployment.json)
+The deployment record (`artifacts/parisian-appearance-20261122/shared/deployment.json`)
 records immediate game-process absence, original-file backup and installed hashes. The game
 was not launched or closed by this task. Scratch retention/move is recorded separately.

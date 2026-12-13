@@ -19,7 +19,9 @@ Follow the [project contract](reading-map.md#project-contract) and
 [movable bridge contract](reading-map.md#movable-bridges-contract), and the
 [asset persistence policy](reading-map.md#bridge-asset-persistence). These contracts govern generation,
 source isolation, ownership, error handling and acceptance. This specification does not authorize
-new generation exceptions or changes to persisted bridge behavior. The material contract governs the two authorized custom programs and their mod-enabled startup-registration requirement.
+new generation exceptions or changes to persisted bridge behavior. Use the
+[custom shader table](../specs/custom-shader-spec.md#custom-shader-table) for program eligibility
+and the [material contract](material-contract.md) for mod-enabled registration.
 
 <a id="preview-6-materials-and-temporary-resource-ownership"></a>
 
@@ -34,8 +36,10 @@ current mechanism bones in the open pose, without a historical parent-transform 
 
 Reuse original material instances when no state differs. Private Unity instances are permitted
 only when preview bindings, animation or rendering state must differ from shared game materials. Never mutate the game's shared instances. Such copies do
-not by themselves authorize dynamic shaders or permanent asset export. The material contract
-separately authorizes the two custom programs and mod-enabled registration, with mod-enabled startup registration required. Preview must exercise their actual shaders and binding protocols.
+not by themselves authorize dynamic shaders or permanent asset export. Preview must exercise
+the same registered programs and binding protocols as permanent generation. This includes the
+skeletal programs for moving decals and layered roads, and `NetworkPalette` for network
+surfaces that require the source palette protocol.
 
 Keep generated preview assets in their private temporary scope. Where serialized CID lookup cannot
 resolve a private asset, retain its direct object references and balanced property leases for the

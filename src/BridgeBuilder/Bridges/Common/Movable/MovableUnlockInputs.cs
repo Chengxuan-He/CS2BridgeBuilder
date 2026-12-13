@@ -24,8 +24,9 @@ internal static class MovableUnlockInputs
             var result = new PrefabBase[ids.Length];
             for (var i = 0; i < ids.Length; i++)
             {
-                if (!prefabs.TryGetPrefab(ids[i], out result[i]) || result[i] == null)
+                if (!prefabs.TryGetPrefab(ids[i], out var input) || input == null)
                     throw new InvalidOperationException("Recorded native unlock input unavailable: " + ids[i].ToUrlSegment());
+                result[i] = input;
             }
             return result;
         }

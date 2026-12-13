@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using BridgeBuilder.Runtime;
 using Unity.Collections;
 using Hash128 = Colossal.Hash128;
 using Colossal.AssetPipeline;
@@ -27,6 +28,9 @@ internal sealed class MovableRoadMaterial : IDisposable
     private readonly string _owner, _name;
     private ILocalAssetDatabase Database => _preview?.NativeAssets ?? AssetDatabase.user;
     private readonly List<AssetData> _composed = new();
+    // AddAsset(path, Surface) calls SetData, which already owns one data
+    // reference. Keep that reference through cache creation and VT binding.
+    private readonly List<SurfaceAsset> _authored = new();
 
     internal string? Failure { get; private set; }
     internal bool Fail(string stage, string? cause)
@@ -74,6 +78,7 @@ internal sealed class MovableRoadMaterial : IDisposable
         using var data = new Surface(_name + " Repeat " + page,
             grating ? "DefaultCutoutDoubleSided" : "Default");
         var asset = Database.AddAsset(AssetDataPath.Create("BridgeBuilder", data.name, EscapeStrategy.None), data);
+        _authored.Add(asset);
         _composed.Add(asset);
         asset.UpdateTextures(textures);
         asset.UpdateKeywords(new HashSet<string>(asset.keywords) { "_TANGENTSPACE_OCTO" });
@@ -81,7 +86,6 @@ internal sealed class MovableRoadMaterial : IDisposable
         if (!asset.Save(mipBias: 0, force: true, saveTextures: false, vt: false))
             return Fail("SaveRepeat", "Native surface save returned false.");
         _preview?.RetainSurfaceProperties(asset);
-        asset.UnloadProperties();
         result = asset; return true;
 
         }
@@ -96,6 +100,7 @@ internal sealed class MovableRoadMaterial : IDisposable
         var timer = System.Diagnostics.Stopwatch.StartNew();
         using var data = new Surface(_name + " Composite " + page, "DefaultCutoutDoubleSided");
         var asset = Database.AddAsset(AssetDataPath.Create("BridgeBuilder", data.name, EscapeStrategy.None), data);
+        _authored.Add(asset);
         _composed.Add(asset);
         asset.UpdateTextures(textures);
         // MovableRoadModel stores octahedral normals and tangents. The preview
@@ -129,9 +134,7 @@ internal sealed class MovableRoadMaterial : IDisposable
         Mod.Log.Info($"Composite native VT write: {asset.name}; ms={timer.ElapsedMilliseconds}; ZSTD={compressionLevel}.");
         // Reloading serialized CIDs through the global database cannot resolve private
         // preview textures. Retain the authored references for the renderer's lifetime.
-        if (_preview == null) { result = asset; return true; }
         _preview?.RetainSurfaceProperties(asset);
-        asset.UnloadProperties();
         result = asset; return true;
 
         }
@@ -157,8 +160,8 @@ internal sealed class MovableRoadMaterial : IDisposable
         {
             foreach (var surface in surfaces)
             {
-                surface.LoadProperties(useVT: true);
                 var description = AssetDatabase.global.resources.materialLibrary.GetMaterialDescription(surface.materialTemplateHash);
+                if (description == null) return Fail("complete-composites", "Native composite template is unavailable.");
                 var hashes = new long[description.m_Stacks.Length];
                 for (var stack = 0; stack < hashes.Length; stack++)
                 {
@@ -239,6 +242,7 @@ internal sealed class MovableRoadMaterial : IDisposable
             foreach (var asset in _composed)
                 if (!TryMoveResource(asset)) return false;
         }
+        if (!ReleaseAuthored()) return false;
         _keep = true;
         // The repeating asphalt descriptor is a retained render dependency.
 
@@ -254,8 +258,19 @@ internal sealed class MovableRoadMaterial : IDisposable
         return true;
     }
 
+    private bool ReleaseAuthored()
+    {
+        var released = true;
+        foreach (var surface in _authored)
+            try { BridgeSurfaceLease.ReleaseProperties(surface); }
+            catch (Exception error) { released = Fail("surface-release", error.ToString()); }
+        _authored.Clear();
+        return released;
+    }
+
     public void Dispose()
     {
+        ReleaseAuthored();
         if (!_keep) for (var i = _composed.Count - 1; i >= 0; i--)
             try { _composed[i].database.DeleteAsset(_composed[i]); }
             catch (Exception exception) { Fail("owned-resource-cleanup", exception.ToString()); }

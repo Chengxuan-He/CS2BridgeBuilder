@@ -60,7 +60,7 @@ foreach (var tiled in new[] { false, true })
         GeometryTiling = tiled, Dilation = new Vector4(1f/16, .01f, 0, 0) };
     var vertex = new MovableRoadGeometry.Vertex(new Vector3(.75f, localY, 0),
         Vector3.up, new Vector4(1,0,0,1), Vector4.zero, Color.white);
-    var actual = MovableLaneDeformation.Evaluate(rail, vertex,
+    var actual = MovableLaneDeformation.EvaluateInput(MovableLaneDeformation.ForGeometry(rail)!.Value, vertex,
         _ => throw new Exception("Node rail was incorrectly projected onto the road."));
     if (Math.Abs(actual.Position.y - (.4f+localY)) > .00001f)
         throw new Exception("Rail/sleeper height lost.");
@@ -104,7 +104,8 @@ foreach (bool flagged in new[] { false, true })
         float t = i / 16f;
         var input = new MovableRoadGeometry.Vertex(new Vector3(0,0,(t-.5f)*length),
             Vector3.up, new Vector4(1,0,0,-1), new Vector4(0,-.25f,0,0), Color.white);
-        var actual = MovableLaneDeformation.Evaluate(batch, input, null);
+        var actual = MovableLaneDeformation.EvaluateInput(MovableLaneDeformation.ForGeometry(batch)!.Value, input,
+            _ => throw new Exception("Unprojected cable requested a receiver height."));
         // Analytic parabola, independent of evaluator's cubic Bezier implementation.
         var expected = new Vector3(0, 7-4*length*hanging*t*(1-t), sign*(t-.5f)*length);
         if ((actual.Position-expected).magnitude > .0001f)
@@ -119,12 +120,8 @@ foreach (bool flagged in new[] { false, true })
     }
 }
 var decal = new MovableLaneVisuals.Batch { Decal = true };
-try
-{
-    MovableLaneDeformation.Evaluate(decal, default, null);
+if (MovableLaneDeformation.ForGeometry(decal).HasValue)
     throw new Exception("Decal geometry was incorrectly accepted.");
-}
-catch (InvalidOperationException) { }
 Console.WriteLine($"PASS {checkedVertices} cable vertices: native static sag once, both directions, endpoints, frame attributes, hanging/ordinary parity; decal rejection retained.");
 
 namespace BridgeBuilder.Bridges

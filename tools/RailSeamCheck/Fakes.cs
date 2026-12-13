@@ -1,5 +1,6 @@
 // Models ECS topology and job dispatch only. This does not simulate game geometry or Burst.
 using System.Collections;
+using Colossal.Mathematics;
 namespace Unity.Entities
 {
     public record struct Entity(int Index) { public static Entity Null => default; }
@@ -20,6 +21,10 @@ namespace Unity.Entities
         private readonly Dictionary<(Entity,Type),object> data = new();
         public bool Exists(Entity e) => Existing.Contains(e);
         public bool HasComponent<T>(Entity e) => data.ContainsKey((e,typeof(T)));
+        public void CompleteAllTrackedJobs() { }
+        public bool HasBuffer<T>(Entity e) => HasComponent<DynamicBuffer<T>>(e);
+        public DynamicBuffer<T> GetBuffer<T>(Entity e, bool readOnly) => GetComponentData<DynamicBuffer<T>>(e);
+        public void RemoveComponent<T>(Entity e) => data.Remove((e,typeof(T)));
         public T GetComponentData<T>(Entity e) => (T)data[(e,typeof(T))];
         public void SetComponentData<T>(Entity e, T value) { data[(e,typeof(T))]=value!; Existing.Add(e); }
     }
@@ -31,8 +36,8 @@ namespace Unity.Entities
 }
 namespace Unity.Collections
 {
-    public enum Allocator { TempJob }
-    public class NativeArray<T> : List<T> { public int Length=>Count; }
+    public enum Allocator { TempJob, Temp }
+    public class NativeArray<T> : List<T>, IDisposable { public int Length=>Count; public void Dispose(){} }
     public class NativeList<T> : List<T>, IDisposable
     {
         public NativeList(int capacity, Allocator allocator) : base(capacity) { }
@@ -78,9 +83,9 @@ namespace Game.Net
     public struct SubNet { public Entity m_SubNet; }
     public struct ConnectedEdge { public Entity m_Edge; }
     public struct Composition { public Entity m_Edge,m_StartNode,m_EndNode; }
-    public struct EdgeGeometry { }
-    public struct StartNodeGeometry { }
-    public struct EndNodeGeometry { }
+    public struct EdgeGeometry { public Bounds3 m_Bounds; public Segment m_Start,m_End; }
+    public struct StartNodeGeometry { public NodeGeometry m_Geometry; }
+    public struct EndNodeGeometry { public NodeGeometry m_Geometry; }
     public struct EdgeIteratorValue { public Entity m_Edge; public bool m_End,m_Middle; }
     public struct EdgeIterator
     {
@@ -123,7 +128,14 @@ namespace Game.Prefabs
     public class PrefabSystem
     {
         public Dictionary<Entity,NetPrefab> Values=new();
-        public bool TryGetPrefab<T>(Entity e,out T value) where T:NetPrefab { Values.TryGetValue(e,out var p);value=(p as T)!;return value!=null; }
+        // Native TryGetPrefab reports a valid index even if "as T" yields null.
+        public bool TryGetPrefab<T>(Entity e,out T value) where T:NetPrefab
+        {
+            if (e.Index == 9999) throw new ArgumentOutOfRangeException(nameof(e));
+            var present = Values.TryGetValue(e, out var p);
+            value = (p as T)!;
+            return present;
+        }
         public bool TryGetPrefab<T>(PrefabRef r,out T value) where T:NetPrefab =>TryGetPrefab(r.m_Prefab,out value);
     }
     public record struct Vector(float x,float y,float z);
@@ -134,7 +146,7 @@ namespace Game.Prefabs
         [Flags] public enum General { Intersection=1,LevelCrossing=2,Roundabout=4,DeadEnd=8 }
         public General m_General;
     }
-    public struct NetCompositionData { public CompositionFlags m_Flags; public CompositionState m_State; }
+    public struct NetCompositionData { public CompositionFlags m_Flags; public CompositionState m_State; public Bounds1 m_HeightRange; }
     public struct NetCompositionLane { public Entity m_Lane; public Vector m_Position; public LaneFlags m_Flags; }
 }
 namespace BridgeBuilder
@@ -144,7 +156,11 @@ namespace BridgeBuilder
 }
 namespace BridgeBuilder.Runtime
 {
-    internal static class BridgeAssetInfo { public static bool IsPrefabName(string s)=>s.Length==37 && s[0]=='b' && Guid.TryParse(s.Substring(1),out _); }
+    internal static class BridgeAssetInfo
+    {
+        public static bool IsPrefabName(string s)=>s.Length==37 && s[0]=='b' && Guid.TryParse(s.Substring(1),out _);
+        public static bool TryFileOwner(string s, out string owner) => IsPrefabName(owner = s);
+    }
 }
 namespace BridgeBuilder.Systems
 {

@@ -610,5 +610,7 @@ Related requirements: [Movable Contract](movable-contract.md#movable-runtime-run
   Do not replace the selected road's ordinary street lighting with the
   archetype road's street lighting.
 
-Follow [generated material program requirements](material-contract.md#material-dynamically-generated-and-independently-persisted-material-shaders) for stable Surface program references, Player loading and mod-owned precompiled program registration; geometry, texture and source ownership rules remain unchanged.
+Follow the [precompiled material program requirements](material-contract.md#material-dynamically-generated-and-independently-persisted-material-shaders)
+for stable Surface references, package loading and queue-specific registration.
+Preserve geometry, texture and source ownership.
 

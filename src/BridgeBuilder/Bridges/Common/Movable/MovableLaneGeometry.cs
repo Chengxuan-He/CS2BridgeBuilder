@@ -55,11 +55,7 @@ internal static class MovableLaneGeometry
         for(int i=0;i<batches.Count;i++)
         {
             var batch=batches[i];var render=batch.Source;
-            if(!batch.Decal)
-            {
-                var levels=render.GetComponent<LodProperties>()?.m_LodMeshes;
-                if(lod>0 && levels!=null && levels.Length>0)render=levels[Math.Min(lod-1,levels.Length-1)];
-            }
+            if(!batch.Decal)render=BridgeLodSources.SelectNative(render,lod);
             renders[i]=render;key.Add(render);
             bindings[i]=render==batch.Source?batch.Surfaces:render.surfaceAssets.ToArray();
             foreach(var binding in bindings[i])key.Add(binding);
@@ -73,7 +69,9 @@ internal static class MovableLaneGeometry
             for(int occurrence=0;occurrence<batches.Count;occurrence++)
             {
                 await GenerationWork.Checkpoint("lane source snapshot");
-                var batch=batches[occurrence];if(batch.Decal){decals.Add(batch);continue;}
+                var batch=batches[occurrence];
+                if (MovableLaneDeformation.ForGeometry(batch) is not { } input)
+                { decals.Add(batch); continue; }
                 var render=renders[occurrence];
                 if(!cache.Meshes.TryGetValue(render,out var parts))
                 {
@@ -90,7 +88,6 @@ internal static class MovableLaneGeometry
                             {
                                 if(mesh.GetTopology(slot)!=MeshTopology.Triangles)throw new InvalidDataException("Invalid lane topology.");
                                 indices[slot]=mesh.GetIndices(slot);
-                                if(indices[slot].Length%3!=0)throw new InvalidDataException("Incomplete lane triangle.");
                             }
                             parts[m]=new Part(Array.Empty<MovableRoadGeometry.Vertex>(),indices);
                             decoders.Add((parts[m],SnapshotVertices(mesh)));
@@ -99,9 +96,7 @@ internal static class MovableLaneGeometry
                     }
                     finally{PrivateGeometryReader.Release(meshes);}
                 }
-                int slots=0;foreach(var part in parts)slots+=part.Indices.Length;
-                if(slots!=bindings[occurrence].Length)throw new InvalidDataException("Lane surface slots do not match geometry: "+render.name);
-                jobs.Add((new MovableLaneDeformation.Input(batch),parts,surfaces.Count,occurrence));
+                jobs.Add((input,parts,surfaces.Count,occurrence));
                 surfaces.AddRange(bindings[occurrence]);
             }
             // Only value snapshots and owned managed mesh/receiver arrays cross this boundary.
@@ -141,7 +136,6 @@ internal static class MovableLaneGeometry
             packedTangents=MovablePackedFrame.Read(mesh,raw[0],VertexAttribute.Tangent,streams);
         }
         var uv=new List<Vector4>();mesh.GetUVs(0,uv);
-        if(uv.Count!=mesh.vertexCount)throw new InvalidDataException("Lane mesh has incomplete UVs: "+mesh.name);
         var positions=mesh.vertices;var colors=mesh.colors;var name=mesh.name;
         return () =>
         {

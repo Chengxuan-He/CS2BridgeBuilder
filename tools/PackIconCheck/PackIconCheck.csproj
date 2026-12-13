@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup><ItemGroup>
 <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgePackIcon.cs" Link="BridgePackIcon.cs" />
+<Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeAssetPack.cs" Link="BridgeAssetPack.cs" />
+<Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeAssetInfo.cs" Link="BridgeAssetInfo.cs" />
+<Compile Include="../../src/BridgeBuilder/Bridges/BridgeNaming.cs" Link="BridgeNaming.cs" />
+<EmbeddedResource Include="../../assets/BridgeBuilderPack.svg" LogicalName="BridgeBuilderPack.svg" />
 <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeSerializedReferences.cs" Link="BridgeSerializedReferences.cs" />
 <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeFileAccess.cs" Link="BridgeFileAccess.cs" />
+<Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeZipExport.cs" Link="BridgeZipExport.cs" />
 </ItemGroup></Project>

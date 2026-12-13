@@ -12,10 +12,10 @@ internal static class JsonConfigurationFile
     {
         var result = new T();
         JSON.WriteInto(JSON.Load(File.ReadAllText(path)), ref result);
-        return result;
+        return result ?? throw new InvalidDataException("Expected a configuration object: " + path);
     }
 
-    internal static void Write<T>(string path, T value) where T : class
+    internal static void Write<T>(string path, T value, bool overwrite = true) where T : class
     {
         var destination = Path.GetFullPath(path);
         Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
@@ -23,7 +23,7 @@ internal static class JsonConfigurationFile
         try
         {
             File.WriteAllText(temporary, JSON.Dump(value), new UTF8Encoding(false));
-            if (File.Exists(destination)) File.Replace(temporary, destination, null);
+            if (overwrite && File.Exists(destination)) File.Replace(temporary, destination, null);
             else File.Move(temporary, destination);
         }
         finally { File.Delete(temporary); }

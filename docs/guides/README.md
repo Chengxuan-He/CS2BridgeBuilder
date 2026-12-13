@@ -1,19 +1,16 @@
 # Contributor guides
 
-Use these guides to add a measured bridge type or inspect source geometry.
+Use these guides for development, verification, diagnosis and release tasks.
 
 ## Workflows
 
 - [Adding a bridge style with a coding agent](adding-bridge-styles-with-coding-agents.md)
-- [Preparing repeat materials](preparing-repeat-materials.md)
-- [Movable bridge geometry inspection](movable-bridge-geometry-inspection.md)
-
-- [Development and release procedures](development-release-procedures.md)
-
 - [Geometry identification procedure](geometry-identification.md)
-
-- [Runtime UI verification](runtime-ui-verification.md)
+- [Movable bridge geometry inspection](movable-bridge-geometry-inspection.md)
+- [Preparing repeat materials](preparing-repeat-materials.md)
+- [Runtime UI verification](runtime-ui-verification.md), including management and ZIP export
 - [Resource-only bridge diagnostics](resource-only-diagnostics.md)
+- [Development and release procedures](development-release-procedures.md), including local installation
 
 ## Source evidence
 

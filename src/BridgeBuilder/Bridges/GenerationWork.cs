@@ -27,7 +27,12 @@ internal sealed class GenerationWork
     private long _maximumFrameTicks, _workerTicks;
     private int _frames, _workerJobs;
     private long _workerQueueTicks, _readyQueueTicks, _frameQueueTicks;
+    private readonly System.Collections.Generic.Dictionary<string,(int Jobs,long Ticks,long QueueTicks)> _workerStages=new();
     private readonly System.Collections.Generic.HashSet<Action> _workerWaits=new();
+    // A cancelled request may release its native owner before a detached computation
+    // returns. Share only the worker slot, never the request's arguments or results.
+    private static readonly SemaphoreSlim WorkerSlot = new(1, 1);
+    private readonly CancellationTokenSource _workers = new();
     private sealed class PumpContext : SynchronizationContext
     {
         private readonly GenerationWork _owner;
@@ -56,11 +61,15 @@ internal sealed class GenerationWork
     private void WakeNativeDispatcher()
     {
         if(_hostContext==null || Interlocked.Exchange(ref _dispatchPosted,1)!=0)return;
-        using(ExecutionContext.SuppressFlow()) _hostContext.Post(_=>
+        // A task may complete during registration and invoke its continuation
+        // inline while flow is already suppressed. SuppressFlow cannot nest.
+        void Dispatch(object? state)
         {
             Interlocked.Exchange(ref _dispatchPosted,0);
             DrainReady();
-        },null);
+        }
+        if (ExecutionContext.IsFlowSuppressed()) _hostContext.Post(Dispatch, null);
+        else using (ExecutionContext.SuppressFlow()) _hostContext.Post(Dispatch, null);
     }
     internal void Start(Func<Task> build)
     {
@@ -97,6 +106,7 @@ internal sealed class GenerationWork
     internal void Cancel()
     {
         CheckThread();_cancelled=true;
+        _workers.Cancel();
         foreach(var cancel in new System.Collections.Generic.List<Action>(_workerWaits))cancel();
         // Resume only the suspended state machine's cancellation/finally path, not native generation.
         // Only posted completion/finally continuations remain after cancellation;
@@ -150,12 +160,25 @@ internal sealed class GenerationWork
             });
         }
     }
+    private static async Task<T> RunDetached<T>(Func<T> calculate, CancellationToken token)
+    {
+        // Wait outside the thread pool. Cancelling a queued request drops its snapshots
+        // even while the previous request is still finishing an indivisible native call.
+        await WorkerSlot.WaitAsync(token).ConfigureAwait(false);
+        try { return await Task.Run(calculate, token).ConfigureAwait(false); }
+        finally { WorkerSlot.Release(); }
+    }
+
     // Only detached managed-data functions may use this entry. Never pass Unity objects or ECS state.
-    internal static async Task<T> Background<T>(string stage, Func<T> calculate)
+    internal static Task<T> Background<T>(string stage, Func<T> calculate) =>
+        Background(stage, _ => calculate());
+
+    internal static async Task<T> Background<T>(string stage, Func<CancellationToken, T> calculate)
     {
         var work=Current;
-        if(work==null)return calculate();
+        if(work==null)return calculate(CancellationToken.None);
         work.Check();
+        var token = work._workers.Token;
         var parameters=GenerationParameters.Capture();
         // Acquire before scheduling: cancellation may dispose the parent scope immediately.
         var retained=GenerationParameters.Attach(parameters);
@@ -164,16 +187,25 @@ internal sealed class GenerationWork
         try
         {
             using(ExecutionContext.SuppressFlow())
-                task=Task.Run(() =>
+                task=RunDetached(() =>
                 {
                     long started=Stopwatch.GetTimestamp();
                     Interlocked.Add(ref work._workerQueueTicks,started-queued);
                     _background=true;
                     Interlocked.Exchange(ref work._lastWorkerThread,Thread.CurrentThread.ManagedThreadId);
                     using var attached=GenerationParameters.Attach(parameters);
-                    try { return calculate(); }
-                    finally { _background=false; Interlocked.Add(ref work._workerTicks,Stopwatch.GetTimestamp()-started);Interlocked.Increment(ref work._workerJobs); }
-                });
+                    try { return calculate(token); }
+                    finally
+                    {
+                        _background=false;long elapsed=Stopwatch.GetTimestamp()-started;
+                        Interlocked.Add(ref work._workerTicks,elapsed);Interlocked.Increment(ref work._workerJobs);
+                        lock(work._workerStages)
+                        {
+                            work._workerStages.TryGetValue(stage,out var measured);
+                            work._workerStages[stage]=(measured.Jobs+1,measured.Ticks+elapsed,measured.QueueTicks+started-queued);
+                        }
+                    }
+                }, token);
         }
         catch { retained?.Dispose(); throw; }
         // The scheduling lease is released in its original context only after the worker has attached.
@@ -192,7 +224,8 @@ internal sealed class GenerationWork
                     {
                         // Wake the native dispatcher immediately after detached computation.
                         // No native API or request publication runs on the worker.
-                        work._context.Post(_=>ready.TrySetResult(true),null);
+                        if (!token.IsCancellationRequested)
+                            work._context.Post(_=>ready.TrySetResult(true),null);
                     },CancellationToken.None,TaskContinuationOptions.ExecuteSynchronously,TaskScheduler.Default);
                     await ready.Task;
                 }
@@ -202,7 +235,12 @@ internal sealed class GenerationWork
         }
         finally
         {
-            if(task.IsCompleted)retained?.Dispose();
+            if(task.IsCompleted)
+            {
+                // Cancellation may win between worker completion and native dispatch.
+                _ = task.Exception;
+                retained?.Dispose();
+            }
             else
             {
                 // Transfer only the refcount, not a context-bound Lease, to the worker observer.
@@ -229,5 +267,8 @@ internal sealed class GenerationWork
         if(_reported)return;_reported=true;
         double Ms(long value)=>value*1000.0/Stopwatch.Frequency;
         Mod.Log.Info($"Preview generation scheduling: request={_identity}; dispatcher={_hostContext?.GetType().FullName ?? "update-fallback"}; steps={_steps}; cancelled={_cancelled}; elapsedMs={Ms(Stopwatch.GetTimestamp()-_started):F3}; activeMainThreadMs={Ms(_activeTicks):F3}; maxMainThreadStepMs={Ms(_maximumTicks):F3}; maxStage={_maximumStage}; frames={_frames}; maxPumpMs={Ms(_maximumFrameTicks):F3}; workerJobs={_workerJobs}; mainThread={_thread}; lastWorkerThread={_lastWorkerThread}; workerMs={Ms(Interlocked.Read(ref _workerTicks)):F3}; workerQueueMs={Ms(Interlocked.Read(ref _workerQueueTicks)):F3}; readyQueueAggregateMs={Ms(_readyQueueTicks):F3}; explicitFrameQueueAggregateMs={Ms(_frameQueueTicks):F3}.");
+        lock(_workerStages)
+            foreach(var stage in _workerStages)
+                Mod.Log.Info($"Preview worker stage: request={_identity}; stage={stage.Key}; jobs={stage.Value.Jobs}; workerMs={Ms(stage.Value.Ticks):F3}; workerQueueMs={Ms(stage.Value.QueueTicks):F3}.");
     }
 }

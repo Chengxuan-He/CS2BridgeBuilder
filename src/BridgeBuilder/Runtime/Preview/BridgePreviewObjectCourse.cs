@@ -93,7 +93,7 @@ internal sealed class BridgePreviewObjectCourse : IDisposable
                 {
                     if (lane?.m_Lane == null || !registry.TryGetEntity(lane.m_Lane, out var native))
                         throw new InvalidOperationException($"Preview object course piece '{entry.Prefab.name}' has an unavailable lane prefab '{lane?.m_Lane?.name ?? "<null>"}'.");
-                    lanes.Add(new NetPieceLane { m_Lane = _imports.Import(native), m_Position = lane.m_Position,
+                    lanes.Add(new NetPieceLane { m_Lane = _imports.ImportLane(native, entry.Prefab.name), m_Position = lane.m_Position,
                         m_ExtraFlags = lane.m_FindAnchor ? LaneFlags.FindAnchor : 0 });
                 }
             var buffer = manager.HasBuffer<NetPieceLane>(piece.m_Piece) ? manager.GetBuffer<NetPieceLane>(piece.m_Piece) : manager.AddBuffer<NetPieceLane>(piece.m_Piece);
@@ -104,7 +104,7 @@ internal sealed class BridgePreviewObjectCourse : IDisposable
             {
                 if (crosswalk.m_Lane == null || !registry.TryGetEntity(crosswalk.m_Lane, out var native))
                     throw new InvalidOperationException("Preview object course has an unavailable crosswalk lane.");
-                var lane = _imports.Import(native);
+                var lane = _imports.ImportLane(native, entry.Prefab.name);
                 manager.AddComponentData(piece.m_Piece, new NetCrosswalkData
                     { m_Lane = lane, m_Start = crosswalk.m_Start, m_End = crosswalk.m_End });
             }
@@ -126,7 +126,7 @@ internal sealed class BridgePreviewObjectCourse : IDisposable
         var source = selected?.SourceEntity ?? (registry.TryGetEntity(deck, out var registered) ? registered : Entity.Null);
         // Clone the private import: node selection must see the generated bridge's states,
         // while the cached imported selected road remains untouched.
-        var prefab = _root == Entity.Null ? (_root = manager.Instantiate(_imports.Import(source))) : _root;
+        var prefab = _root == Entity.Null ? (_root = manager.Instantiate(_imports.ImportNetwork(source))) : _root;
         var network = manager.GetComponentData<NetGeometryData>(prefab);
         network.m_DefaultWidth = edgeData.m_Width;
         network.m_DefaultHeightRange = edgeData.m_HeightRange;

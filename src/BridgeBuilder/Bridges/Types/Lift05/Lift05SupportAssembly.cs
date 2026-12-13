@@ -13,7 +13,7 @@ internal static class Lift05SupportAssembly
     internal static async System.Threading.Tasks.Task<RenderPrefab?> CreateAsync(TowerFactory factory, string name, RenderPrefab source, bool footing, float halfWidthDelta)
     {
         await GenerationWork.Next("support Lift05SupportAssembly.Create");
-        var lods = source.GetComponent<LodProperties>()?.m_LodMeshes;
+        var lods = new BridgeLodSources(source);
         var originals = new[]
         {
             source,

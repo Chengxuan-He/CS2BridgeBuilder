@@ -209,12 +209,12 @@ public partial class BridgeGenerationSystem
             // also releases a partially initialized scene/camera after an error.
             await GenerationWork.Next("preview renderer initialization");
             _previewRenderer?.Dispose();
-            _previewRenderer = new BridgePreviewRenderer(BridgePreviewState.ViewportWidth);
-            int renderWidth = _previewRenderer.OutputWidth;
+            var renderer = new BridgePreviewRenderer(BridgePreviewState.ViewportWidth);
+            _previewRenderer = renderer;
             ApplyPreviewPalette();
-            await _previewRenderer.InitializeAsync(_previewSession!.Name, _previewDraws!);
+            await renderer.InitializeAsync(_previewSession!.Name, _previewDraws!);
             await GenerationWork.Next("preview renderer start");
-            StartPreviewRender(revision, renderWidth);
+            StartPreviewRender(revision, renderer);
     }
 
     private void ApplyPreviewPalette()
@@ -232,15 +232,18 @@ public partial class BridgeGenerationSystem
             _renderedAppearanceRevision == BridgeAppearanceState.Revision) return;
         ApplyPreviewPalette();
         _previewRenderer.RefreshProperties(_previewDraws);
-        StartPreviewRender(_previewRevision, _previewRenderer.OutputWidth);
+        StartPreviewRender(_previewRevision, _previewRenderer);
     }
 
-    private void StartPreviewRender(int revision, int renderWidth)
+    private void StartPreviewRender(int revision, BridgePreviewRenderer renderer)
     {
+            if (renderer != _previewRenderer || revision != BridgePreviewState.Revision ||
+                BridgePreviewState.Selection == null) return;
+            int renderWidth = renderer.OutputWidth;
             int appearance = _renderedAppearanceRevision;
-            _previewRenderer.Start((image, error) =>
+            renderer.Start((image, error) =>
             {
-                if (revision != BridgePreviewState.Revision || BridgePreviewState.Selection == null || renderWidth != BridgePreviewState.ViewportWidth ||
+                if (renderer != _previewRenderer || revision != BridgePreviewState.Revision || BridgePreviewState.Selection == null || renderWidth != BridgePreviewState.ViewportWidth ||
                     appearance < _publishedAppearanceRevision) return;
                 if (error.Length != 0)
                     FailPreview(revision, error);

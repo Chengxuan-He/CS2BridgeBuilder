@@ -59,6 +59,22 @@ internal static class BridgePreviewState
         ResultRevision++;
     }
 
+    // Deletion may finish several UI selections after confirmation.
+    internal static bool ClearExisting(string owner)
+    {
+        if (string.IsNullOrEmpty(owner) || Selection?.PrefabName != owner) return false;
+        Clear();
+        return true;
+    }
+
+    internal static void ClearMissingSource(System.Func<string, bool> available)
+    {
+        var recipe = Selection;
+        if (recipe == null || !string.IsNullOrEmpty(recipe.PrefabName)) return;
+        if (!available(recipe.UpperDeckId) || (!string.IsNullOrEmpty(recipe.LowerDeckId) && !available(recipe.LowerDeckId)))
+            Clear();
+    }
+
     internal static void ImageFailed(string key, string image)
     {
         // Browser image callbacks can arrive after another selection has replaced the preview.

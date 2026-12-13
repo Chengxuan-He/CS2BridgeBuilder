@@ -36,6 +36,11 @@ path=Install(a,nativeText.Replace("\"dependency\":","\"m_Sections\":null,\"depen
 var label = "桥梁\t\"名称\"\\轨道\n🌉";
 Check(BridgeAssetCatalog.Rename(a, label), "unicode, quotes, slash and control characters persist");
 Check(BridgeAssetCatalog.Find(a)?.DisplayName == label, "name survives disk reread");
+BridgeNativePresentation.Fail = true;
+Check(!BridgeAssetCatalog.Rename(a, "interrupted") && BridgeAssetCatalog.Find(a)?.DisplayName == label,
+    "locale failure leaves original metadata visible");
+Check(!BridgeAssetCatalog.Rename(a, label), "same-label retry cannot skip locale reconciliation");
+BridgeNativePresentation.Fail = false;
 Check(File.ReadAllText(path + ".cid") == "unchanged", "CID unchanged by rename");
 Check(File.ReadAllText(path).Contains("\"m_Sections\":null") && File.ReadAllText(path).Contains("$fstrref:\"CID:12345678901234567890123456789012\""), "rename preserves damaged and external references verbatim");
 var pending = new BridgeAssetInfo(b, "new bridge", "upper", "lower", "style", "2026-10-05T00:00:00Z", true);
@@ -45,6 +50,10 @@ var text="{\"name\":\""+b+"\",\"components\":{\"$rcontent\":[{\"$type\":\"Game.P
 Check(BridgeAssetMetadata.TryRead(text,out var pendingRead)&&pendingRead.Pending,"current metadata embeds before publication");
 Install(b, text);
 Check(BridgeAssetCatalog.Find(b) == null, "pending asset not shown as finished bridge");
+BridgeNativePresentation.Fail = true;
+Check(!BridgeAssetCatalog.Commit(b) && BridgeAssetCatalog.Find(b) == null,
+    "failed presentation cannot clear creation Pending");
+BridgeNativePresentation.Fail = false;
 Check(BridgeAssetCatalog.Commit(b), "completion saved into prefab");
 BridgeAssetCatalog.ResetSession();
 Check(BridgeAssetCatalog.Find(b)?.StyleId == "style", "recipe survives session reset");
@@ -57,6 +66,32 @@ var original = File.ReadAllBytes(path);
 using (var held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
     Check(!BridgeAssetCatalog.Rename(a, "lost"), "locked asset fails safely");
 Check(File.ReadAllBytes(path).SequenceEqual(original), "failed rename preserves original bytes");
+var backup = root + "-backup";
+var stamp = File.GetLastWriteTimeUtc(path);
+Check(BridgeAssetEdits.BackupAppearance(path, root, backup).SequenceEqual(original), "palette backup uses original payload");
+var copied = Path.Combine(backup, "Appearance", Path.GetRelativePath(root, path));
+File.WriteAllText(copied, "prior backup");
+try { BridgeAssetEdits.BackupAppearance(path, root, backup); throw new Exception("backup overwritten"); }
+catch (IOException) { Check(File.ReadAllText(copied) == "prior backup" && File.GetLastWriteTimeUtc(path) == stamp
+    && File.ReadAllBytes(path).SequenceEqual(original), "failed backup leaves existing backup and source untouched"); }
+try { BridgeAssetEdits.BackupAppearance(path, root, root); throw new Exception("backup inside game storage"); }
+catch (IOException) { Check(!Directory.Exists(Path.Combine(root, "Appearance")), "backup rejects game storage"); }
+Directory.Delete(backup, true);
+var pair = new BridgeAssetEdits();
+pair.ProtectPair(path);
+File.WriteAllText(path, "truncated prefab");
+File.WriteAllText(path + ".cid", "partial");
+bool refreshed = false;
+pair.OnRollback(() => throw new IOException("injected native restore failure"));
+pair.AfterRollback(() => refreshed = true);
+try { pair.Rollback(new IOException("injected write failure")); throw new Exception("Incomplete recovery not reported"); }
+catch (AggregateException e) { Check(e.InnerExceptions.Count == 2, "both write and recovery errors reported"); }
+Check(refreshed && File.ReadAllBytes(path).SequenceEqual(original) && File.ReadAllText(path + ".cid") == "unchanged",
+    "rollback continues restoring other files, sidecars and live caches");
+var denied = new BridgeAssetEdits();
+denied.OnRollback(() => throw new UnauthorizedAccessException("simulated denial"));
+try { denied.Rollback(new IOException()); throw new Exception("permission error swallowed"); }
+catch (UnauthorizedAccessException) { Check(true, "rollback permission failure remains fatal to inspection"); }
 foreach (var file in args)
 {
     var source = File.ReadAllText(file);

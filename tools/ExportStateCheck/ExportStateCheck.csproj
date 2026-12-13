@@ -1,1 +1,19 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup><ItemGroup><Compile Include="../../vendor/CS2ModShared/src/Infrastructure/ExportStateStore.cs" /></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GameManagedDir Condition="'$(GameManagedDir)' == ''">$(CSII_MANAGEDPATH)</GameManagedDir>
+    <DefineConstants Condition="Exists('$(GameManagedDir)/Colossal.Core.dll')">$(DefineConstants);NATIVE_JSON</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../vendor/CS2ModShared/src/Infrastructure/ExportStateStore.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('$(GameManagedDir)/Colossal.Core.dll')">
+    <Reference Include="Colossal.Core"><HintPath>$(GameManagedDir)/Colossal.Core.dll</HintPath></Reference>
+    <Compile Include="../../vendor/CS2ModShared/src/Infrastructure/ExportSettings.cs" />
+    <Compile Include="../../vendor/CS2ModShared/src/Infrastructure/JsonConfigurationFile.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Inspection/BridgeExportSettingsMigration.cs" />
+  </ItemGroup>
+</Project>

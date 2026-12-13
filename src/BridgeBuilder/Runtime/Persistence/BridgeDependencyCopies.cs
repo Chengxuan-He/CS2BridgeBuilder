@@ -20,10 +20,15 @@ internal static class BridgeDependencyCopies
         internal bool Owned;
         internal string Extension = "";
         internal string PhysicalPath = "";
+        // Set only after a separate, verified source proves the identical payload.
+        internal bool RepairIdentity;
         internal string NativeFileName = "";
         internal byte[] Bytes = Array.Empty<byte>();
         internal string[]? SerializedReferences;
     }
+
+    internal static bool IsPartialIdentity(string text,string cid) =>
+        text.Length < 32 && cid.Length == 32 && cid.StartsWith(text,StringComparison.OrdinalIgnoreCase);
 
     internal static string Folder(string gameRoot, string owner) =>
         Path.Combine(gameRoot, "ImportedData", owner, "Dependencies");
@@ -111,23 +116,45 @@ internal static class BridgeDependencyCopies
             // Preflight every destination before publishing any file. A changed same-CID asset
             // must not silently replace a snapshot on which this bridge already depends.
             var verifiedExisting = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var partial = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+            var destinations = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var targets = new List<string>();
             using (timing?.Measure(Stage.Preflight))
             {
                 foreach (var copy in copies)
                 {
                     activeCid = copy.Key; phase = "verify/copy destination";
                     if(!TryDestination(gameRoot,owner,copy.Key,copy.Value,out var path,out var destinationError)){error=destinationError!;return false;}
+                    destinations.Add(copy.Key, path);
+                    targets.Add(path);
+                    targets.Add(path + ".cid");
+                }
+                if (copies.Count == 0) return true;
+                BridgeFileAccess.RequireOwnerWrite(gameRoot, owner, targets);
+                foreach (var copy in copies)
+                {
+                    activeCid = copy.Key;
+                    var path = destinations[copy.Key];
                     if (timing != null) timing.PreflightCopies++;
                     var payloadExists = BridgeFileAccess.Exists(path);
                     var sidecarExists = BridgeFileAccess.Exists(path + ".cid");
                     if (payloadExists && !Matches(path, copy.Value.Bytes))
                     { error = "Different contents for dependency CID " + copy.Key; return false; }
-                    if (sidecarExists && BridgeFileAccess.ReadText(path + ".cid").Trim() != copy.Key)
-                    { error = "Dependency sidecar mismatch: " + copy.Key; return false; }
+                    if (sidecarExists)
+                    {
+                        string current = BridgeFileAccess.ReadText(path + ".cid").Trim();
+                        if (!current.Equals(copy.Key, StringComparison.OrdinalIgnoreCase))
+                        {
+                            if (!payloadExists || !copy.Value.RepairIdentity || !IsPartialIdentity(current,copy.Key))
+                                throw new IOException("Dependency sidecar mismatch: " + copy.Key);
+                            partial.Add(copy.Key, current);
+                            continue;
+                        }
+                    }
                     if (payloadExists && sidecarExists) verifiedExisting.Add(copy.Key);
                 }
             }
-            if (copies.Count == 0) return true;
+            if (verifiedExisting.Count == copies.Count) { count = copies.Count; return true; }
             using var write = timing?.Measure(Stage.Write);
             Directory.CreateDirectory(BridgeFileAccess.Native(folder));
             foreach (var copy in copies)
@@ -135,25 +162,26 @@ internal static class BridgeDependencyCopies
                 // Preflight already verified these immutable destinations; no writes or second read.
                 if (verifiedExisting.Contains(copy.Key)) { count++; continue; }
                 activeCid = copy.Key; phase = "verify/copy destination";
-                if(!TryDestination(gameRoot,owner,copy.Key,copy.Value,out var path,out var destinationError)){error=destinationError!;return false;}
+                var path = destinations[copy.Key];
                 Directory.CreateDirectory(BridgeFileAccess.Native(Path.GetDirectoryName(path)!));
                 if (!BridgeFileAccess.Exists(path))
                 {
-                    using var stream = new FileStream(BridgeFileAccess.Native(path), FileMode.CreateNew, FileAccess.Write, FileShare.None);
-                    stream.Write(copy.Value.Bytes, 0, copy.Value.Bytes.Length);
+                    Publish(path,copy.Value.Bytes);
                     writtenFiles++;
                     if (timing != null) timing.PayloadBytesWritten += copy.Value.Bytes.LongLength;
                 }
-                if (!BridgeFileAccess.Exists(path + ".cid"))
+                if (partial.TryGetValue(copy.Key, out var prefix) || !BridgeFileAccess.Exists(path + ".cid"))
                 {
-                    File.WriteAllText(BridgeFileAccess.Native(path + ".cid"), copy.Key, new UTF8Encoding(false));
+                    if (!Matches(path,copy.Value.Bytes)) throw new IOException("Dependency changed during repair: " + copy.Key);
+                    Publish(path + ".cid",Encoding.UTF8.GetBytes(copy.Key),prefix);
                     writtenFiles++;
                 }
                 using (timing?.Measure(Stage.Verify))
                 {
                     if (timing != null) timing.PostWriteChecks++;
-                    if (!Matches(path, copy.Value.Bytes))
-                    { error = "Dependency copy verification failed: " + copy.Key; return false; }
+                    if (!BridgeFileAccess.ReadText(path + ".cid").Trim().Equals(copy.Key, StringComparison.OrdinalIgnoreCase)
+                        || !Matches(path, copy.Value.Bytes))
+                        throw new IOException("Dependency copy verification failed: " + copy.Key);
                 }
                 count++;
             }
@@ -166,6 +194,34 @@ internal static class BridgeDependencyCopies
             return false;
         }
     }
+    // Stage next to the destination so a stopped write cannot publish a short
+    // payload or sidecar. Only a previously confirmed short prefix is replaceable.
+    private static void Publish(string path, byte[] bytes, string? prefix = null)
+    {
+        string target = BridgeFileAccess.Native(path);
+        string temporary = BridgeFileAccess.Native(Path.Combine(Path.GetDirectoryName(path)!,
+            ".bridgebuilder-" + Guid.NewGuid().ToString("N") + "~"));
+        bool created = false;
+        try
+        {
+            using (var stream = new FileStream(temporary,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+            {
+                created = true;
+                stream.Write(bytes, 0, bytes.Length);
+                stream.Flush(true);
+            }
+            if (prefix == null) File.Move(temporary,target);
+            else
+            {
+                if (!BridgeFileAccess.ReadText(path).Trim().Equals(prefix,StringComparison.Ordinal))
+                    throw new IOException("Dependency sidecar changed during repair: " + path);
+                File.Replace(temporary,target,null);
+            }
+            created = false;
+        }
+        finally { if (created) File.Delete(temporary); }
+    }
+
     private static bool Matches(string path, byte[] expected)
     {
         using var stream = BridgeFileAccess.OpenRead(path);

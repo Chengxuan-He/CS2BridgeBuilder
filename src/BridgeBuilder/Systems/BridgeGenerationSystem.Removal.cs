@@ -30,6 +30,7 @@ public partial class BridgeGenerationSystem
 
     private IReadOnlyList<string> RemoveByName(string exportName, ExportStateStore state, ExportReport report)
     {
+        BridgeDeferredRemoval.Verify(exportName);
         var removed = new List<string>();
         var loaded = PrefabCatalog.GetAll(_prefabSystem).Distinct().ToArray();
         var roots = RemovalRoots(exportName, loaded).ToArray();
@@ -45,44 +46,42 @@ public partial class BridgeGenerationSystem
         }
         var tools = World.GetOrCreateSystemManaged<ToolSystem>();
         BridgeToolRetirement.Release(tools, World.GetExistingSystemManaged<NetToolSystem>(),
-            p => BridgeAssetInfo.MatchesOwner(p.name, exportName),
+            p => roots.Contains(p),
             () => loaded.OfType<RoadPrefab>().FirstOrDefault(p => p.isBuiltin
                 && _prefabSystem.TryGetEntity(p, out _))
                 ?? throw new InvalidOperationException("No registered built-in road can replace the retained tool selection."));
         // Native serialization and streaming may still read these prefabs after ECS deletion.
         // Keep their instances and files intact until the verified late normal-shutdown boundary.
-        ClearPreview();
-        BridgePreviewState.Clear();
-        BridgeDeferredRemoval.Schedule(exportName);
+        if (BridgePreviewState.ClearExisting(exportName) || BridgePreviewState.Selection == null) ClearPreview();
+        if (roots.Length != 0) BridgeDeferredRemoval.BeginMutation(exportName);
         foreach (var root in roots) HideRemovedBridge(root);
         foreach (var root in roots)
         {
             state.Remove(root.name);
-            RoadBuilderIconExporter.Discard(root.name);
             report.Removed(root.name);
             removed.Add(root.name);
         }
         if (!removed.Contains(exportName)) removed.Add(exportName);
         if (removed.Count > 0)
             World.GetOrCreateSystemManaged<BridgePublicationSystem>().RefreshMenus(report);
+        BridgeDeferredRemoval.Schedule(exportName);
         return removed;
     }
 
     private static IEnumerable<PrefabBase> RemovalRoots(string exportName, IEnumerable<PrefabBase> loaded)
     {
-        // The lower deck, when there is one, is a second asset next to the bridge and has to go too.
+        // The generator may place the carried deck above or below the main network.
         foreach (var name in new[]
                  {
                      exportName,
-                     BridgeNaming.LowerDeckName(exportName),
-                     BridgeNaming.CarriedDeckName(exportName, above: true),
+                     BridgeAssetInfo.CarriedDeckName(exportName, above: false),
+                     BridgeAssetInfo.CarriedDeckName(exportName, above: true),
                  })
         {
             var prefab = loaded
                 .OfType<NetGeometryPrefab>()
-                .FirstOrDefault(candidate => candidate.asset != null
-                    && !candidate.isReadOnly
-                    && string.Equals(candidate.name, name, StringComparison.Ordinal));
+                .FirstOrDefault(candidate => candidate != null && string.Equals(candidate.name, name, StringComparison.Ordinal)
+                    && BridgeRemovalNetwork.Owns(exportName, candidate));
             if (prefab == null)
             {
                 continue;
@@ -93,24 +92,7 @@ public partial class BridgeGenerationSystem
 
     }
 
-    private void HideRemovedBridge(PrefabBase root)
-    {
-        if (root.TryGet<UIObject>(out var ui))
-        {
-            ui.m_IsDebugObject = true;
-            ui.m_Group = null;
-        }
-        if (!_prefabSystem.TryGetEntity(root, out var entity)
-            || !EntityManager.HasComponent<UIObjectData>(entity)) return;
-        var data = EntityManager.GetComponentData<UIObjectData>(entity);
-        if (EntityManager.Exists(data.m_Group) && EntityManager.HasBuffer<UIGroupElement>(data.m_Group))
-        {
-            var group = EntityManager.GetBuffer<UIGroupElement>(data.m_Group);
-            for (var i = group.Length - 1; i >= 0; i--)
-                if (group[i].m_Prefab == entity) group.RemoveAt(i);
-        }
-        data.m_Group = Entity.Null;
-        EntityManager.SetComponentData(entity, data);
-    }
+    private void HideRemovedBridge(PrefabBase root) =>
+        BridgeRemovalMenu.Hide(EntityManager, _prefabSystem, root);
 
 }

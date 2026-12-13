@@ -15,8 +15,6 @@ internal static class MovableRigidDecalMaterial
         int rendererPriority = 0, float distanceFactor = 1f)
     {
         result=null!; error=null;
-        SurfaceAsset? output=null;
-        bool held=false;
         try
         {
             if(!MovableSurfaceAssets.TryReadSource(source,out _,out error))return false;
@@ -28,10 +26,10 @@ internal static class MovableRigidDecalMaterial
             using(var input=source.GetReadStream())using(var bytes=new MemoryStream())
             {input.CopyTo(bytes);data=bytes.ToArray();}
             var database=preview?.NativeAssets??AssetDatabase.user;
-            output=database.AddAsset<SurfaceAsset>(BridgePrefabPersistence.ResourcePath(owner+" Native Decal", "Appearance"));
+            var output=database.AddAsset<SurfaceAsset>(BridgePrefabPersistence.ResourcePath(owner+" Native Decal", "Appearance"));
             assets.Add(output);
             if(!MovableMaterialConversion.TryWriteDescriptor(data,targetTemplate,output,out error))return false;
-            held=true;output.LoadProperties(true);
+            using var properties = new BridgeSurfaceLease(output);
             if(!MovableMaterialConversion.TryCopyDefaults(output,from,target,out error,evaluatedDecal:true))return false;
             {
                 // Size and cropped atlas area live in each immutable projection frame.
@@ -58,10 +56,6 @@ internal static class MovableRigidDecalMaterial
             result=output;
             return true;
         }
-        catch(Exception exception){error="Native rigid decal material: "+exception;return false;}
-        finally
-        {
-            if(held)try{output!.UnloadProperties();}catch(Exception e){error=(error??"Decal cleanup")+": "+e.Message;result=null!;}
-        }
+        catch(Exception exception){result=null!;error="Native rigid decal material: "+exception;return false;}
     }
 }

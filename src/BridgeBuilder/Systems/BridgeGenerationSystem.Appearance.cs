@@ -12,14 +12,18 @@ public partial class BridgeGenerationSystem
 {
     private void CommitAppearance(BridgeRuntimeRequest request)
     {
-        var root = PrefabCatalog.GetAll(_prefabSystem).OfType<NetGeometryPrefab>()
-            .FirstOrDefault(item => item.name == request.PrefabName);
-        if (root == null || request.Palette is not { } palette ||
-            BridgeAssetCatalog.Find(request.PrefabName) == null ||
-            BridgeAppearanceProfile.Read(root, BridgeAppearanceProfile.Style(root)) is not { } profile) return;
-        var previous = BridgeAssetPalette.Read(root, profile.Principal);
+        Game.Rendering.ColorSet? previous = null;
         try
         {
+            // An edit is queued. Resolve the live graph again inside the same failure
+            // boundary as the write, including a root replaced since selection.
+            var root = PrefabCatalog.GetAll(_prefabSystem).OfType<NetGeometryPrefab>()
+                .FirstOrDefault(item => item != null && item.name == request.PrefabName);
+            if (root == null || request.Palette is not { } palette ||
+                BridgeAssetCatalog.Find(request.PrefabName) == null ||
+                BridgeAppearanceProfile.Read(root, BridgeAppearanceProfile.Style(root)) is not { } profile)
+                throw new InvalidOperationException("The selected bridge palette is no longer available.");
+            previous = BridgeAssetPalette.Read(root, profile.Principal);
             var backup = Path.Combine(BridgeRecoveryLocation.Path,
                 DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fffffff", System.Globalization.CultureInfo.InvariantCulture));
             BridgeAssetAppearance.Save(root, profile, palette, backup, true, _prefabSystem);

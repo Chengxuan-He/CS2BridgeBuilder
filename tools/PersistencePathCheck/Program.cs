@@ -127,6 +127,11 @@ namespace CS2Mods.Shared.Conversion {
  class PrefabCloneNode {public bool NeedsSave;public object? ReplacementAsset;public Target Target=new();}
 }
 namespace CS2Mods.Shared.Export {class PrefabAssetWriter {public int Save(IReadOnlyList<CS2Mods.Shared.Conversion.PrefabCloneNode> nodes)=>0;}}
+namespace BridgeBuilder.Runtime {
+ sealed class BridgeDeckProducts {
+    internal static void RequireBoundNetworks(IReadOnlyList<CS2Mods.Shared.Conversion.PrefabCloneNode> nodes, BridgeDeckProducts? products) { }
+ }
+}
 namespace Game.AssetPipeline {
  enum DataType {Prefab}
  static class AssetImportPipeline {

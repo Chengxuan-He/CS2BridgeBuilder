@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using Game.Prefabs;
 using Game.Rendering;
 using Unity.Mathematics;
@@ -35,18 +36,30 @@ internal static class BridgeAssetPalette
         => root.TryGet<ColorProperties>(out var properties) && properties.active
             ? Read(properties) : principal;
 
-    internal static ColorSet Read(ColorProperties properties) => new()
+    internal static ColorSet Read(ColorProperties properties)
     {
-        m_Channel0 = properties.GetColor(0, 0),
-        m_Channel1 = properties.GetColor(0, 1),
-        m_Channel2 = properties.GetColor(0, 2)
-    };
+        var variations = properties.m_ColorVariations;
+        if (variations == null) throw new InvalidDataException("Missing native color variations.");
+        if (variations.Count == 0) return White;
+        var colors = variations[0]?.m_Colors;
+        var bindings = properties.m_ChannelsBinding;
+        if (!BridgeAppearanceState.Complete(colors) || bindings == null || bindings.Count < 3)
+            throw new InvalidDataException("Incomplete native color palette.");
+        for (int i = 0; i < 3; i++)
+            if (bindings[i] == null || (uint)bindings[i].m_ChannelId >= 3)
+                throw new InvalidDataException("Invalid native color channel binding.");
+        return new ColorSet { m_Channel0 = properties.GetColor(0, 0),
+            m_Channel1 = properties.GetColor(0, 1), m_Channel2 = properties.GetColor(0, 2) };
+    }
 
     internal static ColorSet Original(NetGeometryPrefab root, ColorSet source)
-        => root.TryGet<ColorProperties>(out var properties) && properties.m_ColorVariations?.Count == 2
-            ? new ColorSet { m_Channel0 = properties.m_ColorVariations[1].m_Colors[0],
-                m_Channel1 = properties.m_ColorVariations[1].m_Colors[1],
-                m_Channel2 = properties.m_ColorVariations[1].m_Colors[2] } : source;
+    {
+        if (!root.TryGet<ColorProperties>(out var properties) || properties.m_ColorVariations?.Count != 2)
+            return source;
+        var colors = properties.m_ColorVariations[1]?.m_Colors;
+        if (!BridgeAppearanceState.Complete(colors)) throw new InvalidDataException("Incomplete original bridge palette.");
+        return BridgeAppearanceState.From(colors!);
+    }
 
     internal static ColorProperties Set(PrefabBase root, ColorSet palette, ColorSet? original = null)
     {

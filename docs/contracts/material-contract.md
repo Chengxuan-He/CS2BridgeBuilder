@@ -108,7 +108,8 @@ resolution, no full-road pattern expansion, independent persistence, owner size 
 
 ## Independent persisted rendering without runtime synchronization
 
-Generated programs follow the [startup-registration requirements](material-contract.md#material-dynamically-generated-and-independently-persisted-material-shaders). The following native lifecycle restrictions also apply.
+Mod-owned precompiled programs follow the [startup-registration requirements](#material-dynamically-generated-and-independently-persisted-material-shaders).
+The following native lifecycle restrictions also apply.
 
 Save the bridge material representation with stable references to the mod-owned precompiled programs. Native rendering and motion operate after registration without a mod-owned
 transform controller. Saving files alone does not prove successful startup registration.

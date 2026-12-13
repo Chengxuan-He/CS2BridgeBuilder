@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgeInstanceRemoval.cs" Link="BridgeInstanceRemoval.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgeRemovalObservations.cs" Link="BridgeRemovalObservations.cs" />
   </ItemGroup>
 </Project>

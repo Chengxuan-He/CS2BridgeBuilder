@@ -18,9 +18,10 @@ preserve bones/material modes with the corresponding affine normal/tangent frame
 Measure each style's complete source and target assembly spans; never use a small
 connector's thickness or another style's span as its scale denominator.
 
-These instructions apply to `tools/GeometryMetaprogram/**`. They add metaprogram-specific requirements
-to the repository root [`AGENTS.md`](reading-map.md#repository). Before editing this directory, read sections 1–9
-and 13 of [`BRIDGE_generation-contract.md`](reading-map.md#bridge-generation-contract).
+These instructions apply to `tools/GeometryMetaprogram/**`. Read the repository
+[AGENTS.md](../../AGENTS.md), the [directory instructions](../../tools/GeometryMetaprogram/AGENTS.md)
+and sections 1–9 and 13 of the [bridge generation contract](reading-map.md#bridge-generation-contract)
+before editing the metaprogram.
 
 <a id="metaprogram-identification-phase"></a>
 

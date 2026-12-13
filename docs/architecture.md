@@ -14,7 +14,8 @@ or cloud session. Historical evidence records describe only their inspected impl
 | UI and requests | [BridgeBuilderUISystem](../src/BridgeBuilder/UI/BridgeBuilderUISystem.cs), [BridgeRuntimeRequests](../src/BridgeBuilder/Runtime/Infrastructure/BridgeRuntimeRequests.cs) | Selection and management bindings, request delivery and completion messages |
 | Generation | [BridgeGenerationSystem](../src/BridgeBuilder/Systems/BridgeGenerationSystem.cs), [composition](../src/BridgeBuilder/Systems/BridgeGenerationSystem.Composition.cs), [router](../src/BridgeBuilder/Bridges/BridgeGeneratorRouter.cs) | Selected road/style composition, private owned graph, style-specific transformation |
 | Preview | [preview orchestration](../src/BridgeBuilder/Systems/BridgeGenerationSystem.Preview.cs), [renderer](../src/BridgeBuilder/Runtime/Preview/BridgePreviewRenderer.cs) | Revision-bound generation work, temporary graph rendering and cleanup |
-| Publication | [BridgePublicationSystem](../src/BridgeBuilder/Systems/BridgePublicationSystem.cs), [management](../src/BridgeBuilder/Systems/BridgeGenerationSystem.Management.cs) | Native registration and scheduled readiness before creation completion/activation; deletion orchestration |
+| Publication | [BridgePublicationSystem](../src/BridgeBuilder/Systems/BridgePublicationSystem.cs), [management](../src/BridgeBuilder/Systems/BridgeGenerationSystem.Management.cs) | Native registration and scheduled readiness before creation completion and activation |
+| Deletion | [BridgeOwnerCleanupSystem](../src/BridgeBuilder/Systems/BridgeOwnerCleanupSystem.cs), [BridgeShutdownCleanup](../src/BridgeBuilder/Runtime/Removal/BridgeShutdownCleanup.cs) | Placed instances, catalogue exclusion, final world checks and deferred file cleanup |
 | Persistence | [BridgePrefabPersistence](../src/BridgeBuilder/Runtime/Persistence/BridgePrefabPersistence.cs), [BridgeDependencyPersistence](../src/BridgeBuilder/Runtime/Persistence/BridgeDependencyPersistence.cs) | Owned native files and persisted external dependency copies with their identities |
 | Asset colors | [BridgeAssetAppearance](../src/BridgeBuilder/Runtime/Appearance/BridgeAssetAppearance.cs), [BridgeAssetPaletteSurface](../src/BridgeBuilder/Runtime/Appearance/BridgeAssetPaletteSurface.cs) | One persisted owner palette used by creation, management edits and self-check; native resource refresh after commit |
 | Inspection and recovery | [BridgeStartupAssetSystem](../src/BridgeBuilder/Systems/BridgeStartupAssetSystem.cs), [BridgeDiskAudit](../src/BridgeBuilder/Runtime/Inspection/BridgeDiskAudit.cs) | Existing owner discovery, dependency repair, migration, disk audit and scoped recovery results |
@@ -77,25 +78,51 @@ See the [generation reading scope](contracts/reading-map.md#bridge-generation-co
 
 ## Persistence, existing bridges and recovery
 
-The generated graph has owner-scoped names/paths and native asset identities. The dependency saver
-also copies needed external inputs with their original CIDs; a copied source dependency is distinct
-from a newly generated owned identity. Persistence and native registration are separate steps.
-[Deletion intents](../src/BridgeBuilder/Runtime/Removal/BridgeDeletionIntent.cs) support removal bookkeeping;
-management and deferred removal coordinate native lifetime and file cleanup rather than treating a
-folder deletion as the whole operation.
+The generated graph has owner-scoped names and paths and native asset identities.
+[BridgeDeckProducts](../src/BridgeBuilder/Runtime/Persistence/BridgeDeckProducts.cs)
+checks outgoing references using the same serialized fields and containers as the
+private graph cloner. Palette edits and portable migration share the cloner's
+copy path for existing assets with provider types. The dependency saver copies
+needed external inputs with their original CIDs. The file reader checks loose
+assets against the current sidecar.
+Persistence and native registration are separate steps.
 
-Startup inspection waits for asset loading and main-menu readiness. Its current code restores
-programs, resumes pending player deletion, reads owner groups and their persisted dependency graphs,
-then attempts dependency supplementation, portable migration, legacy-name/layout normalization and
-disk audit. Availability of an optional source or registration of every non-network dependency is
-not used as a blanket exemption from inspection. Recovered disk references are tracked separately
-from stale live references to avoid serializing nulls back into repaired files. Shared program
-restoration errors are logged and keep owner processing from deleting all bridges on that basis.
+The generation system reads export settings on world load and uses in-memory
+defaults if the file cannot be read. Catalogue refresh combines readable export
+history with registered bridge identities and discovers Road Builder roads
+independently. Permanent creation reads the history before allocating a UUID.
 
-Owner repair failure enters the owner-scoped backup/removal path. Backup-directory permission denial
-has its documented deletion fallback; required source/work-file permissions retain their explicit
-exception policy. Ordinary exceptions are still caught and logged in source. Neither this overview
-nor those catches establish an absolute absence of exceptions or certify all recovery cases.
+[Deferred removal](../src/BridgeBuilder/Runtime/Removal/BridgeDeferredRemoval.cs)
+observes save notifications and the task returned by the corresponding native save.
+The native serializer's enabled state also covers editor writes.
+[Deletion intents](../src/BridgeBuilder/Runtime/Removal/BridgeDeletionIntent.cs) keep a
+marker in the owner directory and the cleanup ledger and root identity evidence outside
+it. Management and deferred removal share map and catalogue checks. During normal
+shutdown the cleanup system rechecks placed references and observed structures before
+world disposal. Only the final Unity quit callback can remove eligible directories.
+
+Startup inspection waits for asset loading and main-menu readiness.
+[BridgeOwnerMappings](../src/BridgeBuilder/Runtime/Inspection/BridgeOwnerMappings.cs)
+uses [BridgeMappingTarget](../src/BridgeBuilder/Runtime/Inspection/BridgeMappingTarget.cs)
+to resolve links inside UUID trees. It stages ordinary local copies, preserves external
+targets and reports unresolved UUIDs to the shared file-access layer. Catalogue,
+dependency, export and deletion paths consult this exclusion. Physical overlap checks
+retain paths occupied by excluded owners. Inspection checks the legacy backup location,
+resumes pending player deletion and reads the remaining owners and their persisted
+dependencies.
+The cache inventory keeps owner paths alongside native registrations. The dependency
+reader checks declared resource bodies before supplementation. Inspection then handles
+portable migration, legacy naming, layout and disk audit. Availability of an optional
+source or registration of every non-network dependency provides no blanket exemption.
+Recovered disk references remain distinct from stale live references so later writes
+cannot serialize nulls back into repaired files. Shared program restoration errors are
+logged separately from owner failures.
+
+Inspection retains owners for retry when it cannot verify a source or complete a
+transaction. Confirmed irreparable damage and obsolete owner programs enter the
+owner-scoped backup and removal path. The deletion fallback applies only if creating
+or testing the backup destination fails for lack of permission. Required source and
+working-file permissions retain their separate exception policy.
 
 Changed outcomes remain pending until the native notification UI is ready. Healthy migrations
 show an informational result without requesting a restart. The report tracks observed failed native
@@ -155,9 +182,9 @@ owning native bundles while published descriptions remain in use. New bridges an
 Surface references but no owner-local program payload; Bridge Builder remains required.
 
 Legacy custom-program evidence is classified only during self-check by
-[BridgeLegacyShaderOwners](../src/BridgeBuilder/Runtime/Inspection/BridgeLegacyShaderOwners.cs), using the existing
-owner-scoped backup/removal and restart path. Ordinary generation, preview and UI do not delete
-legacy owners. Unrelated missing-program or shader failures are not legacy-protocol evidence.
+[BridgeLegacyShaderOwners](../src/BridgeBuilder/Runtime/Inspection/BridgeLegacyShaderOwners.cs).
+A retired owner alone does not trigger restart. Ordinary generation, preview and UI
+do not delete legacy owners. Unrelated shader failures provide no evidence of the old protocol.
 Historical prototype and integration results remain in the
 [material graph evidence](archive/audits/native-material-graph-authoring-prototype.md) and
 [production integration record](archive/audits/production-native-material-graph-integration.md);

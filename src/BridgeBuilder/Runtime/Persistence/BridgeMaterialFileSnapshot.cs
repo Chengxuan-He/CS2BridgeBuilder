@@ -52,10 +52,9 @@ internal sealed class BridgeMaterialFileSnapshot : IDisposable
             var cachePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             IEnumerable<string> Files()
             {
-                if (!Directory.Exists(styleFolder)) yield break;
-                foreach (var file in Directory.EnumerateFiles(styleFolder, "*", SearchOption.AllDirectories)
-                    .OrderBy(path => path, StringComparer.Ordinal))
+                foreach (var file in BridgeFileAccess.EnumerateFiles(styleFolder))
                 {
+                    cancellation.ThrowIfCancellationRequested();
                     if (Path.GetExtension(file) is not (".Surface" or ".Texture" or ".MidMips" or ".cid")) continue;
                     yield return file;
                     if (string.Equals(Path.GetFileName(file), "SkinnedPaint.Surface", StringComparison.Ordinal)
@@ -82,7 +81,7 @@ internal sealed class BridgeMaterialFileSnapshot : IDisposable
             foreach (var path in Files())
             {
                 cancellation.ThrowIfCancellationRequested();
-                var lease = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+                var lease = new FileStream(BridgeFileAccess.Native(path), FileMode.Open, FileAccess.Read, FileShare.Read);
                 bool retained=false;
                 try
                 {

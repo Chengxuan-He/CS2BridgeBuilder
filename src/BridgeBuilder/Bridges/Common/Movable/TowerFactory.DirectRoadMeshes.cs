@@ -93,22 +93,6 @@ internal sealed partial class TowerFactory
         return MovableNestedRoadObjects.Carrier(_bridgeName, plan, created, _nestedRoadCarriers);
     }
 
-    internal static bool CanMergeRender(RenderPrefab render, HashSet<RenderPrefab> visited)
-    {
-        if (!visited.Add(render)) return true;
-        // Every resolved LOD must use the same static visual protocol. Instance
-        // color/emissive data and additional generated bases need their own mapping;
-        // removing their native consumer is not equivalent to copying vertex data.
-        var animation = render.GetComponent<ProceduralAnimationProperties>();
-        if (animation != null && ((animation.m_Animations?.Length ?? 0) != 0 ||
-            (animation.m_Bones ?? Array.Empty<ProceduralAnimationProperties.BoneInfo>()).Any(b =>
-                b.m_Type != (BoneType)0))) return false;
-        if (render.Has<BaseProperties>() ||
-            render.Has<ColorProperties>() || render.Has<EmissiveProperties>()) return false;
-        var lods = render.GetComponent<LodProperties>()?.m_LodMeshes;
-        return lods == null || lods.All(lod => lod != null && CanMergeRender(lod, visited));
-    }
-
     // Deterministic nested visuals share the main model assembly. Native selection
     // and the explicit behavioral exceptions retain their original child branches.
     internal MovableRoadAssets.Level[] PrepareDirectRoadMeshes(
@@ -143,38 +127,40 @@ internal sealed partial class TowerFactory
             {
                 staged[lod] = new List<MovableRoadAssets.Supplement>();
                 foreach (var visual in visuals)
-                for (int part = 0; part < (visual.Source.m_Meshes?.Length ?? 0); part++)
                 {
-                    var info = visual.Source.m_Meshes[part];
-                    var render = (RenderPrefab)info.m_Mesh;
-                    var lods = render.GetComponent<LodProperties>()?.m_LodMeshes;
-                    if (lod > 0 && lods != null && lods.Length != 0)
-                        render = lods[Math.Min(lod - 1, lods.Length - 1)];
-                    var transform = Matrix4x4.TRS(position, facing, Vector3.one) * visual.Transform *
-                        Matrix4x4.TRS(info.m_Position, info.m_Rotation, Vector3.one);
-                    if (levels[lod].ClosedSkinInverse != null)
-                        transform = levels[lod].ClosedSkinInverse![mount.Value] * transform;
-                    Mesh[]? meshes = null;
-                    try
+                    var parts = visual.Source.m_Meshes ?? Array.Empty<ObjectMeshInfo>();
+                    for (int part = 0; part < parts.Length; part++)
                     {
-                        meshes = PrivateGeometryReader.Read(render);
-                        if (meshes.Length == 0) throw new System.IO.InvalidDataException("Attachment source geometry could not be read: " + render.name);
-                        for (int mesh = 0; mesh < meshes.Length; mesh++)
+                        var info = parts[part];
+                        if (info?.m_Mesh is not RenderPrefab source || source == null)
+                            throw new InvalidOperationException($"Attachment '{visual.Source.name}' has no render mesh in slot {part}.");
+                        var render = BridgeLodSources.SelectNative(source, lod);
+                        var transform = Matrix4x4.TRS(position, facing, Vector3.one) * visual.Transform *
+                            Matrix4x4.TRS(info.m_Position, info.m_Rotation, Vector3.one);
+                        if (levels[lod].ClosedSkinInverse != null)
+                            transform = levels[lod].ClosedSkinInverse![mount.Value] * transform;
+                        Mesh[]? meshes = null;
+                        try
                         {
-                            var plans = MovableNestedRoadObjects.MeshPlans(meshes[mesh], transform,
-                                render.GetComponent<ProceduralAnimationProperties>());
-                            // One native model/material slot per original submesh; keep the
-                            // source mesh's vertex channels and each exact index stream.
-                            for (int slot = 0; slot < meshes[mesh].subMeshCount; slot++)
+                            meshes = PrivateGeometryReader.Read(render);
+                            if (meshes.Length == 0) throw new System.IO.InvalidDataException("Attachment source geometry could not be read: " + render.name);
+                            for (int mesh = 0; mesh < meshes.Length; mesh++)
                             {
-                                var plan = plans[slot];
-                                staged[lod].Add(new MovableRoadAssets.Supplement(render, mesh, plan,
-                                    "RoadObject:" + _directRoadMeshes.Count + ":" + visual.Index + ":" + part + ":" + mesh + ":" + slot,
-                                    mount.Value, slot));
+                                var plans = MovableNestedRoadObjects.MeshPlans(meshes[mesh], transform,
+                                    render.GetComponent<ProceduralAnimationProperties>());
+                                // One native model/material slot per original submesh; keep the
+                                // source mesh's vertex channels and each exact index stream.
+                                for (int slot = 0; slot < meshes[mesh].subMeshCount; slot++)
+                                {
+                                    var plan = plans[slot];
+                                    staged[lod].Add(new MovableRoadAssets.Supplement(render, mesh, plan,
+                                        "RoadObject:" + _directRoadMeshes.Count + ":" + visual.Index + ":" + part + ":" + mesh + ":" + slot,
+                                        mount.Value, slot));
+                                }
                             }
                         }
+                        finally { PrivateGeometryReader.Release(meshes); }
                     }
-                    finally { PrivateGeometryReader.Release(meshes); }
                 }
             }
             for (int lod = 0; lod < levels.Count; lod++) additions[lod].AddRange(staged[lod]);

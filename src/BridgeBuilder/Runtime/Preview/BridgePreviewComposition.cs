@@ -32,10 +32,8 @@ internal sealed class BridgePreviewComposition : IDisposable
     private readonly Dictionary<NetSectionPrefab, Entity> _sections = new();
     private readonly Dictionary<NetPiecePrefab, Entity> _pieces = new();
     private readonly Dictionary<Entity, NetPiecePrefab> _prefabs = new();
-    private readonly HashSet<NetSectionPrefab> _sectionPath = new();
     private readonly Dictionary<Entity, string> _occurrences = new();
     private readonly bool _trackOccurrences;
-    private bool _invalidGraph;
     private bool _disposed;
 
     // Moving road conversion needs a distinct entity for every graph occurrence. Prefab-only
@@ -47,7 +45,7 @@ internal sealed class BridgePreviewComposition : IDisposable
         BridgeBuilder.Bridges.BridgeRoadContext? selectedRoad = null, bool nodeComposition = false)
     {
         data = default;
-        if (_disposed || prefab == null || _invalidGraph) return Array.Empty<Piece>();
+        if (_disposed || prefab == null) return Array.Empty<Piece>();
         selectedRoad ??= BridgeBuilder.Bridges.BridgeRoadGeneration.Find(prefab);
         if (selectedRoad != null) flags = selectedRoad.ApplyLevel(flags);
         // Auxiliary decks use the same edge composition path as the main deck.
@@ -74,7 +72,6 @@ internal sealed class BridgePreviewComposition : IDisposable
         // The default price includes buried utilities, unlike the visible preview.
         if (priceComposition && prefab.TryGet<UndergroundNetSections>(out var underground))
             AddSections(geometry, underground.m_Sections, NetSectionFlags.Underground, "underground");
-        if (_invalidGraph) return Array.Empty<Piece>();
         using var input = new NativeArray<NetGeometrySection>(geometry.ToArray(), Allocator.Temp);
         using var output = new NativeList<NetCompositionPiece>(Allocator.Temp);
         var helper = _world.GetOrCreateSystemManaged<CompositionSystem>();
@@ -108,10 +105,12 @@ internal sealed class BridgePreviewComposition : IDisposable
         for (var i = 0; i < sections.Length; i++)
         {
             var source = sections[i];
-            if (source?.m_Section == null) continue;
+            if (source == null) continue;
             var section = new NetGeometrySection
             {
-                m_Section = Section(source.m_Section, _trackOccurrences ? sourcePath + "/" + i : ""), m_Offset = source.m_Offset,
+                m_Section = source.m_Section == null ? Entity.Null :
+                    Section(source.m_Section, _trackOccurrences ? sourcePath + "/" + i : ""),
+                m_Offset = source.m_Offset,
                 m_Flags = sectionFlags
             };
             NetCompositionHelpers.GetRequirementFlags(source.m_RequireAll, out section.m_CompositionAll, out _);
@@ -136,54 +135,64 @@ internal sealed class BridgePreviewComposition : IDisposable
 
     private Entity Section(NetSectionPrefab prefab, string sourcePath)
     {
-        if (_sectionPath.Contains(prefab))
-        {
-            // A cached entity alone does not break a cycle in the native walk.
-            _invalidGraph = true;
-            return Entity.Null;
-        }
-        if (!_trackOccurrences && _sections.TryGetValue(prefab, out var existing)) return existing;
-        _sectionPath.Add(prefab);
+        if (_sections.TryGetValue(prefab, out var existing)) return existing;
         var manager = _world.EntityManager;
-        var entity = manager.CreateEntity();
-        if (!_trackOccurrences) _sections.Add(prefab, entity);
-        manager.AddBuffer<NetSubSection>(entity);
-        manager.AddBuffer<NetSectionPiece>(entity);
-        var children = new List<NetSubSection>();
-        var subSections = prefab.m_SubSections ?? Array.Empty<NetSubSectionInfo>();
-        for (var index = 0; index < subSections.Length; index++)
+        var work = new Stack<(NetSectionPrefab Source, Entity Entity, string Path, int Next)>();
+        var root = Begin(prefab, sourcePath);
+        while (work.Count != 0)
         {
-            var source = subSections[index];
-            if (source?.m_Section == null) continue;
-            var child = new NetSubSection { m_SubSection = Section(source.m_Section,
-                _trackOccurrences ? sourcePath + "/subsections/" + index : "") };
-            NetCompositionHelpers.GetRequirementFlags(source.m_RequireAll, out child.m_CompositionAll, out child.m_SectionAll);
-            NetCompositionHelpers.GetRequirementFlags(source.m_RequireAny, out child.m_CompositionAny, out child.m_SectionAny);
-            NetCompositionHelpers.GetRequirementFlags(source.m_RequireNone, out child.m_CompositionNone, out child.m_SectionNone);
-            children.Add(child);
+            var frame = work.Pop();
+            var children = frame.Source.m_SubSections;
+            if (children != null && frame.Next < children.Length)
+            {
+                var index = frame.Next++;
+                work.Push(frame);
+                var source = children[index];
+                if (source == null) continue;
+                var child = new NetSubSection();
+                if (source.m_Section != null)
+                    child.m_SubSection = Begin(source.m_Section,
+                        _trackOccurrences ? frame.Path + "/subsections/" + index : "");
+                NetCompositionHelpers.GetRequirementFlags(source.m_RequireAll, out child.m_CompositionAll, out child.m_SectionAll);
+                NetCompositionHelpers.GetRequirementFlags(source.m_RequireAny, out child.m_CompositionAny, out child.m_SectionAny);
+                NetCompositionHelpers.GetRequirementFlags(source.m_RequireNone, out child.m_CompositionNone, out child.m_SectionNone);
+                // Reacquire buffers after every possible structural change.
+                manager.GetBuffer<NetSubSection>(frame.Entity).Add(child);
+                continue;
+            }
+
+            var sourcePieces = frame.Source.m_Pieces ?? Array.Empty<NetPieceInfo>();
+            for (var index = 0; index < sourcePieces.Length; index++)
+            {
+                var source = sourcePieces[index];
+                if (source == null) continue;
+                var piece = new NetSectionPiece { m_Offset = source.m_Offset };
+                if (source.m_Piece != null)
+                {
+                    piece.m_Piece = RegisterPiece(source.m_Piece, _trackOccurrences ? frame.Path + "/pieces/" + index : "");
+                    piece.m_Flags = PieceFlags(source.m_Piece);
+                }
+                NetCompositionHelpers.GetRequirementFlags(source.m_RequireAll, out piece.m_CompositionAll, out piece.m_SectionAll);
+                NetCompositionHelpers.GetRequirementFlags(source.m_RequireAny, out piece.m_CompositionAny, out piece.m_SectionAny);
+                NetCompositionHelpers.GetRequirementFlags(source.m_RequireNone, out piece.m_CompositionNone, out piece.m_SectionNone);
+                manager.GetBuffer<NetSectionPiece>(frame.Entity).Add(piece);
+            }
+            if (_trackOccurrences) _sections.Remove(frame.Source);
         }
-        var pieces = new List<NetSectionPiece>();
-        var sourcePieces = prefab.m_Pieces ?? Array.Empty<NetPieceInfo>();
-        for (var index = 0; index < sourcePieces.Length; index++)
+        return root;
+
+        // Keep back edges and missing references in their original order.
+        // The native selection boundary rejects only a chosen broken path.
+        Entity Begin(NetSectionPrefab source, string path)
         {
-            var source = sourcePieces[index];
-            if (source?.m_Piece == null) continue;
-            var piece = new NetSectionPiece { m_Piece = RegisterPiece(source.m_Piece,
-                _trackOccurrences ? sourcePath + "/pieces/" + index : ""), m_Offset = source.m_Offset };
-            NetCompositionHelpers.GetRequirementFlags(source.m_RequireAll, out piece.m_CompositionAll, out piece.m_SectionAll);
-            NetCompositionHelpers.GetRequirementFlags(source.m_RequireAny, out piece.m_CompositionAny, out piece.m_SectionAny);
-            NetCompositionHelpers.GetRequirementFlags(source.m_RequireNone, out piece.m_CompositionNone, out piece.m_SectionNone);
-            piece.m_Flags = PieceFlags(source.m_Piece);
-            pieces.Add(piece);
+            if (_sections.TryGetValue(source, out var known)) return known;
+            var entity = manager.CreateEntity();
+            manager.AddBuffer<NetSubSection>(entity);
+            manager.AddBuffer<NetSectionPiece>(entity);
+            _sections.Add(source, entity);
+            work.Push((source, entity, path, 0));
+            return entity;
         }
-        // Recursive entity creation invalidates DynamicBuffer handles. Obtain
-        // them only after all structural changes for the children have finished.
-        var subBuffer = manager.GetBuffer<NetSubSection>(entity);
-        foreach (var child in children) subBuffer.Add(child);
-        var pieceBuffer = manager.GetBuffer<NetSectionPiece>(entity);
-        foreach (var piece in pieces) pieceBuffer.Add(piece);
-        _sectionPath.Remove(prefab);
-        return entity;
     }
 
     private Entity RegisterPiece(NetPiecePrefab prefab, string sourcePath)
@@ -247,7 +256,7 @@ internal sealed class BridgePreviewComposition : IDisposable
         if (_disposed) return;
         _disposed = true;
         _world.Dispose();
-        _sections.Clear(); _pieces.Clear(); _prefabs.Clear(); _sectionPath.Clear(); _occurrences.Clear();
+        _sections.Clear(); _pieces.Clear(); _prefabs.Clear(); _occurrences.Clear();
     }
 
     [DisableAutoCreation]
@@ -257,8 +266,9 @@ internal sealed class BridgePreviewComposition : IDisposable
         internal NetCompositionData Compose(NativeArray<NetGeometrySection> sections,
             NativeList<NetCompositionPiece> pieces, CompositionFlags flags, out NetCompositionPiece[] unpacked)
         {
-            NetCompositionHelpers.GetCompositionPieces(pieces, sections, flags,
-                GetBufferLookup<NetSubSection>(true), GetBufferLookup<NetSectionPiece>(true));
+            var selection = new Bridges.BridgeSectionSelection.Source(GetBufferLookup<NetSubSection>(true),
+                GetBufferLookup<NetSectionPiece>(true), GetComponentLookup<NetPieceData>(true));
+            selection.GetCompositionPieces(pieces, sections, flags);
             unpacked = pieces.AsArray().ToArray();
             var data = new NetCompositionData { m_Flags = flags };
             NetCompositionHelpers.CalculateCompositionData(ref data, pieces.AsArray(),

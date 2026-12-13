@@ -48,7 +48,7 @@ internal static class MovableSectionConversion
         created = Array.Empty<PrefabBase>();
         occurrences = Array.Empty<Occurrence>();
         error = null;
-        if (string.IsNullOrWhiteSpace(owner))
+        if (string.IsNullOrWhiteSpace(owner) || source == null)
         { error = "Movable section conversion requires an owner and rules for every source occurrence."; return false; }
 
         var result = new List<NetSectionInfo>();
@@ -61,6 +61,8 @@ internal static class MovableSectionConversion
             for (var i = 0; i < source.Length; i++)
             {
                 var original = source[i];
+                if (original == null || original.m_Section == null)
+                    throw new InvalidOperationException("Missing road section.");
                 for (var j = 0; j < rules[i].Length; j++)
                 {
                     var rule = rules[i][j];

@@ -21,7 +21,9 @@ internal static class MovableMaterialConversion
     {
         material = null!; error = null; mapping=default;
         string stage = "source-header", identity = "unresolved";
-        int assetStart = assets?.Count ?? 0;
+        if (assets == null || source == null)
+        { error = "Native material source or asset owner is unavailable."; return false; }
+        int assetStart = assets.Count;
         string ownership = owner;
         try
         {
@@ -45,20 +47,22 @@ internal static class MovableMaterialConversion
             // Compare the actual native protocol shader. A third-party template
             // identity is not an adapter selector. Alpha variants share this shader.
             int target = -1;
-            if (sourceTemplate.shader == library.GetMaterial(16).shader)
+            var networkTemplate = library.GetMaterial(16);
+            var layeredTemplate = library.GetMaterial(17);
+            if (sourceTemplate == null || sourceTemplate.shader == null)
+            { error = "Native lane material or shader is unavailable."; return false; }
+            if (networkTemplate != null && sourceTemplate.shader == networkTemplate.shader)
             {
-                try
+                using (new BridgeSurfaceLease(source))
                 {
-                    source.LoadProperties(true);
                     var keywords = new HashSet<string>(sourceTemplate.shaderKeywords);
                     keywords.UnionWith(source.keywords.Where(keyword => sourceTemplate.shader.keywordSpace.FindKeyword(keyword).isValid));
                     if (keywords.Contains("_GPU_ANIMATION_NORMAL") || keywords.Contains("_GPU_ANIMATION_SHAPE"))
                     { var reason="Source animation buffer effects are frozen in evaluated object geometry."; return MovableMaterialCompatibility.TryCreate(source,owner,styleId,preview,assets,reason??"Source protocol difference",out material,out mapping,out error,geometry.Projected); }
                     target = keywords.Contains("_HASHED_ALPHATEST") ? (keywords.Contains("_DOUBLESIDED_ON") ? 36 : 35) : keywords.Contains("_ALPHATEST_ON") ? (keywords.Contains("_DOUBLESIDED_ON") ? 14 : 1) : (keywords.Contains("_DOUBLESIDED_ON") ? 13 : 0);
                 }
-                finally { source.UnloadProperties(); }
             }
-            else if (sourceTemplate.shader == library.GetMaterial(17).shader)
+            else if (layeredTemplate != null && sourceTemplate.shader == layeredTemplate.shader)
             {
                 // Preserve this shader's complete original layered pixel programs.
                 // Only its evaluated geometry/current-skeleton vertex protocol changes.
@@ -105,13 +109,15 @@ internal static class MovableMaterialConversion
             stage = "descriptor-properties";
             try
             {
-                propertiesHeld=true; result.LoadProperties(useVT: true);
+                BridgeSurfaceLease.AcquireProperties(result);
+                propertiesHeld = true;
                 var template = library.GetMaterial(source.materialTemplateHash);
                 // Copy declared shared appearance defaults, including custom template
                 // defaults; serialized overrides already came from the full descriptor.
                 if (!TryCopyDefaults(result, template, library.GetMaterial(target), out var reason))
                 {
-                    result.UnloadProperties(); propertiesHeld=false;
+                    propertiesHeld = false;
+                    BridgeSurfaceLease.ReleaseProperties(result);
                     database.DeleteAsset(result); assets.Remove(result);
                     return MovableMaterialCompatibility.TryCreate(source,owner,styleId,preview,assets,reason??"Source protocol difference",out material,out mapping,out error,geometry.Projected);
                 }
@@ -129,7 +135,7 @@ internal static class MovableMaterialConversion
                 if (result.isVTMaterial && !MovableLaneMidMips.TryComplete(source, result, owner, preview, assets, out error)) return false;
                 preview?.RetainSurfaceProperties(result);
             }
-            finally { if(propertiesHeld)result.UnloadProperties(); }
+            finally { if (propertiesHeld) BridgeSurfaceLease.ReleaseProperties(result); }
             material = result; return true;
         }
         catch (Exception exception)
@@ -141,7 +147,7 @@ internal static class MovableMaterialConversion
         }
         finally
         {
-            if (error != null && assets != null)
+            if (error != null)
                 for (int i = assets.Count - 1; i >= assetStart; i--)
                 {
                     try

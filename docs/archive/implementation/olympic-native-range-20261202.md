@@ -5,7 +5,7 @@
 At the user's direction, the entire `BridgeStructuralWaterPatch` and both Mod lifecycle
 calls were removed. The intermediate MapExt adaptation was never installed. The source
 and its test tool were retained in `E:/unused/mapext-water-20261202-withdrawn` with verified
-hashes; [withdrawal evidence](../../../artifacts/mapext-water-20261202/shared/withdrawal.json)
+hashes; withdrawal evidence (`artifacts/mapext-water-20261202/shared/withdrawal.json`)
 identifies the exact moved files. The previous adapter's real MapExt exception remains
 documented in [the withdrawn implementation record](olympic-submerged-20261202.md).
 
@@ -24,7 +24,7 @@ not a water-only modification and does not guarantee unchanged full-depth networ
 
 ## Verification and limits
 
-[Olympic verification](../../../artifacts/olympic-native-range-20261202/olympic/verification.json)
+Olympic verification (`artifacts/olympic-native-range-20261202/olympic/verification.json`)
 passed after standard numerical packing: 155 resources remain byte-identical, six water-level
 float32 cases distinguish submerged structure from submerged road, and the cumulative relative
 deck adjustment remains one metre. These are offline checks, not native gameplay acceptance.
@@ -33,7 +33,7 @@ truss arch declares `[-15, 0]` while its actual render Y bounds extend to approx
 This observation supports the distinction; it does not prescribe Olympic's numerical range.
 
 Release build, numerical pack check, 2,218 embedded-resource decoding and 12-language checks passed.
-[Candidate inspection](../../../artifacts/olympic-native-range-20261202/shared/candidate.json)
+Candidate inspection (`artifacts/olympic-native-range-20261202/shared/candidate.json`)
 confirms that the withdrawn patch type and Mod calls are absent from the final assembly.
 No saved bridge files were changed. Existing assets retain their serialized height range;
 new generation is required to obtain this range. Native placement, low-road rejection,
@@ -43,7 +43,7 @@ collision/clearance, near/far culling and cold-load acceptance remain pending ma
 
 The game process count was zero immediately before installation. Installed originals were backed
 up to `backups/olympic-native-range-20261202-installed`; only original DLL/PDB files are in that
-backup. [Deployment evidence](../../../artifacts/olympic-native-range-20261202/shared/deployment.json)
+backup. Deployment evidence (`artifacts/olympic-native-range-20261202/shared/deployment.json`)
 records candidate/installed hash equality and no asset writes.
 
 - DLL: `7A53CF211A16017825D42FCD63D257D25CD15F78A765B2E3AD634B49485307ED`

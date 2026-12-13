@@ -41,3 +41,4 @@ Check(result.Length == 1 && result[0].Geometry.B.Position == b.Position &&
     result[0].Geometry.B.Normal == b.Normal && result[0].Geometry.SourceTriangle == 13,
     "Receiver geometry or provenance changed");
 Console.WriteLine("PASS projection orientation, mirrored/singular/nonfinite cases, non-gating binding and chart receiver preservation.");
+CpuRoadCheck.Run(args.Contains("--stress"));

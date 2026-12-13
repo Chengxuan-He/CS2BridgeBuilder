@@ -419,7 +419,13 @@ repeat derivation may replace an evidenced repeating domain to avoid new period-
 other road types follow that corresponding-material rule. Prepare known, preparable constant derived
 resources offline. Genuinely variable composition and necessary conversion of selected third-party
 road/track inputs unavailable before runtime follow the bounded exceptions in [material contract
-section 4](material-spec.md#material-4-persist-constant-reusable-materials-before-runtime), with direct reuse and descriptor-only conversion considered first. The material contract authorizes two custom programs with a mod-enabled startup-registration requirement. Structural receiver-only descriptor rewrites remain prohibited. Native marking layout is evaluated before producing direct-skeleton decals described
+section 4](material-spec.md#material-4-persist-constant-reusable-materials-before-runtime), with direct reuse and descriptor-only conversion considered first.
+The [custom shader table](custom-shader-spec.md#custom-shader-table) limits the skeletal
+programs to `BoneDecal` and `WorldLayeredPbr`. Both require mod-enabled registration.
+Preserve structural materials. Apply the [movable road receiver settings](self-check-spec.md#field-by-field-migration)
+to eligible road surfaces, retaining any shared road and structural material boundary.
+Do not rewrite a purely structural descriptor solely to make it a road receiver.
+Evaluate native marking layout before producing the direct-skeleton decals described
 in [section 18](movable-spec.md#movable-18-marking-layout-mesh-and-native-material); source continuous alpha must not be replaced by cutout coverage.
 
 For converted surfaces, derive UV axes, origin and physical scale from the applicable source
@@ -497,6 +503,17 @@ types, connection/source IDs, speeds and accelerations. The closed-pose skinning
 reproduce the converted road geometry in the mechanism's object space. Bone array indices, connection
 IDs and mounted-object parent IDs are distinct identifiers; do not substitute one for another.
 
+Evaluate the parent and any procedural source before composing a bone. Driver lookup uses
+the first authored match for the connection ID. An unresolved driver or a dependency on an
+unfinished ancestor prevents composition and fails the request through its existing error path.
+Completed dependencies can serve multiple bones. Use explicit traversal stacks for deep source
+graphs. Keep the unscaled parent connection frame separate from the scaled skin transform.
+
+Use the native rigid skin selection rule in both static attachments and preview bounds. The
+low byte of the packed bind index selects the bone, with the last bone as the inclusive upper
+limit. Without a blend index channel, the first bone applies. This selection leaves the original
+vertex stream intact.
+
 | Mechanism | Required motion behavior |
 | --- | --- |
 | Bascule/draw | Each longitudinal leaf rotates about its own authored hinge; each carries the full applicable transverse road layout |
@@ -553,6 +570,31 @@ provide an exception permitting a placement inside a gap.
 ## Waterway and traffic compatibility
 
 Both ends of a movable bridge's moving span must use boom barriers. Traffic lights must not be used in place of these barriers. This requirement applies regardless of whether the selected road has sidewalks.
+
+Resolve Lift01 and Lift03 side roles for each occurrence in the selected road composition.
+Follow `NetInitializeSystem.AddSections` for median placement and local flags and
+`NetCompositionHelpers.GetCompositionPieces` for orientation and selection. At each depth
+follow only the first child passing `TestSubSectionFlags` in source order. When none matches,
+use only that section's pieces passing `TestPieceFlags` or `TestPieceFlags2`. The Side
+exception requires at least one selected piece and every selected piece must have the Side
+layer. Inactive roots retain ordinary branches with their original conditions. An explicit
+Lift03 auxiliary median retains its own role. Reuse a role only with the same composition
+and local flags.
+
+Preserve all conditional occurrences when adapting moving-object producers and barrier rules.
+Prepare pieces in source order, then finish each section after its children. Reuse completed
+subsections while retaining each occurrence's own requirements. A section may omit its
+subsection or piece array. A `NetPieceObjects` component requires an object array, which
+may be empty. A missing required entry, missing target or cycle encountered during traversal stops
+the operation before publishing a partial section. Role selection stops at a matching child.
+Rewriting visits all alternatives, including those inactive for the current composition.
+
+The offline `Lift01SectionRolesCheck` uses the installed game's managed requirement and
+matching methods with fixture networks. It exercises both lift role mappings, section rewrites,
+attachment plans, carrier reuse, empty child and lamp references, effect ownership, mixed
+bone dependencies and deep chains. The offline
+`Lift02SectionRolesCheck` covers intersection medians and missing occurrences in Lift02,
+Lift04 and Lift05. Native signal behavior and visual acceptance require in-game verification.
 
 Use the native crossing recognition, lane-signal initialization and traffic-light simulation paths.
 Inspect `SubObjectSystem`, `CompositionSelectSystem`, `TrafficLightInitializationSystem`,
@@ -677,7 +719,9 @@ necessary subdivision and high-detail-derived LOD permissions do not waive this 
 Necessary subdivision of merged structural LOD triangles is permitted while preserving original
 vertices, material semantics and interpolated attributes. Deriving, simplifying or supplementing movable
 bridge LODs from the measured prototype's high-detail geometry is permitted under bridge generation
-contract [section 5](generation-spec.md#generation-5-a-generated-tower-differs-from-its-archetype-in-width-alone). Authored part classification remains applicable; the material contract authorizes two custom programs with a mod-enabled startup-registration requirement. Marking
+contract [section 5](generation-spec.md#generation-5-a-generated-tower-differs-from-its-archetype-in-width-alone).
+Preserve authored part classification and the [mod-enabled program registration](custom-shader-spec.md#custom-shader-loading-workflow)
+for each LOD. Marking
 representation follows [section 7](movable-spec.md#movable-7-convert-the-closed-pose-road-into-persistent-object-geometry) and the current-skeleton requirement in [sections 18–19](movable-spec.md#movable-18-marking-layout-mesh-and-native-material).
 
 <a id="movable-14-evidence-references-and-maintenance-part-2"></a>
@@ -1105,6 +1149,17 @@ does not need this restriction. Unrelated deterministic leaf visuals remain elig
 An ordinary child inherits its parent's mounting domain; it must not jump to a different leaf
 merely because its local mesh extends across a seam. Preserve gap omission at the actual mount.
 
+Follow native initialization when optional references are empty. Skip an unresolved child
+object before constructing the ordered child records and plans. Use that same ordering for
+stationary ancestry, merged visuals and functional carriers. An entirely empty child list
+must also be empty on the private carrier. Keep repeated placements and their original
+transforms, probabilities and groups. Leave the source prefab and its lists unchanged.
+
+Ignore empty effect references before checking parent meshes, animation or lighting flags.
+Preserve the order of all resolved effects and validate their mounting constraints. A lamp
+with no resolved effect still contributes its native streetlight layer. A missing selected
+attachment or required render is a generation failure.
+
 Merged parent visuals must not remain in a native carrier. A retained exceptional child branch
 must remain complete and appear once, without causing an already-merged ancestor or sibling to
 render again. Preserve functional utility metadata and bounds, every source material slot and
@@ -1347,15 +1402,17 @@ geometry, bones and LODs, and include external dependencies in the independent o
 Prototype-supported road appearances must tile at original resolution and physical texel density,
 never stretch, including fixed running caps, finite terminals and every LOD. Remove embedded road
 markings from every road-material channel and mip; preserve intended selected-road paint through
-the applicable native path (native rigidly attached source decals for movable mechanisms). Necessary
-bounded offline repeats may be authored from pure original road content with aligned PBR donor
+the applicable native path. On movable mechanisms use the original motion bones and
+[current-skeleton decal program](custom-shader-spec.md#decal-and-layered-program-behavior).
+Necessary bounded offline repeats may be authored from pure original road content with aligned PBR donor
 coordinates and complete periodic mip chains; do not claim new periods as original evidence.
 Domains sharing the same evidenced prototype appearance require coherent source/PBR, density, orientation and phase; intentionally different physical-part materials remain distinct. Wear uses the
 same complete measured source and matching same-source background; translate the whole pattern's
 measured visual center to actual native lane centers while preserving physical width, internal
 relationships and longitudinal density. No vehicle lane means no wear. Non-road finite/stretch
 modes retain their own source evidence. No full-span pixels, period cuts, arbitrary downsampling,
-custom shaders outside the two authorized programs or reduced material quality are permitted.
+custom programs outside the [authorized shader table](custom-shader-spec.md#custom-shader-table)
+or reductions in material quality are permitted.
 
 Follow material contract [section 3](material-spec.md#material-prototype-supported-road-surfaces-must-tile)
 and the [movable-road lane rule](generation-spec.md#generation-wheel-track-placement-follows-actual-selected-lanes).
@@ -1376,8 +1433,10 @@ evidence; do not replace unrelated domains on the strength of one supported laye
 bone connections exclude stationary edge platforms from this path.
 
 Texture projection and repeated texture extraction must use independent horizontal
-and vertical dimensions. All LODs and saved assets use the same native material output;
-no continuing synchronization dependency is introduced. Dynamically generated shader dependencies follow the material contract. Rebuild the generation
+and vertical dimensions. All LODs and saved assets use the same native material output
+without a continuing synchronization dependency. Persist only the program reference and queue
+under the [mod-owned program policy](custom-shader-spec.md#native-program-graphs-stable-identity-and-registration).
+Rebuild the generation
 GPU bundle when its kernels change. Game appearance and cold-load checks remain human
 acceptance items; compilation alone does not establish visual correctness.
 
@@ -1432,7 +1491,9 @@ the source pattern and tileable boundaries under [section 17](movable-spec.md#mo
 domains use existing source triangles without physical
 period cuts. Additional native network appearance groups retain matching dimensions, offsets and requirements; construction/upkeep components remain on the original group only. Acceptance requires actual generated-output density, size, all-style build and human native near/far, movement and cold-load evidence. Source-frame tests do not substitute for that evidence.
 
-Follow [generated material program requirements](../contracts/material-contract.md#material-dynamically-generated-and-independently-persisted-material-shaders) for stable Surface program references, Player loading and mod-owned precompiled program registration; geometry, texture and source ownership rules remain unchanged.
+Follow the [precompiled material program requirements](../contracts/material-contract.md#material-dynamically-generated-and-independently-persisted-material-shaders)
+for stable Surface references, package loading and queue-specific registration.
+Preserve geometry, texture and source ownership.
 
 <a id="movable-prototype-owned-mechanism-wear-including-fixed-ends"></a>
 

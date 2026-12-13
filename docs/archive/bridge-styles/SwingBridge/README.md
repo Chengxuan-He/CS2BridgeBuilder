@@ -13,3 +13,5 @@ See [underside and operator-house repair](underside-and-house-20261126.md) for t
 
 See [plate replacement](plate-replacement-20261126.md) for the subsequently requested
 replacement of deep beams by a closed plate, actual-owner replay and acceptance limits.
+
+See [decal depth and plate contact](decal-depth-20261128.md) for the later inspection of the replacement plate.

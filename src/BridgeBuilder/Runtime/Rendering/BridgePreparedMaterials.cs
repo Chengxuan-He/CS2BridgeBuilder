@@ -35,7 +35,7 @@ internal static class BridgePreparedMaterials
     internal static BridgeMaterialFileSnapshot? RequestFiles { get=>Files.Value;set=>Files.Value=value; }
     internal static bool TrySourceRoot(string styleId,out string root,out string? error)
     {root=_root??"";error=!SourceAvailable(styleId)?"Prepared material source is unavailable.":_root==null?"Prepared material installation directory is unavailable.":null;return error==null;}
-    private static ILocalAssetDatabase? _database;
+    private static readonly BridgePreparedDatabase Database = new();
     private static bool _pendingCacheRefresh;
     private static readonly Dictionary<string, (AssetData Asset, string Digest)> Assets = new(StringComparer.OrdinalIgnoreCase);
     private static readonly Dictionary<string, SurfaceAsset> Surfaces = new(StringComparer.Ordinal);
@@ -150,11 +150,7 @@ internal static class BridgePreparedMaterials
         var cacheInputs = inputs.Where(i => Path.GetExtension(i.Path) == ".MidMips").ToArray();
         var cacheEdges = cacheInputs.Where(i => i.Cid == BridgePreparedMaterialFiles.CacheFor(surfaceInput.Cid))
             .Select(i => i.Cid).Distinct().ToArray();
-        if (_database == null)
-        {
-            _database = AssetDatabase<Descriptor>.GetInstance(new Descriptor(_root));
-            AssetDatabase.global.RegisterDatabase(_database).GetAwaiter().GetResult();
-        }
+        var database = Database.Open(() => AssetDatabase<Descriptor>.GetInstance(new Descriptor(_root)));
 
         foreach (var input in inputs)
         {
@@ -162,7 +158,7 @@ internal static class BridgePreparedMaterials
             var path = AssetDataPath.Create(Path.GetDirectoryName(input.Path), Path.GetFileName(input.Path), true, EscapeStrategy.None);
             // AddAsset registers an existing file with a forced CID. It does not
             // serialize, compress, copy, or save the file (native API verified).
-            var asset = (AssetData)_database.AddAsset(path, Hash128.Parse(input.Cid));
+            var asset = (AssetData)database.AddAsset(path, Hash128.Parse(input.Cid));
             Assets.Add(input.Cid, (asset, input.Digest));
             _pendingCacheRefresh |= asset is MidMipCacheAsset;
         }
@@ -172,7 +168,7 @@ internal static class BridgePreparedMaterials
             var streaming = world?.GetExistingSystemManaged<Colossal.IO.AssetDatabase.VirtualTexturing.TextureStreamingSystem>();
             if (streaming == null) return Fail("Native VT streaming is unavailable for prepared mid-mip registration.");
             streaming.MarkVTAssetsDirty();
-            streaming.RefreshVT(_database);
+            streaming.RefreshVT(database);
             _pendingCacheRefresh=false;
         }
         var surface = (SurfaceAsset)Assets[surfaceInput.Cid].Asset;
@@ -181,7 +177,7 @@ internal static class BridgePreparedMaterials
         if (!RetainedSurfaces.Contains(surface))
         {
             bool retained=false;
-            surface.LoadProperties(useVT: true);
+            BridgeSurfaceLease.AcquireProperties(surface);
             try
             {
                 // Native VT readers resolve their backing assets by CID. Check
@@ -190,6 +186,7 @@ internal static class BridgePreparedMaterials
                 if (surface.isVTMaterial && surface.hasVTSurfaceAsset && !surface.vtSurfaceAsset.isBuiltin)
                     return Fail("Prepared VT source is not built-in: " + key);
                 var description = AssetDatabase.global.resources.materialLibrary.GetMaterialDescription(surface.materialTemplateHash);
+                if (description == null) return Fail("Prepared material template is unavailable.");
                 var textures = new Dictionary<string, TextureAsset>();
                 foreach (var texture in surface.textures)
                 {
@@ -216,7 +213,7 @@ internal static class BridgePreparedMaterials
                 surface.UpdateTextures(textures);
                 RetainedSurfaces.Add(surface);retained=true;
             }
-            finally {if(!retained)surface.UnloadProperties();}
+            finally { if (!retained) BridgeSurfaceLease.ReleaseProperties(surface); }
         }
         MidMipEdges[surfaceInput.Cid]=cacheEdges;
         if(roadTextures)RoadTextureSurfaces.Add(surfaceInput.Cid);
@@ -259,14 +256,10 @@ internal static class BridgePreparedMaterials
     {
         string? failure=null;
         void Fault(Exception exception){failure=(failure==null?"":failure+"; ")+exception;}
-        foreach(var surface in RetainedSurfaces)try{surface.UnloadProperties();}catch(Exception exception){Fault(exception);}
+        foreach (var surface in RetainedSurfaces)
+            try { BridgeSurfaceLease.ReleaseProperties(surface); } catch (Exception exception) { Fault(exception); }
         RetainedSurfaces.Clear();RoadTextureSurfaces.Clear();Surfaces.Clear();Assets.Clear();MidMipEdges.Clear();_root=null;_pendingCacheRefresh=false;
-        if(_database!=null)
-        {
-            var database=_database;_database=null;
-            try{AssetDatabase.global.UnregisterDatabase(database).GetAwaiter().GetResult();}catch(Exception exception){Fault(exception);}
-            try{database.Dispose();}catch(Exception exception){Fault(exception);}
-        }
+        try { Database.Close(); } catch (Exception exception) { Fault(exception); }
         error=failure;return error==null;
     }
 }

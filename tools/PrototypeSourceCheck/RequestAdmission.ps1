@@ -13,24 +13,51 @@ function Prefix($file, $start, $end) {
     return $text.Substring($a, $b - $a)
 }
 $create = Prefix 'src/BridgeBuilder/Systems/BridgeGenerationSystem.Management.cs' 'private void CreateRuntimeBridge(' '        var doubleDeck ='
+$catalog = Prefix 'src/BridgeBuilder/Systems/BridgeGenerationSystem.cs' 'private void RefreshCatalogs()' '        RoadSelectionModel.PublishMessage(this, Describe(UiStringCatalog.Current));'
 $preview = Prefix 'src/BridgeBuilder/Systems/BridgeGenerationSystem.Preview.cs' 'private void BuildPreview(' '            var work = new GenerationWork('
 $movable = Prefix 'src/BridgeBuilder/Bridges/BridgeStyleDefinitions.cs' 'internal static bool IsMovable(' '    internal static string Family('
-$rootGate = Prefix 'src/BridgeBuilder/Runtime/Rendering/BridgePreparedMaterials.cs' 'internal static bool TrySourceRoot(' '    private static ILocalAssetDatabase?'
+$rootGate = Prefix 'src/BridgeBuilder/Runtime/Rendering/BridgePreparedMaterials.cs' 'internal static bool TrySourceRoot(' '    private static readonly BridgePreparedDatabase'
 $header = @'
 using System;
 using System.Collections.Generic;
-static class Mod { public static Logger Log=new(); public class Logger { public void Error(Exception error,string text){} } }
+using System.Linq;
+static class Mod { public static Logger Log=new(); public class Logger { public void Error(Exception error,string text){} public void Warn(Exception error,string text){} } }
+static class ModHost { public static Mod.Logger Log => Mod.Log; }
 class BridgeOptions {}
 class BridgeRuntimeRequest { public string StyleId="", UpperDeckId="road", LowerDeckId="", PrefabName=""; }
 class Style { public string Id=""; public bool IsInstalled; }
-static class BridgeStyleCatalog { public static Style? Value; public static Style? Find(string id)=>Value; }
-static class DeckCatalog { public static object Find(string id)=>new(); }
+static class BridgeStyleCatalog {
+ public static Style? Value; public static Style? Find(string id)=>Value;
+ public static HashSet<string> Generated = new();
+ public static void Rebuild(object prefabs,HashSet<string> generated)=>Generated=generated;
+}
+class RoadBuilderRoad {}
+static class RoadBuilderCompatibility {
+ public static bool Missing;
+ public static RoadBuilderRoad[] FindRoads(object prefabs)=>Missing?throw new InvalidOperationException():new[]{new RoadBuilderRoad()};
+}
+static class DeckCatalog {
+ public static int RoadCount;
+ public static object Find(string id)=>new();
+ public static void Rebuild(object prefabs,IReadOnlyList<RoadBuilderRoad> roads)=>RoadCount=roads.Count;
+}
+static class BridgeAssetCatalog { public record Entry(string PrefabName); public static Entry[] Load()=>new[]{new Entry("registered")}; }
+static class BridgeAssetPack { public static void RefreshExisting(object p,object em,HashSet<string> generated){} }
+static class RoadSelectionModel { public static void PublishMessage(object sender,string text)=>throw new Exception(text); }
+class Audit { public void Inspect(object prefabs){} }
 class ExportReport { public ExportReport(bool logIssues){} public void Failed(string label,Exception error){} }
-static class ExportStateStore { public static object Load()=>new(); }
+class ExportStateStore {
+ public static bool Locked;
+ public static ExportStateStore Load()=>Locked?throw new System.IO.IOException("locked export state"):new();
+ public string[] ExportNames()=>new[]{"exported"};
+}
 static class BridgeRuntimeRequests { public static string? Error; public static void Complete(string error)=>Error=error; }
 '@
 $test = @'
 class SystemUnderTest {
+ object _prefabSystem=new(), EntityManager=new();
+ Audit _prototypeMaterialAudit=new();
+ public void Refresh()=>RefreshCatalogs();
  public int Reads,Reached; public string? Error; public Action? Resume;
  void Finish(ExportReport report,object state,string operation,bool showMessage){}
  void FailPreview(int revision,string key)=>Error=key;
@@ -46,10 +73,25 @@ static class BridgePreparedMaterials {
  static string? _root="unused-test-root";
  public static object? RequestFiles;
  static bool SourceAvailable(string id)=>BridgeStyleCatalog.Find(id)?.IsInstalled==true;
-'@ + $rootGate + "}`n" + $test + $create + "Reached++; }`n" + $preview + "Reached++; } catch(Exception error){Error=error.Message;} }`n}" + @'
+'@ + $rootGate + "}`n" + $test + $catalog + "}`n" + $create + "Reached++; }`n" + $preview + "Reached++; } catch(Exception error){Error=error.Message;} }`n}" + @'
 
 class Program {
  static void Main(){int count=0;
+ BridgeStyleCatalog.Value=new Style{Id="Draw01",IsInstalled=true};
+ ExportStateStore.Locked=true;
+ var blocked=new SystemUnderTest();blocked.Run(false,new BridgeRuntimeRequest{StyleId="Draw01"});
+ if(blocked.Reads!=0||blocked.Reached!=0||BridgeRuntimeRequests.Error!="ExportStateUnavailable")throw new Exception("Creation admitted with unreadable export state");
+ ExportStateStore.Locked=false;count++;
+ foreach(bool locked in new[]{false,true})
+ foreach(bool missing in new[]{false,true}){
+   ExportStateStore.Locked=locked;RoadBuilderCompatibility.Missing=missing;
+   DeckCatalog.RoadCount=-1;BridgeStyleCatalog.Generated.Clear();
+   blocked.Refresh();
+   if(DeckCatalog.RoadCount!=(missing?0:1)||!BridgeStyleCatalog.Generated.Contains("registered")||
+      BridgeStyleCatalog.Generated.Contains("exported")==locked)throw new Exception("Catalogue dependency isolation");
+   count++;
+ }
+ ExportStateStore.Locked=RoadBuilderCompatibility.Missing=false;
  foreach(bool preview in new[]{false,true})
  foreach(string style in new[]{"Suspension","GOViaduct","Nanpu","Lupu","Draw01","GoldenGate","GoldenGateDouble","ArtDecoViaduct","DIYArtDecoFourthStreet","DIYArtDecoOlympic","DIYTruss","DIYParisian","ArchedTruss","ArchedTrussHollow","ClarkStreet","SwingBridge"})
  foreach(bool available in new[]{false,true}) {

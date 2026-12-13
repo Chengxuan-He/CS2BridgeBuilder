@@ -6,6 +6,17 @@ internal static class FixturePersistence
 {
     internal static readonly Dictionary<string, AssetData[]> NativeEdges = new();
     internal static bool InspectSnapshots;
+    internal static byte[] Texture()
+    {
+        byte[] bytes = new byte[64];
+        bytes[0]=5; bytes[2]=4; bytes[4]=4; bytes[6]=1; bytes[8]=1; bytes[9]=8; bytes[10]=2;
+        BitConverter.GetBytes(bytes.Length-18).CopyTo(bytes,14);
+        // One 64-byte RGBA mip. Zstandard frame with 33 raw bytes and a
+        // final run of 31 identical bytes, keeping this fixture 64 bytes long.
+        new byte[] { 0x28, 0xb5, 0x2f, 0xfd, 0x20, 64, 8, 1, 0 }.CopyTo(bytes, 18);
+        bytes[60] = 0xfb;
+        return bytes;
+    }
     internal static void Inspect(BridgeCreationDependencies context,string owner)
     {
         var root=Path.Combine(UnityEngine.Application.persistentDataPath,"ImportedData",owner);

@@ -2,24 +2,21 @@
 
 These records retain the input, revision and limitations of each investigation. The [bridge-style archive](bridge-styles/README.md) indexes style-specific records and tool notes.
 
-Historical package-gate and owner-ceiling statements describe the policy at the time of each investigation, not current requirements. Current size reporting has no hard byte ceiling; see the [package reporting policy](../publishing/paradox-package-size.md). Recorded measurements and test outcomes remain historical evidence.
+Past package size limits applied to the builds under investigation. The [current reporting policy](../publishing/paradox-package-size.md) has no hard byte ceiling. Paths under `artifacts/` and `work/` identify local evidence from the original investigation. A fresh checkout may omit those files.
 
 ## Audits and measurements
 
+- [Native instance-palette conversion evidence](audits/native-palette-conversion.md)
+- [Native network recolor scheduling audit](audits/network-recolor-native-scheduling-20261121.md)
+- [Production native material graph integration verification](audits/production-native-material-graph-integration.md)
 - [Source appearance channels and native panel transitions](audits/appearance-source-channels-20261122.md)
-
 - [Custom shader authoring and loading inspection](audits/custom-shader-authoring-and-loading.md)
-
 - [Native LOD formula source record](audits/native-lod-formula-sources.md)
-
 - [Installed non-mod bridge LOD inventory](audits/native-bridge-lod-inventory.md)
 - [Lupu native LOD investigation and superseded decisions](audits/lupu-native-lod-transitions.md)
-
 - [Material routing fixture history](audits/material-routing-fixture-history.md)
-
 - [Historical structural repeat-unit protocol](audits/structural-repeat-unit-protocol.md)
 - [Movable source-face coverage toolkit](audits/movable-source-face-coverage-toolkit.md)
-
 - [Bridge model render-graph audit](audits/bridge-model-render-graph-audit.md)
 - [Recorded material package evidence](audits/documentation-material-evidence.md)
 - [GO create-and-build readiness](audits/go-create-and-build-readiness.md)
@@ -32,7 +29,7 @@ Historical package-gate and owner-ceiling statements describe the policy at the 
 - [Native150 prefab retirement ordering](audits/native150-prefab-retirement-ordering.md)
 - [Native151 shutdown event compatibility](audits/native151-shutdown-event-compatibility.md)
 - [Native152 silent deletion and shutdown collection fix](audits/native152-silent-deletion.md)
-- [Native153 bulk success notice](audits/native153-bulk-success-notice.md)
+- [Native153 bulk success notice (superseded)](audits/native153-bulk-success-notice.md)
 - [Native154 card-name text baselines](audits/native154-card-name-baselines.md)
 - [Native155: resident GPU road and lane generation](audits/native155-resident-gpu-road-pipeline.md)
 - [Native156 cooperative preview generation](audits/native156-cooperative-preview-generation.md)
@@ -48,13 +45,9 @@ Historical package-gate and owner-ceiling statements describe the policy at the 
 - [Runtime UI verification history](audits/runtime-ui-verification-history.md)
 - [Source mod title verification and presentation](audits/source-mod-titles.md)
 - [Variable-length shader compilation](audits/variable-length-shader-compilation.md)
-
 - [Documentation classification inventory](audits/documentation-classification.md): historical organization scope and canonical design locations.
-
 - [Dynamic persistent shader feasibility — 2026-11-08](audits/dynamic-persistent-shader-feasibility-20261108.md)
-
 - [Native object layered-material capabilities — 2026-11-08](audits/native-object-layered-material-capabilities-20261108.md)
-
 - [Bridge file cleanup regression](audits/disk-cleanup-audit-2026-09-29.md)
 - [Bridge price correction — 2026-09-19](audits/economy-no-pricing-audit-20260919.md)
 - [Lift bridge native surface candidates](audits/lift-native-surface-candidates.md)
@@ -74,31 +67,31 @@ Historical package-gate and owner-ceiling statements describe the policy at the 
 - [Prepared material rebuild checkpoints](audits/prepared-material-rebuild-checkpoints.md)
 - [Bridge width invariant audit](audits/width/bridge-width-invariant-audit.md)
 - [Double-deck bridge width invariant audit](audits/width/double-deck-bridge-width-invariant-audit.md)
-- [Width audit evidence](audits/width/README.md)
+- [Width audit evidence](audits/width/README.md) and [measured widths](audits/width/bridge-width-invariant-measurements.tsv)
 
 ## Incident investigations
 
+- [Generated pricing cleanup inventory, 2026-09-19](incidents/Pending-Generated-Pricing-Cleanup-20260919.txt) records the original paths for that investigation. It is historical evidence only.
+- [Artdeco bearing height and shared-boundary collisions](incidents/artdeco-bearing-and-boundary-20261122.md)
+- [Burrard connection and terminal surface investigation](incidents/burrard-connection-20261202.md)
+- [Card gutter overlap follow-up — 22 November 2026](incidents/card-gutters-20261122.md)
+- [Catalogue capture imported as a native prefab](incidents/catalog-capture-prefab-registration-20261128.md)
+- [Clark Street preview partition comparison](incidents/clark-preview-partition-comparison.md)
+- [Preview framing and node repair evidence](incidents/preview-framing-nodes-20261123.md)
+- [Preview lane worker allocation failure](incidents/preview-lane-worker-allocation-20261123.md)
+- [Primary source labels](incidents/primary-source-label-20261123.md)
 - [Preview last-reference VT reservation loss](incidents/preview-vt-last-reference-20261208.md)
-
 - [NetLane placement and bridge color lookup](incidents/netlane-color-lookup-20261208.md)
-
 - [Preview caps on open native beam domains](incidents/preview-cap-open-domains-20261125.md)
-
 - [Invisible-network preview native lane import](incidents/invisible-preview-native-lanes-20261125.md)
-
 - [Parisian and Artdeco assembly investigation](incidents/parisian-artdeco-assembly.md)
-
 - [Cohtml card width and palette anchoring](incidents/cohtml-card-width-and-palette-anchor.md)
-
 - [Parisian packed VT failure and appearance scrollbars](incidents/parisian-vt-appearance-scrollbars.md)
-
 - [Imported Prefab color authority and original-object investigation](incidents/imported-prefab-color-authority.md)
-
 - [Portable migration metadata preservation](incidents/portable-migration-metadata.md)
 - [Preview composition packing and boundary objects](incidents/preview-composition-packing.md)
 - [Road Builder card icon fallback](incidents/road-builder-card-icons.md)
 - [Suspension tower and cable diagnostic history](incidents/suspension-tower-cable-diagnostics.md)
-
 - [Bridge deletion native crash (2026-09-19)](incidents/bridge-deletion-crash.md)
 - [Deleted bridge prefab reference failure (2026-09-19)](incidents/bridge-deletion-reference-safety.md)
 - [Automatic cleanup native crash, 2026-09-29](incidents/cleanup-crash-2026-09-29.md)
@@ -118,14 +111,23 @@ Historical package-gate and owner-ceiling statements describe the policy at the 
 
 ## Implementation and acceptance checkpoints
 
-- [Self-check idempotence verification, 2026-12-06](implementation/self-check-idempotence-20261206.md): candidate-scoped isolated checks and two cold native inspections for both railway and RoadBuilder-road fixtures.
-
+- [Local bridge safety checks, 2026-12-13](implementation/bridge-safety-20993a6c8f92.md)
+- [Appearance live-preview repair — 22 November 2026](implementation/appearance-live-preview-20261122.md)
+- [Four-bridge relative deck-height adjustment](implementation/deck-height-20261202.md)
+- [Additional deck-height adjustment and Parisian node reconstruction](implementation/deck-height-followup-20261202.md)
+- [Four fixed styles integration](implementation/four-fixed-styles-integration.md)
+- [Native mechanism configurations for eight movable styles](implementation/movable-mechanism-configurations.md)
+- [Olympic authored network range, 2026-12-02](implementation/olympic-native-range-20261202.md)
+- [Olympic structural water placement, 2026-12-02](implementation/olympic-submerged-20261202.md)
+- [Olympic native water-placement clearance](implementation/olympic-water-20261202.md)
+- [Preview beam cross-section investigation](implementation/preview-beam-caps-20261123.md)
+- [Rail preview beam closures and lane boundaries](implementation/rail-preview-boundaries-20261123.md)
+- [Six installed bridge mods: shared integration record](implementation/six-installed-bridge-mods.md)
+- [Burrard bearing placement and arched double-deck follow-up](implementation/truss-followup-20261121.md)
+- [Double and Hollow lateral-alignment integration](implementation/truss-layer-alignment-20261201.md)
+- [Self-check idempotence verification, 2026-12-06](implementation/self-check-idempotence-20261206.md) covers isolated checks and two cold native inspections for railway and Road Builder road fixtures.
 - [Truss repairs and non-Network double-deck integration](implementation/truss-fixes-20261121.md)
-
 - [Shared movable-material integration record](implementation/shared-material-integration-20261028.md)
-
-
-
 - [Temporary bridge preview rendering](implementation/bridge-preview-render-path.md)
 - [Historical material development checkpoints](implementation/development-material-checkpoint.md)
 - [Movable bridge batch: human acceptance handoff](implementation/movable-batch-human-acceptance.md)
@@ -151,15 +153,15 @@ Historical package-gate and owner-ceiling statements describe the policy at the 
 
 ## Detailed topic references
 
-- [prepared materials evidence](audits/prepared-materials-evidence.md)
+- [DIY Artdeco kit source and implementation evidence](bridge-evidence/diy-artdeco-kit.md)
+- [Generation source observations](bridge-evidence/generation-source-observations.md)
+- [Prepared materials evidence](audits/prepared-materials-evidence.md)
 - [Bridge identity migration](audits/bridge-identity-migration.md)
 - [Dependency persistence verification](audits/dependency-persistence-verification.md)
 - [Resource loading order](audits/resource-loading-order.md)
 - [Generation workflow scope record](audits/generation-workflow-scope-record.md)
-- [generated material programs evidence](audits/generated-material-programs-evidence.md)
+- [Generated material programs evidence](audits/generated-material-programs-evidence.md)
 - [Bridge management verification](audits/bridge-management-verification.md)
-
 - [OnLoad program startup null-reference investigation](incidents/onload-program-startup-null-reference.md)
-
 - [Burrard portal connection and combined arched decks](implementation/burrard-connection-20261121.md)
 - [Gameplay-driven native truss composition and lower-bearing repair](implementation/truss-gameplay-repair-20261121.md)

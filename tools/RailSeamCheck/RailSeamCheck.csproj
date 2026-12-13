@@ -4,5 +4,6 @@
     <Reference Include="0Harmony"><HintPath>$(UserProfile)/.nuget/packages/lib.harmony/2.2.2/lib/net6.0/0Harmony.dll</HintPath></Reference>
     <Compile Include="../../src/BridgeBuilder/Runtime/Integration/BridgeRailSeamScope.cs" Link="BridgeRailSeamScope.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Integration/BridgeRailSeamPatch.cs" Link="BridgeRailSeamPatch.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Rendering/BridgeRenderBounds.cs" Link="BridgeRenderBounds.cs" />
   </ItemGroup>
 </Project>

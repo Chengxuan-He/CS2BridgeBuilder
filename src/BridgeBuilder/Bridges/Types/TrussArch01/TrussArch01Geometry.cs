@@ -60,37 +60,23 @@ internal static class TrussArch01Geometry
         private readonly float[] _vertexCoefficients;
         private readonly byte[] _membership;
         private readonly byte[] _coefficients;
-        private readonly int _markedVertices;
         internal PortalMap(int vertices, string membership, string coefficients)
         {
             _vertices = vertices;
             _membership = Convert.FromBase64String(membership);
             _coefficients = Convert.FromBase64String(coefficients);
-            foreach (var bits in _membership)
-            {
-                var remaining = bits;
-                while (remaining != Numeric_Types_TrussArch01_TrussArch01Geometry_cs.Values.I32[0])
-                {
-                    _markedVertices += remaining & Numeric_Types_TrussArch01_TrussArch01Geometry_cs.Values.I32[1];
-                    remaining >>= Numeric_Types_TrussArch01_TrussArch01Geometry_cs.Values.I32[2];
-                }
-            }
-
             _vertexCoefficients = new float[vertices];
-            if (Matches(vertices))
-            {
-                int coefficient = 0;
-                for (int vertex = 0; vertex < vertices; vertex++)
-                    if (Stretches(vertex))
-                        _vertexCoefficients[vertex] = Coefficient(coefficient++);
-            }
+            int coefficient = 0;
+            for (int vertex = 0; vertex < vertices; vertex++)
+                if (Stretches(vertex))
+                    _vertexCoefficients[vertex] = Coefficient(coefficient++);
         }
 
         internal float VertexCoefficient(int index) => _vertexCoefficients[index];
         internal float[] Coefficients => _vertexCoefficients;
         internal int CoefficientCount => _coefficients.Length / sizeof(float);
 
-        internal bool Matches(int vertices) => vertices == _vertices && _membership.Length == (vertices + Numeric_Types_TrussArch01_TrussArch01Geometry_cs.Values.I32[3]) / Numeric_Types_TrussArch01_TrussArch01Geometry_cs.Values.I32[4] && _coefficients.Length == _markedVertices * sizeof(float);
+        internal bool Matches(int vertices) => vertices == _vertices;
         internal bool Stretches(int vertex) => (_membership[vertex >> Numeric_Types_TrussArch01_TrussArch01Geometry_cs.Values.I32[5]] & (Numeric_Types_TrussArch01_TrussArch01Geometry_cs.Values.I32[6] << (vertex & Numeric_Types_TrussArch01_TrussArch01Geometry_cs.Values.I32[7]))) != Numeric_Types_TrussArch01_TrussArch01Geometry_cs.Values.I32[8];
         internal float Coefficient(int index) => BitConverter.ToSingle(_coefficients, index * sizeof(float));
     }

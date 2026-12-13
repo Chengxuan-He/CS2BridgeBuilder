@@ -28,7 +28,15 @@ public partial class BridgeGenerationSystem
 {
     private void CreateRuntimeBridge(BridgeRuntimeRequest request, BridgeOptions? exportOptions = null)
     {
-        var state = ExportStateStore.Load();
+        ExportStateStore state;
+        try { state = ExportStateStore.Load(); }
+        catch (Exception error)
+        {
+            // No UUID, material work or native publication has been started.
+            Mod.Log.Error(error, "Could not read the bridge export state before creation.");
+            BridgeRuntimeRequests.Complete("ExportStateUnavailable");
+            return;
+        }
         var report = new ExportReport(logIssues: false);
         var upper = DeckCatalog.Find(request.UpperDeckId);
         var lower = string.IsNullOrEmpty(request.LowerDeckId)
@@ -212,7 +220,7 @@ public partial class BridgeGenerationSystem
         BridgeDeferredRemoval.MarkFailedCreation(prefabName);
         // Keep live native indices and geometry allocated; retire audited disk files at boot.
         foreach (var prefab in PrefabCatalog.GetAll(_prefabSystem).OfType<NetGeometryPrefab>())
-            if (BridgeAssetInfo.TryFileOwner(prefab.name, out var owner) && owner == prefabName)
+            if (BridgeRemovalNetwork.Owns(prefabName, prefab))
                 HideRemovedBridge(prefab);
         report.Warning($"Creation '{prefabName}' did not commit; existing output is queued for tombstone retirement.");
         BridgeRuntimeRequests.Complete("CreateFailed");
@@ -254,7 +262,8 @@ public partial class BridgeGenerationSystem
                 .OfType<NetGeometryPrefab>()
                 .FirstOrDefault(candidate =>
                     string.Equals(candidate.name, prefabName, StringComparison.Ordinal));
-            if (prefab == null) { _activationFailure = "ActivateUnloaded"; return false; }
+            if (prefab == null || BridgeUnlockPolicy.PlacementBlocked(prefab))
+            { _activationFailure = "ActivateUnloaded"; return false; }
             if ((_gameMode & GameMode.Game) != 0)
             {
                 if (!BridgeAssetInfo.IsPrefabName(prefabName)
@@ -294,14 +303,11 @@ public partial class BridgeGenerationSystem
             return;
         }
 
-        if (BridgeAssetCatalog.Find(prefabName)?.DisplayName == displayName.Trim())
-        {
-            BridgeRuntimeRequests.Complete("Renamed", displayName.Trim());
-            return;
-        }
+        // Same-label retries still reconcile all native locales after an interrupted edit.
         if (!BridgeAssetCatalog.Rename(prefabName, displayName))
         {
             BridgeRuntimeRequests.Complete("RenameFailed");
+            World.GetExistingSystemManaged<BridgeBuilderUISystem>()?.ReportRenameFailure(prefabName, displayName);
             return;
         }
 
@@ -324,12 +330,6 @@ public partial class BridgeGenerationSystem
 
     private void DeleteRuntimeBridge(string prefabName)
     {
-        if(BridgeDeferredRemoval.Pending(prefabName))
-        {
-            BridgeDeferredRemoval.Schedule(prefabName);
-            return;
-        }
-        var assetInfo = BridgeAssetCatalog.Find(prefabName) ?? new BridgeAssetInfo(prefabName, BridgeDeferredRemoval.Result(prefabName).Name, "", null, "", "");
         if (!BridgeAssetInfo.IsPrefabName(prefabName))
         {
             FailDeletion(prefabName, "DeleteMissing", "Bridge UUID assetInfo is missing or invalid.");
@@ -338,17 +338,22 @@ public partial class BridgeGenerationSystem
 
         try
         {
-            if(!BridgePrefabRetirement.Ready(EntityManager,_prefabSystem))
+            BridgeDeferredRemoval.Verify(prefabName);
+            if (BridgeDeferredRemoval.Pending(prefabName) || !BridgeDeferredRemoval.CanEditMap(prefabName)
+                || !BridgePrefabRetirement.Ready(EntityManager, _prefabSystem))
             {
-                BridgeDeferredRemoval.Remember(prefabName,assetInfo.DisplayName,0);
                 BridgeDeferredRemoval.Schedule(prefabName);
                 return;
             }
+            var assetInfo = new BridgeAssetInfo(prefabName, BridgeDeferredRemoval.Result(prefabName).Name, "", null, "", "");
+            EntityManager.CompleteAllTrackedJobs();
             var roots = RemovalRoots(prefabName, PrefabCatalog.GetAll(_prefabSystem)).ToArray();
             var ids = new HashSet<Entity>();
             foreach (var root in roots)
                 if (_prefabSystem.TryGetEntity(root, out var id)) ids.Add(id);
-            var plan = BridgeInstanceRemoval.Collect(EntityManager, ids);
+            var plan = BridgeInstanceRemoval.Collect(EntityManager, ids,
+                (networkPrefab, child) => BridgeOwnerCleanupSystem.IsPrivateObject(
+                    EntityManager, _prefabSystem, child, prefabName, networkPrefab: networkPrefab));
             // The batch map phase has already finished. A new placement must not start
             // another map mutation interleaved with the batch directory removals.
             if (BridgeBulkRemoval.MapWasClearedFor(prefabName) && (plan.DeletedEntities.Count != 0 || plan.UpdatedEntities.Count != 0))
@@ -361,20 +366,19 @@ public partial class BridgeGenerationSystem
                 FailDeletion(prefabName, "DeleteUnsafe", blocked);
                 return;
             }
-            BridgeDeferredRemoval.Prepare(prefabName);
+            BridgeDeferredRemoval.Verify(prefabName);
             // Stop placement before marking any entity. A temporary tool preview is not a
             // placed bridge, and must be released by its owning tool, not by our PrefabRef query.
             var tools = World.GetOrCreateSystemManaged<ToolSystem>();
             if (roots.Contains(tools.activePrefab)) tools.ActivatePrefabTool(null);
             if (plan.DeletedEntities.Contains(tools.selected)) tools.selected = Entity.Null;
-            ClearPreview();
-            BridgePreviewState.Clear();
-            plan.Apply(EntityManager);
+            if (BridgePreviewState.ClearExisting(prefabName) || BridgePreviewState.Selection == null) ClearPreview();
+            World.GetOrCreateSystemManaged<BridgeOwnerCleanupSystem>().ApplyMap(prefabName, plan);
             _pendingRemoval = plan;
             _removingAsset = assetInfo;
             _removalStartedUtc = DateTime.UtcNow;
             Mod.Log.Info($"Removing '{prefabName}': {plan.DeletedEntities.Count} network entities; "
-                + "waiting for logical unregistration; physical files remain pending safe shutdown.");
+                + "waiting for catalogue exclusion; prefabs remain registered until shutdown.");
             if (plan.IsComplete(EntityManager)) CompleteRuntimeDeletion();
         }
         catch (Exception exception)
@@ -406,10 +410,11 @@ public partial class BridgeGenerationSystem
                 + "See ModsData/BridgeBuilder/last-export-report.txt for the operation failure.");
         }
 
-        Finish(report, state, "Delete runtime bridge", showMessage: false);
-        // Native removal has completed and state is saved. Also reflect partial
-        // deletion accurately instead of keeping a stale list until reopening.
-        Refresh();
+        var batchOwner = BridgeBulkRemoval.IncludesMapOwner(prefabName);
+        Finish(report, state, "Delete runtime bridge", showMessage: false, refreshBindings: !batchOwner);
+        // The batch already excludes all targets. Rebuild once after terminal verification.
+        if (batchOwner) _batchRefreshPending = true;
+        else Refresh();
         _removingAsset = null;
     }
 
@@ -420,7 +425,8 @@ public partial class BridgeGenerationSystem
         else Mod.Log.Error(exception, message);
         _pendingRemoval = null;
         _removingAsset = null;
-        BridgeRuntimeRequests.Complete(stage);
+        BridgeDeferredRemoval.Complete(prefabName, false);
+        BridgeRuntimeRequests.Complete(BridgeDeferredRemoval.FailureStatus(prefabName, stage));
         BridgeBulkRemoval.Completed(prefabName, false);
     }
 
@@ -448,18 +454,14 @@ public partial class BridgeGenerationSystem
             return;
         }
 
-        // The remover works from a Road Builder road, which most decks are not, so removal goes by the
-        // name the export would have used. That is the same name in either case.
-        var removed = RemoveByName(
-            BridgeNaming.BaseName(upper, DeckCatalog.Find(Mod.Setting?.LowerDeckId), BridgeStyleCatalog.Resolve(Mod.Setting?.BridgeStyleId)),
-            state,
-            report);
-        if (removed.Count > 0)
-        {
-            report.Warning("Bridge files remain pending verified safe normal-shutdown cleanup.");
-        }
-
-        Finish(report, state, "Remove bridge");
+        // A deck/style combination can match multiple UUIDs. Never guess which
+        // owner to remove or let this legacy settings entry bypass confirmation.
+        var lower = Mod.Setting?.LowerDeckId ?? "";
+        var style = BridgeStyleCatalog.Resolve(Mod.Setting?.BridgeStyleId);
+        var targets = BridgeAssetCatalog.Load().Where(a => a.UpperDeckId == upper.Id
+            && (a.LowerDeckId ?? "") == lower && a.StyleId == style?.Id).Take(2).ToArray();
+        if (targets.Length == 1) BridgeBuilderUISystem.ConfirmDelete(targets[0].PrefabName);
+        else BridgeRuntimeRequests.Complete("DeleteMissing");
     }
 
 }

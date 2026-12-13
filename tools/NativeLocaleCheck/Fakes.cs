@@ -1,5 +1,16 @@
+namespace BridgeBuilder
+{
+    internal static class Mod
+    {
+        internal static class Log { internal static void Warn(Exception error, string message) => Console.WriteLine(message); }
+    }
+}
 namespace UnityEngine
 {
+    internal static class Application
+    {
+        internal static string persistentDataPath = Path.Combine(Path.GetTempPath(), "BBLocale85-"+Guid.NewGuid());
+    }
     public enum SystemLanguage { Unknown, English, ChineseSimplified, ChineseTraditional, German, Spanish, French, Italian, Japanese, Korean, Polish, Portuguese, Russian }
 }
 namespace Game.SceneFlow
@@ -65,10 +76,32 @@ namespace Colossal.IO.AssetDatabase
     {
         public LocaleData Data = null!;
         public LocaleData data => Data;
+        public void Unload(bool force)
+        {
+            using var reader = new BinaryReader(File.OpenRead(path));
+            if (reader.ReadUInt16() != 1) throw new InvalidDataException();
+            Language = Enum.Parse<UnityEngine.SystemLanguage>(reader.ReadString());
+            string locale = reader.ReadString();
+            LocalizedName = reader.ReadString();
+            Data = new(locale, new(), new());
+            for (int n = reader.ReadInt32(); n > 0; n--) Data.entries.Add(reader.ReadString(), reader.ReadString());
+            for (int n = reader.ReadInt32(); n > 0; n--) Data.indexCounts.Add(reader.ReadString(), reader.ReadInt32());
+            Saves++;
+            if (WriteError is Exception failure) { WriteError = null; throw failure; }
+        }
         public int Saves;
         public UnityEngine.SystemLanguage Language;
         public string LocalizedName = "";
-        public byte[] Bytes = [];
+        public UnityEngine.SystemLanguage systemLanguage => Language;
+        public string localizedName => LocalizedName;
+        public byte[] Bytes => File.ReadAllBytes(path);
+        public Exception? WriteError;
+        public void Delete()
+        {
+            File.Delete(path);
+            File.Delete(path + ".cid");
+            database.Items.Remove(this);
+        }
         public void SetData(LocaleData data, UnityEngine.SystemLanguage language, string name)
         { Data = data; Language = language; LocalizedName = name; }
         // Same binary header/body order as native LocaleAsset.Save, inspected from the game DLL.
@@ -81,7 +114,11 @@ namespace Colossal.IO.AssetDatabase
             writer.Write(Data.entries.Count);
             foreach (var pair in Data.entries) { writer.Write(pair.Key); writer.Write(pair.Value); }
             writer.Write(Data.indexCounts.Count);
-            Bytes = output.ToArray();
+            foreach (var pair in Data.indexCounts) { writer.Write(pair.Key); writer.Write(pair.Value); }
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllBytes(path, output.ToArray());
+            if (!File.Exists(path + ".cid")) { id = (Colossal.Hash128.Parse(Guid.NewGuid().ToString("N")),0); File.WriteAllText(path + ".cid", id.guid.ToString()); }
+            if (WriteError != null) throw WriteError;
         }
     }
     public class SearchFilter<T> { public Func<T, bool> Predicate = _ => true; public static SearchFilter<T> ByCondition(Func<T, bool> predicate) => new() { Predicate = predicate }; }
@@ -131,6 +168,7 @@ namespace BridgeBuilder.Runtime
     internal class BridgeAssetInfo(string id, string name, string style = "")
     {
         internal string PrefabName = id, DisplayName = name;
+        internal string CreatedUtc = "2026-12-13";
         internal string StyleId = style;
         internal static bool IsPrefabName(string name) => name.Length == 37 && name[0] == 'b' && Guid.TryParse(name[1..], out _);
         internal static string FileStem(string name,string owner)=>name.Replace(owner+"-", "");
@@ -155,6 +193,9 @@ namespace BridgeBuilder.Runtime {
 namespace BridgeBuilder.Runtime {
  internal sealed class DependencySaveTimings {}
  internal sealed class BridgeCreationDependencies { internal BridgeDependencyCopies.Source? Source; internal BridgeDependencyCopies.Source? Resolve(string id,string owner,DependencySaveTimings t)=>Source; }
- internal static class BridgeFileAccess {internal static bool Exists(string p)=>File.Exists(p);internal static string ReadText(string p)=>File.ReadAllText(p);}
- internal static class BridgePrefabPersistence {internal static Colossal.IO.AssetDatabase.AssetDataPath ResourcePath(string name,string category)=>Colossal.IO.AssetDatabase.AssetDataPath.Create(name,name);}
+ internal static class BridgePrefabPersistence {
+  internal static readonly string Root = Path.Combine(UnityEngine.Application.persistentDataPath, "ImportedData");
+  internal static Colossal.IO.AssetDatabase.AssetDataPath ResourcePath(string name,string category) =>
+    Colossal.IO.AssetDatabase.AssetDataPath.Create(Path.Combine(Root,name[..37],category,name[38..]+".loc"),name);
+ }
 }

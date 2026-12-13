@@ -69,9 +69,10 @@ internal static class BridgeAssetMetadata
             if (BridgeFileAccess.ReadText(path) != original) return false;
             // Replace only this prefab. The CID sidecar, dependencies and native identity never change.
             File.Replace(BridgeFileAccess.Native(temporary), BridgeFileAccess.Native(path), null);
+            temporary = null;
             return true;
         }
-        catch (Exception exception)
+        catch (Exception exception) when (exception is not UnauthorizedAccessException)
         {
             Mod.Log.Warn(exception, "Could not save bridge asset metadata: " + path);
             return false;
@@ -80,7 +81,8 @@ internal static class BridgeAssetMetadata
         {
             if (temporary != null)
                 try { File.Delete(BridgeFileAccess.Native(temporary)); }
-                catch (Exception exception) { Mod.Log.Warn(exception, "Could not remove metadata temporary file"); }
+                catch (Exception exception) when (exception is not UnauthorizedAccessException)
+                { Mod.Log.Warn(exception, "Could not remove metadata temporary file"); }
         }
     }
 

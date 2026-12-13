@@ -6,7 +6,7 @@ This 2026-11-22 repair addresses Burrard's initial three-color source, the selec
 and native appearance-panel entrance/exit behavior. It does not repair the separate pending
 Burrard InvalidShape report or modify bridge geometry, masks, textures or selected roads.
 
-The retained [source assembly](../../../artifacts/diy-truss-20261121/assembly.json) names the
+The retained source assembly (`artifacts/diy-truss-20261121/assembly.json`) names the
 complete source `VancouverTrussBridgeComplete`. Its file is
 `VancouverTrussBridgePillar_dd33ae1f4c4c03b9056d31627662bf4c.Prefab`. Mesh order is:
 
@@ -29,22 +29,22 @@ The latest user requirement selects that original complete-asset appearance entr
 the uniform initial primary changes from the child steel's blue-gray to the source portal's
 pale gold. This is an explicit source-role correction, not a color estimate or a palette
 assembled from unrelated parts. The role is `DIYTruss-1-LOD0`; split portal solids retain the
-same original ColorProperties. [Extracted role evidence](../../../artifacts/appearance-channel-motion-20261122/shared/source-role.json)
+same original ColorProperties. Extracted role evidence (`artifacts/appearance-channel-motion-20261122/shared/source-role.json`)
 includes the assembly hash.
 
 ## Channel consumption and ownership
 
-The fresh installed-package [complete source channel map](../../../artifacts/appearance-channels-20261122/catalog/complete-bridge-channel-map.json)
+The fresh installed-package complete source channel map (`artifacts/appearance-channels-20261122/catalog/complete-bridge-channel-map.json`)
 records package SHA-256 `c25192cf278662e3471edeb27d95c054a84430723eeebe0f608e14814e78f9c7`,
 original mesh order, bindings, palettes and all-LOD membership. Its
-[channel-location image](../../../artifacts/appearance-channels-20261122/catalog/portal-channel-locations.png)
+channel-location image (`artifacts/appearance-channels-20261122/catalog/portal-channel-locations.png`)
 identifies R on portal crossbeam decoration/upper bands and steel; G on the central long roof
 and tower caps; B on the central infill/window area below the roof. Foundations have no tint mask.
 The tertiary source alpha remains zero without removing that real B-channel coverage.
 
-[Original UV mask coverage](../../../artifacts/network-recolor-20261121/trusskit/portal-part-mask-coverage.json)
+Original UV mask coverage (`artifacts/network-recolor-20261121/trusskit/portal-part-mask-coverage.json`)
 shows portal columns use R, foundations use no RGB tint mask, and the upper portal assembly
-uses R/G/B. [Whole-source coverage](../../../artifacts/network-recolor-20261121/trusskit/whole-source-mask-coverage.json)
+uses R/G/B. Whole-source coverage (`artifacts/network-recolor-20261121/trusskit/whole-source-mask-coverage.json`)
 shows the steel span uses R. These observations cover all three source LODs; they are pixel-center
 UV coverage evidence, not new GPU sampling proof. The repair does not change those masks or
 rebind their channels.
@@ -74,7 +74,7 @@ appearance snapshot while exiting. The parent remains mounted for the native 150
 becomes noninteractive; it does not receive an additional whole-window scaling effect. Palette
 revisions do not key/remount the transition. Management keeps the appearance wrapper mounted when
 selection disappears so its exit can finish. Native installed export identities and the UI bundle
-hash are in [native-ui-exports.json](../../../artifacts/appearance-channel-motion-20261122/shared/native-ui-exports.json).
+hash are in native-ui-exports.json (`artifacts/appearance-channel-motion-20261122/shared/native-ui-exports.json`).
 
 ## Verification and limits
 
@@ -87,11 +87,11 @@ hash are in [native-ui-exports.json](../../../artifacts/appearance-channel-motio
 - The JavaScript harness tests all three real source values independently through draft/commit,
   source alpha, preset behavior, retained exit/reopen content and stable transition identity.
 - The retained-front preview harness passed. These are source/function tests, not Cohtml paint.
-- Earlier actual native [PrefabAssetWriter roundtrip evidence](../../../artifacts/asset-recolor-20261121/native/palette-report.txt)
+- Earlier actual native PrefabAssetWriter roundtrip evidence (`artifacts/asset-recolor-20261121/native/palette-report.txt`)
   proves three distinct RGBA values survive Save/Unload/Load/Read. This repair changes no serializer;
   that prior result is reused, not presented as a fresh city-load test.
 
-The [shared evidence directory](../../../artifacts/appearance-channel-motion-20261122/shared/)
+The shared evidence directory (`artifacts/appearance-channel-motion-20261122/shared/`)
 contains logs, runnable bounded fixtures and the task-only diff. No new Unity/GPU fixture or game
 session was run. Actual in-game selector-region effects, near/far appearance, motion and animation
 layout remain human acceptance checks. Existing saved palettes may need Reset to display the
@@ -99,13 +99,13 @@ corrected original default; no geometry regeneration is needed.
 
 ## Local delivery
 
-[Deployment record](../../../artifacts/appearance-channel-motion-20261122/shared/deployment.json)
+Deployment record (`artifacts/appearance-channel-motion-20261122/shared/deployment.json`)
 records two absent-process checks, original-file backup and all four installed hashes. Installed DLL:
 `FD9ED3EB4F574424C07F204413368403C91C1E7AB3624F3243F5BBEFA3EE8167`.
 Only DLL/PDB/MJS/CSS were installed. Original files are retained at
 `E:/unused/appearance-channel-motion-installed-308de1b92b374741a2c749edf247b3b4`.
 The game was not launched or terminated.
 
-The [environment move record](../../../artifacts/appearance-channel-motion-20261122/shared/environment-move.json)
+The environment move record (`artifacts/appearance-channel-motion-20261122/shared/environment-move.json`)
 confirms the shared task directory was moved to `E:/unused` after process/reparse checks:
 66 files, 2,253,803 bytes, with identical archived count/bytes and the original path absent.

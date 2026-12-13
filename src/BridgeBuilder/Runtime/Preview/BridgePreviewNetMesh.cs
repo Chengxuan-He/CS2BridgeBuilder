@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Linq;
+using BridgeBuilder.Bridges;
 using Colossal.IO.AssetDatabase;
 using Colossal.Mathematics;
 using Game.Net;
@@ -57,10 +58,7 @@ internal sealed partial class BridgePreviewNetMesh : IDisposable
                 var piece = entry.Composition;
                 if (!Visible(piece)) continue;
                 var materialIndex = 0;
-                RenderPrefab render = entry.Prefab;
-                var levels = render.GetComponent<LodProperties>()?.m_LodMeshes;
-                if (lod > 0 && levels != null && levels.Length > 0)
-                    render = levels[Math.Min(lod - 1, levels.Length - 1)];
+                var render = BridgeLodSources.SelectNative(entry.Prefab, lod);
                 var partMaterials = resources.Materials(render, true);
                 var partSurfaces = resolvedSurfaces == null ? Array.Empty<SurfaceAsset>()
                     : render.surfaceAssets?.ToArray() ?? Array.Empty<SurfaceAsset>();

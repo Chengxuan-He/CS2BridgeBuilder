@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using BridgeBuilder.Bridges;
 
 using Game.City;
 using Game.Common;
@@ -25,26 +26,22 @@ internal sealed partial class BridgePreviewLanes : IDisposable
     private readonly World _world = new("BridgeBuilder preview lanes");
     private readonly EntityManager _source = World.DefaultGameObjectInjectionWorld.EntityManager;
     private readonly PrefabSystem _prefabs = World.DefaultGameObjectInjectionWorld.GetExistingSystemManaged<PrefabSystem>();
-    private readonly Dictionary<Entity, Entity> _entities = new();
-    private readonly Dictionary<Entity, Entity> _originals = new();
-    private readonly Dictionary<EntityArchetype, EntityArchetype> _archetypes = new();
-    private static readonly MethodInfo? CreateArchetype = typeof(EntityManager).GetMethod("CreateArchetype",
-        new[] { typeof(NativeArray<ComponentType>) });
     internal bool LeftHandTraffic { get; } = World.DefaultGameObjectInjectionWorld
         .GetExistingSystemManaged<CityConfigurationSystem>().leftHandTraffic;
 
     internal bool Build(BridgePreviewComposition.Piece[] pieces, NetCompositionData data,
-        float length, out Lane[] result, bool captureRenderState = false)
+        float length, out Lane[] result, out string? error, bool captureRenderState = false)
     {
         result = Array.Empty<Lane>();
-        if (CreateArchetype == null)
-        {
-            return false;
-        }
+        error = null;
         try
         {
             var manager = _world.EntityManager;
-            var theme = Import(World.DefaultGameObjectInjectionWorld
+            var imports = new MovableNetworkPrefabs(_world, "straight preview", lanesOnly: true);
+            // This path calls CreateEdgeLane directly, without the private
+            // network's separate auxiliary-lane expansion pass.
+            var inputs = new NetworkLaneInputs(manager, includeAuxiliary: false);
+            var theme = imports.Import(World.DefaultGameObjectInjectionWorld
                 .GetExistingSystemManaged<CityConfigurationSystem>().defaultTheme);
             using var input = new NativeList<NetCompositionPiece>(Allocator.Temp);
             foreach (var entry in pieces)
@@ -54,6 +51,7 @@ internal sealed partial class BridgePreviewLanes : IDisposable
                 var lanes = new List<NetPieceLane>();
                 if (_prefabs.TryGetEntity(entry.Prefab, out var registered))
                 {
+                    NetworkLaneInputs.RequirePiece(_source, registered);
                     // Native initialized metadata includes the actual registered lane
                     // identities, even when authoring references are no longer registered.
                     if (_source.HasBuffer<NetPieceLane>(registered))
@@ -62,7 +60,7 @@ internal sealed partial class BridgePreviewLanes : IDisposable
                         foreach (var nativeLane in nativeLanes)
                         {
                             var lane = nativeLane;
-                            lane.m_Lane = Import(lane.m_Lane);
+                            lane.m_Lane = imports.ImportLane(lane.m_Lane, entry.Prefab.name);
                             lanes.Add(lane);
                         }
                     }
@@ -70,22 +68,23 @@ internal sealed partial class BridgePreviewLanes : IDisposable
                 else if (entry.Prefab.TryGet<NetPieceLanes>(out var source) && source.active)
                     foreach (var lane in source.m_Lanes ?? Array.Empty<NetLaneInfo>())
                     {
-                        if (lane?.m_Lane == null || !_prefabs.TryGetEntity(lane.m_Lane, out var entity) ||
-                            !_source.HasComponent<NetLaneData>(entity))
+                        if (lane?.m_Lane == null || !_prefabs.TryGetEntity(lane.m_Lane, out var entity))
                         {
-                            return false;
+                            throw new InvalidOperationException($"Preview piece '{entry.Prefab.name}' has an unavailable lane.");
                         }
-                        lanes.Add(new NetPieceLane { m_Lane = Import(entity), m_Position = lane.m_Position,
+                        lanes.Add(new NetPieceLane { m_Lane = imports.ImportLane(entity, entry.Prefab.name), m_Position = lane.m_Position,
                             m_ExtraFlags = lane.m_FindAnchor ? LaneFlags.FindAnchor : 0 });
                     }
                 var buffer = manager.AddBuffer<NetPieceLane>(piece.m_Piece);
                 foreach (var lane in lanes) buffer.Add(lane);
                 if (buffer.Length > 1) buffer.AsNativeArray().Sort();
+                inputs.PieceLanes(piece);
                 input.Add(piece);
             }
             var helper = _world.GetOrCreateSystemManaged<LaneSystem>();
             using var composed = new NativeList<NetCompositionLane>(Allocator.Temp);
             helper.Compose(input, composed, ref data);
+            foreach (var lane in composed.AsArray()) inputs.EdgeLane(lane);
             if (composed.Length == 0) return true;
             var composition = manager.CreateEntity();
             manager.AddComponentData(composition, data);
@@ -123,8 +122,7 @@ internal sealed partial class BridgePreviewLanes : IDisposable
                     if (manager.GetComponentData<Owner>(entity).m_Owner != owner ||
                         manager.HasComponent<Game.Net.MasterLane>(entity) || manager.HasComponent<Game.Tools.Hidden>(entity)) continue;
                     var reference = manager.GetComponentData<PrefabRef>(entity).m_Prefab;
-                    if (!_originals.TryGetValue(reference, out var original) ||
-                        !_prefabs.TryGetPrefab<NetLanePrefab>(original, out var source) || source == null)
+                    if (imports.Original(reference) is not NetLanePrefab source || source == null)
                     {
                         return false;
                     }
@@ -147,8 +145,9 @@ internal sealed partial class BridgePreviewLanes : IDisposable
             result = output.ToArray();
             return true;
         }
-        catch (Exception)
+        catch (Exception exception)
         {
+            error = "Straight preview lane generation failed: " + exception.Message;
             return false;
         }
     }
@@ -184,77 +183,6 @@ internal sealed partial class BridgePreviewLanes : IDisposable
         m_Right = NetUtils.StraightCurve(new float3(width * .5f, 0f, start), new float3(width * .5f, 0f, start + length)),
         m_Length = new float2(length)
     };
-
-    private Entity Import(Entity source)
-    {
-        if (source == Entity.Null) return Entity.Null;
-        if (_entities.TryGetValue(source, out var existing)) return existing;
-        var target = _world.EntityManager.CreateEntity();
-        _entities.Add(source, target);
-        _originals.Add(target, source);
-        if (!_source.HasComponent<NetLaneData>(source)) return target; // theme/requirement identity only
-        Copy<PrefabData>(source, target);
-        Copy<NetLaneData>(source, target);
-        Copy<NetLaneGeometryData>(source, target);
-        Copy<NetLaneArchetypeData>(source, target);
-        Copy<CarLaneData>(source, target);
-        Copy<TrackLaneData>(source, target);
-        Copy<PedestrianLaneData>(source, target);
-        Copy<ParkingLaneData>(source, target);
-        Copy<UtilityLaneData>(source, target);
-        Copy<SecondaryLaneData>(source, target);
-        Copy<SpawnableObjectData>(source, target);
-        CopyBuffer<SecondaryNetLane>(source, target);
-        CopyBuffer<PlaceholderObjectElement>(source, target);
-        CopyBuffer<ObjectRequirementElement>(source, target);
-        if (_source.HasComponent<PrefabData>(source))
-            _world.EntityManager.SetComponentEnabled<PrefabData>(target, _source.IsComponentEnabled<PrefabData>(source));
-        return target;
-    }
-
-    private T Remap<T>(T value) where T : struct
-    {
-        object boxed = value;
-        foreach (var field in typeof(T).GetFields(BindingFlags.Public | BindingFlags.Instance))
-            if (field.FieldType == typeof(Entity))
-                field.SetValue(boxed, Import((Entity)field.GetValue(boxed)));
-            else if (field.FieldType == typeof(EntityArchetype))
-            {
-                var source = (EntityArchetype)field.GetValue(boxed);
-                if (!source.Valid) continue;
-                if (!_archetypes.TryGetValue(source, out var target))
-                {
-                    using var types = source.GetComponentTypes(Allocator.Temp);
-                    // Select the NativeArray overload explicitly: the shipped
-                    // ECS assembly also exposes a Mono ReadOnlySpan overload
-                    // which cannot be resolved by the netstandard compiler.
-                    target = (EntityArchetype)CreateArchetype!.Invoke(_world.EntityManager, new object[] { types });
-                    _archetypes.Add(source, target);
-                }
-                field.SetValue(boxed, target);
-            }
-        return (T)boxed;
-    }
-
-    private void Copy<T>(Entity source, Entity target) where T : unmanaged, IComponentData
-    {
-        if (_source.HasComponent<T>(source))
-            _world.EntityManager.AddComponentData(target, Remap(_source.GetComponentData<T>(source)));
-    }
-
-    private void CopyBuffer<T>(Entity source, Entity target) where T : unmanaged, IBufferElementData
-    {
-        if (!_source.HasBuffer<T>(source)) return;
-        var values = _source.GetBuffer<T>(source, true).ToNativeArray(Allocator.Temp);
-        try
-        {
-            var remapped = new T[values.Length];
-            for (var i = 0; i < values.Length; i++) remapped[i] = Remap(values[i]);
-            var buffer = _world.EntityManager.AddBuffer<T>(target);
-            foreach (var value in remapped) buffer.Add(value);
-        }
-        finally { values.Dispose(); }
-    }
 
     public void Dispose() => _world.Dispose();
 

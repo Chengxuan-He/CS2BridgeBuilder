@@ -115,6 +115,61 @@ try
     Check(BridgeLegacyNames.Run(game,new[]{ownerG},Path.Combine(sandbox,"foreign-named"),out changed,out error,
         name=>Path.Combine("ImportedData",name,name+".Prefab"),new[]{gr},cid=>cid==gc?named:null)
         &&changed.Count==0&&File.ReadAllText(gr).Contains(gc)&&File.Exists(named),"UUID-named foreign input remains ordinary snapshot, not legacy rename mutation");
+    // Current external dependency snapshots have original names, including names
+    // without a bridge UUID. They are independent from the legacy cases above.
+    var ownerH = "b" + Guid.NewGuid();
+    string current = Path.Combine(game, "ImportedData", ownerH);
+    string nativeRoot = Path.Combine(current, "Prefabs", "Bridge.Prefab");
+    string snapshots = Path.Combine(current, "Dependencies");
+    Directory.CreateDirectory(snapshots);
+    Directory.CreateDirectory(Path.GetDirectoryName(nativeRoot)!);
+    const string sid = "e4ae3269ca164009fd1698e5b64ae94d", pid = "1a359b4be7e83676fef1ed61f29d6e4d";
+    string sidPath = Path.Combine(snapshots, sid + ".Prefab"), pidPath = Path.Combine(snapshots, pid + ".Prefab");
+    File.WriteAllText(nativeRoot, Doc(ownerH, "RoadPrefab", sid));
+    File.WriteAllText(nativeRoot + ".cid", new string('4', 31) + '2');
+    File.WriteAllText(sidPath, Doc("BXP Train Median 2", "NetSectionPrefab", pid));
+    File.WriteAllText(sidPath + ".cid", sid);
+    File.WriteAllText(pidPath, Doc("BXP Train Median Middle Piece 2", "NetPiecePrefab"));
+    File.WriteAllText(pidPath + ".cid", pid);
+    var originals = Directory.GetFiles(current, "*", SearchOption.AllDirectories).ToDictionary(file => file, File.ReadAllBytes);
+    bool Same() => originals.All(item => File.Exists(item.Key) && File.ReadAllBytes(item.Key).SequenceEqual(item.Value))
+        && Directory.GetFiles(current, "*", SearchOption.AllDirectories).Length == originals.Count;
+    bool uncertain = false;
+    bool Migrate() => BridgeLegacyNames.Run(game, new[] { ownerH }, Path.Combine(sandbox,"native"), out changed, out error,
+        name => Path.Combine("ImportedData", ownerH, "Prefabs", name + ".Prefab"), new[] { nativeRoot },
+        _ => throw new Exception("Global lookup selected a shadowing section"), null, () => uncertain = true);
+    Check(Migrate() && changed.Count == 0 && Migrate() && changed.Count == 0 && !uncertain && Same(),
+        "current text section and piece retain source bytes, sidecars, names and references across two inspections");
+    using (var hold = new FileStream(nativeRoot, FileMode.Open, FileAccess.Read, FileShare.None))
+        Check(!Migrate() && uncertain, "locked legacy migration input remains retryable");
+    Check(Same(), "failed name inspection leaves files untouched");
+    if (OperatingSystem.IsWindows())
+    {
+        // The root has already been repointed when deletion of this sidecar fails.
+        var blockedOwner = "b" + Guid.NewGuid();
+        string blockedCid = Guid.NewGuid().ToString("N");
+        var blockedRoot = Save(blockedOwner, Guid.NewGuid().ToString("N"), Doc(blockedOwner, "RoadPrefab", blockedCid));
+        var blockedSection = Path.Combine(Path.GetDirectoryName(blockedRoot)!, "Historical.Prefab");
+        File.WriteAllText(blockedSection, Doc("Old section", "NetSectionPrefab"));
+        File.WriteAllText(blockedSection + ".cid", blockedCid);
+        var rootBefore = File.ReadAllBytes(blockedRoot);
+        var sectionBefore = File.ReadAllBytes(blockedSection);
+        bool aliasBlocked = false;
+        Check(!BridgeLegacyNames.Run(game, new[] { blockedOwner }, game, out changed, out error,
+            name => Path.Combine("ImportedData", blockedOwner, name + ".Prefab"),
+            new[] { blockedRoot }, cid => cid == blockedCid ? blockedSection : null, null, () => aliasBlocked = true)
+            && aliasBlocked && changed.Count == 0 && rootBefore.SequenceEqual(File.ReadAllBytes(blockedRoot)),
+            "unsafe backup location cannot authorize owner retirement");
+        bool retry = false;
+        using (var hold = new FileStream(blockedSection + ".cid", FileMode.Open, FileAccess.Read, FileShare.Read))
+            Check(!BridgeLegacyNames.Run(game, new[] { blockedOwner }, Path.Combine(sandbox, "blocked-retire"),
+                out changed, out error, name => Path.Combine("ImportedData", blockedOwner, name + ".Prefab"),
+                new[] { blockedRoot }, cid => cid == blockedCid ? blockedSection : null, null, () => retry = true)
+                && retry && changed.Count == 0, "late sidecar lock prevents legacy migration");
+        Check(rootBefore.SequenceEqual(File.ReadAllBytes(blockedRoot)) && sectionBefore.SequenceEqual(File.ReadAllBytes(blockedSection))
+            && File.ReadAllText(blockedSection + ".cid") == blockedCid && Directory.GetFiles(Path.GetDirectoryName(blockedRoot)!).Length == 4,
+            "rollback restores deleted payload and incoming root reference, removing only newly created files");
+    }
     // Destination collision must fail before touching the bridge or legacy source.
     File.WriteAllText(a, Doc(ownerA, "RoadPrefab", sectionCid));
     old = Save(section, sectionCid, Doc(section, "NetSectionPrefab"));

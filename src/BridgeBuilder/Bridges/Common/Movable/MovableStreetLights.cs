@@ -1,11 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
-using BridgeBuilder.Runtime;
 using Game.Prefabs;
 using Game.Prefabs.Effects;
 using Unity.Mathematics;
-using UnityEngine;
 
 namespace BridgeBuilder.Bridges;
 
@@ -15,6 +12,7 @@ internal static class MovableStreetLights
     internal static ObjectPrefab CreateProducer(string owner, ObjectPrefab source, List<PrefabBase> created)
     {
         var result = (ObjectPrefab)Clone(owner, source, "Lighting Producer", created);
+        if (result.TryGet<EffectSource>(out var effects)) RemoveEmptyEffects(effects);
         // A private placeholder has no registered replacements. Native node/edge aggregation
         // still sees StreetLightData and sets IsLit/AlwaysLit, but emits no stationary object.
         if (result.TryGet<SpawnableObject>(out var spawnable))
@@ -34,6 +32,8 @@ internal static class MovableStreetLights
         StreetLightObject? firstLight = null;
         foreach (var placement in placements)
         {
+            if (placement == null || placement.m_Object == null)
+                throw new InvalidOperationException("Missing selected road attachment during lighting assembly.");
             var source = placement.m_Object;
             if (!source.TryGet<StreetLightObject>(out var light)) continue;
             firstLight ??= light;
@@ -42,6 +42,9 @@ internal static class MovableStreetLights
             if (!source.TryGet<EffectSource>(out var lighting) || lighting.m_Effects == null) continue;
             foreach (var effect in lighting.m_Effects)
             {
+                // EffectSource.LateInitialize omits unresolved effects before
+                // inspecting their settings. They impose no mounting constraints.
+                if (effect?.m_Effect == null) continue;
                 if (effect.m_ParentMesh != 0 || effect.m_AnimationIndex != -1)
                     throw new NotSupportedException("Moving streetlight requires its own effect parent or animation mapping: " + source.name);
                 if (effect.m_Effect.TryGet<EffectColor>(out var color) && color.m_Source != EffectColorSource.Effect)
@@ -79,10 +82,13 @@ internal static class MovableStreetLights
         // Audited B&P mechanism roots have no EffectSource/StreetLightObject. Preserve any
         // unrelated root effects, but do not silently change an existing LightsOff condition.
         if (mechanism.TryGet<EffectSource>(out var rootEffects) && rootEffects.m_Effects != null)
+        {
+            RemoveEmptyEffects(rootEffects);
             foreach (var effect in rootEffects.m_Effects)
                 if (((effect.m_Effect.m_Conditions.m_RequiredFlags | effect.m_Effect.m_Conditions.m_ForbiddenFlags) &
                     EffectConditionFlags.LightsOff) != 0)
                     throw new NotSupportedException("Mechanism already has owner-sensitive lighting effects: " + mechanism.name);
+        }
         if (!mechanism.Has<StreetLightObject>())
             mechanism.AddComponent<StreetLightObject>().m_Layer = firstLight.m_Layer;
         if (effects.Count != 0)
@@ -94,6 +100,13 @@ internal static class MovableStreetLights
             rootEffects.m_Effects = combined;
         }
         mechanism.isDirty = true;
+    }
+
+    private static void RemoveEmptyEffects(EffectSource owned)
+    {
+        // Keep source lists intact even when a clone shares a serialized list.
+        if (owned.m_Effects != null && owned.m_Effects.Exists(effect => effect?.m_Effect == null))
+            owned.m_Effects = owned.m_Effects.FindAll(effect => effect?.m_Effect != null);
     }
 
     private static PrefabBase Clone(string owner, PrefabBase source, string role, List<PrefabBase> created)

@@ -170,6 +170,16 @@ currently selected palette. Source defaults are specific to each bridge's record
 never borrow a different bridge's default palette. A native inactive variation may retain that
 original default within the owner component, without a second configuration registry.
 
+During creation, select the principal and each editable render by its authored role and
+the exact target instance in the current bridge's save plan. A matching name or a link
+from an owned LOD cannot grant write access. Follow shared sections, objects and LODs
+in authored order with an iterative traversal that visits each prefab once. For mixed
+material slots, update only the network palette Surfaces created by the same bridge
+factory. Before changing an existing ColorProperties component, verify that its native
+owner is the target prefab. Existing asset edits and self-check must keep shared dependency copies read-only,
+including those stored under the owner's `Dependencies` directory. Apply the ownership
+rules before changing files, native color components or loaded material constants.
+
 Creation, management commits and self-check use the same current-format writer. Historical
 root-only palettes are converted persistently by self-check after backup; normal rendering does
 not adapt old formats or substitute per-batch private materials. Current owners are byte-stable
@@ -301,6 +311,15 @@ running caps within the mechanism remain governed by their separate measured app
 Do not alter their baked geometry/materials merely to repair an external approach. They must not inherit a material merely from proximity to the mechanism, its road type,
 a shared section or renderer. Native network and skinned-object realizations remain distinct.
 A no-match returns Original without throwing; required matched-resource failures remain explicit.
+
+Resolve only material slots used by the requested faces. A missing original surface
+or a missing source required by a selected atlas chart fails appearance assembly
+through its result, identifying the source slot and affected level. Use the same
+resolved surface for chart lookup and creation. A missing optional correspondence
+still leaves the selected road's own surface unchanged. For Lift05 structural repeat
+preparation, unchanged or fully removed domains require no prepared surface. If a
+domain emits UV assignments, resolve its prepared surface before publishing the
+domain and report a missing resource with its LOD and domain identifier.
 
 #### Shared deck appearance
 
@@ -527,7 +546,7 @@ whole rectangle and must not erase another source layer underneath. Preserve nat
 between distinct sources and share a material only for the same resolved source/protocol.
 The receiving road mesh remains unchanged. Clip only the generated decal representation to
 its receiver and motion domain, retain source UVs through clipping, and bind it to the existing
-mechanism skeleton with the actual stack/object frame through the generated decal program.
+mechanism skeleton with the actual stack/object frame through the precompiled `BoneDecal` program.
 This route applies to every retained decal, not only markings.
 Decals, ordinary merged moving meshes and their corresponding bridge-leaf receivers must use
 the same native motion module and motion sample. Conditional visibility, actual independent
@@ -637,8 +656,12 @@ sharing, never omitted dependencies, downsampling or unauthorized pattern change
 
 ## Conversion preserves each sampled coordinate field
 
-The [two-program implementation](../contracts/reading-map.md#material-generation-contract) is authorized with a mod-enabled startup-registration requirement. It must restore both source sampling fields rather than claim that a successful shader-function probe alone repairs production density. Preserve the original sampled coordinate fields, rather
-than changing the retained base UV by a ratio between different source layers.
+When a moving surface requires `WorldLayeredPbr` under the
+[custom shader table](custom-shader-spec.md#custom-shader-table), use the
+[mod-enabled registration path](custom-shader-spec.md#custom-shader-loading-workflow).
+Preserve the original base and world-coordinate sampling fields. Changing the base UV by
+the ratio between layers cannot restore both fields. Verify production density in the actual
+consumer as well as in isolated shader tests.
 No receiver baking, mask/domain approximation, texture replacement or automatic
 uniform multiplier is authorized by this program conversion.
 
@@ -986,7 +1009,8 @@ equivalent material blending. Keep marking geometry/layout separate from road-ba
 
 Apply the mapping and blend through a verified native, persistable rendering path. Metadata alone,
 a shader keyword, a diagnostic shader or network-template support does not prove skinned-object
-capability. The two generated programs follow [section 4](material-spec.md#material-4-persist-constant-reusable-materials-before-runtime)'s mod-enabled startup-registration requirement; per-frame manager-dependent runtime rebinding remains prohibited. An unresolved
+capability. Register the applicable [precompiled program](custom-shader-spec.md#custom-shader-table)
+with the mod enabled at startup. Per-frame manager-dependent rebinding remains prohibited. An unresolved
 native layer representation is incomplete work, not permission to flatten the road into pixels.
 
 <a id="material-period-detection-error-tolerance"></a>
@@ -1057,8 +1081,9 @@ The [inspected protocol limit](../archive/audits/material-implementation-records
 Compatibility materials remain usable approximations with diagnosed differences;
 they are not a complete multilayer repair. Keeping texture dimensions or changing
 one UV scale does not restore an omitted layer, its coordinate system or blend
-weights. The two custom programs must preserve those computations through actual production
-and preview consumers. Earlier shader experiments alone do not establish completion.
+weights. Verify those computations in the production and preview consumers of the
+[layered program](custom-shader-spec.md#decal-and-layered-program-behavior).
+Earlier shader experiments alone do not establish completion.
 The loading limitation is bounded to the investigated current game interfaces, not every
 possible future engine implementation.
 
@@ -1150,6 +1175,26 @@ Preserve ordered stacks, channel bindings, implicit Surface-to-MidMips membershi
 preprocessed mip counts. Provenance texture IDs are not necessarily loadable payload references.
 A mip-zero decoder cannot establish full-chain preservation. Do not force mip counts to zero to
 hide inconsistent resources. Complete dependencies before registration/publication.
+
+Each native Surface property read owns one data reference from the start of the read.
+Release it on failed IO, cancellation and ordinary completion. A failed acquisition must
+leave no cache entry that suppresses the next read. A cached material load needs its own
+data reference because native object release also releases data. Keep each authored
+composite's original data reference through VT binding and release it when ownership
+transfers or generation unwinds. Preserve existing VT reservations under the
+[Surface lease lifecycle](preview-spec.md#surface-lease-lifecycle). Never force-release a
+reference held by a different consumer.
+
+Publish a prepared database only after native registration succeeds. A callback can
+fail after changing the registry. Keep a failed registration or removal out of use
+until cleanup succeeds, and never dispose a database still reachable through the
+global registry. Report acquisition and cleanup failures together when both occur.
+If the native registry lock is occupied, keep the pending operation and report the
+material as unavailable. Resume on the next request without creating a second
+database or blocking generation. During final mod disposal, finish outstanding
+operations on the main thread and log slow completion times.
+An unavailable receiver Surface or template leaves that render prefab's native decal
+layers intact and allows initialization of other prefabs to continue.
 
 Retain native network context for non-road NetPieces; do not convert them merely because an object
 mesh writer is shared. Validate any required road conversion in its actual procedural-bone and
@@ -1345,7 +1390,7 @@ Compatibility scope, release provenance and current-format consumption follow th
 
 <a id="material-verification-requirements"></a>
 
-## Material verification requirements
+## Verifying material output
 
 
 
@@ -1417,10 +1462,15 @@ renders correctly. Compare the shaded camera image with the separately rendered
 Forward coverage image before attributing a missing preview region to geometry or
 material selection. Coverage must not erase a correctly shaded opaque receiver.
 
-For an otherwise unreproduced preview defect, an opt-in
-`ModsData/BridgeBuilder/PreviewMaterialCapture.request` arms one preview containing
-a generated program. The request is consumed into a unique diagnostic directory,
-not every preview. After the already submitted frame completes, record its linear
+For an otherwise unreproduced preview defect,
+`ModsData/BridgeBuilder/PreviewMaterialCapture.request` arms a single matching preview.
+An empty or whitespace-only file selects a draw whose shader name starts with `BridgeBuilder/`.
+Otherwise, the trimmed text selects a case-insensitive substring of a draw's source name,
+including native fixed geometry. Unrelated previews leave the request pending.
+[`BridgePreviewMaterialCapture.Begin`](../../src/BridgeBuilder/Runtime/Preview/BridgePreviewMaterialCapture.cs)
+moves the matched request to `ModsData/BridgeBuilder/PreviewMaterialCaptures/<id>/request.txt`
+and records the preview identity in `request-identity.txt`.
+After the already submitted frame completes, record its linear
 HDR shaded image, separate coverage image, raw mesh streams and indices, actual
 private material properties/keywords, Surface/VT identities, property blocks,
 camera/draw transforms and open-pose matrices. Diagnostic failure is isolated from

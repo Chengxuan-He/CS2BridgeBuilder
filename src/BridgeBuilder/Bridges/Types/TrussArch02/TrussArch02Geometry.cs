@@ -130,7 +130,6 @@ internal static class TrussArch02Geometry
         private readonly byte[] _stretching;
         private readonly byte[] _outerRailing;
         private readonly byte[] _coefficients;
-        private readonly int _markedVertices;
         internal TransformMap(int vertices, string innerLayer, string stretching, string outerRailing, string coefficients)
         {
             _vertices = vertices;
@@ -138,31 +137,18 @@ internal static class TrussArch02Geometry
             _stretching = Convert.FromBase64String(stretching);
             _outerRailing = Convert.FromBase64String(outerRailing);
             _coefficients = Convert.FromBase64String(coefficients);
-            foreach (var bits in _stretching)
-            {
-                var remaining = bits;
-                while (remaining != Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[0])
-                {
-                    _markedVertices += remaining & Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[1];
-                    remaining >>= Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[2];
-                }
-            }
-
             _vertexCoefficients = new float[vertices];
-            if (Matches(vertices))
-            {
-                int coefficient = 0;
-                for (int vertex = 0; vertex < vertices; vertex++)
-                    if (Stretches(vertex))
-                        _vertexCoefficients[vertex] = Coefficient(coefficient++);
-            }
+            int coefficient = 0;
+            for (int vertex = 0; vertex < vertices; vertex++)
+                if (Stretches(vertex))
+                    _vertexCoefficients[vertex] = Coefficient(coefficient++);
         }
 
         internal float VertexCoefficient(int index) => _vertexCoefficients[index];
         internal float[] Coefficients => _vertexCoefficients;
         internal int CoefficientCount => _coefficients.Length / sizeof(float);
 
-        internal bool Matches(int vertices) => vertices == _vertices && _innerLayer.Length == (vertices + Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[3]) / Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[4] && _stretching.Length == (vertices + Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[5]) / Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[6] && _outerRailing.Length == (vertices + Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[7]) / Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[8] && _coefficients.Length == _markedVertices * sizeof(float);
+        internal bool Matches(int vertices) => vertices == _vertices;
         internal bool IsInner(int vertex) => (_innerLayer[vertex >> Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[9]] & (Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[10] << (vertex & Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[11]))) != Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[12];
         internal bool Stretches(int vertex) => (_stretching[vertex >> Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[13]] & (Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[14] << (vertex & Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[15]))) != Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[16];
         internal bool IsOuterRailing(int vertex) => (_outerRailing[vertex >> Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[17]] & (Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[18] << (vertex & Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[19]))) != Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.I32[20];

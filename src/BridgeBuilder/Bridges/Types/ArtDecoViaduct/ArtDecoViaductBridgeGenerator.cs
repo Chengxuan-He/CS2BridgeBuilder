@@ -12,11 +12,7 @@ internal sealed class ArtDecoViaductBridgeGenerator : BridgeGeneratorBase
         try
         {
             PrefabID Resolve(string guid)
-            {
-                if(!Colossal.IO.AssetDatabase.AssetDatabase.global.resources.prefabsMap.TryGetObject(guid,out var value))
-                    throw new System.InvalidOperationException("Recorded Art Deco native unlock resource unavailable: "+guid);
-                return ((PrefabBase)value).GetPrefabID();
-            }
+                => BridgeRecordedPrefabs.Require<PrefabBase>(guid).GetPrefabID();
             var dependencies=new[]{"0068b29c98fe44141817b4474ac3b78a","dac41b9bc6a90d14c8594948b57efb5c",
                 "1b76d7274a126b445b53435de0ec19da","d4d220e637b0a2743b798fced877190d",
                 "a8db8a5bd3190c1438bef98c26cbe366","a0f52491aafbfc144aefee1cc756c479",

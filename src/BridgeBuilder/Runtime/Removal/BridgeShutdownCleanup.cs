@@ -20,6 +20,7 @@ internal static class BridgeShutdownCleanup
     private static Task[] _shutdownTasks = Array.Empty<Task>();
     private static string _bootPath = "", _bootText = "";
     private static readonly HashSet<string> Completed = new(StringComparer.Ordinal);
+    private static Action? _checkMap;
 
     internal static void Start()
     {
@@ -27,6 +28,7 @@ internal static class BridgeShutdownCleanup
         _root = UnityEngine.Application.persistentDataPath;
         _diagnosticPath = Path.Combine(_root,"Logs","BridgeBuilder.Deletion.Shutdown.log");
         Completed.Clear();
+        _checkMap = null;
         _normalShutdown = false;
         _shutdownTasks = Array.Empty<Task>();
         try
@@ -41,27 +43,50 @@ internal static class BridgeShutdownCleanup
         catch(Exception e) { Record(true,"Shutdown observation unavailable; deletion records retained: "+e); }
     }
 
-    internal static void LogicallyCompleted(string owner) => Completed.Add(owner);
-    internal static void WorldChanging() { if(!_normalShutdown) Completed.Clear(); }
+    internal static void Rechecking(string owner) => Completed.Remove(owner);
+    internal static void LogicallyCompleted(string owner, Action? checkMap = null)
+    {
+        if (checkMap != null) _checkMap = checkMap;
+        Completed.Add(owner);
+    }
+    internal static bool CurrentCompletion(string owner) => Completed.Contains(owner)
+        && BridgeDeferredRemoval.CanContinue(owner) && !BridgeDeferredRemoval.AwaitingCompletion(owner);
+    internal static void WorldChanging()
+    {
+        _checkMap = null;
+        if (!_normalShutdown) Completed.Clear();
+    }
+    internal static void DetachWorld(Action checkMap)
+    {
+        if (_checkMap == checkMap) WorldChanging();
+    }
     internal static void DisposingMod()
     {
         _normalShutdown = ReferenceEquals(GameManager.instance,_manager)
             && _manager?.state == GameManager.State.Quitting;
         if(!_normalShutdown)
         {
+            _checkMap = null;
             UnityEngine.Application.quitting -= ApplicationQuitting;
             return;
         }
         try
         {
+            if (BridgeDeferredRemoval.Saving)
+                throw new InvalidOperationException("Serialization still active during shutdown.");
+            // Mod disposal is the last readable-world boundary. It may only
+            // revoke eligibility. File cleanup still requires the final event.
+            _checkMap?.Invoke();
             _shutdownTasks = _tasks!.taskRegistry.Values.ToArray();
             Record(false,"Normal shutdown committed; final Unity quit event retained; logicalOwners="+Completed.Count);
         }
         catch(Exception e)
         {
             _normalShutdown=false;
+            Completed.Clear();
             Record(true,"Cannot capture native shutdown work; intent retained: "+e);
         }
+        finally { _checkMap = null; }
     }
 
     private static void ApplicationQuitting()
@@ -95,9 +120,10 @@ internal static class BridgeShutdownCleanup
                 +"; nativeSingleInstance="+single+"; competingInstance="+competitor);
             foreach(var owner in BridgeDeletionIntent.Owners(_root))
             {
-                if(!Eligible(Completed.Contains(owner),terminal && databaseDisposed && drained,worldsDisposed,single,competitor))
+                if(!Eligible(CurrentCompletion(owner),
+                    terminal && databaseDisposed && drained,worldsDisposed,single,competitor))
                 {
-                    Record(true,"Shutdown cleanup pending: UUID="+owner+"; logicalComplete="+Completed.Contains(owner));
+                    Record(true,"Shutdown cleanup pending: UUID="+owner+"; logicalComplete="+CurrentCompletion(owner));
                     continue;
                 }
                 try

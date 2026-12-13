@@ -29,7 +29,7 @@ internal static class MovableRoadLights
             var point = q * (Vector3)placement.m_Position + roadToObject.position;
             // The two incident node halves can select the same lateral lamp row.
             // Retain the first selected variant for that producer/row, in native order.
-            if (!seen.Add((origin.Value.SourcePiece, origin.Value.SourceRuleIndex,
+            if (!seen.Add((origin!.Value.SourcePiece, origin.Value.SourceRuleIndex,
                 point.x, point.y, placement.m_Rotation))) continue;
             foreach (var station in stations)
             {

@@ -1,4 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
- <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+ <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
  <ItemGroup><Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableAtlasChannel.cs" Link="MovableAtlasChannel.cs" /></ItemGroup>
+ <ItemGroup><Compile Include="../../src/BridgeBuilder/Bridges/GenerationGpuLease.cs" Link="GenerationGpuLease.cs" /></ItemGroup>
+ <ItemGroup>
+  <Compile Include="../../src/BridgeBuilder/Bridges/GenerationWork.cs" Link="GenerationWork.cs" />
+  <Compile Include="../../src/BridgeBuilder/Runtime/Preview/BridgePreviewSkinBounds.cs" Link="BridgePreviewSkinBounds.cs" />
+  <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableBones.cs" Link="MovableBones.cs" />
+ </ItemGroup>
 </Project>

@@ -32,28 +32,35 @@ public partial class BridgeMovableReceiverInitializeSystem : GameSystemBase
         using var entities = _created.ToEntityArray(Allocator.Temp);
         foreach (var entity in entities)
         {
-            if (!_prefabs.TryGetPrefab<RenderPrefab>(entity, out var prefab) ||
-                !BridgeAssetInfo.TryFileOwner(prefab.name, out var owner) ||
-                !prefab.name.StartsWith(owner + " Mechanism", StringComparison.Ordinal)) continue;
-            var mesh = EntityManager.GetComponentData<MeshData>(entity);
-            if ((mesh.m_State & (MeshFlags.Decal | MeshFlags.Impostor)) != 0) continue;
-            if (!prefab.surfaceAssets.Any(IsCurrentReceiver)) continue;
-            mesh.m_DecalLayer |= DecalLayers.Other | DecalLayers.Roads;
-            EntityManager.SetComponentData(entity, mesh);
+            RenderPrefab? prefab = null;
+            try
+            {
+                if (!_prefabs.TryGetPrefab<RenderPrefab>(entity, out prefab) || prefab == null ||
+                    !BridgeAssetInfo.TryFileOwner(prefab.name, out var owner) ||
+                    !prefab.name.StartsWith(owner + " Mechanism", StringComparison.Ordinal)) continue;
+                var mesh = EntityManager.GetComponentData<MeshData>(entity);
+                if ((mesh.m_State & (MeshFlags.Decal | MeshFlags.Impostor)) != 0) continue;
+                if (!prefab.surfaceAssets.Any(IsCurrentReceiver)) continue;
+                mesh.m_DecalLayer |= DecalLayers.Other | DecalLayers.Roads;
+                EntityManager.SetComponentData(entity, mesh);
+            }
+            catch (Exception error)
+            {
+                Mod.Log.Warn(error, $"Could not initialize bridge receiver {entity}, prefab {prefab?.name}. Native layers retained.");
+            }
         }
     }
 
     private static bool IsCurrentReceiver(SurfaceAsset surface)
     {
-        surface.LoadProperties(true);
-        try
+        using (new BridgeSurfaceLease(surface))
         {
             var template = AssetDatabase.global.resources.materialLibrary.GetMaterial(surface.materialTemplateHash);
+            if (template == null) throw new InvalidOperationException($"Missing native receiver template for {surface.id}.");
             return BridgeMovableDecalReceiver.Supports(template) &&
                 (!surface.ints.TryGetValue(BridgeNativeMaterialProgram.QueueProperty, out var queue) || queue <= 2500) &&
                 surface.floats.TryGetValue("_SupportDecals", out var enabled) && enabled == 1f &&
                 !surface.keywords.Contains("_DISABLE_DECALS");
         }
-        finally { surface.UnloadProperties(); }
     }
 }

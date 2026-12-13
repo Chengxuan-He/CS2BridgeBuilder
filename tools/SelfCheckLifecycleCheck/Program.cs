@@ -8,8 +8,12 @@ static Probe Fresh()
     BridgeAppearanceProfile.Applicable = false; BridgeAssetAppearance.Changed = false; BridgeAssetAppearance.Fail = false; BridgeAssetAppearance.Calls = 0;
     BridgeReceiverMigration.Changed = false;
     BridgeLegacyShaderOwners.Legacy = false;
+    BridgeInspectionScope.Incomplete = false; BridgeInspectionScope.Unreadable = null; BridgeAssetCatalog.Creating = false;
+    BridgeAssetPack.Unavailable = false; BridgeAssetPack.Denied = false; BridgeAssetPack.Calls = 0;
+    BridgeInspectionMetadata.Fail = false; BridgeInspectionMetadata.Calls = 0; BridgePortableMigration.Pending = false;
     BridgePreparedMaterials.Available = true;
     BridgeDeferredRemoval.Hidden.Clear(); BridgeStartupAssetSystem.StopInspection();
+    BridgeOwnerMappings.Blocked.Clear();
     GameManager.instance = new() { state = GameManager.State.Booting, isGameLoading = true };
     BridgeDiskAudit.Calls = 0; BridgeDiskAudit.Incomplete = false; BridgeDiskAudit.Raise = false; BridgeDiskAudit.BackupFailed = false; BridgeDiskAudit.DeleteFailed = false; BridgeDiskAudit.Retirement = null;
     Colossal.IO.AssetDatabase.PrefabAsset.Reads = 0;
@@ -20,7 +24,9 @@ static Probe Fresh()
     BridgeDependencyPersistence.MigrationChanged = false; BridgeDependencyPersistence.MigrationCalls = 0; BridgeDependencyPersistence.MigrationFail = false;
     BridgeLegacyNames.Changed = false; BridgeLegacyNames.Fail = false;
     BridgeAssetLayout.Changed = false; BridgeAssetLayout.Fail = false; BridgeAssetLayout.Owners = 0;
-    BridgePortableMigration.Changed = false; BridgePortableMigration.Fail = false;
+    BridgePortableMigration.Changed = false; BridgePortableMigration.Fail = false; BridgePortableMigration.Retry = false;
+    BridgeAssetLayout.Blocked = BridgeLegacyNames.Blocked = false;
+    BridgeCreationDependencies.Shadowed = BridgeCreationDependencies.ObsoleteBlocked = false;
     BridgeDependencyPersistence.Raise = false;
     ((Colossal.IO.AssetDatabase.ParadoxModsDataSource)Colossal.IO.AssetDatabase.AssetDatabase<Colossal.IO.AssetDatabase.ParadoxMods>.instance.dataSource).Cached = true;
     var p = new Probe(); p.Create(); return p;
@@ -80,10 +86,16 @@ p.ScheduleInspectionAfterLoad(); Menu(p);
 Check(BridgeStartupRecovery.Retired.Count == 0 && BridgeDependencyPersistence.MigrationCalls == 1, "Unavailable content does not bypass dependency inspection; complete owner stays unchanged");
 p = Fresh(); Colossal.IO.AssetDatabase.AssetDatabase.user.Assets[0].Instance = null;
 p.ScheduleInspectionAfterLoad(); Menu(p);
-Check(BridgeStartupRecovery.Retired.Contains("bridge") && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckRemoved(1)\n\nBridgeSelfCheckRestart", "Failed loading retires owner");
+Check(BridgeDiskAudit.Calls == 0 && BridgeBuilder.Mod.Messages.Count == 0 && !BridgeStartupAssetSystem.HasChangedOwnerFiles("bridge"),
+    "A missing cached root alone does not authorize recovery");
+Colossal.IO.AssetDatabase.AssetDatabase.user.Assets[0].Instance = Game.Prefabs.PrefabSystem.Loaded[0];
+p.RequestManualCheck(); p.Tick();
+Check(BridgeDependencyPersistence.MigrationCalls==2 && BridgeAssetLayout.Owners==1, "Read-only cache miss permits immediate manual retry");
 p = Fresh(); Colossal.IO.AssetDatabase.AssetDatabase.user.Assets[0].Instance = null;
 p.ScheduleInspectionAfterLoad(); Menu(p);
-Check(BridgeStartupRecovery.Retired.Contains("bridge"), "Explicit file damage covers missing cached object");
+Check(BridgeDiskAudit.Calls==0 && BridgeAssetLayout.Owners==0, "An unresolved owner cannot reach migration or retirement");
+BridgeDependencyPersistence.MigrationFail=true; p.RequestManualCheck(); p.Tick();
+Check(BridgeStartupRecovery.Retired.Contains("bridge"), "A separately confirmed missing dependency still reaches recovery");
 p = Fresh(); BridgeDependencyPersistence.MigrationFail = true; p.ScheduleInspectionAfterLoad(); Menu(p);
 Check(BridgeStartupRecovery.Retired.Count == 1 && BridgeDiskAudit.Calls == 1 && BridgeDependencyPersistence.MigrationCalls == 1
     && BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckRemoved(1)",
@@ -132,8 +144,10 @@ p.RequestManualCheck(); p.Tick();
 Check(BridgeDependencyPersistence.MigrationCalls == 1, "Renamed bridge skips stale in-memory asset index until restart");
 p = Fresh(); BridgeDependencyPersistence.MigrationFail = true;
 BridgeCreationDependencies.Shadowed = true; p.ScheduleInspectionAfterLoad(); Menu(p);
-Check(BridgeStartupRecovery.Retired.Count == 1 && BridgeBuilder.Mod.Messages.Count == 1, "Unresolved required owner dependency enters recovery after attempted repair");
-BridgeCreationDependencies.Shadowed = false;
+Check(BridgeDiskAudit.Calls == 0 && BridgeDependencyPersistence.MigrationCalls == 1 && BridgeBuilder.Mod.Messages.Count==0, "Unconfirmed dependency cannot enter recovery");
+BridgeCreationDependencies.Shadowed = false; BridgeDependencyPersistence.MigrationFail=false;
+p.RequestManualCheck(); p.Tick();
+Check(BridgeDependencyPersistence.MigrationCalls == 2 && BridgeAssetLayout.Owners==1,"Unconfirmed inputs can be retried without restarting");
 p = Fresh(); BridgeLegacyNames.Fail = true; p.ScheduleInspectionAfterLoad(); Menu(p);
 Check(BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckRemoved(1)" && BridgeStartupRecovery.Retired.Count == 1,
     "Rename failure falls back to removal");
@@ -204,7 +218,9 @@ Check(BridgeBuilder.Mod.Messages.Count == 0 && BridgeDiskAudit.Calls == 1 && Col
 p = Fresh(); BridgeDependencyPersistence.Raise = true; p.ScheduleInspectionAfterLoad();
 try { Menu(p); } catch (InvalidOperationException) { }
 BridgeDependencyPersistence.Raise = false; p.Tick();
-Check(BridgeBuilder.Mod.Messages.Count == 1 && BridgeStartupRecovery.Retired.Contains("bridge"), "Ordinary owner repair exception recovers owner and releases gate");
+Check(BridgeBuilder.Mod.Messages.Count == 0 && BridgeDiskAudit.Calls == 0, "Ordinary owner exception preserves assets and releases gate");
+p.RequestManualCheck(); p.Tick();
+Check(BridgeDependencyPersistence.MigrationCalls == 2 && BridgeAssetLayout.Owners == 1, "Interrupted repair retries on request");
 p = Fresh(); BridgeDependencyPersistence.MigrationChanged = true;
 Colossal.IO.AssetDatabase.AssetDatabase.user.Assets.Add(Colossal.IO.AssetDatabase.AssetDatabase.user.Assets[0]);
 p.ScheduleInspectionAfterLoad(); Menu(p);
@@ -254,6 +270,13 @@ Console.WriteLine("PASS dependency IO lifecycle, native conversion, repair-or-re
 p=Fresh();BridgeDeferredRemoval.Hidden.Add("bridge");p.ScheduleInspectionAfterLoad();Menu(p);
 Check(BridgeDeferredRemoval.Resumes>0 && BridgeDependencyPersistence.MigrationCalls==0 && BridgeDependencyPersistence.MigrationCalls==0 && BridgeBuilder.Mod.Messages.Count==0,"Tombstoned owners resume silently and never enter structural inspection or its result counts");
 Console.WriteLine("PASS tombstoned startup exclusion and silent inspection result");
+p=Fresh();BridgeOwnerMappings.Blocked.Add("bridge");p.ScheduleInspectionAfterLoad();Menu(p);
+BridgeStartupAssetSystem.StopInspection();
+Check(BridgeStartupAssetSystem.HasChangedOwnerFiles("bridge") && BridgeAssetLayout.Owners==0
+    && BridgeDependencyPersistence.MigrationCalls==0 && Colossal.IO.AssetDatabase.PrefabAsset.Reads==0
+    && BridgeDiskAudit.Calls==0 && BridgeStartupRecovery.Retired.Count==0 && BridgeBuilder.Mod.Messages.Count==0,
+    "Unresolved owner mappings skip cached instances, migration and retirement through shutdown");
+Console.WriteLine("PASS unresolved mapping excluded through shutdown");
 
 p = Fresh(); Game.Prefabs.PrefabSystem.Loaded[0].Available = false;
 p.ScheduleInspectionAfterLoad(); Menu(p);
@@ -261,14 +284,14 @@ Check(BridgeDependencyPersistence.MigrationCalls == 1 && BridgeDiskAudit.Calls =
 p = Fresh(); BridgePreparedMaterials.Available = false;
 Colossal.IO.AssetDatabase.AssetDatabase.user.Assets[0].Instance = null;
 p.ScheduleInspectionAfterLoad(); Menu(p);
-Check(BridgeDependencyPersistence.MigrationCalls == 1 && BridgeDiskAudit.Calls == 1 && BridgeStartupRecovery.Retired.Count == 1, "Unresolved prefab with absent optional content attempts repair then recovery");
-
-Check(BridgeBuilder.Mod.Messages.Count == 1 && BridgeBuilder.Mod.Restarts.Single(), "Recovered unresolved owner requires restart");
+Check(BridgeDependencyPersistence.MigrationCalls == 1 && BridgeDiskAudit.Calls == 0 && BridgeBuilder.Mod.Messages.Count == 0,
+    "Missing optional content with an unavailable cache handle still attempts serialized repair and preserves the owner");
 p=Fresh();BridgeDependencyPersistence.MigrationChanged=true;
 Colossal.IO.AssetDatabase.AssetDatabase.user.Assets[0].Instance=null;
 p.ScheduleInspectionAfterLoad();Menu(p);
-Check(BridgeStartupRecovery.Retired.Count==1 && BridgeBuilder.Mod.Messages.Single().Contains("BridgeSelfCheckRemoved"),
-    "Dependency supplementation alone cannot accept a root that cannot complete current-format migration");
+Check(BridgeDiskAudit.Calls==0 && BridgeBuilder.Mod.Messages.Single().Contains("BridgeSelfCheckIncomplete")
+    && !BridgeBuilder.Mod.Restarts.Single() && BridgeStartupAssetSystem.HasChangedOwnerFiles("bridge"),
+    "A supplemented root missing from cache remains unfinished and protected");
 // Native test fixture evidence: valid root text explicitly references the one omitted owned Section.
 var fixtureManifest = Path.Combine("artifacts", "selfcheck-damaged-bridge", "manifest.json");
 if (File.Exists(fixtureManifest))
@@ -317,6 +340,132 @@ Console.WriteLine("PASS palette failure preserves owner for retry");
 p=Fresh(); BridgeReceiverMigration.Changed=true; p.ScheduleInspectionAfterLoad(); Menu(p);
 Check(BridgeBuilder.Mod.Messages.Single()=="BridgeSelfCheckMigrated(1)" && !BridgeBuilder.Mod.Restarts.Single(), "Receiver migration reports success with ordinary OK");
 Console.WriteLine("PASS healthy dependency/portable/name/layout/palette/receiver migrations never request restart; observed failed loading still does");
+foreach (var unavailable in new[] { "shared inventory", "native inventory", "pack", "localization" })
+{
+    p = Fresh();
+    for (int i=1;i<20;i++)
+    {
+        var owner = "bridge-" + i;
+        Colossal.IO.AssetDatabase.AssetDatabase.user.Assets.Add(new() {
+            path=Path.Combine(BridgeAssetCatalog.Root,owner,"Bridge.Prefab"),
+            Instance=new Game.Prefabs.NetGeometryPrefab { name=owner, Registered=true } });
+    }
+    Colossal.IO.AssetDatabase.AssetDatabase.user.Assets.Last().FailMeta = unavailable == "native inventory";
+    BridgeInspectionScope.Incomplete = unavailable == "shared inventory";
+    BridgeAssetPack.Unavailable = unavailable == "pack";
+    if (unavailable == "localization") GameManager.instance.localizationManager = null;
+    BridgeDependencyPersistence.MigrationFail = true;
+    p.ScheduleInspectionAfterLoad(); Menu(p);
+    Check(BridgeDiskAudit.Calls == 0 && BridgeStartupRecovery.Retired.Count == 0
+        && BridgeDependencyPersistence.MigrationCalls == 0 && BridgeBuilder.Mod.Messages.Count == 0,
+        unavailable + " never leads to owner failure plans");
+    Colossal.IO.AssetDatabase.AssetDatabase.user.Assets.Last().FailMeta = false;
+    BridgeInspectionScope.Incomplete = false;
+    BridgeAssetPack.Unavailable = false;
+    GameManager.instance.localizationManager = new();
+    BridgeDependencyPersistence.MigrationFail = false;
+    var calls = BridgeAssetPack.Calls;
+    p.RequestManualCheck(); p.Tick();
+    Check(BridgeDependencyPersistence.MigrationCalls == 20 && BridgeAssetPack.Calls == calls + 1,
+        unavailable + " retries all owners with one pack preparation");
+}
+p=Fresh(); BridgeAssetPack.Denied=true; p.ScheduleInspectionAfterLoad();
+bool deniedPack=false;
+try { Menu(p); } catch (UnauthorizedAccessException) { deniedPack=true; }
+Check(deniedPack && BridgeDiskAudit.Calls == 0 && !BridgeStartupAssetSystem.IsStartupInspection, "required pack permission denial propagates safely");
+p=Fresh(); BridgeInspectionScope.Unreadable = "bridge";
+Colossal.IO.AssetDatabase.AssetDatabase.user.Assets.Add(new() {
+    path=Path.Combine(BridgeAssetCatalog.Root,"bridge-other","Bridge.Prefab"),
+    Instance=new Game.Prefabs.NetGeometryPrefab { name="bridge-other", Registered=false } });
+p.ScheduleInspectionAfterLoad(); Menu(p);
+Check(BridgeDependencyPersistence.MigrationCalls==1 && BridgeStartupRecovery.Retired.SetEquals(new[]{"bridge-other"})
+    && BridgeDiskAudit.Calls==1, "incomplete local inventory protected while separate confirmed damage still reaches recovery");
+p=Fresh(); BridgePortableMigration.Pending=true; BridgeAssetCatalog.Creating=true;
+p.ScheduleInspectionAfterLoad();Menu(p);
+Check(BridgeInspectionMetadata.Calls==0 && BridgeDiskAudit.Calls==0 && Colossal.IO.AssetDatabase.PrefabAsset.Reads==0,
+    "in-flight creation stays outside inspection and recovery");
+p=Fresh(); BridgePortableMigration.Pending=true; BridgeInspectionMetadata.Fail=true;
+p.ScheduleInspectionAfterLoad(); Menu(p);
+Check(BridgeDiskAudit.Calls==0 && BridgeInspectionMetadata.Calls==1 && BridgeBuilder.Mod.Messages.Count==0, "pending commit failure remains retryable");
+BridgeInspectionMetadata.Fail=false; p.RequestManualCheck();p.Tick();
+Check(BridgeInspectionMetadata.Calls==2 && BridgeBuilder.Mod.Messages.Single()=="BridgeSelfCheckMigrated(1)", "pending commit completes once on retry");
+p=Fresh(); BridgePortableMigration.Pending=true; BridgeDependencyPersistence.MigrationChanged=true;
+Colossal.IO.AssetDatabase.AssetDatabase.user.Assets[0].Instance!.Registered=false;
+p.ScheduleInspectionAfterLoad();Menu(p);
+Check(BridgeInspectionMetadata.Calls==0 && BridgeDiskAudit.Calls==0 && BridgeBuilder.Mod.Restarts.Single(),
+    "recovered but unavailable pending root remains pending until native reload");
+foreach (var failure in new[] { "none", "section", "piece", "lane", "pending" })
+{
+    p = Fresh();
+    var root = (Game.Prefabs.NetGeometryPrefab)Game.Prefabs.PrefabSystem.Loaded.Single();
+    var piece = new Game.Prefabs.NetPiecePrefab();
+    var lanes = new Game.Prefabs.NetPieceLanes { m_Lanes = [new() { m_Lane = new() }] };
+    piece.components.Add(lanes);
+    var section = new Game.Prefabs.NetSectionPrefab { m_Pieces = [new() { m_Piece = piece }] };
+    root.m_Sections = [new() { m_Section = section }];
+    if (failure is "section" or "pending") root.m_Sections[0].m_Section = null!;
+    if (failure == "piece") section.m_Pieces[0].m_Piece = null!;
+    if (failure == "lane") lanes.m_Lanes[0].m_Lane = null!;
+    BridgeDependencyPersistence.MigrationChanged = true;
+    BridgePortableMigration.Pending = failure == "pending";
+    p.ScheduleInspectionAfterLoad(); Menu(p);
+    Check(BridgeBuilder.Mod.Restarts.Single() == (failure != "none")
+        && BridgeInspectionMetadata.Calls == 0 && BridgeDiskAudit.Calls == 0
+        && BridgeStartupAssetSystem.HasChangedOwnerFiles("bridge"),
+        "Only a confirmed live failure after disk repair requires reload: " + failure);
+    Check((root.m_Sections[0].m_Section == null) == (failure is "section" or "pending")
+        && (section.m_Pieces[0].m_Piece == null) == (failure == "piece")
+        && (lanes.m_Lanes[0].m_Lane == null) == (failure == "lane"), "Inspection changed live targets");
+    p.RequestManualCheck(); p.Tick();
+    Check(BridgeBuilder.Mod.Restarts.Count == 1 && BridgeDependencyPersistence.MigrationCalls == 1,
+        "Same-process inspection repeated a guarded repair");
+}
+Console.WriteLine("PASS post-copy live network checks, pending publication and no repeated restart.");
+p=Fresh(); BridgePortableMigration.Pending=true; BridgeAssetLayout.Fail=true;
+p.ScheduleInspectionAfterLoad();Menu(p);
+Check(BridgeInspectionMetadata.Calls==0,"failed layout cannot finalize a pending creation");
+p=Fresh(); BridgeDependencyPersistence.MigrationChanged=true; BridgePortableMigration.Fail=true;
+p.ScheduleInspectionAfterLoad();Menu(p);
+Check(BridgeDiskAudit.Calls==0 && BridgeStartupAssetSystem.HasChangedOwnerFiles("bridge"), "repaired disk graph protected from stale native conversion failure");
+Console.WriteLine("PASS isolated shared discovery, pack and localization outages, permission, local inventory and pending creation");
+foreach(var stage in new[]{"null dependency","throwing dependency","conversion","naming","layout","metadata"})
+{
+    p=Fresh();
+    var section=new Colossal.IO.AssetDatabase.PrefabAsset { path=Path.Combine(BridgeAssetCatalog.Root,"bridge","Dependencies","section.Prefab") };
+    if(stage.EndsWith("dependency"))
+    {
+        section.FailInstance=stage.StartsWith("throwing");
+        Colossal.IO.AssetDatabase.AssetDatabase.user.Assets.Add(section);
+    }
+    BridgePortableMigration.Fail=BridgePortableMigration.Retry=stage=="conversion";
+    BridgeLegacyNames.Fail=BridgeLegacyNames.Blocked=stage=="naming";
+    BridgeAssetLayout.Fail=BridgeAssetLayout.Blocked=stage=="layout";
+    BridgeCreationDependencies.ObsoleteBlocked=stage=="metadata";
+    p.ScheduleInspectionAfterLoad();Menu(p);
+    Check(BridgeDependencyPersistence.MigrationCalls==1 && BridgeDiskAudit.Calls==0 && BridgeBuilder.Mod.Messages.Count==0
+        && !BridgeStartupAssetSystem.HasChangedOwnerFiles("bridge"),stage+" preserves owner without false migration or restart");
+    section.FailInstance=false;section.Instance=new Game.Prefabs.PrefabBase();
+    BridgePortableMigration.Fail=BridgePortableMigration.Retry=BridgeLegacyNames.Fail=BridgeLegacyNames.Blocked=false;
+    BridgeAssetLayout.Fail=BridgeAssetLayout.Blocked=BridgeCreationDependencies.ObsoleteBlocked=false;
+    int attempts=BridgeAssetLayout.Owners;
+    p.RequestManualCheck();p.Tick();
+    Check(BridgeDependencyPersistence.MigrationCalls==2 && BridgeAssetLayout.Owners==attempts+1 && BridgeDiskAudit.Calls==0,stage+" unblocked retry");
+}
+p=Fresh();BridgePortableMigration.Changed=true;BridgeAssetLayout.Blocked=BridgeAssetLayout.Fail=true;
+p.ScheduleInspectionAfterLoad();Menu(p);p.RequestManualCheck();p.Tick();
+Check(BridgeDiskAudit.Calls==0 && BridgeBuilder.Mod.Messages.Single()=="BridgeSelfCheckIncomplete(1)"
+    && BridgeAssetLayout.Owners==1 && BridgeStartupAssetSystem.HasChangedOwnerFiles("bridge"),"Earlier conversion plus blocked layout protects stale writes");
+p=Fresh();BridgeDependencyPersistence.MigrationChanged=BridgeDependencyPersistence.MigrationFail=BridgeCreationDependencies.Shadowed=true;
+p.ScheduleInspectionAfterLoad();Menu(p);p.RequestManualCheck();p.Tick();
+Check(BridgeDiskAudit.Calls==0 && BridgeBuilder.Mod.Messages.Single()=="BridgeSelfCheckIncomplete(1)"
+    && BridgeDependencyPersistence.MigrationCalls==1,"Unconfirmed dependency after a partial write is protected");
+p=Fresh();
+Colossal.IO.AssetDatabase.AssetDatabase.user.Assets.Add(new() {
+    path=Path.Combine(BridgeAssetCatalog.Root,"bridge","Dependencies","foreign.Prefab"),
+    Instance=new Game.Prefabs.NetGeometryPrefab { name="external", Registered=false } });
+p.ScheduleInspectionAfterLoad();Menu(p);
+Check(BridgeDiskAudit.Calls==0 && BridgeAssetLayout.Owners==1,"Foreign network registration does not select the bridge");
+Console.WriteLine("PASS unavailable cache instances, transient faults, retries, stale write protection and confirmed damage");
 class Probe : BridgeStartupAssetSystem
 {
     public void Create() => OnCreate();

@@ -12,34 +12,31 @@ namespace BridgeBuilder.Bridges;
 
 internal static partial class MovableRoadGpu
 {
-    internal sealed class Prepared
+    internal sealed partial class Prepared
     {
-        internal byte[] Bytes = Array.Empty<byte>();
-        internal int[] Slots = Array.Empty<int>(), Counts = Array.Empty<int>(), WordOffsets = Array.Empty<int>(), UvDimensions = Array.Empty<int>();
-        internal Bounds[] Bounds = Array.Empty<Bounds>();
-        internal int TriangleCount;
-        internal Vector3 Minimum, Maximum;
-
         internal ModelImporter.Model[] Models(string name,List<ModelImporter.Model> owned)
             =>GenerationWork.Synchronous(()=>ModelsAsync(name,owned));
         internal async System.Threading.Tasks.Task<ModelImporter.Model[]> ModelsAsync(string name, List<ModelImporter.Model> owned)
         {
-            var output = new List<ModelImporter.Model>();
+            var output = new ModelImporter.Model[Slots.Length];
             for(int g=0;g<Slots.Length;g++)
             {
                 await GenerationWork.Checkpoint("native attribute copy model "+g);
                 int vertices=(Counts[g]*3), offset=WordOffsets[g]*4;
-                var attributes=new List<ModelImporter.Model.VertexData>();
+                var attributes=new List<ModelImporter.Model.VertexData>(6);
                 NativeArray<int> indices=default;
                 try
                 {
                     void Channel(VertexAttribute attribute,VertexAttributeFormat format,int dimension,int byteCount)
                     {
                         var data=new NativeArray<byte>(byteCount,Allocator.Persistent,NativeArrayOptions.UninitializedMemory);
-                        try { NativeArray<byte>.Copy(Bytes,offset,data,0,byteCount); }
+                        try
+                        {
+                            NativeArray<byte>.Copy(Bytes,offset,data,0,byteCount);
+                            attributes.Add(new ModelImporter.Model.VertexData(attribute,format,dimension,data,false));
+                        }
                         catch { data.Dispose(); throw; }
                         offset+=byteCount;
-                        attributes.Add(new ModelImporter.Model.VertexData(attribute,format,dimension,data,false));
                     }
                     Channel(VertexAttribute.Position,VertexAttributeFormat.Float32,3,vertices*12);
                     Channel(VertexAttribute.Normal,VertexAttributeFormat.SNorm16,2,vertices*4);
@@ -48,20 +45,21 @@ internal static partial class MovableRoadGpu
                     Channel(VertexAttribute.Color,VertexAttributeFormat.UNorm8,4,vertices*4);
                     Channel(VertexAttribute.BlendIndices,VertexAttributeFormat.UInt32,1,vertices*4);
                     indices=new NativeArray<int>(vertices,Allocator.Persistent,NativeArrayOptions.UninitializedMemory);
-                    // GPU generated the ordered local identity indices immediately after attributes.
-                    var values=new int[vertices];Buffer.BlockCopy(Bytes,offset,values,0,vertices*4);indices.CopyFrom(values);
+                    // Both encoders store ordered local indices immediately after the attributes.
+                    NativeArray<byte>.Copy(Bytes,offset,indices.Reinterpret<byte>(sizeof(int)),0,vertices*4);
                     var descriptor=new SubMeshDescriptor(0,vertices,MeshTopology.Triangles)
                     {bounds=Bounds[g],firstVertex=0,vertexCount=vertices,baseVertex=0};
                     var model=new ModelImporter.Model(name+" Material "+Slots[g],Matrix4x4.identity,vertices,indices,
                         attributes.ToArray(),new[]{descriptor},-1,Array.Empty<ModelImporter.Model.BoneInfo>());
-                    owned.Add(model);output.Add(model);
+                    output[g] = model;
+                    owned.Add(model);
                 }
                 catch
                 {
                     if(indices.IsCreated)indices.Dispose();foreach(var a in attributes)a.Dispose();throw;
                 }
             }
-            return output.ToArray();
+            return output;
         }
     }
 
@@ -85,50 +83,53 @@ internal static partial class MovableRoadGpu
         IReadOnlyDictionary<(int Occurrence,int SourceTriangle),MovableRoadGeometry.Partition>? trianglePartitions=null,
         Pose? pose=null,MovableMaterialCompatibility.Mapping[]? mappings=null, Matrix4x4[]? closedSkinInverse=null)
     {
-        var result=new NativeResult();Prepared? prepared=null;var bound=Array.Empty<MovableRoadGeometry.BoundTriangle>();string? error=null;
+        if (source.Count == 0) return new NativeResult { Success = true, Prepared = new Prepared() };
+        long start = Stopwatch.GetTimestamp();
         try
         {
-        long start=Stopwatch.GetTimestamp();
-        try
-        {
-            if(source.Count==0){prepared=new Prepared();result.Success=true;return result;}
-            if(closedSkinInverse!=null)
+            if (closedSkinInverse == null)
             {
-                await GenerationWork.Background("closed skin road binding", () =>
+                try
                 {
-                    if(pose.HasValue)source=MovableRoadGeometry.InFrame(source.Select(t=>{
-                        var m=mappings![t.Material];return !m.Planar?t:new MovableRoadGeometry.Triangle(m.Apply(t.A),m.Apply(t.B),m.Apply(t.C),t.Material,t.Occurrence,t.SourceTriangle);
-                    }).ToArray(),pose.Value);
-                    result.Success=MovableRoadGeometry.TryBind(source,partition,bones,surfaces.Length,out bound,out error,allowEmpty,occurrencePartitions,trianglePartitions);
-                    if(result.Success)bound=MovableRoadGeometry.InBindPose(bound,closedSkinInverse);
-                    return true;
-                });
-                return result;
+                    var execution = new Execution();
+                    await ExecuteAsync(source, partition, bones, surfaces.Length, occurrencePartitions,
+                        trianglePartitions, execution, surfaces, capture, pose, mappings);
+                    var gpu = execution.Prepared ?? new Prepared();
+                    Mod.Log.Info($"Moving road GPU native streams: input={source.Count}; output={gpu.TriangleCount}; capture={capture}; doubleClip=true; totalMs={(Stopwatch.GetTimestamp()-start)*1000.0/Stopwatch.Frequency:F3}.");
+                    return new NativeResult { Success = true, Prepared = gpu, Bound = execution.Bound };
+                }
+                catch (Exception exception) when (exception is not OperationCanceledException && exception is not OutOfMemoryException)
+                {
+                    // ExecuteAsync has already released its GPU lease. A supported-device
+                    // failure may retry on CPU, but host exhaustion cannot fund another pass.
+                    Mod.Log.Warn($"Moving road GPU native streams: complete CPU fallback; reason={exception.GetType().Name}: {exception.Message}");
+                }
             }
-            var execution=new Execution();
-            await ExecuteAsync(source,partition,bones,surfaces.Length,occurrencePartitions,trianglePartitions,execution,surfaces,capture,pose,mappings);
-            bound=execution.Bound;prepared=execution.Prepared;
-            prepared ??= new Prepared();
-            Mod.Log.Info($"Moving road GPU native streams: input={source.Count}; output={prepared.TriangleCount}; capture={capture}; doubleClip=true; totalMs={(Stopwatch.GetTimestamp()-start)*1000.0/Stopwatch.Frequency:F3}.");
-            result.Success=true;return result;
-        }
-        catch(OperationCanceledException){throw;}
-        catch(Exception exception)
-        {
-            if(closedSkinInverse!=null) { result.Success=false; error="Closed skin road construction failed: "+exception.Message; return result; }
-            prepared=null;bound=Array.Empty<MovableRoadGeometry.BoundTriangle>();
-            Mod.Log.Warn($"Moving road GPU native streams: complete CPU fallback; reason={exception.GetType().Name}: {exception.Message}");
-            try
+
+            var aliases = MovableMaterialSlots.Canonical(surfaces);
+            var rotation = pose?.rotation.normalized ?? Quaternion.identity;
+            MovableRoadGeometry.Triangle Transform(MovableRoadGeometry.Triangle t)
             {
-                if(pose.HasValue)source=MovableRoadGeometry.InFrame(source.Select(t=>{
-                    var m=mappings![t.Material];return !m.Planar?t:new MovableRoadGeometry.Triangle(m.Apply(t.A),m.Apply(t.B),m.Apply(t.C),t.Material,t.Occurrence,t.SourceTriangle);
-                }).ToArray(),pose.Value);
-                result.Success=MovableRoadGeometry.TryBind(source,partition,bones,surfaces.Length,out bound,out error,allowEmpty,occurrencePartitions,trianglePartitions);return result;
+                var mapping = mappings![t.Material];
+                if (mapping.Planar)
+                    t = new MovableRoadGeometry.Triangle(mapping.Apply(t.A), mapping.Apply(t.B), mapping.Apply(t.C),
+                        t.Material, t.Occurrence, t.SourceTriangle);
+                return MovableRoadGeometry.Transform(t, rotation, pose!.Value.position);
             }
-            catch(Exception fallbackError){error="Road construction fallback failed: "+fallbackError.Message;return result;}
+            var cpu = await GenerationWork.Background("CPU road binding and encoding", cancellation =>
+            {
+                var prepared = PrepareCpu(source, partition, occurrencePartitions, trianglePartitions,
+                    aliases, pose.HasValue ? Transform : null, closedSkinInverse, capture, cancellation, out var bound);
+                return new NativeResult { Success = true, Prepared = prepared, Bound = bound };
+            });
+            Mod.Log.Info($"Moving road CPU native streams: input={source.Count}; output={cpu.Prepared!.TriangleCount}; bytes={cpu.Prepared.Bytes.Length}; closedSkin={closedSkinInverse != null}; capture={capture}; totalMs={(Stopwatch.GetTimestamp()-start)*1000.0/Stopwatch.Frequency:F3}.");
+            return cpu;
         }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception exception)
+        {
+            return new NativeResult { Error = "Road construction failed: " + exception.GetType().Name + ": " + exception.Message };
         }
-        finally{result.Prepared=prepared;result.Bound=bound;result.Error=error;}
     }
 
     private static async System.Threading.Tasks.Task<Prepared> PrepareNativeAsync(MovableRoadGeometry.Triangle[] source,uint[] counts,uint[] offsets,int total,
@@ -142,12 +143,13 @@ internal static partial class MovableRoadGpu
         int materialSlots = surfaces.Length;
         var groupForSlot=new int[materialSlots];var groupCounts=new int[slots.Length];
         var scatter=new uint[total*2];var cursor=new uint[slots.Length];var summary=new uint[slots.Length*8];
-        await GenerationWork.Background("GPU stable grouping arrays", () =>
+        await GenerationWork.Background("GPU stable grouping arrays", cancellation =>
         {
         for(int g=0;g<slots.Length;g++)for(int s=0;s<canonical.Length;s++)if(canonical[s]==slots[g])groupForSlot[s]=g;
         for(int i=0;i<source.Length;i++)groupCounts[groupForSlot[source[i].Material]]=(groupCounts[groupForSlot[source[i].Material]]+(int)counts[i]);
         for(int i=0;i<source.Length;i++)
         {
+            if ((i & 255) == 0) cancellation.ThrowIfCancellationRequested();
             int g=groupForSlot[source[i].Material];
             for(uint j=0;j<counts[i];j++){int d=((int)(offsets[i]+j)*2);scatter[d]=cursor[g]++;scatter[d+1]=(uint)g;}
         }

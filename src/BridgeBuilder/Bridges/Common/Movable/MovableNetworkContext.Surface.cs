@@ -51,7 +51,6 @@ internal sealed partial class MovableNetworkContext
         Surface Fail(string cause)=>new($"Native source surface: owner={_generationOwner}; edge={edgeIndex}; part={part}; LOD={lod}; {cause}");
         try
         {
-        if((uint)edgeIndex>=(uint)Edges.Length || part is not (SurfacePart.Edge or SurfacePart.StartNode or SurfacePart.EndNode))return Fail("Invalid native composition input.");
         var manager = World.EntityManager;
         var edge = Edges[edgeIndex];
         var identity = SurfaceComposition(edgeIndex, part);
@@ -97,8 +96,6 @@ internal sealed partial class MovableNetworkContext
             var first = surfaces.Count;
             foreach (var triangle in triangles)
             {
-                if ((uint)triangle.Material >= (uint)slots.Count)
-                    return Fail("A native composition triangle has no matching surface slot.");
                 output.Add(new MovableRoadGeometry.Triangle(triangle.A, triangle.B, triangle.C,
                     first + triangle.Material, triangle.Occurrence, triangle.SourceTriangle));
             }

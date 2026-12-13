@@ -10,7 +10,7 @@ internal static class SwingBridgeAttachments
 
     internal static void AddAnchor(RenderPrefab main)
     {
-        var lods = main.GetComponent<LodProperties>().m_LodMeshes;
+        var lods = new BridgeLodSources(main);
         foreach (var render in new[]
         {
             main,

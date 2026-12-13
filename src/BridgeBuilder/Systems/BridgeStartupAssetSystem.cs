@@ -1,4 +1,5 @@
 using BridgeBuilder.Runtime;
+using BridgeBuilder.Bridges;
 using Game.Prefabs;
 using BridgeBuilder.Settings;
 using Colossal.Serialization.Entities;
@@ -23,7 +24,8 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
 
     internal static bool IsStartupInspection { get; private set; }
     internal static bool HasChangedOwnerFiles(string owner)
-        => BridgeStartupRecovery.Retired.Contains(owner) || (_active?._copiedOwners.Contains(owner) ?? false);
+        => BridgeFileAccess.BlockedOwner(owner) || BridgeStartupRecovery.Retired.Contains(owner)
+            || (_active?._copiedOwners.Contains(owner) ?? false);
 
     protected override void OnCreate()
     {
@@ -175,21 +177,56 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
             // No bridge files change here. Generation reloads settings on the next world load.
             if (!BridgeExportSettingsMigration.Run(out _, out var settingsError))
                 BridgeInspectionLog.Warn(settingsError);
+            // Do this before tombstone handling, owner enumeration or any asset
+            // edits. A failed detach excludes only that UUID for this session.
+            var detached = BridgeOwnerMappings.Run(UnityEngine.Application.persistentDataPath,
+                BridgeZipExport.Invalidate, BridgeInspectionLog.Error);
+            BridgeDeferredRemoval.MappingsReady();
             BridgeInspectionRecoveryCopies.Run();
             BridgeDeferredRemoval.DiscoverIncompleteCreations();
             BridgeInspectionLog.Run("pending player deletion", BridgeDeferredRemoval.Resume);
             var failures = new Dictionary<string, string>(StringComparer.Ordinal);
             var system = World.GetOrCreateSystemManaged<PrefabSystem>();
-            var assets = BridgeInspectionAssets.Read(owner => !_copiedOwners.Contains(owner) && !BridgeStartupRecovery.Retired.Contains(owner) && !BridgeDeferredRemoval.Excluded(owner)).ToArray();
-            if (assets.Length != 0 && BridgeAssetPack.Ensure(system) == null)
-                BridgeInspectionLog.Error("Bridge pack icon could not be updated; existing bridge assets retained.");
+            var assets = BridgeInspectionAssets.Read(owner => !BridgeFileAccess.BlockedOwner(owner)
+                && !_copiedOwners.Contains(owner)
+                && !BridgeAssetCatalog.CreatingOrRetiring(owner)).ToArray();
+            if (assets.Length == 0) return;
             var owners = new HashSet<string>(assets.Select(a => a.Owner), StringComparer.Ordinal);
-            var byOwner = assets.GroupBy(a => a.Owner).ToDictionary(g => g.Key, g => g.ToArray(), StringComparer.Ordinal);
-            // Availability is not an exemption: inspect the owner's persisted dependency graph.
+            foreach (var owner in detached.Where(owners.Contains))
+            {
+                report.Changed();
+                report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
+            }
             var scope = new BridgeInspectionScope(UnityEngine.Application.persistentDataPath, owners);
+            if (!scope.Complete) return; // Unavailable shared discovery is never an owner failure.
             foreach (var owner in scope.UnreadableOwners)
-                failures[owner] = "Owner files could not be read to establish current format";
+            {
+                report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
+                owners.Remove(owner);
+            }
+            if (owners.Count == 0) return;
+            var byOwner = assets.Where(a => owners.Contains(a.Owner))
+                .GroupBy(a => a.Owner).ToDictionary(g => g.Key, g => g.ToArray(), StringComparer.Ordinal);
+            // A lock on any identical-CID pack snapshot affects the whole dependency traversal.
+            // Prepare it once, before any owner is selected for migration or retirement.
+            var pack = GameManager.instance.localizationManager == null
+                ? null : BridgeAssetPack.Ensure(system, owners.SelectMany(scope.Paths));
+            if (pack == null)
+            {
+                BridgeInspectionLog.Error("Shared bridge pack or localization unavailable. Existing bridges retained for retry.");
+                return;
+            }
             var dependencies = new Dictionary<string, BridgeCreationDependencies>(StringComparer.Ordinal);
+            var deferredOwners = new HashSet<string>(StringComparer.Ordinal);
+            var migrationCandidates = new HashSet<string>(StringComparer.Ordinal);
+            void Preserve(string owner, string reason)
+            {
+                // A blocked repair must never fall through to the retirement loop.
+                deferredOwners.Add(owner);
+                if (migrationCandidates.Contains(owner)) _copiedOwners.Add(owner);
+                report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
+                BridgeInspectionLog.Error($"Bridge retained for retry UUID={owner}: {reason}");
+            }
             foreach (var owner in owners)
             {
                 foreach (var asset in byOwner[owner]) { scope.Paths(owner).Add(asset.Path); scope.Paths(owner).Add(asset.Path + ".cid"); }
@@ -203,16 +240,17 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                     }
                     dependencies.Add(owner, scope.Dependencies(owner, byOwner[owner]));
                 }
-                catch (Exception exception) when (exception is not UnauthorizedAccessException) { failures[owner] = "Owner dependency inputs could not be recovered: " + exception; BridgeInspectionLog.Warn(failures[owner]); }
+                catch (Exception exception) when (exception is not UnauthorizedAccessException)
+                { Preserve(owner, "Dependency inputs unavailable: " + exception); }
             }
-            if(owners.Count!=0 && !scope.PrepareCaches(out var cachePreparationError))
+            if (!scope.PrepareCaches(out var cachePreparationError))
             {
                 BridgeInspectionLog.Warn("Bridge self-check cache inputs partially unavailable; dependent reads skipped: " + cachePreparationError);
             }
             var discoveryMs = timer.ElapsedMilliseconds;
             var stageStart = timer.ElapsedMilliseconds;
-            var migrationCandidates = new HashSet<string>(StringComparer.Ordinal);
             var recoveredDiskOwners = new HashSet<string>(StringComparer.Ordinal);
+            var awaitingReload = new HashSet<string>(StringComparer.Ordinal);
             var migrationErrors = 0;
             // Missing material snapshots can be hidden by a currently installed source mod.
             // Traverse every owner's disk graph, even when its live references are healthy.
@@ -220,13 +258,18 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
             {
                 try
                 {
-                if (failures.ContainsKey(owner)) continue;
+                if (failures.ContainsKey(owner) || deferredOwners.Contains(owner)) continue;
                 if (!BridgeDependencyPersistence.Save(owner, byOwner[owner].Select(a => a.Cid), dependencies[owner],
                     out _, out var migrationError, out var writtenFiles))
                 {
                     migrationErrors++;
                     if (writtenFiles != 0) { report.Changed(); _copiedOwners.Add(owner); }
                     report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
+                    if (dependencies[owner].Unconfirmed)
+                    {
+                        Preserve(owner, "Dependency migration unconfirmed: " + migrationError);
+                        continue;
+                    }
                     failures[owner] = "Dependency migration failed: " + migrationError;
                     BridgeInspectionLog.Error($"Bridge dependency migration failed UUID={owner}; scheduling removal: {migrationError}");
                 }
@@ -235,9 +278,27 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                     report.Changed();
                     recoveredDiskOwners.Add(owner);
                     // Files alone are not an unusable live graph. Require restart only for observed load/registration failure.
-                    if (byOwner[owner].Any(a => a.Prefab == null || (a.Prefab is NetGeometryPrefab net && !system.TryGetEntity(net, out _))))
-                        report.RequireRestart();
                     migrationCandidates.Add(owner);
+                    // Registration of a root does not imply that all children were
+                    // resolved when it was deserialized. Disk repair cannot fix the
+                    // existing instance. Inspect only networks of this repaired owner.
+                    var fields = new BridgeNetworkFields();
+                    foreach (var asset in byOwner[owner])
+                    {
+                        if (asset.Prefab is not NetGeometryPrefab net
+                            || BridgeInspectionPaths.IsDependencyPath(asset.Path, owner)) continue;
+                        if (system.TryGetEntity(net, out _))
+                        {
+                            try { fields.RequirePrefab(net); continue; }
+                            catch (BridgeNetworkFields.MissingRequiredException missing)
+                            {
+                                BridgeInspectionLog.Warn($"Bridge requires reload after dependency repair UUID={owner}: {missing.Message}");
+                            }
+                        }
+                        awaitingReload.Add(owner);
+                        report.RequireRestart();
+                        break;
+                    }
                     report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
                     BridgeInspectionLog.Info($"Bridge dependency snapshots supplemented UUID={owner}; writtenFiles={writtenFiles}; external material dependencies included; live references unchanged.");
                 }
@@ -245,52 +306,46 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                 }
                 catch (Exception exception) when (exception is not UnauthorizedAccessException)
                 {
-                    failures[owner] = "Owner repair could not complete: " + exception;
-                    report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
-                    BridgeInspectionLog.Error(failures[owner]);
+                    Preserve(owner, "Owner repair could not complete: " + exception);
                 }
             }
             foreach (var pair in dependencies) scope.Paths(pair.Key).UnionWith(pair.Value.Files);
             var dependencyMs = timer.ElapsedMilliseconds - stageStart;
             stageStart = timer.ElapsedMilliseconds;
-            foreach (var asset in assets)
+            foreach (var owner in owners)
             {
+                if (failures.ContainsKey(owner) || deferredOwners.Contains(owner)) continue;
                 try
                 {
-                if (failures.ContainsKey(asset.Owner) || recoveredDiskOwners.Contains(asset.Owner)) continue;
-                var prefab = asset.Prefab;
-                string reason;
-                if (prefab == null)
-                {
-                    report.Set(asset.Owner, BridgeSelfCheckReport.Outcome.Unfinished);
+                    // A missing cached instance may only reflect a rejected or delayed native read.
+                    // The serialized graph above still gets a chance to report actual missing inputs.
+                    var unresolved = byOwner[owner].FirstOrDefault(a => a.Prefab == null);
+                    if (unresolved != null)
+                    {
+                        Preserve(owner, "Cached prefab unavailable: " + unresolved.Path + " " + unresolved.InstanceError);
+                        continue;
+                    }
+                    if (recoveredDiskOwners.Contains(owner)) continue;
+                    var rejected = byOwner[owner].FirstOrDefault(a =>
+                        !BridgeInspectionPaths.IsDependencyPath(a.Path, owner)
+                        && a.Prefab is NetGeometryPrefab network && !system.TryGetEntity(network, out _));
+                    if (rejected == null) continue;
                     report.RequireRestart();
-                    failures[asset.Owner] = "Prefab did not load: " + asset.Path;
-                    continue;
-                }
-                // Non-network dependency registration is not a damage verdict; dependency IO above is authoritative.
-                if (prefab is not NetGeometryPrefab || system.TryGetEntity(prefab, out _)) continue;
-                report.RequireRestart();
-                reason = "Loaded available prefab failed registration";
-                BridgeInspectionLog.Warn($"Bridge self-check invalid UUID={asset.Owner}, prefab={prefab.name}: {reason}");
-                report.Set(asset.Owner, BridgeSelfCheckReport.Outcome.Unfinished);
-                failures[asset.Owner] = reason;
-
+                    report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
+                    failures[owner] = "Loaded bridge network failed registration: " + rejected.Path;
+                    BridgeInspectionLog.Warn($"Bridge self-check invalid UUID={owner}: {failures[owner]}");
                 }
                 catch (Exception exception) when (exception is not UnauthorizedAccessException)
-                {
-                    failures[asset.Owner] = "Owner inspection could not complete: " + exception;
-                    report.Set(asset.Owner, BridgeSelfCheckReport.Outcome.Unfinished);
-                    BridgeInspectionLog.Error(failures[asset.Owner]);
-                }
+                { Preserve(owner, "Owner registration inspection unavailable: " + exception); }
             }
             var validationMs = timer.ElapsedMilliseconds - stageStart;
             stageStart = timer.ElapsedMilliseconds;
             var backup = Path.Combine(BridgeRecoveryLocation.Path,
                 DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fffffff", System.Globalization.CultureInfo.InvariantCulture));
             foreach (var pair in dependencies) scope.Paths(pair.Key).UnionWith(pair.Value.Files);
-            var appearanceFailures = new HashSet<string>(StringComparer.Ordinal);
+            var pendingCreations = new Dictionary<string, string>(StringComparer.Ordinal);
             // Recovered disk references are still null in memory until restart; never serialize them back.
-            foreach (var owner in owners.Where(o => !failures.ContainsKey(o) && !_copiedOwners.Contains(o)))
+            foreach (var owner in owners.Where(o => !failures.ContainsKey(o) && !deferredOwners.Contains(o) && !_copiedOwners.Contains(o)))
             {
                 try
                 {
@@ -308,19 +363,41 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                 }
                 catch (Exception exception) when (exception is not UnauthorizedAccessException)
                 {
-                    migrationErrors++; appearanceFailures.Add(owner);
-                    report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
-                    BridgeInspectionLog.Error($"Asset palette migration rolled back UUID={owner}; preserving owner for retry: {exception}");
+                    migrationErrors++;
+                    Preserve(owner, "Asset palette migration rolled back: " + exception);
                     continue;
                 }
-                if (!BridgePortableMigration.Run(owner, system, backup, out var converted, out var conversionError, byOwner[owner], dependencies[owner], scope.Paths(owner), recoveredDiskOwners.Contains(owner)))
+                var readFailures = BridgeFileAccess.ReadFailures;
+                if (!BridgePortableMigration.Run(owner, system, pack, backup, out var converted, out var conversionError,
+                    out var followUp, byOwner[owner], dependencies[owner], scope.Paths(owner), recoveredDiskOwners.Contains(owner)))
                 {
                     migrationErrors++;
                     report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
+                    if (followUp is BridgePortableMigration.FollowUp.RetryAfterReload or BridgePortableMigration.FollowUp.Retry
+                        || dependencies[owner].Unconfirmed || BridgeFileAccess.ReadFailures != readFailures)
+                    {
+                        if (followUp == BridgePortableMigration.FollowUp.RetryAfterReload) _copiedOwners.Add(owner);
+                        Preserve(owner, "Independent migration incomplete: " + conversionError);
+                        continue;
+                    }
                     failures[owner] = "Independent migration failed: " + conversionError;
                     BridgeInspectionLog.Error($"Independent bridge migration failed UUID={owner}; scheduling removal after rollback: {conversionError}");
+                    continue;
                 }
-                else if (converted)
+                if (followUp == BridgePortableMigration.FollowUp.CommitPending)
+                {
+                    if (awaitingReload.Contains(owner))
+                    {
+                        // Repaired disk dependencies become live only on a subsequent native load.
+                        _copiedOwners.Add(owner);
+                        deferredOwners.Add(owner);
+                        BridgeInspectionLog.Warn($"Pending creation awaiting native reload after dependency recovery UUID={owner}");
+                        continue;
+                    }
+                    pendingCreations[owner] = byOwner[owner].First(a => a.Prefab is NetGeometryPrefab root && root.name == owner
+                        && !BridgeInspectionPaths.IsDependencyPath(a.Path, owner)).Cid;
+                }
+                if (converted)
                 {
                     _copiedOwners.Add(owner);
                     report.Changed();
@@ -332,16 +409,14 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                 }
                 catch (Exception exception) when (exception is not UnauthorizedAccessException)
                 {
-                    failures[owner] = "Owner repair could not complete: " + exception;
-                    report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
-                    BridgeInspectionLog.Error(failures[owner]);
+                    Preserve(owner, "Owner repair could not complete: " + exception);
                 }
             }
             var portableMs = timer.ElapsedMilliseconds - stageStart;
             long namesMs = 0, layoutMs = 0;
             // Conversion writes the current disk graph. Normalize that graph in this SAME pass,
             // including previously converted assets, before any next-session validation.
-            foreach (var owner in owners.Where(o => !failures.ContainsKey(o) && !appearanceFailures.Contains(o)).ToArray())
+            foreach (var owner in owners.Where(o => !failures.ContainsKey(o) && !deferredOwners.Contains(o)).ToArray())
             {
                 try
                 {
@@ -351,6 +426,7 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                 {
                     migrationErrors++;
                     report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
+                    if (migrationCandidates.Contains(owner)) _copiedOwners.Add(owner);
                     BridgeInspectionLog.Error(receiverError);
                     // This material correction has rolled back its own writes.
                     // Retain the bridge for retry; it is not an owner retirement reason.
@@ -362,14 +438,20 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                     BridgeInspectionLog.Info($"Movable receiver materials migrated UUID={owner}; identity and unrelated appearance preserved.");
                 }
                 stageStart = timer.ElapsedMilliseconds;
+                var unconfirmed = false;
                 if (!BridgeLegacyNames.Run(UnityEngine.Application.persistentDataPath,
                     selected, backup, out var renamed, out var renameError, BridgePrefabPersistence.RelativePathFor,
                     byOwner[owner].Where(a => (a.Prefab?.name == owner || (a.Prefab == null && Path.GetFileName(a.Path) == "Bridge.Prefab")) && !BridgeInspectionPaths.IsDependencyPath(a.Path, owner)).Select(a => a.Path),
-                    cid => scope.Find(cid, owner), scope.Paths(owner)))
+                    cid => scope.Find(cid, owner), scope.Paths(owner), () => unconfirmed = true))
                 {
                     migrationErrors++;
                     namesMs += timer.ElapsedMilliseconds - stageStart;
                     report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
+                    if (unconfirmed)
+                    {
+                        Preserve(owner, "Legacy component migration blocked: " + renameError);
+                        continue;
+                    }
                     failures[owner] = "Legacy component migration failed: " + renameError;
                     BridgeInspectionLog.Error($"Legacy bridge component migration failed UUID={owner}; scheduling removal: {renameError}");
                     continue;
@@ -380,42 +462,65 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                 _copiedOwners.UnionWith(renamed);
                 migrationCandidates.UnionWith(renamed);
                 if (!BridgeAssetLayout.Run(UnityEngine.Application.persistentDataPath, selected, backup,
-                    BridgePrefabPersistence.RelativePathFor, out var relocated, out var layoutError, scope.Paths(owner), dependencies[owner].Relocate))
+                    BridgePrefabPersistence.RelativePathFor, out var relocated, out var layoutError, scope.Paths(owner),
+                    dependencies[owner].Relocate, () => unconfirmed = true, dependencies[owner].MatchesObservedIdentity))
                 {
                     migrationErrors++;
                     layoutMs += timer.ElapsedMilliseconds - stageStart;
-                    // Earlier writes do not make an incomplete layout a completed migration.
-                    _copiedOwners.Add(owner);
+                    if (unconfirmed)
+                    {
+                        if (relocated.Count != 0) { report.Changed(); _copiedOwners.Add(owner); }
+                        Preserve(owner, "Bridge file layout migration failed: " + layoutError);
+                        continue;
+                    }
                     report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
-                    failures[owner] = "Owner layout migration failed: " + layoutError;
-                    BridgeInspectionLog.Error($"Bridge file layout migration failed UUID={owner}; preserving assets for retry after restart: {layoutError}");
+                    failures[owner] = "Owner layout conflict: " + layoutError;
+                    BridgeInspectionLog.Error($"Confirmed file layout conflict UUID={owner}; scheduling recovery: {layoutError}");
                     continue;
                 }
-                if(!BridgeCreationDependencies.RemoveObsoleteRelations(owner,backup,out var relationsRemoved,out var relationError))
-                {
-                    report.Set(owner,BridgeSelfCheckReport.Outcome.Unfinished);migrationErrors++;_copiedOwners.Add(owner);
-                    failures[owner] = "Owner obsolete metadata migration failed: " + relationError;
-                    BridgeInspectionLog.Error($"Bridge obsolete cache metadata cleanup failed UUID={owner}: {relationError}");
-                    continue;
-                }
-                if(relationsRemoved)migrationCandidates.Add(owner);
-                layoutMs += timer.ElapsedMilliseconds - stageStart;
-                if (relocated.Count != 0 || relationsRemoved) report.Changed();
+                if (relocated.Count != 0) report.Changed();
                 _copiedOwners.UnionWith(relocated);
                 migrationCandidates.UnionWith(relocated);
+                if (!BridgeCreationDependencies.RemoveObsoleteRelations(owner, backup, out var relationsRemoved, out var relationError))
+                {
+                    migrationErrors++;
+                    Preserve(owner, "Obsolete cache metadata cleanup failed: " + relationError);
+                    continue;
+                }
+                if (relationsRemoved) { migrationCandidates.Add(owner); report.Changed(); }
+                layoutMs += timer.ElapsedMilliseconds - stageStart;
+                if (pendingCreations.TryGetValue(owner, out var pendingCid))
+                {
+                    try
+                    {
+                        if (BridgeInspectionMetadata.CommitPending(UnityEngine.Application.persistentDataPath, owner, pendingCid, backup))
+                        {
+                            report.Changed();
+                            migrationCandidates.Add(owner);
+                        }
+                    }
+                    catch (Exception exception) when (exception is not UnauthorizedAccessException)
+                    {
+                        migrationErrors++;
+                        report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
+                        if (migrationCandidates.Contains(owner)) _copiedOwners.Add(owner);
+                        BridgeInspectionLog.Error($"Pending creation retained for retry UUID={owner}: {exception}");
+                        continue;
+                    }
+                }
                 if (migrationCandidates.Contains(owner))
                 {
                     report.Set(owner, BridgeSelfCheckReport.Outcome.Migrated);
                     _copiedOwners.Add(owner);
                 }
+                else if (detached.Contains(owner))
+                    report.Set(owner, BridgeSelfCheckReport.Outcome.Migrated);
                 else report.Healthy(owner);
 
                 }
                 catch (Exception exception) when (exception is not UnauthorizedAccessException)
                 {
-                    failures[owner] = "Owner repair could not complete: " + exception;
-                    report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
-                    BridgeInspectionLog.Error(failures[owner]);
+                    Preserve(owner, "Owner repair could not complete: " + exception);
                 }
             }
             stageStart = timer.ElapsedMilliseconds;
@@ -426,6 +531,7 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
             {
                 try
                 {
+                    if (migrationCandidates.Contains(failure.Key)) _copiedOwners.Add(failure.Key);
                     var verdict = new Dictionary<string, string>(StringComparer.Ordinal) { [failure.Key] = failure.Value };
                     var audit = BridgeDiskAudit.ForMemoryFailures(UnityEngine.Application.persistentDataPath, verdict, scope.Paths(failure.Key));
                     if (!audit.Complete)

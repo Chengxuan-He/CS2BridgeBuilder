@@ -47,7 +47,7 @@ generated owners are preserved and are not rewritten by installing this candidat
 
 ## Retained evidence
 
-- [Shared captures, probes, build, tests and deployment](../../../artifacts/truss-followup-20261121/shared/)
+- Shared captures, probes, build, tests and deployment (`artifacts/truss-followup-20261121/shared/`)
 - [Approach bearing comparison](../bridge-styles/DIYTrussApproach/bearing-clearance.md)
 - [Arched source and double-deck evidence](../bridge-styles/ArchedTruss/)
 - [Earlier Hollow integration and native endpoint tests](truss-fixes-20261121.md)

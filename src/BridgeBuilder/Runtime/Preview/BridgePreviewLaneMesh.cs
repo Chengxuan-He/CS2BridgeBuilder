@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Colossal.Mathematics;
+using BridgeBuilder.Bridges;
 
 using Game.Prefabs;
 using Game.Rendering;
@@ -14,14 +15,28 @@ namespace BridgeBuilder.Runtime;
 internal sealed class BridgePreviewLaneMesh : IDisposable
 {
     private readonly List<Mesh> _owned = new();
+    private readonly struct Cut
+    {
+        internal readonly BridgePreviewLaneCut.Source Source;
+        internal readonly MovableLaneDeformation.Input Deformation;
+        internal Cut(BridgePreviewLaneCut.Source source, MovableLaneDeformation.Input deformation)
+        {Source=source;Deformation=deformation;}
+    }
 
-    internal async System.Threading.Tasks.Task<bool> BuildAsync(BridgePreviewLanes.Lane lane, bool leftHandTraffic, Matrix4x4 deckTransform,
+    internal async System.Threading.Tasks.Task<bool> BuildAsync(BridgePreviewLanes.Lane[] lanes, bool leftHandTraffic, Matrix4x4 deckTransform,
         BridgePreviewRenderResources resources, List<BridgePreviewDrawList.Draw> draws, float2 domain)
     {
         var world = World.DefaultGameObjectInjectionWorld;
         if (world == null || !world.IsCreated) return false;
         var prefabs = world.GetExistingSystemManaged<PrefabSystem>();
         if (prefabs == null) return false;
+        var sources = new Dictionary<Mesh, BridgePreviewLaneCut.Source>();
+        var cuts = new List<Cut>();
+        var targets = new List<Mesh>();
+        var firstDraw = draws.Count;
+        foreach (var lane in lanes)
+        {
+        await BridgeBuilder.Bridges.GenerationWork.Checkpoint("preview native lane snapshot");
         foreach (var part in lane.Prefab.m_Meshes ?? Array.Empty<NetLaneMeshInfo>())
         {
             // Edge and node lanes use their actual native safe/crossing/track/traffic flags.
@@ -91,7 +106,10 @@ internal sealed class BridgePreviewLaneMesh : IDisposable
                     {
                         var batch=new BridgeBuilder.Bridges.MovableLaneVisuals.Batch(0,0,tile,lane.Prefab,render,
                             Array.Empty<Colossal.IO.AssetDatabase.SurfaceAsset>(),partCurve,data,size,scale,lane.CurveParameters(size));
-                        await BridgePreviewLaneCut.ApplyAsync(mesh,new BridgeBuilder.Bridges.MovableLaneDeformation.Input(batch),domain);
+                        if(!sources.TryGetValue(source,out var snapshot))
+                            sources.Add(source,snapshot=BridgePreviewLaneCut.Snapshot(source));
+                        cuts.Add(new Cut(snapshot,new BridgeBuilder.Bridges.MovableLaneDeformation.Input(batch)));
+                        targets.Add(mesh);
                     }
                     if (!decal)
                     {
@@ -120,6 +138,33 @@ internal sealed class BridgePreviewLaneMesh : IDisposable
                 }
             }
         }
+        }
+        // One bounded detached batch; no worker/native round trip for every sleeper or rail tile.
+        var inputs=cuts.ToArray();
+        var results=await GenerationWork.Background("preview lane presentation batch",token=>
+        {
+            var output=new BridgePreviewLaneCut.Result?[inputs.Length];
+            for(int i=0;i<inputs.Length;i++)
+                output[i]=BridgePreviewLaneCut.Calculate(inputs[i].Source,inputs[i].Deformation,domain,token);
+            return output;
+        });
+        for(int i=0;i<results.Length;i++)
+        {
+            if(results[i]==null)continue;
+            await BridgeBuilder.Bridges.GenerationWork.Checkpoint("preview native lane publication");
+            // Clipping rebuilds submeshes; retain the native curve's expanded culling bounds.
+            var mesh=targets[i];var bounds=mesh.bounds;
+            BridgePreviewLaneCut.Apply(mesh,inputs[i].Source,results[i]);
+            mesh.bounds=bounds;
+            for(int sub=0;sub<mesh.subMeshCount;sub++)
+            {
+                var descriptor=mesh.GetSubMesh(sub);descriptor.bounds=bounds;
+                mesh.SetSubMesh(sub,descriptor,UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds);
+            }
+        }
+        for(int i=draws.Count-1;i>=firstDraw;i--)
+            if(draws[i].Mesh.GetIndexCount(draws[i].SubMesh)==0)draws.RemoveAt(i);
+        Mod.Log.Info($"Preview lane batch: lanes={lanes.Length}; sourceSnapshots={sources.Count}; cutInstances={inputs.Length}; workerJobs=1; draws={draws.Count-firstDraw}.");
         return true;
     }
 

@@ -80,159 +80,167 @@ internal sealed partial class TowerFactory
             }
         }
 
-        Mesh.MeshDataArray read = default;
+        // The caller can dispose a complete model only once this method returns.
+        NativeArray<byte> channel = default;
+        NativeArray<int> indexBuffer = default;
         try
         {
-            read = Mesh.AcquireReadOnlyMeshData(mesh);
-            var data = read[0];
-
-            // The raw bytes of each stream, kept as they are. Attributes within a stream are
-            // interleaved, so each one is picked out by its own offset and width.
-            var streams = new Dictionary<int, byte[]>();
-            var strides = new Dictionary<int, int>();
-            foreach (var attribute in declared)
-            {
-                if (streams.ContainsKey(attribute.stream)) continue;
-
-                var raw = data.GetVertexData<byte>(attribute.stream);
-                var copy = new byte[raw.Length];
-                raw.CopyTo(copy);
-                streams[attribute.stream] = copy;
-                strides[attribute.stream] = mesh.GetVertexBufferStride(attribute.stream);
-            }
-
-            foreach (var attribute in declared)
-            {
-                var size = FormatSize(attribute.format) * attribute.dimension;
-                var offset = mesh.GetVertexAttributeOffset(attribute.attribute);
-                var stride = strides[attribute.stream];
-                var stream = streams[attribute.stream];
-
-                var bytes = new byte[size * vertices.Length];
-                if (attribute.attribute == VertexAttribute.Position)
-                {
-                    MemoryMarshal.AsBytes(vertices.AsSpan()).CopyTo(bytes);
-                }
-                else
-                {
-                    if (sourceTriangleVertices != null)
-                        bytes = RecordedVertexChannels.Interpolate(attribute, stream, stride, offset, mesh.vertexCount, sourceTriangleVertices, sourceTriangleWeights!);
-                    else for (var index = 0; index < vertices.Length; index++)
-                    {
-                    var from = ((sourceVertexIndices?[index] ?? index) * stride) + offset;
-                        if (from + size > stream.Length) break;
-                        Buffer.BlockCopy(stream, from, bytes, index * size, size);
-                    }
-                }
-
-                if (attribute.attribute == VertexAttribute.TexCoord0 && recordedUv0 != null)
-                    RecordedVertexChannels.WriteUv0(bytes, attribute.format, attribute.dimension, recordedUv0);
-
-                attributes.Add(new ModelImporter.Model.VertexData(
-                    attribute.attribute,
-                    attribute.format,
-                    attribute.dimension,
-                    new NativeArray<byte>(bytes, Allocator.Persistent),
-                    false));
-
-            }
-        }
-        finally
-        {
-            if (read.Length > 0) read.Dispose();
-        }
-
-        if (frameTransforms != null && frameTransforms.Length != 0)
-        {
+            Mesh.MeshDataArray read = default;
             try
+            {
+                read = Mesh.AcquireReadOnlyMeshData(mesh);
+                var data = read[0];
+
+                // The raw bytes of each stream, kept as they are. Attributes within a stream are
+                // interleaved, so each one is picked out by its own offset and width.
+                var streams = new Dictionary<int, byte[]>();
+                var strides = new Dictionary<int, int>();
+                foreach (var attribute in declared)
+                {
+                    if (streams.ContainsKey(attribute.stream)) continue;
+
+                    var raw = data.GetVertexData<byte>(attribute.stream);
+                    var copy = new byte[raw.Length];
+                    raw.CopyTo(copy);
+                    streams[attribute.stream] = copy;
+                    strides[attribute.stream] = mesh.GetVertexBufferStride(attribute.stream);
+                }
+
+                foreach (var attribute in declared)
+                {
+                    var size = FormatSize(attribute.format) * attribute.dimension;
+                    var offset = mesh.GetVertexAttributeOffset(attribute.attribute);
+                    var stride = strides[attribute.stream];
+                    var stream = streams[attribute.stream];
+
+                    var bytes = new byte[size * vertices.Length];
+                    if (attribute.attribute == VertexAttribute.Position)
+                    {
+                        MemoryMarshal.AsBytes(vertices.AsSpan()).CopyTo(bytes);
+                    }
+                    else
+                    {
+                        if (sourceTriangleVertices != null)
+                            bytes = RecordedVertexChannels.Interpolate(attribute, stream, stride, offset, mesh.vertexCount, sourceTriangleVertices, sourceTriangleWeights!);
+                        else for (var index = 0; index < vertices.Length; index++)
+                        {
+                            var from = ((sourceVertexIndices?[index] ?? index) * stride) + offset;
+                            if (from + size > stream.Length) break;
+                            Buffer.BlockCopy(stream, from, bytes, index * size, size);
+                        }
+                    }
+
+                    if (attribute.attribute == VertexAttribute.TexCoord0 && recordedUv0 != null)
+                        RecordedVertexChannels.WriteUv0(bytes, attribute.format, attribute.dimension, recordedUv0);
+
+                    channel = new NativeArray<byte>(bytes, Allocator.Persistent);
+                    attributes.Add(new ModelImporter.Model.VertexData(
+                        attribute.attribute,
+                        attribute.format,
+                        attribute.dimension,
+                        channel,
+                        false));
+                    channel = default;
+
+                }
+            }
+            finally
+            {
+                if (read.Length > 0) read.Dispose();
+            }
+
+            if (frameTransforms != null && frameTransforms.Length != 0)
             {
                 MovableStructureFrames.Apply(attributes, frameTransforms, null, vertices.Length);
             }
-            catch
-            {
-                foreach (var attribute in attributes) attribute.data.Dispose();
-                throw;
-            }
-        }
 
-        // The bounds every generated mesh was missing.
-        //
-        // ModelImporter.Model.ToUnityMesh calls Mesh.SetSubMesh with flags 15, which includes
-        // DontRecalculateBounds, and then sets mesh.bounds to the union of the descriptors' own
-        // bounds. Nothing else ever computes them. A descriptor built from the three argument
-        // constructor leaves that field at its default, so the mesh declared itself a zero-size box
-        // at the origin - which is what every mesh this mod has written did, tower and cable alike,
-        // while its vertices, indices and vertex layout were all correct. The game's own importers
-        // set this field; this did not until it was read out of the dump.
-        var points = vertices;
-        var indices = new List<int>();
-        var subMeshes = new List<SubMeshDescriptor>();
-        var sourceTriangle = 0;
-        for (var sub = 0; sub < mesh.subMeshCount; sub++)
-        {
-            var start = indices.Count;
-
-            // A triangle whose three corners all belong to something being taken off the bridge is not
-            // written. That is what taking it off means: the geometry is gone from the index buffer
-            // rather than present with no area, which is a thing the renderer still has to carry and
-            // the file still has to hold.
+            // The bounds every generated mesh was missing.
             //
-            // All three corners, so that a triangle bridging the railing and what it stands on is
-            // kept and the surface it belongs to is not left with a hole in it.
-            var corners = mesh.GetTriangles(sub);
-            if (explicitTriangleIndices != null)
+            // ModelImporter.Model.ToUnityMesh calls Mesh.SetSubMesh with flags 15, which includes
+            // DontRecalculateBounds, and then sets mesh.bounds to the union of the descriptors' own
+            // bounds. Nothing else ever computes them. A descriptor built from the three argument
+            // constructor leaves that field at its default, so the mesh declared itself a zero-size box
+            // at the origin - which is what every mesh this mod has written did, tower and cable alike,
+            // while its vertices, indices and vertex layout were all correct. The game's own importers
+            // set this field; this did not until it was read out of the dump.
+            var points = vertices;
+            var indices = new List<int>();
+            var subMeshes = new List<SubMeshDescriptor>();
+            var sourceTriangle = 0;
+            for (var sub = 0; sub < mesh.subMeshCount; sub++)
             {
-                int end = sourceTriangle + corners.Length / 3;
-                RecordedVertexChannels.AppendTriangles(indices, explicitTriangleIndices, sourceFaceIndices!, sourceTriangle, end);
-                sourceTriangle = end;
-            }
-            else for (var corner = 0; corner + 2 < corners.Length; corner += 3)
-            {
-                var triangle = sourceTriangle++;
-                if (omittedTriangles != null && omittedTriangles[triangle]) continue;
-                if (dropped != null
-                    && corners[corner] < dropped.Length
-                    && corners[corner + 1] < dropped.Length
-                    && corners[corner + 2] < dropped.Length
-                    && dropped[corners[corner]]
-                    && dropped[corners[corner + 1]]
-                    && dropped[corners[corner + 2]])
+                var start = indices.Count;
+
+                // A triangle whose three corners all belong to something being taken off the bridge is not
+                // written. That is what taking it off means: the geometry is gone from the index buffer
+                // rather than present with no area, which is a thing the renderer still has to carry and
+                // the file still has to hold.
+                //
+                // All three corners, so that a triangle bridging the railing and what it stands on is
+                // kept and the surface it belongs to is not left with a hole in it.
+                var corners = mesh.GetTriangles(sub);
+                if (explicitTriangleIndices != null)
                 {
-                    continue;
+                    int end = sourceTriangle + corners.Length / 3;
+                    RecordedVertexChannels.AppendTriangles(indices, explicitTriangleIndices, sourceFaceIndices!, sourceTriangle, end);
+                    sourceTriangle = end;
+                }
+                else for (var corner = 0; corner + 2 < corners.Length; corner += 3)
+                {
+                    var triangle = sourceTriangle++;
+                    if (omittedTriangles != null && omittedTriangles[triangle]) continue;
+                    if (dropped != null
+                        && corners[corner] < dropped.Length
+                        && corners[corner + 1] < dropped.Length
+                        && corners[corner + 2] < dropped.Length
+                        && dropped[corners[corner]]
+                        && dropped[corners[corner + 1]]
+                        && dropped[corners[corner + 2]])
+                    {
+                        continue;
+                    }
+
+                    indices.Add(recordedCornerIndices?[triangle * 3] ?? corners[corner]);
+                    indices.Add(recordedCornerIndices?[triangle * 3 + 1] ?? corners[corner + 1]);
+                    indices.Add(recordedCornerIndices?[triangle * 3 + 2] ?? corners[corner + 2]);
                 }
 
-                indices.Add(recordedCornerIndices?[triangle * 3] ?? corners[corner]);
-                indices.Add(recordedCornerIndices?[triangle * 3 + 1] ?? corners[corner + 1]);
-                indices.Add(recordedCornerIndices?[triangle * 3 + 2] ?? corners[corner + 2]);
+                var count = indices.Count - start;
+
+                TowerWidening.ExtentOf(points, indices, start, count, out var low, out var high);
+                TowerWidening.IndexRangeOf(indices, start, count, out var first, out var used);
+
+                var centre = (low + high) * 0.5f;
+                var size = high - low;
+                subMeshes.Add(new SubMeshDescriptor(start, count, MeshTopology.Triangles)
+                {
+                    bounds = new Bounds(
+                        new Vector3(centre.x, centre.y, centre.z),
+                        new Vector3(size.x, size.y, size.z)),
+                    baseVertex = 0,
+                    firstVertex = first,
+                    vertexCount = used,
+                });
             }
 
-            var count = indices.Count - start;
-
-            TowerWidening.ExtentOf(points, indices, start, count, out var low, out var high);
-            TowerWidening.IndexRangeOf(indices, start, count, out var first, out var used);
-
-            var centre = (low + high) * 0.5f;
-            var size = high - low;
-            subMeshes.Add(new SubMeshDescriptor(start, count, MeshTopology.Triangles)
-            {
-                bounds = new Bounds(
-                    new Vector3(centre.x, centre.y, centre.z),
-                    new Vector3(size.x, size.y, size.z)),
-                baseVertex = 0,
-                firstVertex = first,
-                vertexCount = used,
-            });
+            indexBuffer = new NativeArray<int>(indices.ToArray(), Allocator.Persistent);
+            return new ModelImporter.Model(
+                name,
+                Matrix4x4.identity,
+                vertices.Length,
+                indexBuffer,
+                attributes.ToArray(),
+                subMeshes.ToArray(),
+                -1,
+                Array.Empty<ModelImporter.Model.BoneInfo>());
         }
-
-        return new ModelImporter.Model(
-            name,
-            Matrix4x4.identity,
-            vertices.Length,
-            new NativeArray<int>(indices.ToArray(), Allocator.Persistent),
-            attributes.ToArray(),
-            subMeshes.ToArray(),
-            -1,
-            Array.Empty<ModelImporter.Model.BoneInfo>());
+        catch
+        {
+            if (channel.IsCreated) channel.Dispose();
+            if (indexBuffer.IsCreated) indexBuffer.Dispose();
+            foreach (var attribute in attributes) attribute.Dispose();
+            throw;
+        }
     }
 
     /// <summary>How many bytes one component of a vertex channel takes.</summary>
@@ -274,12 +282,5 @@ internal sealed partial class TowerFactory
         return points;
     }
 
-
-    private static uint CountIndices(Mesh mesh)
-    {
-        var total = 0u;
-        for (var sub = 0; sub < mesh.subMeshCount; sub++) total += mesh.GetIndexCount(sub);
-        return total;
-    }
 
 }

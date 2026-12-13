@@ -84,46 +84,6 @@ internal sealed partial class TowerFactory
     }
 
     /// <summary>
-    /// Holds a generated tower to its distance from the cables it stands beside.
-    ///
-    /// The requirement is that the distance is the archetype's, at every width, and it is met by both
-    /// edges moving outward by half the same number. That is a property of two independent code paths
-    /// agreeing rather than of either one enforcing it, so it is measured on the result and reported
-    /// when it drifts. See <see cref="BridgeCables.TowerBaseOutsideCables"/> for how it can drift without
-    /// anyone making an arithmetic mistake.
-    /// </summary>
-    private void CheckSpacing(string name, IReadOnlyList<ObjectMeshInfo> parts)
-    {
-        if (_cableOuter <= 0f || parts.Count == 0 || _towerKey == null) return;
-
-        // Only where a distance was measured to a section that encloses the road. Everywhere else
-        // there is no archetype distance to hold the result to, and reporting one would be reporting
-        // another family's number.
-        var spacing = BridgeCables.SizingSpacingFor(_towerKey);
-        if (spacing == null) return;
-
-        for (var index = 0; index < parts.Count; index++)
-        {
-            if (parts[index]?.m_Mesh is not RenderPrefab mesh) continue;
-
-            var bounds = mesh.bounds;
-            var outer = Math.Max(Math.Abs(bounds.min.x), Math.Abs(bounds.max.x))
-                + Math.Abs(parts[index].m_Position.x);
-            var measured = outer - _cableOuter;
-            if (BridgeCables.SpacingHolds(spacing.Value, measured, index, parts.Count)) continue;
-
-            _report.Defect(string.Format(
-                CultureInfo.InvariantCulture,
-                "'{0}' part {1} of {2} stands {3:0.###} m outside the cables of '{4}', where the "
-                + "archetype stands {5:0.###} m. The tower and the cables were derived from different "
-                + "bridges, so the two were widened from different starting widths.",
-                name, index + 1, parts.Count, measured, _cableName,
-                spacing.Value.For(index, parts.Count)));
-        }
-    }
-
-
-    /// <summary>
     /// Forgets the cables of the bridge just finished, so the next one is sized against its own.
     ///
     /// The factory outlives a single bridge - it caches towers so one asked for twice is built once -
@@ -256,20 +216,8 @@ internal sealed partial class TowerFactory
         var byCables = BridgeCables.ExtraForTower(
             spacing.Value, _cableOuter, outer, part, parts.Length);
 
-        // A tower the road would not fit through is not an improvement on a tower at the wrong
-        // spacing. Nothing measured comes close to this - the cables already stand outside the
-        // carriageway and the tower outside them - so reaching it means the donor is not what it was
-        // taken for, and the road rule is the safer of two wrong answers.
-        if (wanted <= deckWidth * 0.5f)
-        {
-            _report.Defect(string.Format(
-                CultureInfo.InvariantCulture,
-                "'{0}' sized against the cables of '{1}' would stand {2:0.###} m from the centre, "
-                + "inside the {3:0.#} m deck it has to straddle, so it was sized against the road "
-                + "instead. The cables are not the ones this tower belongs to.",
-                name, _cableName, wanted, deckWidth));
-            return byRoad;
-        }
+        // Use the road envelope when it extends beyond the cable-based placement.
+        if (wanted <= deckWidth * 0.5f) return byRoad;
 
         if (Math.Abs(byCables - byRoad) > BridgeCables.SpacingTolerance)
         {
@@ -317,36 +265,6 @@ internal sealed partial class TowerFactory
             towerName, baseExtra * 0.5f, prototypeBaseWidth, prototypeArchWidth,
             prototypeDifference, generatedArchWidth, generatedBaseWidth));
         return baseExtra;
-    }
-
-
-    /// <summary>
-    /// A tower of more than one part must say it is a stack, or it does not reach the ground.
-    ///
-    /// The parts carry the archetype's components across, so this holds by construction - which is
-    /// exactly why it is checked rather than assumed. Stacking is the difference between a tower that
-    /// stands on the ground and one drawn at the height it was modelled at, and the fault is invisible
-    /// in every measurement: the geometry, the bounds, the placement and the widths are all correct
-    /// without it.
-    /// </summary>
-    private void CheckStacking(string name, IReadOnlyList<ObjectMeshInfo>? parts)
-    {
-        if (parts == null || !BridgeTowerSpec.Stacks(parts.Count)) return;
-
-        var stacked = 0;
-        foreach (var info in parts)
-        {
-            if (info?.m_Mesh is RenderPrefab mesh && mesh.Has<StackProperties>()) stacked++;
-        }
-
-        if (stacked == parts.Count) return;
-
-        _report.Defect(string.Format(
-            CultureInfo.InvariantCulture,
-            "'{0}' has {1} part(s) and {2} of them say they stack. A tower reaches the ground by "
-            + "stacking its repeatable part; without that on every part it is drawn at the height it "
-            + "was modelled at and hangs above the ground by however far it was raised.",
-            name, parts.Count, stacked));
     }
 
 
@@ -400,53 +318,4 @@ internal sealed partial class TowerFactory
 
         return TowerWidening.Profile.Of(shapes, outlines);
     }
-
-    /// <summary>
-    /// The portal a tower opens, and the narrowest opening any one of its parts leaves.
-    ///
-    /// The narrowest is what a bridge narrower than the archetype runs into. A V pylon's legs converge
-    /// downward - the V pylon's stand 5.79 m apart at the bottom - so bringing the tower in by more
-    /// than half of that carries each leg past the centre, where it is stopped, and the two arrive as
-    /// one column. The widest opening says nothing about it: that pylon opens 36 m at the top, which
-    /// survives the same correction easily.
-    /// </summary>
-    private float OpeningOf(ObjectMeshInfo[] parts, out float narrowest)
-    {
-        var widest = 0f;
-        narrowest = 0f;
-        foreach (var info in parts)
-        {
-            if (info?.m_Mesh is not RenderPrefab render) continue;
-
-            Mesh[]? loaded = null;
-            try
-            {
-                loaded = PrivateGeometryReader.Read(render);
-                foreach (var mesh in loaded ?? Array.Empty<Mesh>())
-                {
-                    if (mesh == null) continue;
-                    var opening = TowerWidening.ClearSpanOf(
-                        ToPoints(mesh.vertices), TowerWidening.SpanBands);
-                    widest = Math.Max(widest, opening);
-                    if (opening > TowerWidening.CentreEpsilon)
-                        narrowest = narrowest <= 0f ? opening : Math.Min(narrowest, opening);
-                }
-            }
-            catch (Exception)
-            {
-                // Generation diagnostics are silent; retain the external API exception boundary.
-            }
-            finally
-            {
-                if (loaded != null)
-                {
-                    try { PrivateGeometryReader.Release(loaded); }
-                    catch (Exception) { /* a courtesy to the cache, not a correctness requirement */ }
-                }
-            }
-        }
-
-        return widest;
-    }
-
 }

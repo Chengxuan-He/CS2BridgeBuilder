@@ -10,7 +10,8 @@ internal static class BridgeAssetLayout
 {
     internal static bool Run(string gameRoot, IEnumerable<string> owners, string backup,
         Func<string, string> prefabPath, out HashSet<string> changed, out string error,
-        ISet<string>? knownPaths = null, Action<string, string>? relocated = null)
+        ISet<string>? knownPaths = null, Action<string, string>? relocated = null, Action? unconfirmed = null,
+        Func<string,string,bool>? matchesIdentity = null)
     {
         changed = new(StringComparer.Ordinal); error = "";
         var saved = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -25,6 +26,7 @@ internal static class BridgeAssetLayout
             var selected = new HashSet<string>(owners, StringComparer.OrdinalIgnoreCase);
             var plan = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var targets = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var writes = new Dictionary<string, List<string>>(StringComparer.Ordinal);
             var files = (knownPaths ?? BridgeFileAccess.EnumerateFiles(Path.Combine(gameRoot, "ImportedData"))
                 .Concat(BridgeFileAccess.EnumerateFiles(Path.Combine(gameRoot, "BridgeBuilder")))
                 .Concat(BridgeFileAccess.EnumerateFiles(Path.Combine(gameRoot, "StreamingData~", "VT"))))
@@ -57,6 +59,11 @@ internal static class BridgeAssetLayout
                     var category = BridgeAssetInfo.AssetCategory(extension);
                     // Mid-mip filenames remain unchanged: the native loader uses their name as a tag.
                     if (category == null) continue;
+                    if (!BridgeFileAccess.Exists(source + ".cid")) throw new IOException("Missing CID sidecar: " + source);
+                    var identity = BridgeFileAccess.ReadText(source + ".cid").Trim();
+                    if (!Guid.TryParseExact(identity,"N",out var parsed) || parsed == Guid.Empty ||
+                        matchesIdentity?.Invoke(source,identity) == false)
+                        throw new IOException("Unconfirmed native CID sidecar: " + source);
                     var stem = Path.GetFileNameWithoutExtension(source);
                     var shortName = category == "Prefabs" && stem.Equals(owner, StringComparison.OrdinalIgnoreCase)
                         ? "Bridge" : category == "Appearance/MidMips" ? stem : BridgeAssetInfo.FileStem(stem, owner);
@@ -64,10 +71,7 @@ internal static class BridgeAssetLayout
                     var folder = BridgeAssetInfo.OwnedDirectory(owner, category);
                     if (category == "Appearance/MidMips")
                     {
-                        var cid = BridgeFileAccess.ReadText(source + ".cid").Trim();
-                        if (!System.Text.RegularExpressions.Regex.IsMatch(cid, @"\A[a-fA-F0-9]{32}\z"))
-                            throw new IOException("Invalid MidMips CID sidecar: " + source);
-                        folder = Path.Combine(folder, cid.ToLowerInvariant());
+                        folder = Path.Combine(folder, identity.ToLowerInvariant());
                     }
                     destination = Path.Combine(gameRoot, folder, shortName + extension);
                 }
@@ -76,16 +80,25 @@ internal static class BridgeAssetLayout
                     || !BridgeAssetInfo.MatchesOwner(destination.Substring(gameRoot.Length), owner))
                     throw new IOException("Unowned layout destination: " + destination);
                 if (!BridgeFileAccess.Exists(source + ".cid")) throw new IOException("Missing CID sidecar: " + source);
-                // Compare the complete pair before accepting any duplicate destination.
+                // Current paths need only a readability check. Do not compare a payload to itself.
+                if (BridgeFileAccess.SamePath(source, destination))
+                {
+                    if (!BridgeFileAccess.SamePath(source + ".cid", destination + ".cid"))
+                        throw new IOException("Aliased layout payload has a different sidecar path: " + source);
+                    using var payload = BridgeFileAccess.OpenRead(source);
+                    continue;
+                }
                 if (BridgeFileAccess.Exists(destination) || BridgeFileAccess.Exists(destination + ".cid"))
                     RequireSamePair(source, destination);
-                if (BridgeFileAccess.SamePath(source, destination)) continue;
                 if (targets.TryGetValue(destination, out var previous)) RequireSamePair(source, previous);
                 else targets.Add(destination, source);
                 plan.Add(source, destination);
                 plan.Add(source + ".cid", destination + ".cid");
+                if (!writes.TryGetValue(owner, out var ownerPaths)) writes.Add(owner, ownerPaths = new());
+                ownerPaths.AddRange(new[] { source, source + ".cid", destination, destination + ".cid" });
                 changed.Add(owner);
             }
+            foreach (var group in writes) BridgeFileAccess.RequireOwnerWrite(gameRoot, group.Key, group.Value);
             foreach (var source in plan.Keys)
             {
                 var copy = Path.Combine(backupRoot, source.Substring(gameRoot.Length + 1));
@@ -135,9 +148,10 @@ internal static class BridgeAssetLayout
             }
             return true;
         }
-        catch (Exception exception) when (exception is not UnauthorizedAccessException)
+        catch (Exception exception)
         {
             error = exception.Message;
+            UnauthorizedAccessException? denied = exception as UnauthorizedAccessException;
             var restored = true;
             foreach (var source in removed)
                 try
@@ -145,24 +159,40 @@ internal static class BridgeAssetLayout
                     Directory.CreateDirectory(BridgeFileAccess.Native(Path.GetDirectoryName(source)!));
                     File.Copy(BridgeFileAccess.Native(saved[source]), BridgeFileAccess.Native(source), true);
                 }
-                catch (Exception rollback) when (rollback is not UnauthorizedAccessException) { restored = false; error += "; restore failed: " + rollback.Message; }
+                catch (Exception rollback)
+                {
+                    denied ??= rollback as UnauthorizedAccessException;
+                    restored = false;
+                    error += "; restore failed: " + rollback.Message;
+                }
             // If restoration fails, retain all destination copies as recovery evidence.
             if (restored) foreach (var target in created)
                 try { File.Delete(BridgeFileAccess.Native(target)); }
-                catch (Exception rollback) when (rollback is not UnauthorizedAccessException) { error += "; cleanup failed: " + rollback.Message; }
-            changed.Clear(); return false;
+                catch (Exception rollback)
+                {
+                    denied ??= rollback as UnauthorizedAccessException;
+                    restored = false;
+                    error += "; cleanup failed: " + rollback.Message;
+                }
+            if (denied != null) throw new BridgeRequiredFilePermissionException("migrate bridge layout", gameRoot, denied);
+            if (restored) changed.Clear();
+            // Only explicit content evidence may select an owner for recovery. A lock, failed
+            // backup, incomplete pair or partial rollback leaves it available for a later check.
+            if (exception is not InvalidDataException || !restored) unconfirmed?.Invoke();
+            return false;
         }
     }
 
     private static void RequireSamePair(string source, string target)
     {
         if (!SameFile(source, target) || !SameFile(source + ".cid", target + ".cid"))
-            throw new IOException("Layout destination already exists with different payload or CID: " + target);
+            throw new InvalidDataException("Layout destination already exists with different payload or CID: " + target);
     }
 
     private static bool SameFile(string a, string b)
     {
-        if (!BridgeFileAccess.Exists(a) || !BridgeFileAccess.Exists(b)) return false;
+        if (!BridgeFileAccess.Exists(a) || !BridgeFileAccess.Exists(b))
+            throw new IOException("Incomplete layout pair: " + a + " or " + b);
         using var left = BridgeFileAccess.OpenRead(a);
         using var right = BridgeFileAccess.OpenRead(b);
         if (left.Length != right.Length) return false;

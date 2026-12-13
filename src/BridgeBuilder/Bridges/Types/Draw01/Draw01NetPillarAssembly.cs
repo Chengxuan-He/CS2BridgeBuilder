@@ -30,7 +30,7 @@ internal static class Draw01NetPillarAssembly
     internal static async System.Threading.Tasks.Task<RenderPrefab?> CreateTopAsync(TowerFactory factory, string owner, string name, RenderPrefab source, float halfWidthDelta)
     {
         await GenerationWork.Next("support Draw01NetPillarAssembly.CreateTop");
-        var lods = source.GetComponent<LodProperties>()?.m_LodMeshes;
+        var lods = new BridgeLodSources(source);
         var sources = new[]
         {
             source,
@@ -78,7 +78,7 @@ internal static class Draw01NetPillarAssembly
     internal static async System.Threading.Tasks.Task<RenderPrefab?> CreateFootingAsync(TowerFactory factory, string owner, string name, RenderPrefab source, float halfWidthDelta)
     {
         await GenerationWork.Next("support Draw01NetPillarAssembly.CreateFooting");
-        var lods = source.GetComponent<LodProperties>()?.m_LodMeshes;
+        var lods = new BridgeLodSources(source);
         var sources = new[]
         {
             source,
@@ -131,7 +131,7 @@ internal static class Draw01NetPillarAssembly
     internal static async System.Threading.Tasks.Task<RenderPrefab?> CreateColumnAsync(TowerFactory factory, string owner, string name, RenderPrefab source)
     {
         await GenerationWork.Next("support Draw01NetPillarAssembly.CreateColumn");
-        var lods = source.GetComponent<LodProperties>()?.m_LodMeshes;
+        var lods = new BridgeLodSources(source);
         var sources = new[]
         {
             source,

@@ -20,10 +20,14 @@ internal static class RecordedSteelSpan
         var palette = new Color[3];
         for (var i = 0; i < palette.Length; i++)
             palette[i] = new Color(data[5+4*i], data[6+4*i], data[7+4*i], data[8+4*i]);
+        var root = factory.ResolveOriginal<RenderPrefab>(native + " Mesh");
+        var sourceLods = new BridgeLodSources(root).Profile;
+        var bias = sourceLods.m_Bias;
+        var shadowBias = sourceLods.m_ShadowBias;
         var renders = new RenderPrefab[3];
         for (var lod = 0; lod < renders.Length; lod++)
         {
-            var source = factory.ResolveOriginal<RenderPrefab>(native + (lod == 0 ? "" : "_LOD" + lod) + " Mesh");
+            var source = lod == 0 ? root : factory.ResolveOriginal<RenderPrefab>(native + "_LOD" + lod + " Mesh");
             var name = target.name + " " + style + "-LOD" + lod;
             var surfaces = await factory.CreateRecordedNetworkSurfacesAsync(source, name, palette);
             renders[lod] = await factory.CreateRecordedRenderAsync(source, name, half,
@@ -40,10 +44,9 @@ internal static class RecordedSteelSpan
                 recordedFrameTransforms: frameTransformsFor == null ? null : new[] { frameTransformsFor(lod) },
                 renderType: lod == 0 ? typeof(NetPiecePrefab) : typeof(RenderPrefab), receivingSurfaces: surfaces);
         }
-        var sourceLods = factory.ResolveOriginal<RenderPrefab>(native + " Mesh").GetComponent<LodProperties>();
         var levels = renders[0].AddComponent<LodProperties>();
-        levels.m_Bias = sourceLods.m_Bias;
-        levels.m_ShadowBias = sourceLods.m_ShadowBias;
+        levels.m_Bias = bias;
+        levels.m_ShadowBias = shadowBias;
         levels.m_LodMeshes = new[] { renders[1], renders[2] };
         var piece = (NetPiecePrefab)renders[0];
         piece.m_Layer = NetPieceLayer.Top;

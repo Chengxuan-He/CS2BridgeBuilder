@@ -51,7 +51,7 @@ selection then follows the corresponding source end automatically. Original
 material channels and normal/tangent reflection are retained. The selected road
 and overhead section handedness settings are not overridden.
 
-The [canonical audit directory](../../../../artifacts/burrard-live-repro-20261121/trusskit/)
+The canonical audit directory (`artifacts/burrard-live-repro-20261121/trusskit/`)
 contains the original whole-span numerical stage, source correspondence checks,
 168 construction seam cases (three LODs, seven widths, four lengths, both native
 handedness states), 84 source reconstruction/winding cases, and resource hashes.
@@ -256,7 +256,7 @@ The checker also reconstructs native LOD0 boxes at six positive road widths and
 checks the road opening against a declared road-space fixture, with a positive
 collision control inside every solid. These 24 cases are bounds tests, not a claim
 that every possible selected-road clearance or collision mask was evaluated.
-[Endpoint verification](partition-endpoint-verification.json) rechecks all portal
+[Endpoint verification](../DIYTrussApproach/geometry-verification.json) rechecks all portal
 parts together over 144 length/slope/heading cases and preserves the previous
 source-authored LOD2 axis residual of 0.000030517578125 m. The unchanged Approach
 style's 30 geometry cases also pass.

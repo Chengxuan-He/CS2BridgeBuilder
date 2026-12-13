@@ -71,8 +71,9 @@ internal static class BridgePrefabPersistence
         }
     }
 
-    internal static int Save(IReadOnlyList<PrefabCloneNode> nodes)
+    internal static int Save(IReadOnlyList<PrefabCloneNode> nodes, BridgeDeckProducts? products = null)
     {
+        BridgeDeckProducts.RequireBoundNetworks(nodes, products);
         foreach (var node in nodes)
             if (node.NeedsSave && node.ReplacementAsset == null && node.Target.asset == null)
                 PrefabAssetExtensions.AddAsset(AssetDatabase.user, PathFor(node.Target.name), node.Target);

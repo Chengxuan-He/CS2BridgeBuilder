@@ -76,7 +76,7 @@ internal static class Draw01RenderAssembly
     internal static async System.Threading.Tasks.Task<RenderPrefab?> CreateColumnAsync(TowerFactory factory, string owner, string name, RenderPrefab source, float halfWidthDelta)
     {
         await GenerationWork.Next("support Draw01RenderAssembly.CreateColumn");
-        var lods = source.GetComponent<LodProperties>()?.m_LodMeshes;
+        var lods = new BridgeLodSources(source);
         var sources = new[]
         {
             source,
@@ -130,7 +130,7 @@ internal static class Draw01RenderAssembly
     internal static async System.Threading.Tasks.Task<RenderPrefab?> CreateFootingAsync(TowerFactory factory, string owner, string name, RenderPrefab source, float halfWidthDelta)
     {
         await GenerationWork.Next("support Draw01RenderAssembly.CreateFooting");
-        var lods = source.GetComponent<LodProperties>()?.m_LodMeshes;
+        var lods = new BridgeLodSources(source);
         var sources = new[]
         {
             source,

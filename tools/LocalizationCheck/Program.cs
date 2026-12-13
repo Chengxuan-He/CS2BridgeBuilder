@@ -234,6 +234,33 @@ internal static class Program
         Check(BridgePreviewState.Image == "image-bytes", "Stale preview replaced current result");
         BridgePreviewState.Clear();
         Check(BridgePreviewState.Status == "" && BridgePreviewState.Image == "", "Preview clear failed");
+        BridgePreviewState.SelectExisting(uuid);
+        var savedRevision = BridgePreviewState.Revision;
+        BridgePreviewState.Publish(savedRevision, "retained-image", "PreviewReady");
+        Check(!BridgePreviewState.ClearExisting("b22222222-2222-2222-2222-222222222222"),
+            "Another owner's delayed removal cleared the current preview");
+        BridgePreviewState.ClearMissingSource(_ => throw new Exception("Existing preview read a deleted source network"));
+        Check(BridgePreviewState.Revision == savedRevision && BridgePreviewState.Image == "retained-image",
+            "Unrelated Road Builder removal invalidated an existing preview");
+        Check(BridgePreviewState.ClearExisting(uuid) && BridgePreviewState.Selection == null, "Deleted preview remained active");
+        BridgePreviewState.Select("Road", "Train", "SuspensionDouble", true);
+        var recipeRevision = BridgePreviewState.Revision;
+        Check(!BridgePreviewState.ClearExisting(uuid), "Deletion invalidated a creation draft");
+        BridgePreviewState.ClearMissingSource(id => id == "Road" || id == "Train");
+        Check(BridgePreviewState.Revision == recipeRevision, "Unrelated source changed the creation draft");
+        BridgePreviewState.ClearMissingSource(id => id == "Road");
+        Check(BridgePreviewState.Selection == null, "Missing lower deck left an active preview");
+        BridgePreviewState.Select("Road", "", "style");
+        BridgePreviewState.ClearMissingSource(id => id == "Road");
+        Check(BridgePreviewState.Selection != null, "Single-deck preview required a second road");
+        BridgePreviewState.ClearMissingSource(_ => false);
+        Check(BridgePreviewState.Selection == null, "Missing upper deck left an active preview");
+        var changed = BridgeRuntimeRequests.CatalogRevision;
+        for (int i = 0; i < 20; i++) BridgeRuntimeRequests.Touch();
+        Check(BridgeRuntimeRequests.CatalogRevision == changed, "Batch progress forced catalogue rebuilds");
+        BridgeRuntimeRequests.Touch(catalogChanged: true);
+        Check(BridgeRuntimeRequests.CatalogRevision == changed + 1, "Explicit catalogue refresh was lost");
+        Console.WriteLine("PASS scoped preview invalidation and batch progress isolation");
         BridgePreviewState.Select("Road", "Train", "SuspensionDouble", true);
         var oppositeKey = BridgePreviewState.Key;
         var oppositeRevision = BridgePreviewState.Revision;
@@ -278,6 +305,21 @@ internal static class Program
         Check(BridgeRuntimeRequests.TryTake(out var before) && before?.DisplayName == "Before", "Rename crossed action barrier");
         Check(BridgeRuntimeRequests.TryTake(out var activate) && activate?.Action == BridgeRuntimeAction.Activate, "Build order changed");
         Check(BridgeRuntimeRequests.TryTake(out var after) && after?.DisplayName == "After", "Latest rename lost");
+        foreach (BridgeRuntimeAction action in Enum.GetValues(typeof(BridgeRuntimeAction)))
+            BridgeRuntimeRequests.Enqueue(new BridgeRuntimeRequest { Action = action, PrefabName = uuid }, "Updating");
+        BridgeRuntimeRequests.Complete("AssetMetadataFailed", name, uuid);
+        BridgeRuntimeRequests.WorldChanging();
+        Check(!BridgeRuntimeRequests.TryTake(out _) && BridgeRuntimeRequests.CatalogLoading &&
+            BridgeRuntimeRequests.Status.Length == 0, "previous city actions or status survived preload");
+        BridgeRuntimeRequests.BeginCatalogLoad(); // Stop-running is not a new world.
+        BridgeRuntimeRequests.Enqueue(new BridgeRuntimeRequest { Action = BridgeRuntimeAction.Create }, "Creating");
+        BridgeRuntimeRequests.BeginCatalogLoad(worldLoaded: true);
+        Check(!BridgeRuntimeRequests.TryTake(out _), "old panel callback during world load was accepted");
+        BridgeRuntimeRequests.EndCatalogLoad();
+        Check(!BridgeRuntimeRequests.CatalogLoading, "stale refresh kept new city loading");
+        BridgeRuntimeRequests.Enqueue(new BridgeRuntimeRequest { Action = BridgeRuntimeAction.Refresh }, "Scanning");
+        Check(BridgeRuntimeRequests.TryTake(out var refresh) && refresh?.Action == BridgeRuntimeAction.Refresh,
+            "the newly loaded city did not accept its first request");
         Console.WriteLine("PASS aliases, English fallback, stale-preview rejection and cleanup; no game was started.");
     }
 }

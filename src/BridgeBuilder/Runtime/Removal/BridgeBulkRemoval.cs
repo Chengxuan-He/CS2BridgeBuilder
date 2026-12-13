@@ -17,27 +17,44 @@ internal static class BridgeBulkRemoval
     private static readonly Queue<string> _remaining = new();
     private static string? _current;
     private static readonly HashSet<string> _outstanding = new(StringComparer.Ordinal);
+    private static readonly HashSet<string> DisplacedSingles = new(StringComparer.Ordinal);
     private static DateTime _progress;
     private static readonly TimeSpan StallLimit = TimeSpan.FromMinutes(3);
-    internal static bool Authorizes(long batch,string owner) => batch == 0 ||
-        (_batch == batch && _running && _mapReady && _outstanding.Contains(owner));
+    internal static bool Authorizes(long batch,string owner)
+    {
+        if (!BridgeDeferredRemoval.CanContinue(owner)) return false;
+        if (batch != 0) return _batch == batch && _running && _mapReady && _outstanding.Contains(owner);
+        if (!IncludesMapOwner(owner)) return BridgeDeferredRemoval.CanEditMap(owner);
+        // A queued single can be dequeued during the batch. Wait until the whole
+        // barrier closes before re-enqueuing a still-authorized single on refusal.
+        DisplacedSingles.Add(owner);
+        return false;
+    }
     private static long _sequence, _batch;
     private static string[] _targets = Array.Empty<string>();
+    internal static IReadOnlyList<string> Targets => _targets;
+    internal static long ActiveBatch => _batch;
+    internal static void BeginMapMutation()
+    {
+        foreach (var owner in _targets) BridgeDeferredRemoval.BeginMutation(owner);
+    }
     internal static bool MapWasClearedFor(string owner) => _running && _mapReady && _outstanding.Contains(owner);
-    private static bool _ask, _confirmed, _running, _mapReady;
+    private static bool _ask, _confirmed, _running, _mapReady, _hadFailure, _capturePlaced, _selection;
     internal static Func<bool>? NativeReady;
     private static bool Ready => NativeReady?.Invoke()==true && GameManager.instance != null
         && GameManager.instance.state == GameManager.State.WorldReady
         && !GameManager.instance.isGameLoading && BridgeAssetLoading.Ready
         && !BridgeStartupAssetSystem.IsStartupInspection && !BridgeDeferredRemoval.Saving
         && (GameManager.instance.gameMode == GameMode.MainMenu || (GameManager.instance.gameMode & (GameMode.Game | GameMode.Editor)) != 0);
-    // Include placed legacy instances without an owner directory, but exclude newly created owners.
+    // Include confirmed map-only owners and exclude newly created owners.
     internal static bool IncludesMapOwner(string owner) => Array.IndexOf(_targets,owner)>=0;
     internal static Func<IEnumerable<string>>? PlacedOwners;
 
     internal static void Stop()
     {
         if(_batch!=0) LogFailure("session ended before verification");
+        DisplacedSingles.Clear();
+        BridgeDeferredRemoval.RevokeMapAuthority();
         Context++;
         _pending = null;
         _current = null;
@@ -45,20 +62,27 @@ internal static class BridgeBulkRemoval
         _targets = Array.Empty<string>();
         _batch = 0;
         _outstanding.Clear();
-        _ask = _confirmed = _running = _mapReady = false;
+        _ask = _confirmed = _running = _mapReady = _hadFailure = _capturePlaced = _selection = false;
     }
 
     internal static void WorldChanging()
     {
         Context++;
+        DisplacedSingles.Clear();
+        BridgeDeferredRemoval.RevokeMapAuthority();
         _mapReady = false;
-        // An open modal belongs to the old UI. Re-offer it in the new one.
-        if (_pending != null) { _pending = null; _ask = true; }
-        if (_current == null) return;
-        // Discard world-specific work. The new world must inspect its own placed entities.
-        BridgeDeferredRemoval.Complete(_current, false);
-        _remaining.Enqueue(_current);
+        // Only the settings command can be offered again. A selection is world-local.
+        if (_pending != null) { _ask = _pending is not string[]; _pending = null; }
+        if (_batch == 0) return;
+        // Rebuild the entire barrier, even when the first owner has already completed.
+        // Neither queued handles nor permission to edit placed instances can cross worlds.
+        _capturePlaced = false;
         _current = null;
+        _remaining.Clear();
+        _outstanding.Clear();
+        _running = false;
+        _confirmed = true;
+        _progress = DateTime.UtcNow;
     }
 
     internal static void RequestConfirmation()
@@ -71,7 +95,13 @@ internal static class BridgeBulkRemoval
     internal static bool Update(Func<int> finishMap)
     {
         if (_ask) ShowConfirmation();
-        if (_batch!=0 && DateTime.UtcNow-_progress>StallLimit)
+        if (_batch == 0) return true;
+        if (GameManager.instance?.userInterface?.appBindings == null || !Ready)
+        {
+            _progress = DateTime.UtcNow;
+            return false;
+        }
+        if (DateTime.UtcNow-_progress>StallLimit)
         {
             Failed("timeout while waiting for "+(!_mapReady ? "map/readiness" : "owner scheduling or native cleanup"));
             return false;
@@ -81,15 +111,23 @@ internal static class BridgeBulkRemoval
             _current=null;
             _progress=DateTime.UtcNow;
         }
-        // Pause unfinished work while its result cannot be presented in this UI.
-        if (_batch != 0 && GameManager.instance?.userInterface?.appBindings == null) return false;
-        if (!Ready || _current != null || (!_running && !_confirmed)) return true;
+        if (_current != null || (!_running && !_confirmed)) return true;
         int removed = 0;
-        if (!_mapReady && GameManager.instance.gameMode != GameMode.MainMenu)
+        if (!_mapReady)
         {
             try
             {
-                removed = finishMap();
+                if (_capturePlaced)
+                {
+                    _capturePlaced = false;
+                    var root = UnityEngine.Application.persistentDataPath;
+                    var placed = (PlacedOwners?.Invoke() ?? Array.Empty<string>()).Distinct()
+                        .Where(o => !IncludesMapOwner(o) && !BridgeFileAccess.Exists(BridgeRemovalFiles.Match(root, o))).ToArray();
+                    _targets = _targets.Concat(placed).ToArray();
+                    foreach (var owner in placed) BridgeDeferredRemoval.Prepare(owner, batch: _batch);
+                }
+                foreach (var owner in _targets) BridgeDeferredRemoval.Verify(owner);
+                if (GameManager.instance.gameMode != GameMode.MainMenu) removed = finishMap();
                 if (removed < 0) return false;
             }
             catch (Exception e)
@@ -110,18 +148,28 @@ internal static class BridgeBulkRemoval
         return true;
     }
 
-    private static void ShowConfirmation()
+    internal static bool RequestSelection(string[] owners, string prompt, Func<bool> stillCurrent)
+    {
+        if (_pending != null || _ask || _batch != 0 || !Ready || owners.Length == 0 ||
+            GameManager.instance?.userInterface?.appBindings == null) return false;
+        var selected = owners.Distinct(StringComparer.Ordinal).ToArray();
+        foreach (var owner in selected) BridgeRemovalFiles.Match(UnityEngine.Application.persistentDataPath, owner);
+        ShowConfirmation(selected, prompt, stillCurrent);
+        return true;
+    }
+
+    private static void ShowConfirmation(string[]? selected = null, string? prompt = null, Func<bool>? stillCurrent = null)
     {
         var bindings = GameManager.instance?.userInterface?.appBindings;
         if (bindings == null) return;
-        var confirmation = _pending = new object();
+        var confirmation = _pending = (object?)selected ?? new object();
         _ask = false;
         try
         {
             var dialog = new ConfirmationDialog(
                 LocalizedString.Value(RuntimeUiText.Get("Warning")),
-                LocalizedString.Value(RuntimeUiText.Get("RemoveAllBridgesConfirm")),
-                LocalizedString.Value(RuntimeUiText.Get("ContinueRemoval")),
+                LocalizedString.Value(prompt ?? RuntimeUiText.Get("RemoveAllBridgesConfirm")),
+                LocalizedString.Value(RuntimeUiText.Get(selected == null ? "ContinueRemoval" : "BatchDelete")),
                 LocalizedString.Value(RuntimeUiText.Get("Cancel")), Array.Empty<LocalizedString>());
             bindings.ShowConfirmationDialog(dialog, result =>
             {
@@ -129,18 +177,44 @@ internal static class BridgeBulkRemoval
                 _pending = null;
                 if (result == 0)
                 {
+                    if (selected != null)
+                    {
+                        try
+                        {
+                            if (!Ready)
+                            {
+                                Mod.ShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get("DeleteSelectionBusy"));
+                                return;
+                            }
+                            if (stillCurrent?.Invoke() != true)
+                            {
+                                Mod.ShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get("DeleteMissing"));
+                                return;
+                            }
+                        }
+                        catch (Exception e)
+                        {
+                            Mod.Log.Warn(e, "Could not revalidate selected bridges");
+                            Mod.ShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get("RemoveAllBridgesFailed"));
+                            return;
+                        }
+                    }
+                    _selection = selected != null;
                     _batch = ++_sequence;
                     _progress=DateTime.UtcNow;
                     try
                     {
-                        _targets=BridgeOwnedDirectoryRemoval.Owners(UnityEngine.Application.persistentDataPath)
-                            .Concat(PlacedOwners?.Invoke() ?? Array.Empty<string>())
+                        var game = GameManager.instance ?? throw new InvalidOperationException("No active game context.");
+                        bool allowMap = !game.isGameLoading && game.state == GameManager.State.WorldReady;
+                        _capturePlaced = selected == null && allowMap && !Ready;
+                        _targets = selected ?? BridgeOwnedDirectoryRemoval.Owners(UnityEngine.Application.persistentDataPath)
+                            .Concat(allowMap && !_capturePlaced ? PlacedOwners?.Invoke() ?? Array.Empty<string>() : Array.Empty<string>())
                             .Distinct(StringComparer.Ordinal).OrderBy(owner=>owner,StringComparer.Ordinal).ToArray();
-                        foreach(var owner in _targets) BridgeDeferredRemoval.Prepare(owner);
+                        foreach (var owner in _targets) BridgeDeferredRemoval.Prepare(owner, allowMap, _batch);
                     }
                     catch(Exception e){ Failed("target discovery: "+e); return; }
                     _confirmed = true;
-                    Mod.Log.Info("Confirmed remove-all batch " + _batch);
+                    Mod.Log.Info($"Confirmed bridge removal batch {_batch}, targets={_targets.Length}");
                 }
             });
         }
@@ -170,25 +244,32 @@ internal static class BridgeBulkRemoval
         catch (Exception exception) { _mapReady = false; Failed(exception.ToString()); }
     }
 
-    internal static void Completed(string owner, bool success)
+    internal static void Completed(string owner, bool success, Action<IReadOnlyList<string>>? commit = null)
     {
         if (!_running || !_outstanding.Remove(owner)) return;
         _progress=DateTime.UtcNow;
         if (_current==owner) _current=null;
-        if (!success) LogFailure("owner retirement "+owner);
+        if (!success)
+        {
+            _hadFailure = true;
+            BridgeDeferredRemoval.CompleteBatch(owner, _batch);
+            LogFailure("owner retirement "+owner);
+        }
         if (_outstanding.Count!=0) return;
         try
         {
             var remaining=Remaining();
-            if(remaining.Length!=0) { Failed("final logical/index/management verification"); return; }
+            if(_hadFailure || remaining.Length!=0) { Failed("final logical/index/management verification"); return; }
+            // Per-owner visibility alone never authorizes shutdown cleanup.
+            // The owning world rechecks the complete map snapshot before committing.
+            commit?.Invoke(_targets);
             FinishBatch("RemoveAllBridgesDone");
         }
-        catch(Exception e){ Failed("terminal verification: "+e); }
+        catch(Exception e){ Failed("terminal verification: "+e, terminalCheckFailed: true); }
     }
 
     private static string[] Remaining()
     {
-        var root=System.IO.Path.Combine(UnityEngine.Application.persistentDataPath,"ImportedData");
         var visible=BridgeBuilder.UI.BridgeBuilderUISystem.SyncVerifiedRemoval(_targets);
         return _targets.Where(owner=>!BridgeDeferredRemoval.Verified.Contains(owner) ||
             !BridgeDeferredRemoval.Excluded(owner) || visible.Contains(owner)).ToArray();
@@ -198,11 +279,16 @@ internal static class BridgeBulkRemoval
     {
         string[] remaining;
         try { remaining=Remaining(); } catch(Exception e) { remaining=_targets; stage+="; verification failed: "+e.Message; }
-        Mod.Log.Error($"Remove-all batch {_batch} failed: stage={stage}; remainingCount={remaining.Length}; remainingUUIDs=[{string.Join(", ",remaining)}].");
+        // A failed final map check invalidates all provisional completions
+        // even when the management catalogue has already hidden every item.
+        if (remaining.Length == 0) remaining = _targets;
+        Mod.Log.Error($"Bridge removal batch {_batch} failed: stage={stage}; remainingCount={remaining.Length}; remainingUUIDs=[{string.Join(", ",remaining)}].");
     }
 
     private static void Next()
     {
+        while (_remaining.Count != 0 && !_outstanding.Contains(_remaining.Peek())) _remaining.Dequeue();
+        if (_remaining.Count == 0) return;
         _current = _remaining.Dequeue();
         if(GameManager.instance.gameMode==GameMode.MainMenu || BridgeDeferredRemoval.Pending(_current))
         {
@@ -218,24 +304,45 @@ internal static class BridgeBulkRemoval
     {
         long batch = _batch;
         int count = _targets.Length;
+        bool quietSuccess = _selection && key == "RemoveAllBridgesDone";
         _batch = 0;
-        _confirmed = _running = _mapReady = false;
+        _confirmed = _running = _mapReady = _hadFailure = _capturePlaced = _selection = false;
         _targets = Array.Empty<string>();
         _remaining.Clear();
         _outstanding.Clear();
         _current = null;
         if (batch == 0) return;
+        foreach (var owner in DisplacedSingles)
+            if (BridgeDeferredRemoval.ResumeSingle(owner))
+                BridgeRuntimeRequests.Enqueue(new BridgeRuntimeRequest { Action = BridgeRuntimeAction.Delete, PrefabName = owner }, "");
+        DisplacedSingles.Clear();
         string messageKey = key == "RemoveAllBridgesEmpty" ? "RemoveAllBridgesDone" : key;
-        bool sent = Mod.TryShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get(messageKey));
-        Mod.Log.Info($"Remove-all batch {batch} finished: targets={count}, result={key}, nativeDialogSent={sent}");
+        bool sent = !quietSuccess && Mod.TryShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get(messageKey));
+        Mod.Log.Info($"Bridge removal batch {batch} finished: targets={count}, result={key}, nativeDialogSent={sent}");
         // An unavailable UI cannot receive this event. Never replay a terminal result.
     }
 
-    private static void Failed(string error)
+    private static void Failed(string error, bool terminalCheckFailed = false)
     {
         LogFailure(error);
-        foreach(var owner in _outstanding)
-            if(BridgeDeferredRemoval.Pending(owner)) BridgeDeferredRemoval.Complete(owner,false);
-        FinishBatch("RemoveAllBridgesFailed");
+        bool pending = false;
+        foreach (var owner in _targets)
+        {
+            if (BridgeDeferredRemoval.Verified.Contains(owner))
+            {
+                // A provisional success in this batch still has live map
+                // observations. Only a fresh confirmation can retry it.
+                if (_running && !_outstanding.Contains(owner))
+                {
+                    BridgeDeferredRemoval.Complete(owner, false);
+                    if (terminalCheckFailed)
+                        pending |= BridgeDeferredRemoval.FailureStatus(owner, "") == "DeletePending";
+                }
+                continue;
+            }
+            BridgeDeferredRemoval.CompleteBatch(owner, _batch);
+            pending |= BridgeDeferredRemoval.FailureStatus(owner, "") == "DeletePending";
+        }
+        FinishBatch(pending ? "DeletePending" : "RemoveAllBridgesFailed");
     }
 }

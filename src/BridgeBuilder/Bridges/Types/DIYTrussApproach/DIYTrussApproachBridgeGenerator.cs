@@ -46,7 +46,7 @@ internal sealed class DIYTrussApproachBridgeGenerator : BridgeGeneratorBase
                     ArchedTrussPier.ConfigureBearingColors(renders[lod], palette);
             }
 
-            var original = factory.ResolveOriginal<RenderPrefab>(family + " Mesh").GetComponent<LodProperties>();
+            var original = new BridgeLodSources(factory.ResolveOriginal<RenderPrefab>(family + " Mesh")).Profile;
             var levels = renders[Numeric_Types_DIYTrussApproach_DIYTrussApproachBridgeGenerator_cs.Values.I32[21]].AddComponent<LodProperties>();
             levels.m_Bias = original.m_Bias;
             levels.m_ShadowBias = original.m_ShadowBias;

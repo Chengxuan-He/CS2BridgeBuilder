@@ -1,5 +1,11 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup><ItemGroup>
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+<DefaultItemExcludes>$(DefaultItemExcludes);work/**</DefaultItemExcludes>
+</PropertyGroup><ItemGroup>
 <Compile Include="../../src/BridgeBuilder/Runtime/Inspection/BridgeDiskAudit.cs" Link="BridgeDiskAudit.cs" />
+<Compile Include="../../src/BridgeBuilder/Runtime/Inspection/BridgeOwnerMappings.cs" />
+<Compile Include="../../src/BridgeBuilder/Runtime/Inspection/BridgeMappingTarget.cs" />
+<Compile Include="../../src/BridgeBuilder/Runtime/Inspection/BridgeInspectionRecoveryCopies.cs" />
+<Compile Include="../../vendor/CS2ModShared/src/Infrastructure/ExportPaths.cs" />
 <Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgeRemovalFiles.cs" Link="BridgeRemovalFiles.cs" />
 <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeFileAccess.cs" Link="BridgeFileAccess.cs" />
 <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeAssetInfo.cs" Link="BridgeAssetInfo.cs" />

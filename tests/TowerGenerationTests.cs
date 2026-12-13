@@ -3608,8 +3608,16 @@ internal static class TowerGenerationTests
         foreach (var definition in BridgeStyleDefinitions.All)
             check($"[scope] registered style {definition.Id} is selectable",
                 BridgeStyleDefinitions.CanList(definition.Id), null);
+        var expectedMovable = new[]
+        {
+            "ClarkStreet", "Draw01", "Draw02", "Draw03", "Lift01", "Lift02", "Lift03",
+            "Lift04", "Lift05", "PedestrianDraw01", "PedestrianDraw02", "SwingBridge"
+        };
+        var registeredMovable = BridgeStyleDefinitions.All.Select(definition => definition.Id)
+            .Where(BridgeStyleDefinitions.IsMovable).OrderBy(id => id, StringComparer.Ordinal).ToArray();
         check("[scope] concrete movable mechanisms remain available",
-            BridgeStyleDefinitions.All.Count(definition => BridgeStyleDefinitions.IsMovable(definition.Id)) == 10, null);
+            registeredMovable.SequenceEqual(expectedMovable, StringComparer.Ordinal),
+            "Registered movable styles: " + string.Join(", ", registeredMovable));
         check("[scope] unknown style is not selectable", !BridgeStyleDefinitions.CanList("no such style"), null);
 
     }

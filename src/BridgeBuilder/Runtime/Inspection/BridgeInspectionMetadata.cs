@@ -1,10 +1,43 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Text;
 namespace BridgeBuilder.Runtime;
 // Historical interpretation is private to the self-check migration call chain.
 internal static class BridgeInspectionMetadata
 {
+    // Publication may have been interrupted by a world transition. Commit only a root whose
+    // registration, dependencies, presentation and final disk layout passed this inspection.
+    internal static bool CommitPending(string gameRoot, string owner, string expectedCid, string backup)
+    {
+        var relative = Path.Combine(BridgeAssetInfo.OwnedDirectory(owner, "Prefabs"), "Bridge.Prefab");
+        var path = Path.Combine(gameRoot, relative);
+        var bytes = BridgeFileAccess.ReadBytes(path);
+        using var reader = new StreamReader(new MemoryStream(bytes), new UTF8Encoding(false, true));
+        var original = reader.ReadToEnd();
+        if (!BridgeAssetMetadata.TryRead(original, out var entry) || entry.PrefabName != owner
+            || !string.Equals(BridgeFileAccess.ReadText(path + ".cid").Trim(), expectedCid, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Pending bridge root identity unavailable: " + path);
+        if (!entry.Pending) return false;
+        BridgeFileAccess.RequireOwnerWrite(gameRoot, owner, new[] { path, path + ".cid" });
+        var saved = Path.Combine(backup, "Pending", relative);
+        if (BridgeFileAccess.WithinAssetStorage(saved, gameRoot))
+            throw new IOException("Pending bridge backup aliases asset storage: " + saved);
+        try
+        {
+            Directory.CreateDirectory(BridgeFileAccess.Native(Path.GetDirectoryName(saved)!));
+            using var stream = new FileStream(BridgeFileAccess.Native(saved), FileMode.CreateNew, FileAccess.Write);
+            stream.Write(bytes, 0, bytes.Length);
+        }
+        catch (UnauthorizedAccessException denied)
+        { throw new IOException("Pending bridge backup unavailable: " + saved, denied); }
+        var committed = new BridgeAssetInfo(owner, entry.DisplayName, entry.UpperDeckId,
+            entry.LowerDeckId, entry.StyleId, entry.CreatedUtc);
+        if (!BridgeAssetMetadata.Write(path, committed))
+            throw new IOException("Could not finish pending creation: " + path);
+        return true;
+    }
+
     internal static bool DecodeHistorical(string value, out BridgeAssetInfo entry)
     {
         entry = null!;

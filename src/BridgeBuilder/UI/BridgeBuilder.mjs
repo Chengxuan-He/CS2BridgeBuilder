@@ -2,7 +2,7 @@
  * Cities: Skylines II UI Module
  * Id: BridgeBuilder
  * Author: BridgeBuilder
- * Version: 26.12.9
+ * Version: 26.12.13
  * Dependencies:
  */
 const React = window.React;
@@ -39,6 +39,7 @@ const panelOpenBinding = api.bindValue(MOD, "PanelOpen", false);
 const decksBinding = api.bindValue(MOD, "Decks", []);
 const stylesBinding = api.bindValue(MOD, "Styles", []);
 const bridgesBinding = api.bindValue(MOD, "Bridges", []);
+const renameFailureBinding = api.bindValue(MOD, "RenameFailure", {});
 const catalogLoadingBinding = api.bindValue(MOD, "CatalogLoading", true);
 const previewImageBinding = api.bindValue(MOD, "PreviewImage", "");
 const previewStatusBinding = api.bindValue(MOD, "PreviewStatus", "");
@@ -93,6 +94,10 @@ const defaultText = {
     "SelectBridge": "Select a created bridge",
     "CreateTab": "Create bridge",
     "ManageTab": "Manage bridges",
+    "BatchSelect": "Multi-select",
+    "BatchCount": "{0} selected",
+    "BatchExport": "Export selected",
+    "BatchDelete": "Delete selected",
     "Refresh": "Refresh",
     "Close": "Close",
     "SearchNetworks": "Search roads or tracks…",
@@ -351,7 +356,7 @@ function sizeCardGrid(grid) {
             Math.abs(cell.firstElementChild.offsetLeft - margin) <= 1)));
 }
 
-function CardGrid({ items, selectedId, onSelect, emptyText }) {
+function CardGrid({ items, selectedId, checked, onSelect, emptyText }) {
     const gridRef = React.useRef(null);
     const scheduleLayout = React.useRef(null);
     React.useLayoutEffect(() => { scheduleLayout.current?.(); });
@@ -390,8 +395,11 @@ function CardGrid({ items, selectedId, onSelect, emptyText }) {
         const item = items[index];
         cells.push(h("div", { className: "bb-card-cell", key: item ? `item:${item.id || item.prefabName}` : `empty:${index}`,
             "aria-hidden": item ? undefined : true }, item ?
-            h(Card, { item, selected: (item.id || item.prefabName) === selectedId,
-                onSelect, subtitle: item.networkType ? t("Type" + item.networkType) : item.source || "" }) : null));
+            h(Card, { item, selected: checked ? checked.has(item.id) : (item.id || item.prefabName) === selectedId,
+                onSelect, subtitle: item.networkType ? t("Type" + item.networkType) : item.source || "" }) : null,
+            item && checked ? h("div", { className: "bb-card-check" },
+                h(NativeCheckbox, { checked: checked.has(item.id), debugName: item.name,
+                    "aria-label": item.name, onChange: () => onSelect(item) })) : null));
     }
     return h("div", { ref: gridRef, className: "bb-grid", "aria-busy": loading }, cells);
 }
@@ -761,6 +769,7 @@ function BridgeAppearanceContent({ selectionKey, attached = false, active = true
 
 function CreateView({ decks, styles, draft, onSaveDraft = () => {} }) {
     const appearance = api.useValue(appearanceBinding);
+    const loading = api.useValue(catalogLoadingBinding);
     const appearanceDraft = React.useRef(null);
     const t = useText();
     const [doubleDeck, setDoubleDeck] = React.useState(draft?.doubleDeck ?? false);
@@ -772,6 +781,7 @@ function CreateView({ decks, styles, draft, onSaveDraft = () => {} }) {
     const [styleQuery, setStyleQuery] = React.useState(draft?.styleQuery ?? "");
     const [lowerDeckOpposite, setLowerDeckOpposite] = React.useState(draft?.lowerDeckOpposite ?? true);
     const [styleFamily, setStyleFamily] = React.useState(draft?.styleFamily ?? "");
+    const [awaitingDraft, setAwaitingDraft] = React.useState(!!draft && loading);
 
     const openRoadBuilder = () => {
         onSaveDraft({ doubleDeck, upperId, lowerId, styleId, name, customName, styleQuery, lowerDeckOpposite, styleFamily: activeFamily });
@@ -791,21 +801,28 @@ function CreateView({ decks, styles, draft, onSaveDraft = () => {} }) {
     const selectedStyle = availableStyles.find(style => style.id === styleId);
     const selectedUpper = decks.find(deck => deck.id === upperId);
     const selectedLower = doubleDeck ? decks.find(deck => deck.id === lowerId) : null;
+    const ready = !awaitingDraft && !!selectedStyle && !!selectedUpper && (!doubleDeck || !!selectedLower);
 
     React.useEffect(() => {
-        if (styleId && !availableStyles.some(style => style.id === styleId)) setStyleId("");
         if (!doubleDeck) setLowerId("");
-    }, [doubleDeck, styles]);
+        // A retained draft may outlive a Road Builder network. Wait for a
+        // committed catalogue before forgetting IDs from the previous one.
+        if (loading) return;
+        if (awaitingDraft) setAwaitingDraft(false);
+        if (styleId && !selectedStyle) setStyleId("");
+        if (upperId && !selectedUpper) setUpperId("");
+        if (doubleDeck && lowerId && !selectedLower) setLowerId("");
+    }, [loading, awaitingDraft, doubleDeck, styleId, upperId, lowerId, selectedStyle, selectedUpper, selectedLower]);
 
     // Default labels follow the selection/language. Text typed by the player is
     // never translated, and is not used as the prefab's UUID identity.
-    const defaultName = selectedStyle && selectedUpper && (!doubleDeck || selectedLower)
+    const defaultName = ready
         ? [selectedStyle.name, selectedUpper.name, ...(doubleDeck ? [selectedLower.name,
             t(lowerDeckOpposite ? "OppositeDirection" : "SameDirection")] : [])].join("·") : "";
     const displayName = customName ? name : defaultName;
 
     const create = buildAfterCreate => {
-        if (!upperId || !styleId || (doubleDeck && !lowerId)) return;
+        if (!ready) return;
         trigger(buildAfterCreate ? "CreateAndBuildBridge" : "CreateBridge", {
             upperDeckId: upperId, lowerDeckId: doubleDeck ? lowerId : "", styleId, lowerDeckOpposite,
             displayName: displayName.trim() || defaultName,
@@ -821,8 +838,7 @@ function CreateView({ decks, styles, draft, onSaveDraft = () => {} }) {
                 onSelect: item => setLowerId(item.id), title: t("LowerPicker") }) : null),
         h("section", { className: "bb-right" },
             h(BridgeAppearance, { attached: true, onDraft: value => { appearanceDraft.current = value; }, selectionKey: upperId + '\n' + (doubleDeck ? lowerId : '') + '\n' + styleId + '\n' + (lowerDeckOpposite ? 'opposite' : 'same') }),
-            h(ModelPreview, { upperId, lowerId: doubleDeck ? lowerId : "", styleId, lowerDeckOpposite,
-                ready: !!selectedStyle && !!selectedUpper && (!doubleDeck || !!lowerId) }),
+            h(ModelPreview, { upperId, lowerId: doubleDeck ? lowerId : "", styleId, lowerDeckOpposite, ready }),
             h("div", { className: "bb-mode-tabs" },
                 h("button", { className: !doubleDeck ? "bb-active" : "", onClick: () => setDoubleDeck(false) }, t("SingleDeck")),
                 h("button", { className: doubleDeck ? "bb-active" : "", onClick: () => setDoubleDeck(true) }, t("DoubleDeck"))),
@@ -843,62 +859,114 @@ function CreateView({ decks, styles, draft, onSaveDraft = () => {} }) {
                 h(NativeTextInput, { ...textInputProps, value: displayName, maxLength: 250, placeholder: t("DisplayName"),
                     onChange: event => { setCustomName(true); setName(event.target.value); } }),
                 h("div", { className: "bb-create-actions" },
-                    h("button", { disabled: !upperId || !styleId || (doubleDeck && !lowerId), onClick: () => create(false) }, t("Create")),
-                    h("button", { className: "bb-primary", disabled: !upperId || !styleId || (doubleDeck && !lowerId), onClick: () => create(true) }, t("CreateBuild"))))));
+                    h("button", { disabled: !ready, onClick: () => create(false) }, t("Create")),
+                    h("button", { className: "bb-primary", disabled: !ready, onClick: () => create(true) }, t("CreateBuild"))))));
 }
 
 function ManageView({ bridges, styles = [] }) {
     const busy = api.useValue(exportBusyBinding);
     const t = useText();
     const [selectedId, setSelectedId] = React.useState("");
-    const selected = bridges.find(bridge => bridge.prefabName === selectedId) || bridges[0];
-    const [name, setName] = React.useState(selected?.displayName || "");
+    const preferred = bridges.find(bridge => bridge.prefabName === selectedId);
+    const [name, setName] = React.useState(preferred?.displayName || "");
     const [query, setQuery] = React.useState("");
     const [mode, setMode] = React.useState("");
     const [availability, setAvailability] = React.useState("");
     const [style, setStyle] = React.useState("");
-
+    const [batch, setBatch] = React.useState(false);
+    const [marked, setMarked] = React.useState([]);
+    const [editing, setEditing] = React.useState("");
+    const renameFailure = api.useValue(renameFailureBinding);
+    const seenFailure = React.useRef(renameFailure.revision);
     React.useEffect(() => {
-        if ((selected?.prefabName || "") !== selectedId) setSelectedId(selected?.prefabName || "");
-        setName(selected?.displayName || "");
-    // Only switching bridges resets the draft: stale save acknowledgements must
-    // not overwrite newer typing.
-    }, [selected?.prefabName]);
-
-    const rename = event => {
-        const value = event.target.value;
-        setName(value);
-        if (selected && value.trim())
-            trigger("RenameBridge", selected.prefabName, value.trim());
+        if (seenFailure.current === renameFailure.revision) return;
+        seenFailure.current = renameFailure.revision;
+        if (preferred && preferred.prefabName === renameFailure.owner)
+            setName(current => current.trim() === renameFailure.attempted
+                ? renameFailure.saved || preferred.displayName : current);
+    }, [renameFailure.revision]);
+    const checked = new Set(marked);
+    const targets = bridges.filter(b => checked.has(b.prefabName)).map(b => b.prefabName);
+    const changeFilter = update => value => { setEditing(""); update(value); };
+    const select = item => {
+        const id = item.prefabName;
+        if (!batch) {
+            setEditing("");
+            if (id !== selectedId) setName(item.displayName);
+            setSelectedId(id);
+            return;
+        }
+        setMarked(previous => previous.includes(id) ? previous.filter(key => key !== id) : [...previous, id]);
     };
+    React.useEffect(() => {
+        if (batch && targets.length !== marked.length) setMarked(targets);
+    }, [bridges, batch, marked]);
 
     const cards = bridges.map(bridge => ({ ...bridge, id: bridge.prefabName,
         name: bridge.displayName, source: bridge.isDoubleDeck ? t("DoubleBridge") : t("SingleBridge") }));
     const styleName = id => styles.find(item => item.id === id)?.name || id;
+    const styleIds = new Set(bridges.map(item => item.styleId));
+    const activeStyle = styleIds.has(style) ? style : "";
+    React.useEffect(() => {
+        if (style !== activeStyle) setStyle("");
+    }, [style, activeStyle]);
+    // A saved keystroke may stop matching the original search. Keep that card
+    // visible until editing ends, without changing the search or other filters.
     const filtered = cards.filter(bridge => (!mode || bridge.isDoubleDeck === (mode === "double")) &&
-        (!availability || bridge.available === (availability === "available")) && (!style || bridge.styleId === style) &&
-        matchesSearch(query, bridge.name, bridge.prefabName, styleName(bridge.styleId)));
+        (!availability || bridge.available === (availability === "available")) && (!activeStyle || bridge.styleId === activeStyle) &&
+        ((editing === bridge.prefabName && editing === selectedId && !batch) ||
+            matchesSearch(query, bridge.name, bridge.prefabName, styleName(bridge.styleId))));
+    // Keep the preferred UUID across filters, but never expose actions for a
+    // hidden card. Only a missing UUID may fall back to the first visible card.
+    const selected = preferred ? filtered.find(bridge => bridge.prefabName === selectedId) : filtered[0];
+    React.useEffect(() => {
+        if (preferred && !selected) return;
+        if ((selected?.prefabName || "") !== selectedId) setSelectedId(selected?.prefabName || "");
+        setName(selected?.displayName || "");
+    // Only switching bridges resets the draft: stale save acknowledgements must
+    // not overwrite newer typing.
+    }, [selected?.prefabName, preferred?.prefabName]);
+
+    const rename = event => {
+        if (!selected) return;
+        const value = event.target.value;
+        setEditing(selected.prefabName);
+        setName(value);
+        if (value.trim())
+            trigger("RenameBridge", selected.prefabName, value.trim());
+    };
 
     return h("div", { className: "bb-manage" },
         h("section", { className: "bb-manage-list" },
-            h("div", { className: "bb-filters" }, h(SearchBox, { value: query, onChange: setQuery, label: t("SearchBridges") })),
+            h("div", { className: "bb-filters" }, h(SearchBox, { value: query,
+                onChange: changeFilter(setQuery), label: t("SearchBridges") }),
+                h("button", { type: "button", className: "bb-batch-toggle" + (batch ? " bb-active" : ""),
+                    title: t("BatchSelect"), "aria-pressed": batch,
+                    onClick: () => { setEditing(""); setMarked([]); setBatch(!batch); } }, t("BatchSelect"))),
             h("div", { className: "bb-filters" },
-                h(FilterBox, { value: mode, onChange: setMode, label: t("AllModes"), options: [
+                h(FilterBox, { value: mode, onChange: changeFilter(setMode), label: t("AllModes"), options: [
                     { id: "", name: t("AllModes") }, { id: "single", name: t("SingleDeck") }, { id: "double", name: t("DoubleDeck") }] }),
-                h(FilterBox, { value: availability, onChange: setAvailability, label: t("AllStatuses"), options: [
+                h(FilterBox, { value: availability, onChange: changeFilter(setAvailability), label: t("AllStatuses"), options: [
                     { id: "", name: t("AllStatuses") }, { id: "available", name: t("Available") }, { id: "unavailable", name: t("Unavailable") }] }),
-                h(FilterBox, { value: style, onChange: setStyle, label: t("AllStyles"), options: [
-                    { id: "", name: t("AllStyles") }, ...Array.from(new Set(bridges.map(item => item.styleId)))
+                h(FilterBox, { value: activeStyle, onChange: changeFilter(setStyle), label: t("AllStyles"), options: [
+                    { id: "", name: t("AllStyles") }, ...Array.from(styleIds)
                         .map(id => ({ id, name: styleName(id) }))] })),
-            h(ScrollArea, { filterKey: `${query}\n${mode}\n${availability}\n${style}` },
-                h(CardGrid, { items: filtered, selectedId: selected?.prefabName,
-                    onSelect: item => setSelectedId(item.prefabName), emptyText: t(bridges.length ? "NoMatches" : "NoBridges") }))),
-        h("section", { className: "bb-manage-right" },
+            h(ScrollArea, { filterKey: `${query}\n${mode}\n${availability}\n${activeStyle}` },
+                h(CardGrid, { items: filtered, selectedId: selected?.prefabName, checked: batch ? checked : null,
+                    onSelect: select, emptyText: t(bridges.length ? "NoMatches" : "NoBridges") })),
+            batch ? h("div", { className: "bb-actions bb-batch-actions" },
+                h("span", { "aria-live": "polite" }, t("BatchCount").replace("{0}", String(targets.length))),
+                h("button", { className: "bb-primary", disabled: busy || !targets.length,
+                    onClick: () => trigger("PrepareBatchExport", targets.join("\n")) },
+                    t(busy ? "ExportBusy" : "BatchExport")),
+                h("button", { className: "bb-danger", disabled: busy || !targets.length,
+                    onClick: () => trigger("DeleteSelectedBridges", targets.join("\n")) }, t("BatchDelete"))) : null),
+        batch ? null : h("section", { className: "bb-manage-right" },
         h("section", { className: "bb-manage-detail" }, selected ? h(React.Fragment, null,
             h(ModelPreview, { prefabName: selected.prefabName, ready: !!selected.prefabName }),
             h("label", null, t("DisplayName")),
-            h(NativeTextInput, { ...textInputProps, value: name, maxLength: 250,
-                placeholder: t("DisplayName"), onChange: rename }),
+            h(NativeTextInput, { ...textInputProps, value: preferred ? name : selected.displayName, maxLength: 250,
+                placeholder: t("DisplayName"), onChange: rename, onBlur: () => setEditing("") }),
             h(BridgeAppearance, { selectionKey: 'existing\n' + selected.prefabName })) :
             h("div", { className: "bb-empty" }, t("SelectBridge"))),
             selected ? h("div", { className: "bb-actions" },
@@ -958,7 +1026,7 @@ function ExportDialog() {
                 h(NativeTextInput, { ...textInputProps, multiline: undefined, value: path, maxLength: 4096, onChange: event => setPath(event.target.value) }),
                 h(ui.Tooltip, { tooltip: t("BrowseDirectory") },
                     h(ui.Button, { className: "bb-export-browse", src: "Media/Editor/Folder.svg", tinted: true,
-                        "aria-label": t("BrowseDirectory"), onSelect: () => trigger("BrowseExportDirectory", path.trim()) }))),
+                        "aria-label": t("BrowseDirectory"), onSelect: () => trigger("BrowseExportDirectory", path) }))),
             h("label", null, t("ExportFolder")),
             h(NativeTextInput, { ...textInputProps, multiline: undefined, value: folder, maxLength: 255, onChange: event => setFolder(event.target.value) }),
             !isValidExportFolder(folder) ? h("div", { className: "bb-export-folder-error", role: "alert" }, t("ExportFolderInvalid")) : null));
@@ -984,7 +1052,7 @@ function Panel() {
                 h("button", { title: t("CreateTab"), className: view === "create" ? "bb-active" : "", onClick: () => setView("create") }, t("CreateTab")),
                 h("button", { title: t("ManageTab"), className: view === "manage" ? "bb-active" : "", onClick: () => setView("manage") }, t("ManageTab"))),
             h("button", { className: "bb-close", title: t("Close"), "aria-label": t("Close"), onClick: () => trigger("TogglePanel") }, "×")),
-        view === "create" ? h(CreateView, { decks, styles, draft, onSaveDraft: setDraft }) : h(ManageView, { bridges, styles }))));
+        view === "create" ? h(CreateView, { decks, styles, draft, onSaveDraft: setDraft }) : open ? h(ManageView, { bridges, styles }) : null)));
 }
 
 function ToolbarButton() {

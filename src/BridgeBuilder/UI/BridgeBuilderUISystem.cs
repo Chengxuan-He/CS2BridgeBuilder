@@ -28,10 +28,14 @@ public partial class BridgeBuilderUISystem : UISystemBase
     private ValueBinding<BridgeDeckUiItem[]> _decks = null!;
     private ValueBinding<BridgeStyleUiItem[]> _styles = null!;
     private ValueBinding<BridgeAssetInfoUiItem[]> _bridges = null!;
+    private ValueBinding<IReadOnlyDictionary<string, string>> _renameFailure = null!;
+    private int _renameFailureRevision;
     private ValueBinding<string> _status = null!;
     private ValueBinding<IReadOnlyDictionary<string, string>> _texts = null!;
     private string? _seenLocaleId;
     private int _seenRevision = -1;
+    private int _seenCatalogRevision = -1;
+    private long _seenRemovalBatch;
     private int _seenPreviewRevision = -1;
     private float _nextSourceCheck;
     private ValueBinding<string> _previewImage = null!;
@@ -59,6 +63,8 @@ public partial class BridgeBuilderUISystem : UISystemBase
         _decks = AddValue("Decks", Array.Empty<BridgeDeckUiItem>(), new BridgeWritableArrayWriter<BridgeDeckUiItem>());
         _styles = AddValue("Styles", Array.Empty<BridgeStyleUiItem>(), new BridgeWritableArrayWriter<BridgeStyleUiItem>());
         _bridges = AddValue("Bridges", Array.Empty<BridgeAssetInfoUiItem>(), new BridgeWritableArrayWriter<BridgeAssetInfoUiItem>());
+        _renameFailure = AddValue<IReadOnlyDictionary<string, string>>("RenameFailure",
+            new Dictionary<string, string>(), new BridgeTextWriter());
         _status = AddValue("Status", string.Empty, new BridgeStringWriter());
         _texts = AddValue("Texts", RuntimeUiText.ForLocale(UiStringCatalog.Current.LocaleId), new BridgeTextWriter());
         _previewImage = AddValue("PreviewImage", string.Empty, new BridgeStringWriter());
@@ -67,7 +73,8 @@ public partial class BridgeBuilderUISystem : UISystemBase
         _previewLoading = AddValue("PreviewLoading", false, new BridgeBoolWriter());
         _catalogLoading = AddValue("CatalogLoading", true, new BridgeBoolWriter());
         _appearance = AddValue("Appearance", BridgeAppearanceState.Json, new BridgeStringWriter());
-        AddBinding(new TriggerBinding<string>(Group, "EditAppearance", BridgeAppearanceState.Apply, new BridgeStringReader()));
+        AddBinding(new TriggerBinding<string>(Group, "EditAppearance",
+            json => EditAppearance(() => BridgeAppearanceState.Apply(json)), new BridgeStringReader()));
         BindAppearancePresets();
         AddBinding(new TriggerBinding<BridgeRuntimeRequest>(Group, "PreviewBridge", PreviewBridge,
             new BridgeRecipeReader()));
@@ -89,6 +96,7 @@ public partial class BridgeBuilderUISystem : UISystemBase
             Group, "RenameBridge", QueueRename, new BridgeStringReader(), new BridgeStringReader()));
         AddBinding(new TriggerBinding<string>(Group, "DeleteBridge", ConfirmDelete, new BridgeStringReader()));
 
+        AddBinding(new TriggerBinding<string>(Group, "DeleteSelectedBridges", ConfirmSelection, new BridgeStringReader()));
         BindExport();
 
         // OnGamePreload enables the system only when the GameMode.Game mask above matches. Keeping
@@ -100,6 +108,14 @@ public partial class BridgeBuilderUISystem : UISystemBase
     protected override void OnUpdate()
     {
         PollExport();
+        var batch = BridgeBulkRemoval.ActiveBatch;
+        var batchChanged = batch != _seenRemovalBatch;
+        if (batchChanged && batch != 0)
+        {
+            // Prepare has accepted every UUID before the next UI tick. Suppress
+            // the rows immediately, even while a catalogue refresh is pending.
+            HideRemovedRows(new HashSet<string>(BridgeBulkRemoval.Targets, StringComparer.Ordinal));
+        }
         if (_panelOpen.value) RefreshAppearancePresets();
         if (_seenAppearanceRevision != BridgeAppearanceState.Revision)
         {
@@ -112,7 +128,7 @@ public partial class BridgeBuilderUISystem : UISystemBase
             // Only prune the small source list; do not rerun prefab/material/startup audits.
             if (DeckCatalog.PruneDeletedSources())
             {
-                BridgePreviewState.Clear();
+                BridgePreviewState.ClearMissingSource(id => DeckCatalog.Find(id) != null);
                 RequestRefresh();
             }
         }
@@ -138,12 +154,27 @@ public partial class BridgeBuilderUISystem : UISystemBase
             _previewLoading.Update(BridgePreviewState.Loading);
         }
         var revision = BridgeRuntimeRequests.Revision;
-        if (localeChanged || _seenRevision != revision)
+        if (localeChanged || batchChanged || _seenRevision != revision)
         {
+            var catalogRevision = BridgeRuntimeRequests.CatalogRevision;
+            bool refresh = batch == 0 || localeChanged || _seenCatalogRevision != catalogRevision ||
+                _catalogLoading.value != BridgeRuntimeRequests.CatalogLoading;
             _seenRevision = revision;
-            RefreshBindings();
+            _seenRemovalBatch = batch;
+            _seenCatalogRevision = catalogRevision;
+            if (refresh) RefreshBindings();
+            else _status.Update(BridgeRuntimeRequests.Status);
         }
         base.OnUpdate();
+    }
+
+    private void HideRemovedRows(HashSet<string> hidden)
+    {
+        var current = _bridges.value;
+        var kept = current.Where(row => !hidden.Contains(row.PrefabName)).ToArray();
+        if (kept.Length != current.Length) _bridges.Update(kept);
+        if (BridgePreviewState.Selection?.PrefabName is { } owner && hidden.Contains(owner))
+            BridgePreviewState.ClearExisting(owner);
     }
 
     internal static string[] SyncVerifiedRemoval(string[] targets)
@@ -151,19 +182,12 @@ public partial class BridgeBuilderUISystem : UISystemBase
         var ui=World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<BridgeBuilderUISystem>();
         if(ui==null || ui._bridges==null) return Array.Empty<string>();
         var ids=new HashSet<string>(targets,StringComparer.Ordinal);
-        var current=ui._bridges.value;
-        bool Gone(string owner)=>BridgeDeferredRemoval.Verified.Contains(owner) &&
-            BridgeDeferredRemoval.Excluded(owner);
-        var kept=current.Where(row=>!ids.Contains(row.PrefabName) ||
-            !Gone(row.PrefabName)).ToArray();
-        if(kept.Length!=current.Length) ui._bridges.Update(kept);
-        foreach(var id in targets)
-            if(Gone(id) && BridgePreviewState.Key=="existing\n"+id)
-                BridgePreviewState.Clear();
+        ui.HideRemovedRows(new HashSet<string>(ids.Where(owner =>
+            BridgeDeferredRemoval.Verified.Contains(owner) && BridgeDeferredRemoval.Excluded(owner)), StringComparer.Ordinal));
         return ui._bridges.value.Where(row=>ids.Contains(row.PrefabName)).Select(row=>row.PrefabName).ToArray();
     }
 
-    internal static void RequestRefresh() => BridgeRuntimeRequests.Touch();
+    internal static void RequestRefresh() => BridgeRuntimeRequests.Touch(catalogChanged: true);
 
     protected override void OnStopRunning()
     {
@@ -253,7 +277,58 @@ public partial class BridgeBuilderUISystem : UISystemBase
         }, "Renaming");
     }
 
-    private static void ConfirmDelete(string prefabName)
+    internal void ReportRenameFailure(string owner, string attempted)
+    {
+        var saved = BridgeAssetCatalog.Find(owner)?.DisplayName
+            ?? _bridges.value.FirstOrDefault(bridge => bridge.PrefabName == owner)?.DisplayName;
+        _renameFailure.Update(new Dictionary<string, string>
+        {
+            ["revision"] = (++_renameFailureRevision).ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["owner"] = owner,
+            ["attempted"] = attempted,
+            ["saved"] = saved ?? string.Empty,
+        });
+        Mod.ShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get("RenameFailed"));
+    }
+
+    private static BridgeAssetInfo[] Selection(string value)
+    {
+        var ids = value.Split('\n').Distinct(StringComparer.Ordinal).ToArray();
+        if (ids.Length == 0 || ids.Any(id => !BridgeAssetInfo.IsPrefabName(id)))
+            throw new InvalidOperationException("Invalid bridge selection.");
+        return ids.Select(id => BridgeAssetCatalog.Find(id) is { } bridge && bridge.PrefabName == id
+            && !BridgeAssetCatalog.CreatingOrRetiring(id) && !BridgeBulkRemoval.IncludesMapOwner(id)
+            ? bridge : throw new InvalidOperationException("Bridge selection changed.")).ToArray();
+    }
+
+    private static bool SameSelection(BridgeAssetInfo[] snapshot) =>
+        snapshot.All(bridge => BridgeAssetCatalog.Find(bridge.PrefabName) is { } current &&
+            current.PrefabName == bridge.PrefabName && current.CreatedUtc == bridge.CreatedUtc &&
+            current.DisplayName == bridge.DisplayName && !BridgeAssetCatalog.CreatingOrRetiring(bridge.PrefabName)
+            && !BridgeBulkRemoval.IncludesMapOwner(bridge.PrefabName));
+
+    private void ConfirmSelection(string value)
+    {
+        if (_exportTask != null || _exportSelection != null) return;
+        try
+        {
+            var selection = Selection(value);
+            var names = selection.Take(6).Select(item => item.DisplayName.Replace('\n', ' ').Replace('\r', ' '))
+                .Select(name => name.Length > 52 ? name.Substring(0, 51) + "…" : name);
+            var message = RuntimeUiText.Get("ConfirmBatchDelete", selection.Length) + "\n\n" +
+                string.Join("\n", names) + (selection.Length > 6 ? "\n…" : "");
+            if (!BridgeBulkRemoval.RequestSelection(selection.Select(item => item.PrefabName).ToArray(), message,
+                () => _exportTask == null && _exportSelection == null && SameSelection(selection)))
+                Mod.ShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get("DeleteSelectionBusy"));
+        }
+        catch (Exception exception)
+        {
+            Mod.Log.Warn(exception, "Could not prepare selected bridge removal");
+            Mod.ShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get("DeleteMissing"));
+        }
+    }
+
+    internal static void ConfirmDelete(string prefabName)
     {
         int removalContext=BridgeBulkRemoval.Context;
         var assetInfo = BridgeAssetCatalog.Find(prefabName);
@@ -271,26 +346,45 @@ public partial class BridgeBuilderUISystem : UISystemBase
                 LocalizedString.Value(RuntimeUiText.Get("Delete")),
                 LocalizedString.Value(RuntimeUiText.Get("Cancel")),
                 Array.Empty<LocalizedString>());
+            bool answered = false;
             GameManager.instance.userInterface.appBindings.ShowConfirmationDialog(dialog, result =>
             {
-                if (result != 0 || removalContext!=BridgeBulkRemoval.Context) return;
+                if (answered) return;
+                answered = true;
+                if (result != 0 || removalContext != BridgeBulkRemoval.Context
+                    || BridgeBulkRemoval.IncludesMapOwner(prefabName)) return;
+                bool accepted = false;
                 try
                 {
-                    BridgeDeferredRemoval.Prepare(prefabName);
+                    var current = BridgeAssetCatalog.Find(prefabName);
+                    if (current == null || current.CreatedUtc != assetInfo.CreatedUtc)
+                    {
+                        BridgeRuntimeRequests.Complete("DeleteMissing");
+                        return;
+                    }
+                    BridgeDeferredRemoval.Prepare(prefabName, !GameManager.instance.isGameLoading
+                        && GameManager.instance.state == GameManager.State.WorldReady);
+                    accepted = true;
                     BridgeDeferredRemoval.Remember(prefabName,assetInfo.DisplayName,0);
-                    BridgePreviewState.Clear();
+                    BridgePreviewState.ClearExisting(prefabName);
+                    RequestRefresh();
+                    if (!BridgeDeferredRemoval.CanEditMap(prefabName))
+                    {
+                        BridgeDeferredRemoval.Schedule(prefabName);
+                        return;
+                    }
+                    BridgeRuntimeRequests.Enqueue(new BridgeRuntimeRequest
+                    {
+                        Action = BridgeRuntimeAction.Delete,
+                        PrefabName = assetInfo.PrefabName,
+                    }, "Deleting");
                 }
                 catch(Exception exception)
                 {
-                    Mod.Log.Error(exception,"Could not persist confirmed deletion intent: "+prefabName);
-                    BridgeRuntimeRequests.Complete("DeleteIncomplete");
-                    return;
+                    if (accepted) BridgeDeferredRemoval.Complete(prefabName, false);
+                    Mod.Log.Error(exception,"Could not start confirmed deletion: "+prefabName);
+                    BridgeRuntimeRequests.Complete(BridgeDeferredRemoval.FailureStatus(prefabName, "DeleteIncomplete"));
                 }
-                BridgeRuntimeRequests.Enqueue(new BridgeRuntimeRequest
-                {
-                    Action = BridgeRuntimeAction.Delete,
-                    PrefabName = assetInfo.PrefabName,
-                }, "Deleting");
             });
         }
         catch (Exception exception)
@@ -551,8 +645,12 @@ internal sealed class BridgeRecipeReader : IReader<BridgeRuntimeRequest>
         {
             var snapshot = UnityEngine.JsonUtility.FromJson<BridgeAppearanceState.Snapshot>(appearance);
             var key = value.UpperDeckId + "\n" + value.LowerDeckId + "\n" + value.StyleId + "\n" + (opposite ? "opposite" : "same");
-            if (snapshot.channels != 0 && snapshot.key == key && snapshot.selection == BridgePreviewState.Revision && snapshot.colors.Length == 3)
+            if (snapshot != null && snapshot.channels != 0 && snapshot.key == key && snapshot.selection == BridgePreviewState.Revision)
+            {
+                if (!BridgeAppearanceState.Complete(snapshot.colors))
+                    throw new System.IO.InvalidDataException("Incomplete bridge creation palette.");
                 value.Palette = BridgeAppearanceState.From(snapshot.colors);
+            }
         }
     }
 }

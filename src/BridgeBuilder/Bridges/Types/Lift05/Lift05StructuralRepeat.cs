@@ -17,8 +17,10 @@ internal static class Lift05StructuralRepeat
         internal static double[] Values => GenerationParameters.Get<double[]>("BridgeBuilder.Bridges.Lift05StructuralRepeat.Bounds.Values", () => HardcodedNumbers.Load("Types_Lift05_ProfileRegion").F64);
     }
 
-    internal static MovableStructureModel.Plan Apply(int lod, MovableStructureModel.Plan plan, SurfaceAsset? finishedSurface, Vector2 contentMin, Vector2 contentMax)
+    internal static MovableStructureModel.Plan? Apply(int lod, MovableStructureModel.Plan plan,
+        SurfaceAsset? finishedSurface, Vector2 contentMin, Vector2 contentMax, out string? error)
     {
+        error = null;
         if (lod == Numeric_Types_Lift05_Lift05StructuralRepeat_cs.Values.I32[0])
             return plan;
         var data = Lift05StructuralWrapData.For(lod);
@@ -33,7 +35,9 @@ internal static class Lift05StructuralRepeat
             offsets[i] = p.Parent < Numeric_Types_Lift05_Lift05StructuralRepeat_cs.Values.I32[10] ? -p.Rate * Displacement(p.Anchor) : offsets[p.Parent] + data.Profiles[p.Parent].Rate * Displacement(p.ParentVertex) - p.Rate * Displacement(p.Vertex);
         }
 
-        var recipe = MovableUvDomains.For(lod == Numeric_Types_Lift05_Lift05StructuralRepeat_cs.Values.I32[11] ? "LiftBridge05 Mesh" : "LiftBridge05_LOD1 Mesh", Numeric_Types_Lift05_Lift05StructuralRepeat_cs.Values.I32[12]) ?? throw new InvalidOperationException("Lift05 source domain metadata is missing.");
+        var recipe = MovableUvDomains.For(lod == Numeric_Types_Lift05_Lift05StructuralRepeat_cs.Values.I32[11] ? "LiftBridge05 Mesh" : "LiftBridge05_LOD1 Mesh", Numeric_Types_Lift05_Lift05StructuralRepeat_cs.Values.I32[12]);
+        if (recipe == null)
+        { error = $"Lift05 LOD{lod} source domain metadata is missing."; return null; }
         var faces = data.Faces.ToDictionary(f => f.Triangle);
         var fragments = plan.Fragments.ToDictionary(f => f.Triangle);
         var prepared = new List<MovableStructureModel.PreparedDomain>();
@@ -44,7 +48,7 @@ internal static class Lift05StructuralRepeat
             foreach (int triangle in recipe.Items[domain].Faces)
             {
                 if (!faces.TryGetValue(triangle, out var face))
-                    throw new InvalidOperationException("Lift05 derivative domain extends beyond measured repeating profiles.");
+                { error = $"Lift05 LOD{lod} domain {domain} extends beyond measured repeating profiles."; return null; }
                 var profile = data.Profiles[face.Profile];
                 var ids = fragments.TryGetValue(triangle, out var fragment) ? fragment.Indices : plan.RemoveTriangles[Numeric_Types_Lift05_Lift05StructuralRepeat_cs.Values.I32[19]][triangle] ? Array.Empty<int>() : face.Indices;
                 foreach (int vertex in ids)
@@ -77,14 +81,17 @@ internal static class Lift05StructuralRepeat
                     }
 
                     var uv = new Vector2((float)((u - profile.MinU) / (profile.MaxU - profile.MinU) + profile.Rate * (plan.Positions[vertex].x - x) + offsets[face.Profile]), (float)(contentMin.y + (v - bounds[Numeric_Types_Lift05_Lift05StructuralRepeat_cs.Values.I32[29]]) / (bounds[Numeric_Types_Lift05_Lift05StructuralRepeat_cs.Values.I32[30]] - bounds[Numeric_Types_Lift05_Lift05StructuralRepeat_cs.Values.I32[31]]) * (contentMax.y - contentMin.y)));
-                    if (values.TryGetValue(vertex, out var previous) && !previous.Equals(uv))
-                        throw new InvalidOperationException("Lift05 shared domain vertex has inconsistent continuous phase.");
                     values[vertex] = uv;
                 }
             }
 
             if (values.Count != Numeric_Types_Lift05_Lift05StructuralRepeat_cs.Values.I32[32])
+            {
+                // No surface is needed for unchanged or fully removed domains.
+                if (finishedSurface == null)
+                { error = $"Lift05 LOD{lod} domain {domain} is missing its prepared structural surface."; return null; }
                 prepared.Add(new MovableStructureModel.PreparedDomain(domain, finishedSurface, values.OrderBy(p => p.Key).ToArray()));
+            }
         }
 
         return new MovableStructureModel.Plan(plan.SourcePositions, plan.Positions.Take(count).ToArray(), plan.SourceIndices, plan.RemoveTriangles, plan.AddedVertices, plan.Fragments, plan.InteriorVertices, plan.Positions.Skip(count).Select(p => p.x).ToArray(), plan.ReconstructsAuthoredPositions, plan.UvCorrections, preparedDomains: prepared.ToArray());

@@ -44,6 +44,9 @@ public sealed class Mod : IMod
         Runtime.BridgeRenderDiagnosticSession.Start();
         Runtime.BridgeInspectionPermissions.Start();
         if (!Runtime.BridgeInspectionPermissions.Ready) return;
+        // Keep failed mappings blocked through the terminal quit callback.
+        Runtime.BridgeFileAccess.ResetBlockedOwners();
+        Runtime.BridgeDeferredRemoval.Initialize();
         ModHost.Initialize(Id, "BridgeBuilder", Log);
         ModHost.PageRebuilder = RebuildOptionsPage;
         RoadSelectionModel.Text = new BridgeSelectionText();
@@ -53,6 +56,7 @@ public sealed class Mod : IMod
         Runtime.BridgeShutdownCleanup.Start();
         BridgeBuilder.Runtime.BridgeRailSeamPatch.Start();
         Runtime.BridgeRenderBounds.Start();
+        BridgeUnlockSystem.Start();
 
         Log.Info($"{Id} loaded (build {BuildStamp()})");
         if (!Runtime.BridgeCustomShaderRestoration.TryRestore(out var materialPrograms, out var programError))
@@ -105,6 +109,7 @@ public sealed class Mod : IMod
         BridgeBuilder.Runtime.BridgeStartupRecovery.Stop();
         BridgeBuilder.Runtime.BridgeRailSeamPatch.Stop();
         Runtime.BridgeRenderBounds.Stop();
+        BridgeUnlockSystem.Stop();
         if(!BridgeBuilder.Runtime.BridgePreparedMaterials.TryStop(out var preparedError))Log.Error("Prepared material shutdown: "+preparedError);
         try
         {
@@ -133,6 +138,7 @@ public sealed class Mod : IMod
             Log.Warn(exception, "Unable to unregister the settings page");
         }
 
+        BridgeBuilder.Bridges.MovableRoadGpu.RetryCleanup(wait: true);
         Log.Info($"{Id} disposed");
         Runtime.BridgeLoggingFallback.Stop();
     }
@@ -263,7 +269,6 @@ public sealed class Mod : IMod
             Runtime.BridgePreparedMaterials.Initialize(directory);
             UIManager.defaultUISystem.AddHostLocation("bridgebuilderui", directory, false, 0);
             Runtime.BridgePresentationIcons.Register(directory);
-            Runtime.BridgeDeferredRemoval.Initialize(directory);
         }
         catch (Exception exception)
         {

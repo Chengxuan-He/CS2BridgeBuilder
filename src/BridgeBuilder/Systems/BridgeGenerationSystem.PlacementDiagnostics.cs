@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using BridgeBuilder.Runtime;
 using Game.Net;
 using Game.Prefabs;
 using Game.Tools;
@@ -29,13 +30,13 @@ public partial class BridgeGenerationSystem
     // retains actual ECS geometry rather than reconstructing a guessed donor.
     private void CaptureRequestedPlacement()
     {
-        var folder = Path.Combine(Application.persistentDataPath, "ModsData", "BridgeBuilder", "PlacementDiagnostics");
-        var path = Path.Combine(folder, "request.json");
-        if (!File.Exists(path)) return;
         try
         {
+            var folder = Path.Combine(Application.persistentDataPath, "ModsData", "BridgeBuilder", "PlacementDiagnostics");
+            var path = Path.Combine(folder, "request.json");
+            if (!File.Exists(path)) return;
             var request = JsonUtility.FromJson<PlacementCaptureRequest>(File.ReadAllText(path));
-            bool OwnerId(string value) => value.Length == 37 && value[0] == 'b' && Guid.TryParse(value.Substring(1), out _);
+            bool OwnerId(string value) => value != null && value.Length == 37 && value[0] == 'b' && Guid.TryParse(value.Substring(1), out _);
             if (request == null || !Guid.TryParse(request.requestId, out var id) ||
                 !OwnerId(request.owner) || !OwnerId(request.otherOwner) || request.owner == request.otherOwner)
                 throw new InvalidDataException("Placement capture requires a request UUID and two distinct bUUID owners.");
@@ -54,7 +55,7 @@ public partial class BridgeGenerationSystem
             using var entities = query.ToEntityArray(Allocator.Temp);
             string Name(Entity entity) => EntityManager.HasComponent<PrefabRef>(entity) &&
                 _prefabSystem.TryGetPrefab<PrefabBase>(EntityManager.GetComponentData<PrefabRef>(entity), out var prefab)
-                ? prefab.name : "";
+                && prefab != null ? prefab.name : "";
             bool Connects(Entity node, string other)
             {
                 if (!EntityManager.HasBuffer<ConnectedEdge>(node)) return false;
@@ -90,9 +91,9 @@ public partial class BridgeGenerationSystem
             }
             Directory.CreateDirectory(output);
             File.WriteAllText(Path.Combine(output, "placement.txt"), text.ToString());
-            File.WriteAllText(Path.Combine(output, "complete.json"), JsonUtility.ToJson(request, true));
-            Mod.Log.Info("Placement capture completed: " + output);
+            if (BridgeRenderReadbacks.TryWriteMarker(output, "complete.json", JsonUtility.ToJson(request, true)))
+                Mod.Log.Info("Placement capture completed: " + output);
         }
-        catch (Exception error) { Mod.Log.Warn(error, "Unable to capture requested native placement."); }
+        catch (Exception error) { BridgeRenderReadbacks.Warn(error, "Unable to capture requested native placement."); }
     }
 }

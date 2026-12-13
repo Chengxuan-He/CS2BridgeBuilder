@@ -2,11 +2,18 @@
   <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/BridgeBuilder/Bridges/BridgeUnlockPolicy.cs" Link="BridgeUnlockPolicy.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgePlacementWatch.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Common/BridgeRecordedPrefabs.cs" Link="BridgeRecordedPrefabs.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableUnlockInputs.cs" Link="MovableUnlockInputs.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Types/TrussViaduct/TrussViaductBridgeGenerator.cs" Link="TrussViaductBridgeGenerator.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Types/ArtDecoViaduct/ArtDecoViaductBridgeGenerator.cs" Link="ArtDecoViaductBridgeGenerator.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeUnlockExpression.cs" Link="BridgeUnlockExpression.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeNativeUnlock.cs" Link="BridgeNativeUnlock.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeUnlockSnapshot.cs" Link="BridgeUnlockSnapshot.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeFileAccess.cs" Link="BridgeFileAccess.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeSerializedReferences.cs" Link="BridgeSerializedReferences.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeAssetInfo.cs" Link="BridgeAssetInfo.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeAssetMetadata.cs" Link="BridgeAssetMetadata.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Inspection/BridgeStartupRecovery.cs" Link="BridgeStartupRecovery.cs" />
   <Compile Include="../../src/BridgeBuilder/Runtime/Inspection/BridgeInspectionUnlock.cs" />
 </ItemGroup>

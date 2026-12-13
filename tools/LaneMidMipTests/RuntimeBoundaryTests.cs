@@ -62,7 +62,7 @@ internal static class RuntimeBoundaryTests
         original.uri = "assetdb://test/UK%20Pack.cok@StreamingData~/TS512_MB3.MidMips";
         original.tags.Add("TS512_MB3"); db.Items.Add(original);
         Complete(source, target, owner + " Moving Road Piece 2", null, assets);
-        if (assets.Count != 1 || !assets[0].Path.Contains(owner + "/Appearance/MidMips/" + target.id.guid) ||
+        if (assets.Count != 1 || !assets[0].Path.Contains(owner + "/Appearance/MidMips/" + assets[0].id.guid) ||
             !assets[0].Path.EndsWith("/TS512_MB3") || forbidden.ReadCount != 0 || stale.ReadCount != 0)
             throw new Exception("Owner-local native cache output mismatch.");
         var streaming = Unity.Entities.World.DefaultGameObjectInjectionWorld.Streaming;
@@ -70,6 +70,14 @@ internal static class RuntimeBoundaryTests
         // Now use only the active tile association; neither package URI can name this cache.
         original.uri = "assetdb://test/UnrelatedPackage.cok@Custom.MidMips";
         source.PreReservedAtlassingInfos = new[]{new Colossal.IO.AssetDatabase.VirtualTexturing.VTAtlassingInfo(2,8)};
+        BridgeBuilder.Runtime.BridgeFileAccess.BlockOwner(owner);
+        source.preProcessedTextureGuids = new[] { forbidden.id.guid };
+        ExpectFailure(() => CompletePrepared(source, prepared));
+        source.preProcessedTextureGuids = new[] { texture.id.guid };
+        streaming.Indexed[(2,20002)] = new Colossal.IO.AssetDatabase.VirtualTexturing.ObjectEntry(new Colossal.IO.AssetDatabase.VirtualTexturing.AtlasMaterialsGrouper{asset=forbidden});
+        ExpectFailure(() => Complete(source, target, owner, null, new()));
+        if (forbidden.ReadCount != 0) throw new Exception("Mapped cache was read.");
+        BridgeBuilder.Runtime.BridgeFileAccess.ResetBlockedOwners();
         streaming.Indexed[(2,20002)] = new Colossal.IO.AssetDatabase.VirtualTexturing.ObjectEntry(new Colossal.IO.AssetDatabase.VirtualTexturing.AtlasMaterialsGrouper{asset=original});
         var preview = new PreviewGeometry(); var previewAssets = new List<AssetData>();
         Complete(source, target, "tmp00000000-0000-0000-0000-000000000003 Moving Road Piece 2", preview, previewAssets);
@@ -122,7 +130,7 @@ namespace Colossal.IO.AssetDatabase
         public bool TryGetAsset(string uri, out MidMipCacheAsset cache) { cache=Items.OfType<MidMipCacheAsset>().FirstOrDefault(c=>c.uri==uri)!;return cache!=null; }
         public IEnumerable<T> GetAssets<T>() where T : AssetData => throw new Exception("Global asset enumeration forbidden");
         public bool TryGetAsset(Colossal.Hash128 cid, out AssetData asset) { asset = Items.FirstOrDefault(a => a.id.guid == cid)!; return asset != null; }
-        public T AddAsset<T>(AssetDataPath path) where T : AssetData, new() { var asset = new T { database = this, Path = path.Directory + "/" + path.Name }; Items.Add(asset); return asset; }
+        public T AddAsset<T>(AssetDataPath path) where T : AssetData, new() { var asset = new T { id = new(Guid.NewGuid().ToString("N")), database = this, Path = path.Directory + "/" + path.Name }; Items.Add(asset); return asset; }
     }
     public static class AssetDatabase { public static Database global = new(), user = new(); }
 }
@@ -149,7 +157,10 @@ namespace Unity.Entities
 }
 namespace UnityEngine { public static class Application { public static string persistentDataPath = System.IO.Path.GetFullPath("runtime-boundary-fixture"); } }
 namespace BridgeBuilder.Bridges { internal sealed class PreviewGeometry { internal Database NativeAssets = new(); } }
-namespace BridgeBuilder.Runtime { internal static class BridgeFileAccess { internal static bool Exists(string p)=>File.Exists(p); internal static FileStream OpenRead(string p)=>File.OpenRead(p); internal static string Logical(string path) => path; } }
+namespace BridgeBuilder.Runtime { internal static class BridgePrefabPersistence {
+    internal static void RelocateGenerated(AssetData asset, string owner, string category) =>
+        asset.Path = BridgeAssetInfo.OwnedDirectory(owner, category) + "/" + asset.id.guid + "/" + Path.GetFileName(asset.Path);
+} }
 namespace BridgeBuilder { internal static class Mod { internal static Logger Log = new(); internal sealed class Logger { internal void Info(string _) { } } } }
 
 namespace BridgeBuilder.Bridges { internal static class BridgeRoadGeneration { public static Dependencies? CurrentDependencies => null; internal class Dependencies {public string? ResolutionError=>null; public bool Material(SurfaceAsset s, IEnumerable<AssetData> a)=>true; } } }

@@ -6,7 +6,7 @@ using Game.Modding;
 using Game.Prefabs;
 using Game.SceneFlow;
 
-// Catalogue/availability checks only: no mesh generation, game binaries or persistent assets.
+// Catalogue and clone checks with native stand-ins. No game or persistent assets.
 static void Check(bool value, string message) { if (!value) throw new Exception(message); }
 var road = new RoadPrefab { name = "RoadBuilder ordinary road name" };
 var path = new PathwayPrefab { name = "path" };
@@ -16,9 +16,20 @@ var builderPath = new RoadBuilder.Prefabs.BuilderPath { name = "builder-path" };
 var prefabs = new PrefabSystem { Items = new PrefabBase[] { road, path, train, builder, builderPath } };
 var described = new[] { new RoadBuilderRoad(builder, "Configured road", "", "", 0, 0, Array.Empty<string>()) };
 
+// One source may be temporarily unmeasurable while another is already usable.
+foreach (var invalid in new[] { 0f, -1f, float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+{
+    road.Width = invalid;
+    DeckCatalog.Rebuild(prefabs, described);
+    Check(DeckCatalog.Find(road.name) == null && DeckCatalog.Find(train.name) != null,
+        "one failed measurement contaminated the catalogue");
+}
+road.Width = 12f;
+
 void VerifyAbsent(string scenario)
 {
     Check(!RoadBuilderCompatibility.IsAvailable, scenario + ": integration enabled");
+    Check(RoadBuilderCompatibility.FindRoads(prefabs).Count == 0, scenario + ": disabled discovery");
     DeckCatalog.Rebuild(prefabs, described); // Deliberately pass stale discovery results.
     Check(DeckCatalog.Decks.Select(deck => deck.Id).Order().SequenceEqual(new[] { road.name, path.name, train.name }.Order()),
         scenario + ": leaked builder prefab or lost ordinary network");
@@ -26,8 +37,12 @@ void VerifyAbsent(string scenario)
 }
 GameManager.instance = null;
 VerifyAbsent("no game manager");
+Check(!RoadBuilderCompatibility.TryOpen(new Unity.Entities.World()), "opened unavailable manager");
 GameManager.instance = new();
 VerifyAbsent("not installed");
+GameManager.instance.modManager.Add(null!);
+GameManager.instance.modManager.Add(new ModManager.ModInfo { state = ModManager.ModInfo.State.Loaded });
+VerifyAbsent("missing optional module metadata");
 var assembly = AssemblyBuilder.DefineDynamicAssembly(new AssemblyName("RoadBuilder"), AssemblyBuilderAccess.Run);
 var mod = new ModManager.ModInfo { asset = new() { assembly = assembly } };
 GameManager.instance.modManager.Add(mod);
@@ -61,7 +76,7 @@ var second = new RoadBuilder.Domain.Prefabs.RoadBuilderPrefab { name = "r2222222
 var unnamed = new RoadBuilder.Domain.Prefabs.RoadBuilderPrefab { name = "r33333333-3333-3333-3333-333333333333", Config = new() { Name = "" } };
 var native = new RoadPrefab { name = "Same" };
 prefabs.Items = new PrefabBase[] { first, second, first, unnamed, native };
-var found = RoadBuilderDiscovery.Find(prefabs).Roads;
+var found = RoadBuilderCompatibility.FindRoads(prefabs);
 Check(found.Count == 3, "same-label, native-label collision, duplicate ID or empty label handling");
 Check(found.Single(item => item.Id == unnamed.name).Name == unnamed.name, "empty label should use actual ID for presentation");
 DeckCatalog.Rebuild(prefabs, found);
@@ -70,7 +85,7 @@ Check(ReferenceEquals(DeckCatalog.Find(first.name)?.Prefab, first), "first same-
 Check(ReferenceEquals(DeckCatalog.Find(second.name)?.Prefab, second), "second same-label selection incorrect");
 Check(ReferenceEquals(DeckCatalog.Find(native.name)?.Prefab, native), "native label collision hid native road");
 first.Config.Name = "Renamed";
-DeckCatalog.Rebuild(prefabs, RoadBuilderDiscovery.Find(prefabs).Roads);
+DeckCatalog.Rebuild(prefabs, RoadBuilderCompatibility.FindRoads(prefabs));
 Check(DeckCatalog.Find(first.name)?.DisplayName == "Renamed", "rename changed identity");
 var owner = new object();
 CS2Mods.Shared.Infrastructure.RoadSelectionModel.PublishRoads(owner, new[] {
@@ -80,6 +95,26 @@ CS2Mods.Shared.Infrastructure.RoadSelectionModel.SetSelected(second.name, true);
 Check(CS2Mods.Shared.Infrastructure.RoadSelectionModel.SelectedRoadIds().SequenceEqual(new[] { second.name }), "same-label rows select together");
 Check(CS2Mods.Shared.Infrastructure.RoadSelectionModel.DetailOf(first.name) == "first", "detail lookup uses label");
 Console.WriteLine("PASS prefab identity: equal labels, native-label collision, duplicate ID, blank label, distinct selections and rename.");
+
+var broken = new RoadBuilder.Domain.Prefabs.RoadBuilderPrefab
+    { name = "broken", Config = null!, m_Sections = [null!] };
+first.Config.SpeedLimit = 65f;
+var healthy = RoadBuilderCompatibility.FindRoads(prefabs).Single(item => item.Id == first.name);
+prefabs.Items = [broken, first, second, first, unnamed, native];
+var recovered = RoadBuilderCompatibility.FindRoads(prefabs);
+Check(recovered.Count == 3 && !recovered.Any(r => r.Id == broken.name), "one malformed road hid other Road Builder roads");
+var preserved = recovered.Single(r => r.Id == first.name);
+Check(preserved.ConfiguredSpeedLimit == 65f && preserved.Name == healthy.Name &&
+    preserved.Fingerprint == healthy.Fingerprint, "healthy road metadata changed during fallback");
+DeckCatalog.Rebuild(prefabs, recovered);
+Check(DeckCatalog.Find(broken.name) == null && DeckCatalog.Find(first.name)?.Road == preserved &&
+    DeckCatalog.Find(native.name)?.Prefab == native, "fallback leaked broken road or removed a healthy one");
+broken.m_Sections = [new NetSectionInfo()];
+Check(RoadBuilderCompatibility.FindRoads(prefabs).Count == 4, "temporary failure persisted across refreshes");
+Console.WriteLine("PASS individual discovery failures, metadata preservation and retry after repair.");
+CloneCases.Run(Check);
+ProductCases.Run(Check);
+DynamicDependencyCases.Run(Check);
 
 var iconRoot = Path.Combine(Path.GetTempPath(), "BridgeIdentityCheck-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(iconRoot);
@@ -91,7 +126,7 @@ try
     CS2Mods.Shared.Export.ExportPaths.IconsDirectory = Path.Combine(iconRoot, "out");
     var a = new RoadBuilderRoad(first, "Same", "coui://roadbuilderthumbnails/a.svg", "", 0, 0, Array.Empty<string>());
     var b = new RoadBuilderRoad(second, "Same", "coui://roadbuilderthumbnails/b.svg", "", 0, 0, Array.Empty<string>());
-    var report = new CS2Mods.Shared.Export.ExportReport();
+    var report = new CS2Mods.Shared.Infrastructure.ExportReport();
     var iconA = CS2Mods.Shared.Export.RoadBuilderIconExporter.Preserve(a, report, false);
     var iconB = CS2Mods.Shared.Export.RoadBuilderIconExporter.Preserve(b, report, false);
     Check(iconA != iconB, "same-label exported icons collide");
@@ -128,15 +163,37 @@ namespace Colossal.Localization { public class LocalizationDictionary : Dictiona
 namespace Game.Net { public enum TrackTypes { Train, Subway, Tram } }
 namespace Game.Prefabs
 {
-    public class PrefabBase { public List<object> components = new(); public string name = ""; public T? GetComponent<T>() where T : class => null; }
-    public class NetGeometryPrefab : PrefabBase { }
-    public class RoadPrefab : NetGeometryPrefab { public string m_RoadType = ""; public float m_SpeedLimit, m_MaxSlopeSteepness; public bool m_TrafficLights, m_HighwayRules; public Section[]? m_Sections; }
-    public class Section { public PrefabBase? m_Section; }
-    public class UIObject { public string m_Icon = ""; }
+    public class ComponentBase : UnityEngine.ScriptableObject { public PrefabBase prefab { get; set; } = null!; }
+    public class PrefabBase : ComponentBase
+    {
+        public List<ComponentBase> components = new();
+        public bool isDirty;
+        public bool isBuiltin { get; set; }
+        public bool isReadOnly { get; set; }
+        public Colossal.IO.AssetDatabase.PrefabAsset? asset { get; set; }
+        public T? GetComponent<T>() where T : class => components.OfType<T>().FirstOrDefault();
+    }
+    public class NetPrefab : PrefabBase { }
+    public class NetGeometryPrefab : NetPrefab { public float Width = 12f; public NetSectionInfo[]? m_Sections; }
+    public class RoadPrefab : NetGeometryPrefab { public string m_RoadType = ""; public float m_SpeedLimit, m_MaxSlopeSteepness; public bool m_TrafficLights, m_HighwayRules; }
+    public class NetSectionInfo { public PrefabBase? m_Section; public int[]? m_RequireAll; }
+    public class NetSectionPrefab : PrefabBase { }
+    public class NetPiecePrefab : PrefabBase { }
+    public class NetLanePrefab : PrefabBase { }
+    public class AssetPackItem : ComponentBase { public PrefabBase[]? m_Packs; }
+    public class UIObject : ComponentBase
+    {
+        [UnityEngine.SerializeField] private string _icon = "";
+        public string m_Icon { get => _icon; set { _icon = value; UnityEngine.Object.Observe?.Invoke(); } }
+    }
     public class PathwayPrefab : NetGeometryPrefab { }
     public class TrackPrefab : NetGeometryPrefab { public Game.Net.TrackTypes m_TrackType; }
-    public class Bridge { }
-    public class PrefabSystem { public PrefabBase[] Items = Array.Empty<PrefabBase>(); }
+    public class Bridge : ComponentBase { }
+    public class PrefabSystem
+    {
+        public PrefabBase[] Items = Array.Empty<PrefabBase>();
+        public bool TryGetEntity(PrefabBase source, out int entity) { entity = 1; return true; }
+    }
 }
 namespace RoadBuilder.Prefabs
 {
@@ -147,7 +204,7 @@ namespace RoadBuilder.Prefabs
 namespace RoadBuilder.Domain.Prefabs
 {
     public class RoadBuilderPrefab : RoadPrefab, INetworkBuilderPrefab { public bool Deleted { get; set; } public Config Config { get; set; } = new(); }
-    public class Config { public string Name { get; set; } = ""; }
+    public class Config { public string Name { get; set; } = ""; public float SpeedLimit { get; set; } }
     public interface INetworkBuilderPrefab { bool Deleted { get; } }
 }
 namespace Unity.Entities
@@ -161,13 +218,15 @@ namespace BridgeBuilder
 }
 namespace CS2Mods.Shared
 {
-    internal static class PrefabCatalog { internal static IEnumerable<PrefabBase> GetAll(PrefabSystem system) => system.Items; }
-    internal static class NetWidth { internal static float Of(NetGeometryPrefab prefab) => 0f; }
+    internal static class NetWidth { internal static float Of(NetGeometryPrefab prefab) => prefab.Width; }
     internal static class ModHost { internal static string Id = "test"; internal static Log Log = new(); internal static void RebuildOptionsPage() { } }
     internal class Log { internal void Info(string message) { } internal void Warn(Exception error, string message) { } }
 }
 namespace CS2Mods.Shared.Infrastructure
 {
+    internal static class PrefabCatalog { internal static IEnumerable<PrefabBase> GetAll(PrefabSystem system) => system.Items; }
+    internal class ExportReport { internal void Warning(string value) { } internal void Note(string value) { } }
+    internal class ExportSettings { internal string NamePrefix => "Bridge"; }
     internal class ReferenceEqualityComparer<T> : IEqualityComparer<T> where T : class
     {
         internal static readonly ReferenceEqualityComparer<T> Instance = new();
@@ -181,7 +240,6 @@ namespace BridgeBuilder.Runtime { internal static class BridgeDeferredRemoval { 
 
 namespace CS2Mods.Shared.Export
 {
-    internal class ExportReport { internal void Warning(string value) { } }
     internal static class ExportPaths { internal static string IconsDirectory = ""; internal static void EnsureIconsDirectory() => Directory.CreateDirectory(IconsDirectory); }
 }
 namespace Colossal.UI

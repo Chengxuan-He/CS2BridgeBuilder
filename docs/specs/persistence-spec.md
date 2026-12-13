@@ -17,16 +17,42 @@ buffer or serialized save field may carry mod-owned state, even as a duplicate, 
 | Generated bridge Prefabs, geometry, appearance, locales and dependency snapshots | The [approved owner directory](#persistence-6-approved-owner-directory-layout), rooted at game-derived `ImportedData/b{uuid}/`; retain the prescribed categories, CIDs and source isolation |
 | Committed asset colors and Reset state | Native owner Prefab and derived owned appearance files under [generated asset colors](#generated-asset-colors); never placed-entity palette storage |
 | Operational settings and export state | Existing files in the game-derived mod data directory under [operational configuration](#operational-configuration); configuration stays JSON and export-state records keep their existing schema |
-| Confirmed deletion intent | The existing [external deletion ledger](deletion-spec.md#deletion-confirmation-and-durable-intent), outside every target owner directory; do not create an entity marker as a substitute |
+| Confirmed deletion intent | The [owner marker, external deletion ledger and root identity evidence](deletion-spec.md#deletion-confirmation-and-durable-intent). Keep the ledger and evidence outside every target directory and all records outside city saves. |
+| Uncommitted locale edits | A short-lived [rename journal](#interrupted-rename) in the game-derived mod data directory, outside the bridge, ZIP and city save |
 | Logs, diagnostics and backups | Their existing separate operational destinations, outside the active bridge owner directory; backup contents remain original files only |
 | Precompiled material programs | The installed mod package, with the existing [reference-only owner boundary](../contracts/persistence-contract.md#native-shader-payload-and-registration-recipe) |
 
-This table routes existing storage responsibilities; it creates no new registry, file format or
-alternative directory. Transient preview and operation state is not serialized into city saves.
+The rename journal is recovery data for an individual operation. It must never be used as
+a catalogue of bridges. Transient preview and operation state is not serialized into city saves.
 Native game placement and simulation state keeps its original meaning and does not become a
 mod-state persistence mechanism. Tests distinguish native asset-file serialization from city-save
 serialization and verify that mod state is absent from the latter. No automatic cleanup, conversion
 or repair of existing city-save entities is authorized by this storage requirement.
+
+## Interrupted rename
+
+For an existing locale, verify its language ID and CID against the registered asset before
+writing. Encode the complete native v1 header, strings and index counts in memory. Flush a
+sibling temporary file and atomically replace the payload while retaining its sidecar.
+Reload through the native reader before notifying listeners. On failure restore the original
+bytes before reloading dictionaries. The journal coordinates different languages and the
+metadata commit across interruptions. Atomic replacement protects each individual file.
+
+An explicit name change prepares all locale edits and checks the physical ownership of
+the files and CID sidecars before saving. Before the first write, atomically publish
+`ModsData/BridgeBuilder/RenamePending/<owner>.bin` for that bridge. The record contains
+the version tag, UUID, creation time, root CID, old and requested labels, and the previous
+labels keyed by locale and native name key. No path is taken from the record.
+
+The root metadata replacement commits the change. A successful commit or complete
+rollback clears the record. On restart, self-check only rolls back a label if the root
+identity and previous display name still match and that label still equals the interrupted
+request. Keep other translations, unrelated entries and index counts. A committed or
+reinstalled root must never be renamed by a stale record. A failed recovery keeps the
+record for retry. Before a second rename can publish its own record, recover any
+pending edits against the current root. Flush the journal before publishing it.
+Renaming preserves existing nonempty descriptions. Repeating a completed recovery
+writes no locale data.
 
 ## Operational configuration
 
@@ -37,18 +63,50 @@ B -->|Yes| C[Preserve existing JSON]
 B -->|No| D{Published INI present?}
 D -->|Yes| E[Migrate values atomically while preserving INI]
 D -->|No| F[Leave settings absent]
-C --> G[Normal loading reads JSON or in-memory defaults]
+C --> G{Usable JSON object?}
 E --> G
-F --> G
+G -->|Yes| V[Apply configured values within supported ranges]
+G -->|Invalid or unreadable| P[Keep the file and use defaults in memory]
+F --> D2[Use defaults in memory]
 ```
 
-Configuration uses `.json`; export settings are stored as `settings.json` under the game-derived
-mod data directory. Normal settings readers accept only JSON and use in-memory defaults when the
-file is absent. Startup self-check migrates published `settings.ini` values before subsequent world
-loading reads settings. It preserves the original INI and does not overwrite an existing JSON file.
-Migration preserves the existing parsing, defaults and range rules; atomic replacement preserves
-the previous JSON if a write fails. This configuration-only change does not alter bridge assets or
-trigger the bridge-repair restart notice. Export-state records remain current-schema TSV data.
+Store `settings.json` under the game-derived mod data directory. Startup self-check
+migrates published `settings.ini` values before subsequent world loading reads settings.
+Preserve the original INI, existing JSON and the published parsing and range rules.
+Keep the previous file on an atomic write failure. Normal loading reads only JSON.
+An absent file uses defaults in memory. If the file is empty, null, malformed or
+unreadable, contain the error at the reader, preserve the file and continue world
+initialization with in-memory defaults. Settings changes alone do not alter bridge
+assets or trigger the bridge-repair restart notice.
+
+```mermaid
+flowchart TD
+A[Read export state for a request] --> B{File absent or all records valid?}
+B -->|No| C{Operation}
+C -->|Create| D[Report creation failure before allocating a UUID]
+C -->|Settings single removal| T[Report state failure before confirmation]
+C -->|Refresh| E[Use registered bridge identities and scan Road Builder independently]
+B -->|Yes| F[Use the validated records or start with no records for an absent file]
+F -->|Refresh| G[Combine with registered identities and scan Road Builder]
+F -->|State changed| H[Write and flush a temporary sibling]
+H --> I{Original file unchanged or still absent?}
+I -->|Yes| J[Publish atomically]
+I -->|No| K[Preserve existing state and log the failure]
+H -->|IO failure| K
+J -->|IO failure| K
+```
+
+Keep `export-state.tsv` in its current schema. Read the whole file before accepting
+any records. Reject an empty file, an invalid header, incomplete rows, duplicate names
+or invalid timestamps. Never replace an unreadable history with an empty or partial
+one. A refresh can still use registered bridges and discover Road Builder roads.
+If creation cannot read an existing state file, log the cause and return the
+localized `ExportStateUnavailable` status before allocating an owner. The settings
+action that identifies one bridge by its decks and style also reports a state read
+failure before confirmation. When saving changes, compare the original bytes again
+before replacement. If the file was absent, publish without overwriting a file that
+appeared in the meantime. Log later state or diagnostics write failures separately.
+They cannot undo a committed bridge.
 
 <a id="persistence-safe-owned-asset-filename-stems"></a>
 
@@ -86,14 +144,39 @@ and paired `.cid` suffixes are not part of the stem replacement.
 | Native fees and unlocks | Preserve required native components and generated native nodes according to the existing economy contract | Do not add price-only copies, custom movement charges or manager callbacks |
 | Display name and description | Save native locale data through the existing presentation path | Do not depend on a Bridge Builder localization callback after loading |
 | Prototype thumbnail/icon | Preserve the usable native icon reference under existing presentation rules | Do not blindly export built-in icon textures or retain a manager-only UI URI |
-| Unchanged external Prefab, material, geometry or texture dependency | Copy original bytes and original CID sidecar into the owner's dependency directory | Do not reserialize, rename internally, assign a new CID or rewrite references for an unchanged snapshot |
+| Unchanged external Prefab, material, geometry or texture dependency | Copy the original payload bytes and write the source CID in the owner's sidecar | Do not reserialize, rename internally, assign a new CID or rewrite references for an unchanged snapshot |
 | Asset already saved under this bridge's ownership | Reuse it and traverse its supported serialized dependencies | Do not create a second redundant dependency snapshot of the owned asset |
+| Native asset pack membership | Persist the generated network's `AssetPackItem` at creation or during backed-up self-check migration | A catalogue refresh must never serialize a network, its source road or any referenced Prefab |
 | Preview objects, ECS staging entities, temporary meshes/materials, property blocks and texture leases | No permanent bridge asset; dispose through the existing temporary lifecycle | Do not serialize preview-only shader state or treat cached objects as cold-start dependencies |
 | Logs, audit reports and manager settings | Separate operational/documentation storage when needed | Do not make them prerequisites for native bridge animation or network operation |
 
 The decision is based on modification, provenance and native serialization, not the resource's name,
 bridge style or nominal component type. A required external dependency must not be omitted merely
 because the corresponding built-in resource category normally remains a reference.
+
+#### Catalogue refresh and shared pack ownership
+
+```mermaid
+flowchart TD
+    A[Exact registered bridge or carried deck] --> B{Writable owner path, CID and live instance agree?}
+    B -->|No| C[Leave the network unchanged]
+    B -->|Yes| D{Authorized native pack available?}
+    D -->|No| C
+    D -->|Yes| E[Update only the registered network entity's AssetPackElement buffer]
+```
+
+Resolve the exact bridge UUID and its `_Lower` and `_Upper` names to their own root. Accept
+`Prefabs/Bridge.Prefab`, `Prefabs/Lower.Prefab` and `Prefabs/Upper.Prefab` under that owner.
+Historical network files retain the full registered name as their filename under the owner
+or exact network-name directory. A UUID substring, another owner's folder and a dependency
+snapshot never grant network membership writes. Keep live Prefab components unchanged during
+refresh so self-check can still identify missing permanent membership.
+
+The shared icon has a separate write scope. Maintain the canonical `BridgeBuilder Native Asset Pack`
+and its matching `<CID>.Prefab` copies directly under `<owner>/Dependencies` or the earlier
+`<owner>_Dependencies` directory. Confirm the native pack type, serialized name and sidecar CID
+before updating icons. Preserve the existing backup, rollback and export invalidation protocol.
+An unrelated same-name pack cannot authorize a write or a replacement registration.
 
 <a id="persistence-3-evidence-from-the-existing-creation-path"></a>
 
@@ -108,13 +191,65 @@ The following paths are relative to the repository root; concrete inspections ar
 ```mermaid
 flowchart TD
 A[Construct selective owned graph] --> B{Preview request?}
-B -->|Yes| C[Return temporary preview without permanent writes]
-B -->|No| D[Save owned nodes and presentation]
+B -->|Yes| V[Return temporary preview without permanent writes]
+B -->|No| O[Map private objects and components and copy their serialized links]
+O --> C{References and collection entries preserved with safe bindings?}
+C -->|No| X[Stop publication and preserve the inputs]
+C -->|Yes| D[Register private outputs and save native data and presentation]
 D --> E[Complete required dependency persistence]
 E --> F[Publish without duplicate validation traversal]
 ```
 
-The [recorded creation-path inspection](../archive/audits/persistence-implementation-records.md#owned-prefab-creation-path) documents selective graph construction. Preview must return before permanent persistence; permanent creation saves required owned nodes and completes presentation/dependencies before publication. Trust successful persistence within this creation call without a second graph traversal; preserve real save failures and write completion. This trust never exempts old or other-owner assets.
+The [recorded creation-path inspection](../archive/audits/persistence-implementation-records.md#owned-prefab-creation-path)
+describes selective graph construction. Preview returns before permanent writes. Use one
+member selection rule for cloning, transferring finished decks and checking serialized
+links. Walk the type hierarchy, including private fields. Include serializable public fields,
+`SerializeField`, `SerializeReference` and explicit `OdinSerialize` storage. Explicit Odin
+serialization takes precedence over `NonSerialized`. Read a serialized auto-property
+through its compiler-generated backing field without invoking provider accessors. Stop
+publication if its storage cannot be copied safely.
+
+Allocate each private component once and record the source-to-copy association before
+copying references to it. A Section field and the component list must point to the same
+copy, with its owner set to the private Prefab. Before writing each Prefab, check
+that each inline component refers to that owner and belongs to its component list.
+Preserve both members of a `KeyValuePair`, tuple fields, dictionary key comparison,
+queue order and stack order. Follow references in collection entries and comparers
+under the same rules in cloning and publication checks. A render reached only through
+a queue still needs a safe binding. When native serialization drops a set's custom
+comparer, reject a copy if distinct existing elements would collapse on reload.
+Reject a persistent collection that cannot be copied or inspected safely.
+
+Keep already bound, built-in and natively resolvable read-only references intact. For
+unbound non-network children, preserve provider type, component ownership and reference
+sharing in the bridge's private graph. Include a provider render reached through a Lane.
+A provider assembly, source name or live registration alone gives no permission to save
+the source. Keep selected roads and working decks out of the save plan. If a reference
+would implicitly register an unowned object, stop before writing. Register required private
+copies and persist independent dependencies. Trust successful persistence within this
+creation call without a second graph traversal. Report actual failures and retain the
+separate inspection rules for existing assets.
+
+```mermaid
+flowchart TD
+A[Palette edit or current-format migration] --> B{Provider Prefab, component or Section record?}
+B -->|Yes| C[Copy serialized records and remap component links]
+B -->|No| D[Use native cloning]
+C -->|Unsafe copy or unbound dependency| X[Stop the edit and preserve the source]
+C -->|Isolated| E[Bind the copy to the existing owned asset]
+D --> E
+E --> F{All outgoing links and inline owners valid?}
+F -->|No| X
+F -->|Yes| G[Use the existing owner writer]
+```
+
+For palette edits and current-format migration, isolate a saved Prefab before
+changing it. If its type, a component type or a network Section record type comes
+from a provider assembly, copy its serialized records and component links under
+the same rules. Redirect self-references to the edit copy. Keep built-in and
+already bound dependencies as references. Refuse a new unbound dependency before
+writing. Bind the isolated copy to the existing owned asset. A native Prefab with
+native components and Section records retains its native cloning path.
 
 <a id="persistence-generated-geometry-with-original-surfaces"></a>
 
@@ -126,6 +261,13 @@ See the [geometry source-reference inspection](../archive/audits/persistence-imp
 
 ## External dependency snapshots
 
+Each published UUID must remain usable with every other bridge directory unavailable.
+Treat a readable foreign snapshot as a copy source only. Preserve the CID and native bytes,
+including the tagged MidMips filename, and track the destination under this owner's Dependencies.
+A missing asset binding on a dynamic child follows the [private clone rule](../contracts/persistence-contract.md#source-input-ownership).
+Validate physical destinations together before any dependency write or legacy name migration.
+Reject aliases into other bridges and protected storage even when the final file is absent.
+
 Creation and post-load self-check pass an explicit `BridgeCreationDependencies` context to the saver. Material producers record generated cache handles and resolve selected native cache entries through exact metadata or package URI.
 
 #### Forward dependency handoff for new bridges
@@ -135,7 +277,11 @@ flowchart TD
 A[Generator hands off actual roots sources and implicit edges] --> B[Resolve exact referenced CID]
 B --> C{Built-in provenance?}
 C -->|Yes| D[Stop copying this built-in branch]
-C -->|No| E[Traverse serialized forward references and required native cache edges]
+C -->|No| R{Packaged or current loose pair matches the requested CID?}
+R -->|Yes| E[Traverse serialized forward references and required native cache edges]
+R -->|No| S{Another permitted source?}
+S -->|Yes| B
+S -->|No| L
 E --> F{Already copied or current-owner payload?}
 F -->|Yes| G[Continue uncrawled dependencies without duplicate copy]
 F -->|No| H[Preflight conflicts and copy unchanged bytes with CID]
@@ -156,8 +302,12 @@ Resolve a requested CID through the recorded asset or an exact database lookup. 
 built-in provenance. Other-owner sources remain readable external dependencies and are
 snapshotted independently, including materials and textures with identical CIDs.
 
-`src/BridgeBuilder/Runtime/Persistence/BridgeDependencyCopies.cs` traverses CIDs, deduplicates within each owner,
-preflights destination conflicts, and copies unchanged external bytes with original CID sidecars.
+`src/BridgeBuilder/Runtime/Persistence/BridgeDependencyCopies.cs` traverses CIDs,
+deduplicates within each owner and preflights destination conflicts. Preserve payload
+bytes and the original CID value. A newly written sidecar contains the CID in UTF-8.
+Leave complete matching pairs untouched. Stage each new file in a temporary sibling,
+flush it and publish it atomically. An interruption between publications requires the
+[sidecar repair checks](self-check-spec.md#self-check-each-confirmed-owner).
 Use the owner-local dependency destination shared by creation and migration:
 
 ```text
@@ -166,7 +316,7 @@ ImportedData/<bridgeUUID>/Dependencies/<CID>.<original extension>.cid
 ```
 
 For native `.MidMips` only, retain the tag-bearing original `TS*_MB*.MidMips` basename
-under `Dependencies/<CID>/`, with the unchanged payload and original CID sidecar. The native
+under `Dependencies/<CID>/`, with the unchanged payload and its original CID. The native
 cache records implicit Surface dependencies through primary and duplicate Surface CID memberships;
 traverse these alongside serialized references. Current-owner caches remain discoverable without
 the installed prepared-material map; other owners' files may supply independent dependency copies.
@@ -186,7 +336,28 @@ Do not treat these source IDs as missing files or recreate their textures. Non-V
 remain ordinary required dependencies. The two VT payload formats contain their pixel data; their
 texture identity fields are streaming keys, not further source-file dependencies.
 
-Validate external resource formats at their IO boundary; unsupported, truncated or invalid required resources remain explicit persistence failures. Native/third-party source formats are distinct from historical Bridge Builder compatibility. [Parser inspection scope](../archive/audits/persistence-implementation-records.md#surface-parser-inspection-scope) records actual coverage, not universal format support.
+At the external IO boundary, require the declared body as well as the header for each
+required resource. For binary Odin Prefabs, follow the serialized entry lengths, nested
+containers and closing records through the end of the root. Preserve valid binary snapshots
+without instantiating provider objects. For Geometry, bound the mesh and submesh tables,
+vertex and index buffers and any shape data against the stream length. A seekable owned
+Geometry stream can be checked using its headers and size fields. For Texture data,
+read the format name in versions 1 and 2 and its numeric value in versions 3 to 5.
+Use the dimension and depth from version 4 onward. A 2D texture has depth one.
+Each array slice carries the same mip chain. Halve width and height down to one,
+round each mip to its format's block size and include every slice. Check the exact
+raw length. For a packed version 5 texture, verify the declared length, Zstandard
+frame content size and block boundaries. Treat an unsupported layout as unverified.
+For VTTexture and VTSurface, check the applicable block lengths, tile tables, offsets
+and trailing data within the actual file. Structural checks require no decompression or GPU
+upload and cannot certify pixel or vertex contents.
+
+Missing body data cannot establish successful persistence, even with a valid CID. During
+inspection, distinguish proven damage from an unsupported or inaccessible input under
+[owner recovery](self-check-spec.md#self-check-each-confirmed-owner). Keep native and
+third-party formats distinct from historical Bridge Builder compatibility.
+[Parser inspection scope](../archive/audits/persistence-implementation-records.md#surface-parser-inspection-scope)
+records the extent of earlier evidence.
 
 An already-owned asset is not copied again, but its supported serialized references are still
 traversed. Separate bridges retain separate physical snapshots of a shared external CID. Original
@@ -405,44 +576,79 @@ legacy UUID-bearing names, previous short locale IDs and the exact new filename.
 
 ```mermaid
 flowchart TD
-A[Select bridge and Export] --> B[Edit ZIP path and top-level folder in native dialog]
+A[Select a bridge or checklist and start export] --> B[Edit ZIP path and top-level folder in native dialog]
+B -->|Choose folder| R{Selection accepted?}
+R -->|Yes| T[Change directory and keep the filename and archive folder]
+T --> B
+R -->|Cancel| B
+B -->|Invalid archive folder| U[Show inline error and disable confirmation]
+U --> B
 B --> C{Confirmed and valid?}
 C -->|Cancel| D[No output]
-C -->|Invalid| E[Export failure popup without archive]
-C -->|Yes| F[File-only worker writes temporary archive from owner directory]
-F --> G{Complete and destination unoccupied?}
-G -->|No| H[Clean accessible temporary file and report export failure]
-G -->|Yes| I[Move completed archive and show success]
-I --> J{Open folder requested?}
-J -->|Yes| K[Open backend-held parent path; report opening failure separately]
+C -->|Invalid destination| E[Export failure popup without archive]
+C -->|Yes| P{Selected owner roots and CID files present?}
+P -->|No| E
+P -->|Yes| F[Write a short sibling temporary archive and check each root CID]
+F --> G{Inputs unchanged and destination unoccupied?}
+G -->|No or failure| H[Clean accessible temporary file and report export failure]
+G -->|Yes| I[Move completed archive]
+I --> L{Original session still active?}
+L -->|Yes| J{Open folder requested in the success dialog?}
+L -->|No| N[Discard the stale result and folder action]
+J -->|Yes| K[Open backend-held parent path and report opening failure separately]
 ```
 
-Export is an action button named **Export** inside **Manage bridges**, alongside Build
+Multi-select export uses one confirmed ZIP path and one editable outer folder (default
+`Bridges`). Each selected bridge retains its own `b{uuid}` subdirectory inside that folder, even
+when only one item is checked. Validate all selected identities at confirmation. Reject
+destinations inside the selected input directories. Limit this destination check to the
+selected sources in both export modes. A source change, cancellation or read failure
+invalidates the entire temporary archive. Publish only after rechecking every inventory.
+
+In single-selection mode, export is an action button named **Export** inside **Manage bridges**, alongside Build
 and Delete. There is no separate export tab or page. Select a bridge and click Export,
 then confirm its editable absolute ZIP path and top-level archive folder before any output
-is created. The default
-path is `<configured export directory>/<bridge display name>.zip`; characters invalid
-in a filename are replaced with underscores. The mod settings directory picker defaults
-to `Documents/BridgeBuilder/Exports`.
+is created. Require a fully qualified destination. Reject drive-relative paths and
+paths relative to the current drive before resolving them against any working directory.
+Derive the default ZIP filename from the bridge display name. Replace invalid
+filename characters with underscores and trim trailing spaces and periods. If the
+stem is empty, use `Bridge`. Append `.zip` in the configured export directory, which
+defaults to `Documents/BridgeBuilder/Exports`.
 
-Export copies all files recursively from `ImportedData/<bridge UUID>/`, including CID
-sidecars and owner-local dependency, VT and mid-mip files. Mod-owned program payloads are excluded. Archive entry names are
-prefixed by exactly one player-selected top-level folder, defaulting to the selected
-bridge identity `b{uuid}`: `b{uuid}/Prefabs/Bridge.Prefab`, for example. The folder name
-is independent of the ZIP filename and is editable for each export. It must be one
-nonempty valid Windows directory name, not a path: reject separators, control characters,
-reserved device names, `.`/`..`, and trailing spaces or periods. Invalid names produce the
-normal export-failure popup without creating an archive. Do not silently rewrite the name.
-Empty directories are omitted. Export does not alter
-source files, asset identities, references, geometry or migration rules.
+Use each selected UUID's [independent owner tree](self-check-spec.md#owner-directory-mappings).
+An unresolved owner cannot supply an archive. Require a nonempty `Prefabs/Bridge.Prefab`
+and its `.cid` sidecar in every selected inventory. While copying the sidecar, require
+a nonzero 32-hex-digit CID after trimming surrounding whitespace. Preserve the original
+bytes, including any BOM or trailing newline. A missing or malformed root CID fails the
+entire request. Reuse the archive inventory and stream for these checks. Successful export
+does not certify the bridge's complete native dependency graph.
 
-Compression runs on a file-only background worker. A temporary archive is completed
-before it is moved to the chosen destination. Existing destination files are not
-overwritten. Failures remove the temporary archive when accessible, report a warning
-and show a failure popup; they do not use the ERROR channel. Successful export shows
-the destination in a popup. File checks cover the archive root, unchanged file bytes,
-CID sidecars, nested dependencies, collision protection and failed-export cleanup.
-In-game interaction remains subject to player acceptance.
+Copy all files recursively from `ImportedData/<bridge UUID>/`, including CID sidecars and
+owner-local dependency, VT and mid-mip files. Exclude mod-owned program payloads.
+In single-selection mode, the editable top-level folder defaults to the selected
+`b{uuid}`, producing entries such as `b{uuid}/Prefabs/Bridge.Prefab`. In checklist
+mode, each UUID stays beneath the editable outer folder.
+
+In both modes, the folder name is independent of the ZIP filename. Require one
+nonblank Windows directory name of at most 255 UTF-16 code units. Reject separators,
+control characters, reserved device names, `.`/`..` and trailing spaces or periods.
+Show an inline error and disable confirmation while the folder is invalid. Recheck
+on submission and report invalid input through the native dialog. Never rewrite the
+folder name or create an archive on validation failure. Omit empty directories.
+Preserve source files, asset identities, references, geometry and migration rules.
+
+Keep the proposed filename editable even when a long display name makes it invalid.
+Count the extension in the final component. For each destination component, allow at
+most 255 UTF-16 code units on Windows or 255 UTF-8 bytes elsewhere. A shorter platform
+or filesystem limit can still fail the operation. Use a short independent temporary
+filename beside the destination so a legal long final name retains its full allowance.
+
+Compress on a file-only background worker and move the completed archive without
+overwriting an existing destination. Handle path construction, browsing, validation,
+writing and publication failures through the [native export dialogs](ui-spec.md#export-and-directory-dialogs).
+Remove the temporary archive when accessible and log a warning. Check unchanged file
+bytes, nested dependencies, root and CID failures, collision protection, exact filename
+limits, multibyte names and cleanup. In-game interaction requires player acceptance.
 
 The wrapper name does not change internal bridge ownership or asset identities.
 
@@ -453,8 +659,10 @@ with native `FocusRoot`, `AutoNavigationScope` and `BackConsumer`. Do not put th
 page view in a message dialog text slot; it needs the native picker layout constraints. Do not use the settings-only
 `OptionsUISystem.OpenDirectoryBrowser`: it does not update outside the options screen.
 Both export text inputs are single-line. The dialog mounts separately from the non-interactive bridge
-panel. Choose folder preserves the editable ZIP filename and custom archive-root name;
-canceling the browser leaves those fields intact. The confirmation action is **Export**.
+panel. Each accepted folder choice replaces the directory in the current draft,
+including a return to the original directory with an unchanged filename. Keep the
+filename and custom archive-root name. Canceling the browser leaves the entire draft
+intact. The confirmation action is **Export**.
 
 The export-success notification uses a native confirmation dialog with **Open folder**
 and **Close** actions. Render the formatted success text as a plain React text child,
@@ -527,54 +735,61 @@ preflight, write, verification, footprint and remaining-time buckets. The histor
 compatible log fields; the forward path leaves them zero. A material footprint includes
 native payloads and CID sidecars, separately from packaged-resource size.
 
-## Missing bridge save repair
+## Missing bridge references and save isolation
 
 ```mermaid
 flowchart TD
-A[City load completes] --> B[Match exact supported missing bridge IDs against native obsolete IDs]
-B --> C[Preserve live prefabs and unrelated assets]
-C --> D[Collect target descendants and mark native Deleted]
-D --> E[Track removal including late descendants]
-E --> F{All tracked entities gone?}
-F -->|No| G[Continue tracking; diagnose exceptions or timeout as CRITICAL]
-G --> E
-F -->|Yes| H[Show one localized repair dialog]
-H --> I[User chooses to save repaired city]
+    A[Load city or editor] --> B[Native game resolves saved prefab identities]
+    B --> C{Owner has a durable deletion record?}
+    C -->|No| D[Leave city data and missing references to native loading]
+    C -->|Yes| E[Exclude owner from construction and management]
+    E --> F{Placed references in the current world?}
+    F -->|Yes| G[Preserve entities and files until explicit confirmation in that world]
+    G -->|Confirmed| J[Remove only this world's confirmed instances and owned piers]
+    J -->|Verified clear| H
+    F -->|No| H[Resume safe logical retirement]
+    H --> I[Verify physical cleanup only at normal shutdown]
 ```
 
-At the city loading-complete callback, `BridgeMissingAssetSystem` checks placed
-network references against the game's obsolete prefab IDs. It does not use the local bridge
-registry as proof of absence. A live prefab is always preserved.
+A city may reference a deleted bridge. Native missing-asset reports alone do not establish
+file corruption. Never scan obsolete entities on city load to delete or rewrite networks,
+descendants or missing references. Do not create a mod-owned city record, repair popup or
+automatic save. Normal native loading owns missing-asset behavior.
 
-Scope: exact `b{uuid}`, `b{uuid}_Lower`, `b{uuid}_Upper` network prefabs only. Road Builder `r`/`t`
-IDs, temporary previews, arbitrary suffixes and unrelated missing assets are excluded.
-Obsolete static objects bearing an exact missing bridge ID are included even if owner links are lost.
-The old `r{uuid}` bridge naming scheme is not reintroduced.
+A confirmed [bridge deletion](deletion-spec.md#deletion-confirmation-and-durable-intent)
+can remove placed instances in its current world. Other saves may still require the original
+asset. Explain this consequence in both confirmation dialogs. Carry only asset-level intent
+across a world change. Discard old entity handles and permission to edit the outgoing map.
+A resumed retirement that encounters placed references must leave them alone. A player
+can confirm removal in that world separately. Keep logical completion and physical cleanup
+blocked for that owner while the references remain. Keep loaded prefab registrations
+intact even after confirmed map removal and catalogue exclusion.
 
-Removal uses `BridgeInstanceRemoval` and native `Deleted` processing, not immediate entity
-destruction. Shared junctions survive; a missing junction prefab is replaced from an adjacent
-surviving valid network when possible. Recursive Owner/SubNet/SubLane/SubObject descendants are
-explicitly collected, marked Deleted and tracked. Applied/Created/Updated tags are removed from
-deletion targets as in native SubElementDeleteSystem. Shared composition/prefab caches are excluded.
-UI updates collect late descendants and verify every tracked entity is gone. Exceptions and a
-30-second incomplete cleanup produce CRITICAL diagnostics. A single
-localized dialog is shown after all tracked entities cease to exist. State is reset
-before loading another city. No save file is overwritten: the user must save the repaired city.
+Recovering the original asset requires a matching owner backup with its exact UUID, network
+names, native dependencies and CIDs. Reinstalling the mod or recreating the same style does
+not reproduce that identity. An active marker or outside ledger continues to exclude an
+owner. Preserve a restored unmarked Prefab tree that conflicts with an older ledger entry,
+and diagnose the conflict for review before any further deletion. Preserve an unmarked
+tree even when only its Prefab CID survives. Where the marker remains, verify the
+[remaining evidence for each root file](deletion-spec.md#deletion-confirmation-and-durable-intent)
+even if a restore preserved the old timestamps.
 
-## Missing bridge repair acceptance
+## Save isolation acceptance
 
-- Load a save with a missing single-deck bridge: remove its segments and isolated endpoints;
-  display one dialog. Check road connections, lanes, vehicles and orphan bridge objects.
-- Repeat with a double-deck bridge, including a missing auxiliary `_Lower` or `_Upper` prefab.
-- Connect the missing bridge to ordinary roads: preserve the roads and shared junction; confirm
-  native junction rebuilding is correct.
-- Keep a valid bridge prefab but remove its registry row: do not remove the bridge.
-- Include an unrelated missing mod network: do not remove it.
-- Load paused; verify deletion completes and the dialog appears (also check after unpausing).
-- Load a second city without quitting; no counts or entity handles from the first city may leak.
-- Save under a new name and reload: removed networks stay absent; no repeated removal dialog.
+- Load a save missing an original bridge, lower deck or upper deck. Confirm there is no
+  automatic cleanup, new save, missing-bridge repair popup or mutation of unrelated networks.
+- Confirm removal in one city, switch cities before logical completion and check the second
+  city's placed references and shared junctions survive without new confirmation.
+- Cover an interrupted shutdown and a restored, unmarked owner with a matching UUID.
+  Verify no automatic retirement can consume the restored files. Repeat with a retained
+  marker and newer root Prefab, then with a replaced CID and only the ledger record
+  for intent. Reject unsafe deletion before mutation and restart to verify a newly
+  canceled intent does not reappear.
+- Exercise overlapping saves, editor writes and pauses. Defer map edits and native UI group
+  changes throughout serialization. Verify prefab registrations survive logical deletion.
+  Check normal shutdown separately.
 
-Compilation does not establish these runtime outcomes. In-game acceptance is still required.
+Keep offline fixture results separate from in-game acceptance.
 
 ## Native unlocking and persistence
 
@@ -618,8 +833,9 @@ external corruption, missing dependencies and historical-owner migration retain 
 [self-check workflow](../contracts/self-check-contract.md#self-check-3-additive-migration-and-owner-scoped-recovery).
 
 Create-and-build and Manage/Build check readiness before activating the construction tool in game
-mode. `BridgeUnlockPolicy.TryPrepareBuild` evaluates the persisted native rules and synchronizes
-the generated networks' locked state. Explicit owned groups use their persisted expression; carried
+mode. `BridgeUnlockPolicy.TryPrepareBuild` reads the persisted native rules for the UI.
+Only native progression changes the generated networks' locked state. Explicit owned groups
+use their persisted expression. Carried
 native gates with implicit dependencies use the initialized `UnlockRequirement` buffer and native
 current `Locked` bits. Do not use portable snapshot capture as a current-state query: its source
 readiness and cycle rules are intentionally stricter. Native self/cyclic locked requirements remain
@@ -628,8 +844,9 @@ native unlock pass rather than preceding it at the end of prefab initialization.
 Missing or unavailable requirements are a readiness failure;
 they must not silently unlock the bridge. Editor placement is outside this game-mode guard.
 
-The optional manager setting to remove development restrictions operates while the mod is loaded;
-the persisted native requirements remain the independent asset behavior. Required game/DLC content
+The optional manager setting affects only Bridge Builder's UI decision while the mod is loaded.
+It must never write `Locked` or enqueue `Unlock` events to override native progression.
+Persisted native requirements remain independent of this setting. Required game/DLC content
 and the documented double-deck rail-seam limitation remain separate compatibility concerns.
 
 ## Native economy and unlock acceptance

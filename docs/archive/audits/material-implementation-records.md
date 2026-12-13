@@ -93,7 +93,7 @@ Recorded excerpt (historical wording; governing requirements remain in the sourc
 ## Non-Network native VT regression, 2026-11-17
 
 This regression exercises the [native-template conversion scope](../../specs/material-spec.md#non-network-native-material-template-conversion).
-The [final receipt](../../../work/landmark-preview-20261117/native-vt-final-receipt.json)
+The final receipt (`work/landmark-preview-20261117/native-vt-final-receipt.json`)
 binds the results to DLL SHA-256
 `64E34EEA12E2643605607ADCE18400CC4304599695DF50A4F66C33744AB0B0F1`.
 The test used actual installed COK bytes, native PipelinePlugin decompression and the production
@@ -101,9 +101,9 @@ CPU mip parser. It did not execute native game rendering.
 
 | Installed source | Complete BC7 mip pyramids checked | Recorded output |
 | --- | --- | --- |
-| Lupu, `151335_2` | 15 | [Source channel hashes](../../../work/landmark-preview-20261117/lupu-vt.log) |
-| Nanpu, `162995_1` | 13 | [Source channel hashes](../../../work/landmark-preview-20261117/162995_1-vt.log) |
-| GO, `166012_1` | 15 | [Source channel hashes](../../../work/landmark-preview-20261117/166012_1-vt.log) |
+| Lupu, `151335_2` | 15 | Source channel hashes (`work/landmark-preview-20261117/lupu-vt.log`) |
+| Nanpu, `162995_1` | 13 | Source channel hashes (`work/landmark-preview-20261117/162995_1-vt.log`) |
+| GO, `166012_1` | 15 | Source channel hashes (`work/landmark-preview-20261117/166012_1-vt.log`) |
 
 All 43 recorded channel checks passed without filtering or recompression. Nanpu's far source
 records three active channels, while its near and middle sources each record five; the total

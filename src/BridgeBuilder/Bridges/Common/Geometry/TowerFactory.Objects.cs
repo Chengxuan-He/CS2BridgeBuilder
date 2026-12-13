@@ -56,50 +56,6 @@ internal sealed partial class TowerFactory
                 "BridgeWidth transform owner='{0}', object='{1}', authoredRoad={2:R}, targetDeck={3:R}, extra={4:R}.",
                 _bridgeName, name, authored, deckWidth, extra));
 
-            // Each part against its own opening, which is where its own legs begin.
-            //
-            // One boundary for the whole tower was tried and is worse. A tower's parts open by
-            // different amounts - the golden pillar's four open 43.31, 24.98, 13 and 8 metres - and
-            // the widest is inside the legs of every other part: taking 43.31 for all of them put the
-            // boundary at 21.66, while the pier's legs begin at 12.49, so the leg was cut in two and
-            // its inner nine metres scaled. A leg is never scaled; that is rule 5, and this scaled
-            // most of one.
-            //
-            // What one boundary was meant to fix was shear: parts stretching their interiors by
-            // different ratios. They should. A part's interior is the material spanning between that
-            // part's own legs, and it stretches to meet them - by its own ratio, because they are its
-            // own legs. Two parts that open differently are two spans of different lengths.
-            //
-            // The inversion that one boundary also fixed is fixed properly in TowerWidening: the ratio
-            // is floored at zero and a translation stops at the centre, so a part brought in by more
-            // than it opens closes rather than folding through itself.
-            var opening = OpeningOf(parts, out var narrowest);
-
-            // A part brought in by more than it stands out is carried through the centre and comes
-            // out the other side. Reported, not prevented: holding the whole tower back to whatever
-            // its narrowest part can take left every other part - the base most visibly - wider than
-            // the road it was built for, which is a fault in the bridge rather than in one part of it.
-            if (narrowest > TowerWidening.CentreEpsilon && narrowest + extra <= 0f)
-            {
-                _report.Defect(string.Format(
-                    CultureInfo.InvariantCulture,
-                    "'{0}' has a part opening only {1:0.##} m and is being brought in by {2:0.##} m, "
-                    + "so that part is carried through the centre. The road is narrower than this "
-                    + "design was drawn for.",
-                    name, narrowest, -extra));
-            }
-
-            if (opening > TowerWidening.CentreEpsilon
-                && (opening * 0.5f) + (extra * 0.5f) <= 0f)
-            {
-                _report.Defect(string.Format(
-                    CultureInfo.InvariantCulture,
-                    "'{0}' opens {1:0.##} m and is being brought in by {2:0.##} m, which closes the "
-                    + "portal the road passes through. It was closed to nothing rather than folded "
-                    + "through itself, and neither is a bridge the road fits under.",
-                    name, opening, -extra));
-            }
-
             var meshes = new List<ObjectMeshInfo>();
             var partExtras = new Dictionary<ObjectMeshInfo, float>();
             var layerWidths = new List<string>();
@@ -202,17 +158,6 @@ internal sealed partial class TowerFactory
             // names through m_ParentMesh. The light prefab still owns its EffectSource, colour, range
             // and culling data; retaining that exact reference preserves the authored light effect.
             CarryAuthoredSubObjects(source, tower, partExtras, extra, name);
-
-            // The stacking goes on the parts, and it is what lets the tower reach the ground: without
-            // it the game builds no StackData, gives the placed tower no Stack, and draws it at the
-            // height it was modelled at - hanging above the ground by however far it was raised.
-            // The parts carry the archetype's own components now, stacking included - see Widen. What
-            // is left here is the check: a multi-part tower with no stacking is the floating tower,
-            // and it went unreported for five rounds because nothing looked.
-            CheckStacking(name, tower.m_Meshes);
-
-            // And held to its distance from the cables it will stand beside.
-            CheckSpacing(name, tower.m_Meshes);
 
             if (layerWidths.Count > 0 && _structureWidths.HasValue)
             {

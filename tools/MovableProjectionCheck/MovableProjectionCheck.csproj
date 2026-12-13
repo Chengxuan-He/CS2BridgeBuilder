@@ -7,6 +7,13 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableRoadGeometry.cs" Link="MovableRoadGeometry.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableRoadGpu.Cpu.cs" Link="MovableRoadGpu.Cpu.cs" />
+    <Reference Include="Colossal.Mathematics">
+      <HintPath>$(GameManagedDir)/Colossal.Mathematics.dll</HintPath>
+    </Reference>
+    <Reference Include="Unity.Mathematics">
+      <HintPath>$(GameManagedDir)/Unity.Mathematics.dll</HintPath>
+    </Reference>
     <Reference Include="UnityEngine.CoreModule">
       <HintPath>$(GameManagedDir)/UnityEngine.CoreModule.dll</HintPath>
     </Reference>

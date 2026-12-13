@@ -47,7 +47,7 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
     private bool _hasBounds;
     internal Bounds Bounds { get; private set; }
     internal Bounds ViewBounds { get; private set; }
-    private bool _hasViewBounds;
+    private readonly List<BridgePreviewFraming.Contribution> _viewContributions = new();
     internal IReadOnlyList<Draw> Draws => _draws;
     internal IEnumerable<KeyValuePair<RenderPrefab, BridgePreviewOpenPose>> DiagnosticPoses => _openPoses;
     internal void WriteDiagnosticSources(System.IO.TextWriter text) => _resources.WriteDiagnosticSources(text);
@@ -66,12 +66,7 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
         bool leftHandTraffic, Matrix4x4 deckTransform, float elevation, float2 domain)
     {
         var matrix = deckTransform * Matrix4x4.Translate(new Vector3(0f, -elevation, 0f));
-        foreach (var lane in lanes)
-        {
-            await GenerationWork.Checkpoint("preview native lane draw");
-            if (!await _lanes.BuildAsync(lane, leftHandTraffic, matrix, _resources, _draws, domain)) return false;
-        }
-        return true;
+        return await _lanes.BuildAsync(lanes, leftHandTraffic, matrix, _resources, _draws, domain);
     }
 
     internal async System.Threading.Tasks.Task<bool> AddNativeCompositionAsync(BridgePreviewComposition.Piece[] pieces, NetCompositionData data,
@@ -106,7 +101,7 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
         // Native bounds are conservative culling volumes, not the visible silhouette.
         // Evaluate the same composition deformation as the shader for framing only.
         var deformation = new MovableCompositionDeformation(parameters, new float3(0, elevation, 0));
-        await IncludeMeshViewAsync(mesh, deckTransform, deformation);
+        IncludeMeshView(mesh, deckTransform, deformation);
         if (beamCapStation.HasValue)
             await AddBeamCapAsync(mesh, materials, pieces, faces!, deformation, deckTransform, beamCapStation.Value, reverseCap);
         Encapsulate(bounds, matrix, includeView: false); return true;
@@ -133,7 +128,7 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
             var localBounds = mesh.bounds;
             if (pose != null)
             {
-                var measured = BridgePreviewSkinBounds.Measure(mesh, pose.Skin,
+                var measured = await BridgePreviewSkinBounds.MeasureAsync(mesh, pose.Skin,
                     Matrix4x4.Rotate(Quaternion.Inverse(BridgePreviewCamera.ViewRotation)) * transform);
                 localBounds = measured.Local;
                 IncludeView(measured.View);
@@ -143,7 +138,7 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
                 _draws.Add(new Draw(mesh, materials[materialIndex++], subMesh, transform, properties, localBounds));
                 added = true;
             }
-            if (pose == null) await IncludeMeshViewAsync(mesh, transform);
+            if (pose == null) IncludeMeshView(mesh, transform);
             Encapsulate(localBounds, transform, includeView: false);
         }
         return added;
@@ -193,7 +188,8 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
                     var local = Matrix4x4.TRS(position, part.m_Rotation, scale);
                     BridgePreviewOpenPose? pose = null;
                     if (movable != null && movable.active &&
-                        mesh.TryGet<ProceduralAnimationProperties>(out var animation) && animation.active)
+                        mesh.TryGet<ProceduralAnimationProperties>(out var animation) && animation.active &&
+                        animation.m_Bones is { Length: > 0 })
                     {
                         if (!_openPoses.TryGetValue(mesh, out pose))
                         {
@@ -270,7 +266,7 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
         throw new InvalidOperationException("Movable preview attachment has no matching bone connection.");
     }
 
-    private async System.Threading.Tasks.Task IncludeMeshViewAsync(Mesh mesh, Matrix4x4 transform,
+    private void IncludeMeshView(Mesh mesh, Matrix4x4 transform,
         MovableCompositionDeformation? deformation = null)
     {
         var positions = mesh.vertices;
@@ -279,16 +275,13 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
         for (var slot = 0; slot < mesh.subMeshCount; slot++) indices.AddRange(mesh.GetIndices(slot));
         if (indices.Count == 0) return;
         var view = Matrix4x4.Rotate(Quaternion.Inverse(BridgePreviewCamera.ViewRotation)) * transform;
-        var measured = await GenerationWork.Background("preview visible framing", () =>
+        _viewContributions.Add(new BridgePreviewFraming.Contribution(token =>
         {
             Vector3 Point(int index) => view.MultiplyPoint3x4(deformation == null ? positions[index] :
                 deformation.Evaluate(positions[index], Vector3.up, new Vector4(1, 0, 0, 1),
                     Vector4.zero, selectors[index]).Position);
-            var result = new Bounds(Point(indices[0]), Vector3.zero);
-            foreach (var index in indices) result.Encapsulate(Point(index));
-            return result;
-        });
-        IncludeView(measured);
+            return BridgePreviewFraming.Measure(positions.Length,indices,Point,token);
+        }));
     }
 
     private void Encapsulate(Bounds local, Matrix4x4 transform, bool includeView = true)
@@ -318,13 +311,23 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
 
     private void IncludeView(Bounds value)
     {
-        if (!_hasViewBounds) { ViewBounds = value; _hasViewBounds = true; }
-        else { var bounds = ViewBounds; bounds.Encapsulate(value); ViewBounds = bounds; }
+        _viewContributions.Add(new BridgePreviewFraming.Contribution(value));
+    }
+
+    internal async System.Threading.Tasks.Task CompleteFramingAsync()
+    {
+        if (_viewContributions.Count == 0) return;
+        // Transfer only detached inputs; cancellation can dispose native resources while this runs.
+        var contributions = _viewContributions.ToArray();
+        _viewContributions.Clear();
+        ViewBounds = await GenerationWork.Background("preview visible framing batch",
+            token => BridgePreviewFraming.MeasureBatch(contributions,token));
     }
 
     public void Dispose()
     {
         _draws.Clear();
+        _viewContributions.Clear();
         _objectPath.Clear();
         _objectLayouts.Clear();
         foreach (var pose in _openPoses.Values) pose.Dispose();

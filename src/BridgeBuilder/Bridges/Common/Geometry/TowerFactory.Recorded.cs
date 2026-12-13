@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Colossal.AssetPipeline;
 using Colossal.AssetPipeline.Importers;
 using Colossal.IO.AssetDatabase;
 using Colossal.Mathematics;
@@ -38,7 +37,6 @@ internal sealed partial class TowerFactory
         var meshes = PrivateGeometryReader.Read(source)
             ?? throw new InvalidOperationException("Recorded geometry is unavailable: " + source.name);
         var models = new List<ModelImporter.Model>();
-        var transferred = false;
         var result = (T)ScriptableObject.CreateInstance(renderType ?? typeof(T));
         _created.Add(result);
         result.name = name;
@@ -50,8 +48,6 @@ internal sealed partial class TowerFactory
             var selectedMeshes = sourceMeshIndices ?? Enumerable.Range(0, meshes.Length).ToArray();
             var surfaces = sourceMeshIndices == null ? sourceSurfaces : selectedMeshes.Select(i => sourceSurfaces[i]).ToArray();
             var bounds = new Bounds3(new float3(float.PositiveInfinity), new float3(float.NegativeInfinity));
-            var vertices = 0;
-            var indices = 0;
             foreach (var i in selectedMeshes)
             {
                 var points = recordedOrigins == null ? ToPoints(meshes[i].vertices) : recordedOrigins[i].ToArray();
@@ -95,11 +91,8 @@ internal sealed partial class TowerFactory
                     explicitTriangleIndices: explicitTriangleIndices?[i], sourceFaceIndices: sourceFaceIndices?[i], recordedUv0: recordedUv0?[i])
                     ?? throw new InvalidOperationException(error);
                 models.Add(model);
-                vertices += points.Length;
-                indices += explicitTriangleIndices != null ? explicitTriangleIndices[i].Length : omittedTriangles == null ? checked((int)CountIndices(meshes[i]))
-                    : checked(omittedTriangles[i].Count(omit => !omit) * 3);
             }
-            var surfaceArea = new Geometry(models.ToArray()).CalcSurfaceArea();
+            var geometry = BuildLevelGeometry(source, result, models);
             if (_previewGeometry != null)
             {
                 if (!_previewGeometry.Capture(result, models, surfaces)) throw new InvalidOperationException("Recorded preview geometry capture failed.");
@@ -109,11 +102,7 @@ internal sealed partial class TowerFactory
             {
                 if (!Runtime.BridgeAssetInfo.MatchesOwner(name, _bridgeName))
                     throw new InvalidOperationException("Recorded geometry must retain its owner identity.");
-                var asset = AssetDatabase.user.AddAsset(Runtime.BridgePrefabPersistence.ResourcePath(name, "Geometry"), new Geometry(models.ToArray()));
-                asset.Save();
-                asset.Unload();
-                result.geometryAsset = asset;
-                transferred = true;
+                result.geometryAsset = SaveLevelGeometry(name, geometry);
             }
             foreach (var component in source.components)
                 if (component != null && component is not LodProperties && component is not ObsoleteIdentifiers) result.AddComponentFrom(component);
@@ -121,18 +110,12 @@ internal sealed partial class TowerFactory
             // Indexed mesh bounds were computed by BuildModel. Authored placement/stacking
             // bounds may deliberately extend below the visible geometry.
             result.bounds = placementBounds ?? bounds;
-            result.vertexCount = vertices;
-            result.indexCount = indices;
-            result.meshCount = models.Count;
-            result.surfaceArea = surfaceArea;
             result.surfaceAssets = surfaces;
-            result.isImpostor = source.isImpostor;
-            result.manualVTRequired = source.manualVTRequired;
             return result;
         }
         finally
         {
-            if (!transferred) foreach (var model in models) model.Dispose();
+            foreach (var model in models) model.Dispose();
             PrivateGeometryReader.Release(meshes);
         }
     }

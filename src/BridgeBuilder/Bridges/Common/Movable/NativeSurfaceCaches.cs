@@ -11,6 +11,14 @@ namespace BridgeBuilder.Bridges;
 
 internal static class NativeSurfaceCaches
 {
+    internal static bool Blocked(AssetData asset)
+    {
+        if (asset.isBuiltin) return false;
+        var meta = asset.GetMeta();
+        return BridgeAssetInfo.TryFileOwner(string.IsNullOrEmpty(meta.path) ? meta.subPath : meta.path, out var owner)
+            && BridgeFileAccess.BlockedOwner(owner);
+    }
+
     // ObjectEntry is the game's indexed physical tile -> cache relation. Only
     // its grouper accessor is internal in the installed game API.
     private static readonly FieldInfo? Grouper = typeof(ObjectEntry).GetField("m_Grouper", BindingFlags.NonPublic | BindingFlags.Instance);
@@ -39,7 +47,7 @@ internal static class NativeSurfaceCaches
                     int index=PVTTileIndexer.GetUniversalTileIndex(point.x>>level,point.y>>level,level);
                     if(!streaming.TryGetMidMipMask(info.stackGlobalIndex,index,out var entry)
                         || Grouper.GetValue(entry) is not AtlasMaterialsGrouper group || group.asset==null
-                        || !attempted.Add(group.asset))continue;
+                        || !attempted.Add(group.asset) || Blocked(group.asset))continue;
                     using var input=group.asset.GetReadStream();
                     if(!BridgeMidMipReferences.TryRead(input,out var members,out error))return false;
                     if(members.Contains(cid,StringComparer.OrdinalIgnoreCase))found.Add(group.asset);
@@ -64,7 +72,7 @@ internal static class NativeSurfaceCaches
         string? parseError=null;
         void Check(MidMipCacheAsset cache)
         {
-            if (!attempted.Add(cache) || cache.tags.Count != 1 || cache.tags[0] != tag) return;
+            if (!attempted.Add(cache) || cache.tags.Count != 1 || cache.tags[0] != tag || Blocked(cache)) return;
             using var input = cache.GetReadStream();
             if(!BridgeMidMipReferences.TryRead(input,out var members,out var cause)){parseError??=cause;return;}
             if(members.Contains(cid,StringComparer.OrdinalIgnoreCase))found.Add(cache);

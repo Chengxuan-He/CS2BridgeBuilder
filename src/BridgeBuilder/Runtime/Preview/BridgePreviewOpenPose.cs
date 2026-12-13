@@ -1,4 +1,5 @@
 using System;
+using BridgeBuilder.Bridges;
 using Colossal.Mathematics;
 using Unity.Mathematics;
 using Game.Prefabs;
@@ -20,23 +21,20 @@ internal sealed class BridgePreviewOpenPose : IDisposable
         Skin = new Matrix4x4[count]; Delta = new Matrix4x4[count];
         var rest = new Matrix4x4[count]; var opened = new Matrix4x4[count];
         var positions = new Vector3[count]; var rotations = new Quaternion[count];
-        var state = new byte[count];
-        for (var i = 0; i < count; i++) Evaluate(i);
+        MovableBones.Evaluate(bones, useDrivers: true, Compose);
         var matrices = new Matrix4x4[count * 2];
         Array.Copy(Skin, matrices, count);
         Array.Copy(Skin, 0, matrices, count, count);
         _buffer = new ComputeBuffer(count * 2, 64, ComputeBufferType.Raw);
-        _buffer.SetData(matrices);
+        try { _buffer.SetData(matrices); }
+        catch { _buffer.Dispose(); throw; }
 
-        void Evaluate(int i)
+        void Compose(int i, int sourceIndex)
         {
-            if (state[i] == 2) return;
-            state[i] = 1;
             var b = bones[i];
             var parent = Matrix4x4.identity; var restParent = Matrix4x4.identity;
             if (b.parentId >= 0)
             {
-                Evaluate(b.parentId);
                 parent = opened[b.parentId]; restParent = rest[b.parentId];
             }
             var p = b.position; var r = b.rotation;
@@ -62,8 +60,6 @@ internal sealed class BridgePreviewOpenPose : IDisposable
                 case BoneType.RotationXFromMovementY:
                 case BoneType.ScaledMovement:
                 case BoneType.ScaledRotation:
-                    var sourceIndex = Array.FindIndex(bones, candidate => candidate.m_ConnectionID == b.m_SourceID);
-;                    Evaluate(sourceIndex);
                     var source = bones[sourceIndex];
                     if (b.m_Type == BoneType.ScaledMovement)
                         p += (positions[sourceIndex] - source.position) * b.m_Speed;
@@ -83,7 +79,6 @@ internal sealed class BridgePreviewOpenPose : IDisposable
             opened[i] = parent * Matrix4x4.TRS(p, r, b.scale);
             Skin[i] = opened[i] * b.bindPose;
             Delta[i] = opened[i] * rest[i].inverse;
-            state[i] = 2;
         }
     }
 

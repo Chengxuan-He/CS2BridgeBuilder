@@ -7,7 +7,6 @@ using System.Text;
 using BridgeBuilder.Bridges;
 using BridgeBuilder.Systems;
 using Colossal.IO.AssetDatabase;
-using CS2Mods.Shared.Discovery;
 using CS2Mods.Shared.Infrastructure;
 using Game.Prefabs;
 using UnityEngine;
@@ -33,9 +32,7 @@ internal static class BridgeCatalogCapture
             using var errors = Writer(folder, "errors.tsv", "subject\terror");
             if (refresh)
             {
-                var roads = RoadBuilderCompatibility.IsAvailable
-                    ? RoadBuilderDiscovery.Find(prefabs).Roads
-                    : Array.Empty<CS2Mods.Shared.Discovery.RoadBuilderRoad>();
+                var roads = RoadBuilderCompatibility.FindRoads(prefabs);
                 BridgeStyleCatalog.Rebuild(prefabs, BridgeAssetCatalog.Load().Select(x => x.PrefabName).ToArray());
                 DeckCatalog.Rebuild(prefabs, roads);
             }
@@ -75,7 +72,7 @@ internal static class BridgeCatalogCapture
                     var detail = new List<string>();
                     try
                     {
-                        widthSystem.Read(deck.Prefab, detail, selectedFlags: BridgeRoadWidthSystem.ElevatedFlags(deck.Prefab),
+                        widthSystem.Read(deck.Prefab, detail,
                             observeSelectedPiece: piece => Row(selected, deck.Id, Key(piece), Cid(piece)));
                     }
                     catch (Exception error) { Row(errors, deck.Id + ":elevated", error); }

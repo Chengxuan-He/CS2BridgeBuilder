@@ -13,8 +13,9 @@ namespace Game.UI {
         }
     }
 }
+namespace Game.Serialization { public class SaveGameSystem { public bool Enabled; } }
 namespace Game.SceneFlow {
-    public class GameManager { public event Action<string,string,bool,bool>? onGameSaveLoad; public void Saving(bool start)=>onGameSaveLoad?.Invoke("fixture","",start,true); public enum State { WorldReady, Loading } public State state = State.WorldReady; public bool isGameLoading; public Game.GameMode gameMode = Game.GameMode.MainMenu; public static GameManager instance = new(); public Interface? userInterface = new(); }
+    public partial class GameManager { public event Action<string,string,bool,bool>? onGameSaveLoad; public void Saving(bool start)=>onGameSaveLoad?.Invoke("fixture","",start,true); public enum State { WorldReady, Loading } public State state = State.WorldReady; public bool isGameLoading; public Game.GameMode gameMode = Game.GameMode.MainMenu; public static GameManager instance = new(); public Interface? userInterface = new(); }
     public class Interface { public Game.UI.Bindings? appBindings = new(); }
 }
 namespace UnityEngine { public static class Application { public static string persistentDataPath = ""; } }
@@ -45,14 +46,23 @@ namespace BridgeBuilder {
 }
 
 namespace Game { [Flags] public enum GameMode { MainMenu=1, Game=2, Editor=4 } }
-namespace Unity.Entities { public class World { public static World? DefaultGameObjectInjectionWorld; public T? GetExistingSystemManaged<T>() where T:class => null; } }
-namespace Game.Prefabs { public class PrefabSystem {} public class PrefabBase { public string name=""; public FixtureAsset? asset; } public class FixtureAsset {public string path="";} }
+namespace Unity.Entities { public class World { public bool IsCreated; public static World? DefaultGameObjectInjectionWorld; public Game.Serialization.SaveGameSystem? Save; public T? GetExistingSystemManaged<T>() where T:class => Save as T; } }
+namespace Game.Prefabs { public partial class PrefabSystem {} public partial class PrefabBase { public string name=""; public FixtureAsset? asset; } public class FixtureAsset {public string path="";} }
 namespace CS2Mods.Shared.Infrastructure { public static class PrefabCatalog { public static IEnumerable<Game.Prefabs.PrefabBase> GetAll(Game.Prefabs.PrefabSystem s) => Array.Empty<Game.Prefabs.PrefabBase>(); } }
 namespace BridgeBuilder.Runtime {
 
  public static class BridgeAssetLoading { public static bool Ready = true; }
  public class Entry { public string PrefabName=""; }
- public static class BridgeAssetCatalog { public static Entry[] Load()=>Array.Empty<Entry>(); }
+ public static class BridgeAssetCatalog {
+  public static Entry[] Load()=>Array.Empty<Entry>();
+  public static HashSet<string> Creating = new();
+  public static bool CreatingOrRetiring(string owner) => Creating.Contains(owner) || BridgeDeferredRemoval.Excluded(owner);
+ }
+ public static class BridgeRenderDiagnosticSession { public static bool ReadOnlyAssets; }
+ public static class BridgeZipExport {
+  public static HashSet<string> Invalidated = new();
+  public static void Invalidate(string owner) => Invalidated.Add(owner);
+ }
  public enum BridgeRuntimeAction { Delete }
  public class BridgeRuntimeRequest { public long RemovalBatch;public BridgeRuntimeAction Action; public string PrefabName=""; }
  public static class BridgeRuntimeRequests { public static void Touch(){} public static Queue<BridgeRuntimeRequest> Requests=new(); public static void Enqueue(BridgeRuntimeRequest r,string s)=>Requests.Enqueue(r); }

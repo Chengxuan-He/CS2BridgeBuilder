@@ -18,4 +18,4 @@ The release build and twelve-language runtime UI regression passed. Source/casca
 
 Only the shared CSS changes in this increment. The preceding three-color controls, live preview scheduler/material repairs and unrelated bridge repairs are preserved. No game was launched or closed, and no bridge asset was removed or regenerated.
 
-[Evidence](../../../artifacts/card-gutters-20261122/shared/) contains the actual screenshot/log, candidate CSS, source backup location, build/localization logs and bounded arithmetic evidence. Deployment state is recorded separately in its deployment manifest once the game is absent.
+Evidence (`artifacts/card-gutters-20261122/shared/`) contains the actual screenshot/log, candidate CSS, source backup location, build/localization logs and bounded arithmetic evidence. Deployment state is recorded separately in its deployment manifest once the game is absent.

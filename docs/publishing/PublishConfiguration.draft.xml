@@ -19,7 +19,7 @@ Bridge Builder combines available roads or tracks with supported bridge styles i
 *   Custom movable bridges: bascule, lift, swing and pedestrian styles from supported DLC and optional source mods.
 *   Independent upper and lower roads or tracks on supported double-deck styles, including opposite deck directions.
 *   Search and filter networks and bridge styles. Use Create to save a bridge, or Create and build to enter construction mode when it is unlocked.
-*   Preview, rename, export, build and delete saved bridges from the management panel.
+*   Preview, rename, export, build and delete saved bridges from the management panel. Use Multi-select to export several bridges or delete them after confirmation.
 *   Continuous asynchronous preview generation and viewport-sized rendering with antialiasing. Actual waiting time depends on the selected content and hardware.
 *   Native-material-based shaders with current-skeleton binding for supported movable surfaces and decals, with owner-local persisted dependencies.
 *   A multilingual interface and configurable shortcut (Ctrl+B by default). Bridges normally inherit their source unlock requirements; the settings can bypass development-point restrictions.
@@ -95,7 +95,7 @@ Bridge Builder 可在《城市：天际线 II》中将可用道路或轨道与�
 *   自定义活动桥梁：支持来自所需 DLC 和可选来源模组的开启桥、升降桥、平转桥及行人活动桥型。
 *   支持的双层桥可以分别选择上下层道路或轨道，并设置相反方向。
 *   搜索和筛选路网与桥型；“创建”保存桥梁，“创建并建造”在桥梁已解锁时进入建造模式。
-*   在管理面板预览、重命名、导出、建造和删除已保存桥梁。
+*   在管理面板预览、重命名、导出、建造和删除已保存桥梁。使用“批量选择”可一次导出多座桥梁，或在确认后批量删除。
 *   连续后台生成与异步调度预览，按可见预览区域渲染并保留抗锯齿；实际耗时取决于内容与硬件。
 *   对受支持的活动桥表面和贴花使用原生材质着色器加当前骨骼绑定，并保存每座桥独立的依赖资源。
 *   多语言界面和可配置快捷键（默认 Ctrl+B）。通常继承原型解锁条件；设置中可取消发展点数限制。
@@ -171,7 +171,7 @@ Bridge Builder 可在《Cities: Skylines II》中將可用道路或軌道與已�
 *   自訂活動橋梁：支援來自所需 DLC 和選用來源模組的開啟橋、升降橋、平轉橋及行人活動橋型。
 *   支援的雙層橋可以分別選擇上下層道路或軌道，並設定相反方向。
 *   搜尋和篩選路網與橋型；「建立」儲存橋梁，「建立並建造」在橋梁已解鎖時進入建造模式。
-*   在管理面板預覽、重新命名、匯出、建造和刪除已儲存橋梁。
+*   在管理面板預覽、重新命名、匯出、建造和刪除已儲存橋梁。使用「批次選取」可一次匯出多座橋梁，或在確認後批次刪除。
 *   連續背景生成與非同步排程預覽，依可見預覽區域渲染並保留抗鋸齒；實際耗時取決於內容與硬體。
 *   對受支援的活動橋表面和貼花使用原生材質著色器加目前骨骼綁定，並儲存每座橋獨立的相依資源。
 *   多語言介面和可設定快捷鍵（預設 Ctrl+B）。通常繼承原型解鎖條件；設定中可取消發展點數限制。
@@ -239,7 +239,7 @@ The Curbside Mod 可以在 Bridge Builder 橋梁上繪製標線，但不能更�
 ]]></LongDescription>
   <Thumbnail Value="Thumbnail.png" />
   <!-- Proposed project version; confirm against the final release assembly. -->
-  <ModVersion Value="26.12.9" />
+  <ModVersion Value="26.12.13" />
   <!-- Verified current native game version 1.7.0f1; metadata uses its first two numeric components. -->
   <GameVersion Value="1.7.*" />
   <!-- Do not add Road Builder as a required dependency. Audit other requirements before release. -->

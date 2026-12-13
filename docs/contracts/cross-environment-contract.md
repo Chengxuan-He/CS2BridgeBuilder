@@ -70,9 +70,10 @@ Record mappings before reading or writing, preserve logical owner identity, and 
 paths remain inside the intended fixture. Include spaces, Unicode and long paths where supported;
 report local, cross-volume and network mappings separately. Do not create recursive junctions,
 follow an unbounded alias graph or delete unrelated junction-target data during fixture cleanup.
-Exercise authorized removal of disposable owned payloads through mappings as well as ordinary paths;
-fixture cleanup restrictions must not become production bans on mapped-directory operations. Missing source content,
-unavailable network shares and access denial must remain distinguishable operational outcomes.
+Exercise the [owner directory mapping rules](../specs/self-check-spec.md#owner-directory-mappings)
+in isolated fixtures. Verify that mapped ancestors survive and that subsequent bridge edits,
+exports and removal affect only the independent local copy. Compare the original target bytes
+after success, failure and retry. Distinguish missing content, unavailable shares and access denial.
 
 <a id="cross-environment-6-results-and-release-decision"></a>
 

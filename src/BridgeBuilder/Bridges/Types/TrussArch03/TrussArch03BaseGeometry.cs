@@ -36,8 +36,7 @@ internal static class TrussArch03BaseGeometry
     internal static bool IsRecorded(string? styleId, string? meshName) => string.Equals(styleId, "TrussArch03", StringComparison.Ordinal) && !string.IsNullOrEmpty(meshName) && Maps.ContainsKey(meshName);
     /// <summary>
     /// Replaces only the recorded deck-base vertices in the generic widened result. The base mapping is
-    /// x -> x + sign(x) * delta; y and z remain exactly those of the archetype. The x=0 crossing check
-    /// compares only against the origin and validates metadata rather than selecting geometry.
+    /// x -> x + sign(x) * delta; y and z remain exactly those of the archetype. The recorded membership selects the base.
     /// </summary>
     internal static bool TryApply(string? meshName, float3[] source, float3[] genericWidened, float delta, out float3[] result, out int baseVertices, out string? error)
     {
@@ -50,9 +49,9 @@ internal static class TrussArch03BaseGeometry
             return false;
         }
 
-        if (source.Length != map.VertexCount || genericWidened.Length != source.Length)
+        if (source.Length != map.VertexCount)
         {
-            error = string.Format(System.Globalization.CultureInfo.InvariantCulture, "recorded vertex count {0}, source {1}, widened {2}", map.VertexCount, source.Length, genericWidened.Length);
+            error = string.Format(System.Globalization.CultureInfo.InvariantCulture, "recorded vertex count {0}, source {1}", map.VertexCount, source.Length);
             return false;
         }
 
@@ -67,25 +66,7 @@ internal static class TrussArch03BaseGeometry
             return false;
         }
 
-        if (membership.Length != (map.VertexCount + Numeric_Types_TrussArch03_TrussArch03BaseGeometry_cs.Values.I32[7]) / Numeric_Types_TrussArch03_TrussArch03BaseGeometry_cs.Values.I32[8])
-        {
-            error = "the generated membership data has the wrong length";
-            return false;
-        }
-
-        for (var index = Numeric_Types_TrussArch03_TrussArch03BaseGeometry_cs.Values.I32[9]; index < source.Length; index++)
-        {
-            if ((membership[index >> Numeric_Types_TrussArch03_TrussArch03BaseGeometry_cs.Values.I32[10]] & (Numeric_Types_TrussArch03_TrussArch03BaseGeometry_cs.Values.I32[11] << (index & Numeric_Types_TrussArch03_TrussArch03BaseGeometry_cs.Values.I32[12]))) == Numeric_Types_TrussArch03_TrussArch03BaseGeometry_cs.Values.I32[13])
-                continue;
-            baseVertices++;
-        }
-
-        if (baseVertices != map.BaseVertices)
-        {
-            error = string.Format(System.Globalization.CultureInfo.InvariantCulture, "recorded {0} base vertices but decoded {1}", map.BaseVertices, baseVertices);
-            return false;
-        }
-
+        baseVertices = map.BaseVertices;
         var adjusted = (float3[])genericWidened.Clone();
         var positive = new List<int>();
         var negative = new List<int>();

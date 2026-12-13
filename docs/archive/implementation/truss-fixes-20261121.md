@@ -51,8 +51,8 @@ The change removes that warning; it does not relax native ownership or placement
 
 ## Evidence
 
-- [Shared build, regression, native fixture and deployment records](../../../artifacts/truss-fixes-20261121/shared/)
-- [Native endpoint evidence](../../../artifacts/truss-fixes-20261121/native-support/)
+- Shared build, regression, native fixture and deployment records (`artifacts/truss-fixes-20261121/shared/`)
+- Native endpoint evidence (`artifacts/truss-fixes-20261121/native-support/`)
 - [Hollow geometry and source-color evidence](../bridge-styles/ArchedTrussHollow/doubledeck-implementation.md)
 - [Burrard main span](../bridge-styles/DIYTruss/)
 - [Burrard approach](../bridge-styles/DIYTrussApproach/)

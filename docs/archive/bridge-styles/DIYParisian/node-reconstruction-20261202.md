@@ -51,7 +51,7 @@ including narrow roads, remains part of runtime acceptance.
 
 ## Recorded checks
 
-[The final replay](../../../../artifacts/deck-height-followup-20261202/parisian/source-check-final/verification.json)
+The final replay (`artifacts/deck-height-followup-20261202/parisian/source-check-final/verification.json`)
 records exact regenerated numerical-resource comparison and these checks:
 
 - All 1652 / 1652 / 696 original source faces remain at LOD0 / LOD1 / LOD2.
@@ -65,7 +65,7 @@ records exact regenerated numerical-resource comparison and these checks:
 - Maximum relative planar UV-density error is 0.0017229514 after float32 recipe
   quantization. No new surface, texture, shader or material lookup was introduced.
 
-[Native decoded cap normals](../../../../artifacts/deck-height-followup-20261202/parisian/cap-native-normals.json)
+Native decoded cap normals (`artifacts/deck-height-followup-20261202/parisian/cap-native-normals.json`)
 confirm the selected donor corners point toward the corresponding cut exterior:
 exact +/-Z at LOD0/1 and normal-dot-target >= 0.99999988 at LOD2.
 

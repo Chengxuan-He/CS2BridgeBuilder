@@ -159,19 +159,23 @@ internal sealed class BridgePreviewRenderResources : IDisposable
 
     internal Material[] Materials(RenderPrefab prefab, bool network = false, bool lane = false)
     {
-        if (_disposed) return Array.Empty<Material>();
+        if (_disposed || prefab == null) return Array.Empty<Material>();
         if (!_materials.TryGetValue((prefab, network, lane), out var materials))
         {
             // ReleaseMaterials is a no-op. Acquire balanced surface leases here,
             // then copy the native material, including its virtual-texture bindings.
             var surfaces = _session.Geometry.TryGetSurfaces(prefab, out var captured)
                 ? captured : prefab.surfaceAssets?.ToArray();
+            if (surfaces == null) throw new InvalidOperationException($"Missing preview Surfaces for {prefab.name}.");
             var meshes = Meshes(prefab);
+            if (meshes.Length != 0 && meshes[0] == null)
+                throw new InvalidOperationException($"Missing preview mesh for {prefab.name}.");
             var packed = network || (meshes.Length != 0 &&
                 meshes[0].GetVertexAttributeDimension(VertexAttribute.Normal) == 2);
-            materials = new Material[surfaces?.Length ?? 0];
+            materials = new Material[surfaces.Length];
             for (var i = 0; i < materials.Length; i++)
             {
+                if (surfaces[i] == null) throw new InvalidOperationException($"Missing preview Surface for {prefab.name}, slot {i}.");
                 var material = MaterialFor(surfaces[i], network, packed,
                     lane || prefab.Has<DecalProperties>() || _animated.Contains(prefab) ? prefab : null, lane);
                 if (material == null) return Array.Empty<Material>();
@@ -196,24 +200,14 @@ internal sealed class BridgePreviewRenderResources : IDisposable
     {
         var key = (surface, network, packed, lane, nativeLane);
         if (_surfaceMaterials.TryGetValue(key, out var cached)) return cached;
-        var propertiesAcquired = false;
-        var loadStarted = false;
+        var acquired = false;
         var retained = false;
         try
         {
-            // SurfaceAsset.Load acquires properties only on the first object
-            // reference, whereas Unload releases properties on every call. A
-            // cached native material therefore needs one extra property lease
-            // to keep preview cleanup from unloading the city's surface data.
             if (!_sourceMaterials.TryGetValue(surface, out var source))
             {
-                if (surface.isObjectLoaded)
-                {
-                    propertiesAcquired = true;
-                    surface.LoadProperties(useVT: true);
-                }
-                loadStarted = true;
-                source = surface.Load(useVT: true);
+                source = BridgePreviewSurfaceLease.AcquireMaterial(surface);
+                acquired = true;
                 if (source == null) return null;
                 _sourceMaterials.Add(surface, source);
             }
@@ -254,11 +248,7 @@ internal sealed class BridgePreviewRenderResources : IDisposable
         }
         finally
         {
-            if (!retained)
-            {
-                if (loadStarted) BridgePreviewSurfaceLease.ReleaseMaterial(surface);
-                else if (propertiesAcquired) BridgePreviewSurfaceLease.ReleaseProperties(surface);
-            }
+            if (acquired && !retained) BridgePreviewSurfaceLease.ReleaseMaterial(surface);
         }
     }
 

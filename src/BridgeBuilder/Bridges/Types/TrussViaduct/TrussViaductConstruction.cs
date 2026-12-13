@@ -48,8 +48,7 @@ internal static class TrussViaductConstruction
     internal static async Task ApplyAsync(NetGeometryPrefab target, TowerFactory factory, float width)
     {
         float half = (width - RoadWidth) / Numeric_Types_TrussViaduct_TrussViaductConstruction_cs.Values.F32[2];
-        Colossal.IO.AssetDatabase.AssetDatabase.global.resources.prefabsMap.TryGetObject("832dd95516847474bb6e013c831b5f7e", out var aggregate);
-        target.m_AggregateType = (AggregateNetPrefab)aggregate;
+        target.m_AggregateType = BridgeRecordedPrefabs.Require<AggregateNetPrefab>("832dd95516847474bb6e013c831b5f7e");
         async Task<RenderPrefab> Render(string sourceName, string suffix, int map, bool lods)
         {
             var source = factory.ResolveOriginal<RenderPrefab>(sourceName);
@@ -59,14 +58,16 @@ internal static class TrussViaductConstruction
             var result = await factory.CreateRecordedRenderAsync(source, target.name + suffix, half, Maps(map, "Displacement"), Maps(map, "Frames"), new Bounds3(math.min(a, z), math.max(a, z)));
             if (lods)
             {
-                var sourceLods = source.GetComponent<LodProperties>();
+                var sourceLods = new BridgeLodSources(source);
+                var first = sourceLods[Numeric_Types_TrussViaduct_TrussViaductConstruction_cs.Values.I32[9]].name;
+                var second = sourceLods[Numeric_Types_TrussViaduct_TrussViaductConstruction_cs.Values.I32[11]].name;
                 var l = result.AddComponent<LodProperties>();
-                l.m_Bias = sourceLods.m_Bias;
-                l.m_ShadowBias = sourceLods.m_ShadowBias;
+                l.m_Bias = sourceLods.Profile.m_Bias;
+                l.m_ShadowBias = sourceLods.Profile.m_ShadowBias;
                 l.m_LodMeshes = new[]
                 {
-                    await Render(sourceLods.m_LodMeshes[Numeric_Types_TrussViaduct_TrussViaductConstruction_cs.Values.I32[9]].name, suffix + "-LOD1", Numeric_Types_TrussViaduct_TrussViaductConstruction_cs.Values.I32[10], false),
-                    await Render(sourceLods.m_LodMeshes[Numeric_Types_TrussViaduct_TrussViaductConstruction_cs.Values.I32[11]].name, suffix + "-LOD2", Numeric_Types_TrussViaduct_TrussViaductConstruction_cs.Values.I32[12], false)
+                    await Render(first, suffix + "-LOD1", Numeric_Types_TrussViaduct_TrussViaductConstruction_cs.Values.I32[10], false),
+                    await Render(second, suffix + "-LOD2", Numeric_Types_TrussViaduct_TrussViaductConstruction_cs.Values.I32[12], false)
                 };
             }
 

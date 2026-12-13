@@ -25,16 +25,16 @@ public partial class BridgeGenerationSystem
     // diagnostic pump. Never changes native colors, assets or selection state.
     private void CaptureRequestedSourceColors()
     {
-        var folder = Path.Combine(Application.persistentDataPath, "ModsData", "BridgeBuilder", "RenderDiagnostics");
-        var path = Path.Combine(folder, "source-colors.json");
-        if (!File.Exists(path)) return;
-        var written = File.GetLastWriteTimeUtc(path);
-        if (written == _sourceColorRequestWrite) return;
-        _sourceColorRequestWrite = written;
         try
         {
+            var folder = Path.Combine(Application.persistentDataPath, "ModsData", "BridgeBuilder", "RenderDiagnostics");
+            var path = Path.Combine(folder, "source-colors.json");
+            if (!File.Exists(path)) return;
+            var written = File.GetLastWriteTimeUtc(path);
+            if (written == _sourceColorRequestWrite) return;
+            _sourceColorRequestWrite = written;
             var request = JsonUtility.FromJson<SourceColorRequest>(File.ReadAllText(path));
-            if (!Guid.TryParse(request.requestId, out var id) || string.IsNullOrWhiteSpace(request.prefab) || request.prefab.Length > 200)
+            if (request == null || !Guid.TryParse(request.requestId, out var id) || string.IsNullOrWhiteSpace(request.prefab) || request.prefab.Length > 200)
                 throw new InvalidDataException("Source color capture requires a UUID requestId and exact prefab name (1..200 characters).");
             var output = Path.Combine(folder, id.ToString("D") + "-source-colors.txt");
             if (File.Exists(output)) return;
@@ -47,7 +47,7 @@ public partial class BridgeGenerationSystem
             foreach (var entity in entities)
             {
                 var prefab = EntityManager.GetComponentData<PrefabRef>(entity).m_Prefab;
-                if (!_prefabSystem.TryGetPrefab<PrefabBase>(prefab, out var source) || source.name != request.prefab) continue;
+                if (!_prefabSystem.TryGetPrefab<PrefabBase>(prefab, out var source) || source == null || source.name != request.prefab) continue;
                 text.AppendLine("INSTANCE " + entity + "; BB owner=" + BridgeAssetInfo.TryFileOwner(source.name, out _));
                 EntityColors(entity);
                 PrefabColors(prefab);
@@ -70,7 +70,7 @@ public partial class BridgeGenerationSystem
                 if (EntityManager.HasComponent<PrefabRef>(entity))
                 {
                     var pref = EntityManager.GetComponentData<PrefabRef>(entity).m_Prefab;
-                    if (_prefabSystem.TryGetPrefab<PrefabBase>(pref, out var value)) text.AppendLine("Prefab=" + value.name + "; CID=" + value.asset?.id);
+                    if (_prefabSystem.TryGetPrefab<PrefabBase>(pref, out var value) && value != null) text.AppendLine("Prefab=" + value.name + "; CID=" + value.asset?.id);
                 }
                 if (EntityManager.HasBuffer<MeshColor>(entity))
                 {
@@ -86,7 +86,7 @@ public partial class BridgeGenerationSystem
                 for (int i = 0; i < meshes.Length && i < 32; i++)
                 {
                     var renderEntity = meshes[i].m_SubMesh;
-                    if (!_prefabSystem.TryGetPrefab<RenderPrefab>(renderEntity, out var render)) continue;
+                    if (!_prefabSystem.TryGetPrefab<RenderPrefab>(renderEntity, out var render) || render == null) continue;
                     text.AppendLine("SubMesh[" + i + "]=" + render.name + "; entity=" + renderEntity + "; CID=" + render.asset?.id);
                     if (render.TryGet<ColorProperties>(out var source))
                     {
@@ -114,6 +114,6 @@ public partial class BridgeGenerationSystem
                 text.AppendLine();
             }
         }
-        catch (Exception error) { Mod.Log.Warn(error, "Unable to capture requested source colors."); }
+        catch (Exception error) { BridgeRenderReadbacks.Warn(error, "Unable to capture requested source colors."); }
     }
 }

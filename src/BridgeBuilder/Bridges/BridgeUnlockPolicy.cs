@@ -27,42 +27,83 @@ internal static class BridgeUnlockPolicy
         return true;
     }
 
+    internal static bool IsManagedBridge(NetGeometryPrefab bridge)
+    {
+        if (bridge == null || !BridgeAssetInfo.IsPrefabName(bridge.name)) return false;
+        var ui = bridge.GetComponent<UIObject>();
+        return ui != null && ui.name is string data && BridgeAssetMetadata.Decode(data, out var entry)
+            && entry.PrefabName == bridge.name && !entry.Pending;
+    }
+
+    // A retained registration can still be selected from cached toolbar rows.
+    // Check deletion independently of progression, even on an unlocked network.
+    internal static bool PlacementBlocked(NetGeometryPrefab bridge)
+    {
+        if (bridge == null) return true;
+        var name = bridge.name;
+        if (string.IsNullOrEmpty(name) || name[0] != 'b' || (name.Length != 37 && name.Length != 43)
+            || bridge.isBuiltin || bridge.isReadOnly) return false;
+        try { return BridgeDeferredRemoval.ExcludedPrefab(bridge); }
+        catch (Exception exception)
+        {
+            Mod.Log.Warn(exception, "Could not verify bridge placement eligibility: " + bridge.name);
+            return true;
+        }
+    }
+
+    internal static bool ToolbarLocked(NetGeometryPrefab bridge, PrefabSystem prefabs, EntityManager manager,
+        bool nativeLocked, bool overrideAvailable)
+    {
+        if (PlacementBlocked(bridge)) return true;
+        if (!nativeLocked || !overrideAvailable || Mod.Setting?.RemoveDevelopmentRestrictions != true) return nativeLocked;
+        return !TryPrepareBuild(bridge, prefabs, manager, out var locked) || locked;
+    }
+
+    // Locked is serialized by the game. Only the native UnlockSystem may advance progression.
+    // A temporary exception affects this placement decision, never the root or auxiliary entities.
     internal static bool TryPrepareBuild(NetGeometryPrefab bridge, PrefabSystem prefabs,
         EntityManager manager, out bool locked)
     {
         locked = true;
+        if (bridge == null) return false;
         try
         {
-            manager.CompleteAllTrackedJobs();
-            if (bridge.GetComponent<Unlockable>() != null)
-            {
-                if (!prefabs.TryGetEntity(bridge, out var native) || !manager.Exists(native)) return false;
-                locked = manager.HasComponent<Locked>(native) && manager.IsComponentEnabled<Locked>(native);
-                var available = !locked || Mod.Setting?.RemoveDevelopmentRestrictions == true
-                    ? true : BridgeNativeUnlock.Evaluate(bridge, prefabs, manager);
-                if (!available.HasValue) return false;
-                locked = !available.Value;
-                if (!locked)
-                {
-                    var networks = new List<Entity> { native };
-                    foreach (var entry in bridge.GetComponent<AuxiliaryNets>()?.m_AuxiliaryNets ?? Array.Empty<AuxiliaryNetInfo>())
-                    {
-                        if (entry?.m_Prefab == null || !prefabs.TryGetEntity(entry.m_Prefab, out var deck)
-                            || !manager.Exists(deck)) return false;
-                        networks.Add(deck);
-                    }
-                    foreach (var entity in networks)
-                    {
-                        if (!manager.HasComponent<Locked>(entity) || !manager.IsComponentEnabled<Locked>(entity)) continue;
-                        manager.SetComponentEnabled<Locked>(entity, false);
-                        var notification = manager.CreateEntity(ComponentType.ReadWrite<Game.Common.Event>(), ComponentType.ReadWrite<Unlock>());
-                        manager.SetComponentData(notification, new Unlock(entity));
-                    }
-                }
-                return true;
-            }
-            return false; // Current generated bridges persist native Unlockable rules.
+            if (!IsManagedBridge(bridge)) return false;
 
+            bool? Available(PrefabBase network)
+            {
+                if (!prefabs.TryGetEntity(network, out var entity) || !manager.Exists(entity)) return null;
+                if (network.GetComponent<Unlockable>() == null)
+                {
+                    // A registered auxiliary may be a native network without a gate.
+                    // PrefabSystem gives unlockable entities both Locked and an
+                    // UnlockRequirement buffer. Never infer "free" from a missing
+                    // component on an owned, uninitialized or stale network.
+                    var path = network.asset?.path;
+                    if (network == bridge || BridgeAssetInfo.MatchesOwner(network.name, bridge.name)
+                        || BridgeAssetInfo.MatchesOwner(path, bridge.name)
+                        || (!network.isBuiltin && string.IsNullOrWhiteSpace(path))
+                        || network.GetComponent<UnlockableBase>() != null
+                        || manager.HasComponent<Game.Common.Created>(entity)
+                        || manager.HasComponent<Locked>(entity) || manager.HasBuffer<UnlockRequirement>(entity)
+                        || !prefabs.TryGetPrefab<PrefabBase>(entity, out var registered)
+                        || !ReferenceEquals(network, registered)) return null;
+                    return true;
+                }
+                if (!manager.HasComponent<Locked>(entity) || !manager.IsComponentEnabled<Locked>(entity)) return true;
+                return BridgeNativeUnlock.Evaluate(network, prefabs, manager);
+            }
+
+            var available = Available(bridge);
+            if (!available.HasValue) return false;
+            var allowed = available.Value;
+            foreach (var entry in bridge.GetComponent<AuxiliaryNets>()?.m_AuxiliaryNets ?? Array.Empty<AuxiliaryNetInfo>())
+            {
+                if (entry?.m_Prefab == null || Available(entry.m_Prefab) is not bool deck) return false;
+                allowed &= deck;
+            }
+            locked = !allowed && Mod.Setting?.RemoveDevelopmentRestrictions != true;
+            return true;
         }
         catch (Exception exception)
         {

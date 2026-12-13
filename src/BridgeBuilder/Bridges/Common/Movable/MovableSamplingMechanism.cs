@@ -25,7 +25,7 @@ internal sealed class MovableSamplingMechanism : IDisposable
             var prepared = new RenderPrefab[sources.Count];
             for (var i = 0; i < prepared.Length; i++)
             {
-                prepared[i] = Copy(sources[i]);
+                prepared[i] = BridgeLodSources.CopyGraph(sources[i], copies, CopyLevel);
             }
             Prefab = ScriptableObject.CreateInstance<StaticObjectPrefab>();
             _owned.Add(Prefab);
@@ -41,12 +41,10 @@ internal sealed class MovableSamplingMechanism : IDisposable
             throw;
         }
 
-        RenderPrefab Copy(RenderPrefab source)
+        RenderPrefab CopyLevel(RenderPrefab source)
         {
-            if (copies.TryGetValue(source, out var existing)) return existing;
             var copy = ScriptableObject.CreateInstance<RenderPrefab>();
             _owned.Add(copy);
-            copies.Add(source, copy);
             copy.name = owner + " Sampling " + source.name;
             copy.hideFlags = HideFlags.HideAndDontSave;
             foreach (var component in source.components)
@@ -63,13 +61,6 @@ internal sealed class MovableSamplingMechanism : IDisposable
             copy.meshCount = source.meshCount;
             copy.surfaceArea = source.surfaceArea;
             copy.isImpostor = source.isImpostor;
-            var lods = copy.GetComponent<LodProperties>();
-            if (lods?.m_LodMeshes != null)
-            {
-                var children = new RenderPrefab[lods.m_LodMeshes.Length];
-                for (var i = 0; i < children.Length; i++) children[i] = Copy(lods.m_LodMeshes[i]);
-                lods.m_LodMeshes = children;
-            }
             return copy;
         }
     }

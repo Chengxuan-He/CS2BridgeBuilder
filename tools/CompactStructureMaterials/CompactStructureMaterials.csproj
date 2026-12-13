@@ -3,6 +3,7 @@
   <ItemGroup>
     <Compile Include="../../src/BridgeBuilder/Runtime/Rendering/BridgePreparedMaterialFiles.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeMaterialFileSnapshot.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeFileAccess.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeMidMipReferences.cs" Link="BridgeMidMipReferences.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeSurfaceReferences.cs" />
   </ItemGroup>

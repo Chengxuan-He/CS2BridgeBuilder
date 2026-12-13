@@ -7,6 +7,15 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/BridgeBuilder/Bridges/RoadBuilderCompatibility.cs" Link="RoadBuilderCompatibility.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/BridgeDeckCloner.cs" Link="BridgeDeckCloner.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/BridgeNaming.cs" Link="BridgeNaming.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeAssetInfo.cs" Link="BridgeAssetInfo.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeDeckProducts.cs" Link="BridgeDeckProducts.cs" />
+    <Compile Include="../../vendor/CS2ModShared/src/Conversion/PrefabGraphCloner.cs" Link="PrefabGraphCloner.cs" />
+    <Compile Include="../../vendor/CS2ModShared/src/Conversion/PrefabCloneNode.cs" Link="PrefabCloneNode.cs" />
+    <Compile Include="../../vendor/CS2ModShared/src/Conversion/SpeedLimitFix.cs" Link="SpeedLimitFix.cs" />
+    <Compile Include="../../vendor/CS2ModShared/src/Infrastructure/SerializedFields.cs" Link="SerializedFields.cs" />
+    <Compile Include="../../vendor/CS2ModShared/src/Infrastructure/SerializedContainers.cs" Link="SerializedContainers.cs" />
     <Compile Include="../../src/BridgeBuilder/Bridges/DeckCatalog.cs" Link="DeckCatalog.cs" />
     <Compile Include="../../vendor/CS2ModShared/src/Discovery/RoadBuilderDiscovery.cs" Link="RoadBuilderDiscovery.cs" />
     <Compile Include="../../vendor/CS2ModShared/src/Discovery/RoadBuilderRoad.cs" Link="RoadBuilderRoad.cs" />

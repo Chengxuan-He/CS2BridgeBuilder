@@ -21,6 +21,7 @@ internal sealed partial class BridgeRoadWidthSystem : SystemBase
     {
         var prefabs = World.GetExistingSystemManaged<PrefabSystem>();
         if (prefabs == null || !prefabs.TryGetEntity(road, out var entity)
+            || !EntityManager.HasComponent<NetGeometryData>(entity)
             || !EntityManager.HasBuffer<NetGeometrySection>(entity))
         {
             Mod.Log.Warn($"RoadWidth unavailable: road='{road.name}', native section buffer not ready.");
@@ -31,28 +32,37 @@ internal sealed partial class BridgeRoadWidthSystem : SystemBase
         {
             $"RoadWidth road='{road.name}', entity={entity}, extensions={extensions}",
         };
-        var flags = selectedFlags ?? ElevatedFlags(road);
+        var flags = selectedFlags ?? ElevatedFlags(road, BridgeRoadContext.CompositionHandedness(
+            EntityManager.GetComponentData<NetGeometryData>(entity).m_Flags,
+            World.GetExistingSystemManaged<Game.City.CityConfigurationSystem>()?.leftHandTraffic ?? false));
+        var allocationStart = allocations?.Count ?? 0;
 
         using var sections = new NativeList<NetGeometrySection>(Allocator.Temp);
         var widths = GetComponentLookup<NetPieceData>(true);
+        var selection = new BridgeSectionSelection.Source(GetBufferLookup<NetSubSection>(true),
+            GetBufferLookup<NetSectionPiece>(true), widths);
         var componentTotal = 0f;
         var sectionIndex = 0;
         foreach (var section in EntityManager.GetBuffer<NetGeometrySection>(entity, true))
         {
-            var sourceSection = prefabs.GetPrefab<NetSectionPrefab>(section.m_Section);
+            if (!BridgeSectionSelection.TrySection(section, flags, out _, out _))
+            {
+                diagnostic.Add($"Input section[{sectionIndex++}]={section.m_Section}, inactive, flags={section.m_Flags}");
+                continue;
+            }
+            var sourceSection = RequireSource<NetSectionPrefab>(section.m_Section);
             var excludedLayer = (section.m_Flags & (NetSectionFlags.Underground | NetSectionFlags.Overhead)) != 0;
             var excludedSide = SectionNames.IsSide(sourceSection.name) != extensions;
             using var probeSections = new NativeArray<NetGeometrySection>(new[] { section }, Allocator.Temp);
             using var probePieces = new NativeList<NetCompositionPiece>(Allocator.Temp);
-            NetCompositionHelpers.GetCompositionPieces(probePieces, probeSections, flags,
-                GetBufferLookup<NetSubSection>(true), GetBufferLookup<NetSectionPiece>(true));
+            selection.GetCompositionPieces(probePieces, probeSections, flags);
             diagnostic.Add($"Input section[{sectionIndex++}]='{sourceSection.name}', flags={section.m_Flags}, "
                 + $"all={FlagText(section.m_CompositionAll)}, any={FlagText(section.m_CompositionAny)}, "
                 + $"none={FlagText(section.m_CompositionNone)}, selectedPieces={probePieces.Length}, "
                 + $"excludedLayer={excludedLayer}, excludedSide={excludedSide}");
             foreach (var selectedPiece in probePieces.AsArray())
             {
-                var selectedPrefab = prefabs.GetPrefab<NetPiecePrefab>(selectedPiece.m_Piece);
+                var selectedPrefab = RequireSource<NetPiecePrefab>(selectedPiece.m_Piece);
                 observeSelectedPiece?.Invoke(selectedPrefab);
                 diagnostic.Add(string.Format(CultureInfo.InvariantCulture,
                     "  selected='{0}', entity={1}, serializedWidth={2:R}, nativeWidth={3:R}",
@@ -71,7 +81,7 @@ internal sealed partial class BridgeRoadWidthSystem : SystemBase
             foreach (var selected in probePieces.AsArray())
             {
                 var width = widths[selected.m_Piece].m_Width;
-                var pieceName = prefabs.GetPrefab<NetPiecePrefab>(selected.m_Piece).name;
+                var pieceName = RequireSource<NetPiecePrefab>(selected.m_Piece).name;
                 if (!slotWidths.TryGetValue(selected.m_SectionIndex, out var previous) || width > previous)
                 {
                     slotWidths[selected.m_SectionIndex] = width;
@@ -102,9 +112,12 @@ internal sealed partial class BridgeRoadWidthSystem : SystemBase
                 "Component sum section='{0}', contribution={1:R}, cumulative={2:R}",
                 sourceSection.name, sectionWidth, componentTotal));
         }
+        // Each probe contains only one root. Restore native root order for
+        // asymmetric sidewalks without reversing the batch sent to the game.
+        if (allocations != null && (flags.m_General & CompositionFlags.General.Invert) != 0)
+            allocations.Reverse(allocationStart, allocations.Count - allocationStart);
         using var pieces = new NativeList<NetCompositionPiece>(Allocator.Temp);
-        NetCompositionHelpers.GetCompositionPieces(pieces, sections.AsArray(), flags,
-            GetBufferLookup<NetSubSection>(true), GetBufferLookup<NetSectionPiece>(true));
+        selection.GetCompositionPieces(pieces, sections.AsArray(), flags);
         if (pieces.Length == 0)
         {
             diagnostic.Add("RESULT unavailable: no selected surface pieces.");
@@ -119,7 +132,7 @@ internal sealed partial class BridgeRoadWidthSystem : SystemBase
         lowerHeight?.Invoke(data.m_HeightRange.min);
         foreach (var piece in pieces.AsArray())
         {
-            var source = prefabs.GetPrefab<NetPiecePrefab>(piece.m_Piece);
+            var source = RequireSource<NetPiecePrefab>(piece.m_Piece);
             diagnostic.Add(string.Format(CultureInfo.InvariantCulture,
                 "Native road section={0}, piece='{1}', width={2:R}, size={3}, offset={4}, flags={5}",
                 piece.m_SectionIndex, source.name, widths[piece.m_Piece].m_Width,
@@ -137,6 +150,14 @@ internal sealed partial class BridgeRoadWidthSystem : SystemBase
         Publish();
         return componentTotal;
 
+        T RequireSource<T>(Entity source) where T : PrefabBase
+        {
+            if (source != Entity.Null && EntityManager.HasComponent<PrefabData>(source)
+                && prefabs.TryGetPrefab<T>(source, out var value) && value != null)
+                return value;
+            throw new System.InvalidOperationException($"Road '{road.name}' is missing {typeof(T).Name} for {source}.");
+        }
+
         void Publish()
         {
             foreach (var line in diagnostic) breakdown?.Add(line);
@@ -148,10 +169,11 @@ internal sealed partial class BridgeRoadWidthSystem : SystemBase
         }
     }
 
-    internal static CompositionFlags ElevatedFlags(NetGeometryPrefab road)
+    internal static CompositionFlags ElevatedFlags(NetGeometryPrefab road, CompositionFlags handedness)
     {
         NetCompositionHelpers.GetRequirementFlags(
             new[] { NetPieceRequirements.Edge, NetPieceRequirements.Elevated }, out var flags, out _);
+        flags |= handedness;
         var setStates = default(CompositionFlags);
         foreach (var source in road.m_EdgeStates ?? System.Array.Empty<NetEdgeStateInfo>())
         {

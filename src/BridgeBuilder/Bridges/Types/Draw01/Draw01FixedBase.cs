@@ -56,10 +56,7 @@ internal static class Draw01FixedBase
         async System.Threading.Tasks.Task<NetPiecePrefab> Piece(int family)
         {
             var source = factory.ResolveOriginal<NetPiecePrefab>(Draw01FixedBaseData.Names[family]);
-            var sources = new[]
-            {
-                (RenderPrefab)source
-            }.Concat(source.GetComponent<LodProperties>()?.m_LodMeshes ?? Array.Empty<RenderPrefab>()).ToArray();
+            var sources = BridgeLodSources.Levels(source);
             var levels = new MovableRoadAssets.Level[sources.Length];
             for (var lod = Numeric_Types_Draw01_Draw01FixedBase_cs.Values.I32[7]; lod < sources.Length; lod++)
             {

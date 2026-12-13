@@ -35,6 +35,24 @@ public partial class BridgePublicationSystem : GameSystemBase
         Enabled = false;
     }
 
+    protected override void OnGamePreload(Colossal.Serialization.Entities.Purpose purpose, GameMode mode)
+    {
+        base.OnGamePreload(purpose, mode);
+        // Neither activate placement nor invoke failed-creation cleanup in the next
+        // city. Persisted pending owners remain for the normal inspection process.
+        ResetPublication();
+    }
+
+    private void ResetPublication()
+    {
+        _completed = null;
+        _report = null;
+        _targets = Array.Empty<PrefabBase>();
+        _replaced.Clear();
+        _awaitedReplacementPass = false;
+        Enabled = false;
+    }
+
     internal bool Publish(IReadOnlyList<PrefabCloneNode> nodes, ExportReport report, Action<bool> completed)
     {
         if (IsPending)
@@ -108,11 +126,7 @@ public partial class BridgePublicationSystem : GameSystemBase
         }
 
         // Clear before calling user code. Success, failure and UI refresh each happen only once.
-        _completed = null;
-        _report = null;
-        _targets = Array.Empty<PrefabBase>();
-        _replaced.Clear();
-        Enabled = false;
+        ResetPublication();
         try
         {
             completed(ready);

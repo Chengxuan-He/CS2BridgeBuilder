@@ -1,5 +1,5 @@
-using Colossal.AssetPipeline;
 using BridgeBuilder.Runtime;
+using Colossal.AssetPipeline;
 using Colossal.AssetPipeline.Importers;
 using Colossal.IO.AssetDatabase;
 using Colossal.Mathematics;
@@ -19,6 +19,17 @@ namespace BridgeBuilder.Bridges;
 
 internal sealed partial class TowerFactory
 {
+    private static GeometryAsset SaveLevelGeometry(string name, Geometry geometry)
+    {
+        var asset = AssetDatabase.user.AddAsset(BridgePrefabPersistence.ResourcePath(name, "Geometry"), geometry)
+            ?? throw new InvalidOperationException("GeometryAsset registration failed for " + name);
+        // SetData copies the models. Release that separate native copy after the
+        // write, including on failure. A later load must read the saved header.
+        try { asset.Save(); }
+        finally { asset.Unload(); }
+        return asset;
+    }
+
     /// <summary>
     /// One widened copy of one of the source's meshes. Every level of detail is widened the same way,
     /// or the tower would change shape as the camera pulls back.
@@ -47,7 +58,8 @@ internal sealed partial class TowerFactory
     /// </summary>
     private T? Widen<T>(
         RenderPrefab original, T widened, string name, float extra,
-        TowerWidening.Profile? profile = null, bool railings = false, bool preserveGeometry = false)
+        TowerWidening.Profile? profile = null, bool railings = false, bool preserveGeometry = false,
+        bool isLod = false)
         where T : RenderPrefab
     {
         name = TowerPrefabNaming.Safe(name);
@@ -75,13 +87,6 @@ internal sealed partial class TowerFactory
             // Never remove a missing entry: doing so assigns later materials to
             // the wrong parts. Reject before allocating persistent geometry.
             var surfaces = original.surfaceAssets?.ToArray() ?? Array.Empty<SurfaceAsset>();
-            var expectedSurfaces = loaded.Sum(mesh => mesh == null ? 0 : mesh.subMeshCount);
-
-            // Every mesh the source holds, not the first of them. A render prefab can hold several -
-            // the levels of detail - and it carries one surface for each; declaring one mesh while
-            // handing over the whole set leaves the renderer pairing them off wrongly.
-            var totalVertices = 0;
-            var totalIndices = 0;
             var recordedTruss02 = TrussArch02Geometry.IsRecorded(_styleId, original.name);
             var recordedTruss03 = railings
                 && TrussArch03Geometry.IsRecorded(_styleId, original.name);
@@ -127,7 +132,7 @@ internal sealed partial class TowerFactory
             // the scope was the full detail mesh alone, a coarse mesh's outermost material fell outside
             // the places that scope called carried, and it was scaled where the fine one was carried -
             // 7.899 m against 8, which is the bridge changing width as the camera pulls back.
-            if (profile == null && !recordedGeometry && !preserveGeometry)
+            if (!isLod && profile == null && !recordedGeometry && !preserveGeometry)
             {
                 foreach (var lod in original.GetComponent<LodProperties>()?.m_LodMeshes
                     ?? Array.Empty<RenderPrefab>())
@@ -366,12 +371,11 @@ internal sealed partial class TowerFactory
                     return null;
                 }
                 models.Add(model);
-                totalVertices += partVertices.Length;
-                totalIndices += (int)CountIndices(part);
             }
 
             if (models.Count == 0) return null;
 
+            var geometry = BuildLevelGeometry(original, widened, models);
             GeometryAsset? asset = null;
             if (_previewGeometry != null)
             {
@@ -382,51 +386,19 @@ internal sealed partial class TowerFactory
             }
             else
             {
-            var geometry = new Geometry(models.ToArray());
-            // Defence at the write boundary as well as at each generated-prefab naming boundary:
-            // AssetDataPath reads the last period as an extension, and rejects any extension other
-            // than the one belonging to GeometryAsset.
-            var geometryAssetName = TowerPrefabNaming.Safe(name);
-            if (!BridgeBuilder.Runtime.BridgeAssetInfo.MatchesOwner(geometryAssetName, _bridgeName))
-            { _report.Defect($"Geometry persistence requires a bridge UUID in its name: '{geometryAssetName}' (owner '{_bridgeName}')."); return null; }
-            asset = AssetDatabase.user.AddAsset(
-                BridgeBuilder.Runtime.BridgePrefabPersistence.ResourcePath(geometryAssetName, "Geometry"),
-                geometry);
-
-            // Registering an asset is not writing it. Without this the geometry existed in the database
-            // and nowhere else, so the renderer asked for its mesh a frame later and got nothing.
-            asset.Save();
-
-            // And then let go of it. An asset built in memory ends up in a state the loader treats as
-            // impossible: its Data already holds the meshes it was constructed from while its Loading
-            // still records that nothing has been read, and the header read asserts on the difference.
-            // Save put the meshes on disk a line ago, so the load that follows reads them back the
-            // ordinary way.
-            asset.Unload();
+                var geometryAssetName = TowerPrefabNaming.Safe(name);
+                if (!BridgeAssetInfo.MatchesOwner(geometryAssetName, _bridgeName))
+                {
+                    _report.Defect($"Geometry persistence requires a bridge UUID in its name: '{geometryAssetName}' (owner '{_bridgeName}').");
+                    return null;
+                }
+                asset = SaveLevelGeometry(geometryAssetName, geometry);
             }
 
             if (_previewGeometry == null) _created.Add(widened);
             widened.name = name;
 
-            // The archetype's own components, carried across.
-            //
-            // Not applied from a recorded template. The template held what was measured on the
-            // suspension bridge's cable piece and on its tower's parts, and applying it to every
-            // family's geometry is the fault rule 9 names: an arch section is not a cable sheet and a
-            // truss is not a pylon. Here the archetype is in hand - it is the thing being widened - so
-            // there is nothing to recall and nothing to get wrong.
-            //
-            // AddComponentFrom copies field by field through a JSON round trip, which is also what
-            // gives the component its back reference to the prefab that owns it. Adding to
-            // `components` directly leaves that null and the component's own Initialize throws.
-            foreach (var component in original.components)
-            {
-                if (component != null) widened.AddComponentFrom(component);
-            }
-
-            // The levels of detail the component just named are the archetype's. Derive them.
-            DeriveLods(
-                widened, name, extra, scope, railings, preserveGeometry);
+            CopyLevelComponents(original, widened, name, extra, scope, railings, preserveGeometry, isLod);
 
             widened.geometryAsset = asset;
 
@@ -440,12 +412,6 @@ internal sealed partial class TowerFactory
             // there. There is no longer a stretched case and a translated case to tell apart.
             widened.bounds = resultBounds;
 
-
-            widened.vertexCount = totalVertices;
-            widened.indexCount = totalIndices;
-            widened.meshCount = models.Count;
-            widened.surfaceArea = original.surfaceArea;
-
             // The surfaces themselves, not the tower they came off. A SurfaceAsset is a shader and its
             // textures; pointing at one is not pointing at another bridge.
             widened.surfaceAssets = surfaces;
@@ -454,10 +420,9 @@ internal sealed partial class TowerFactory
         }
         finally
         {
-            // Permanent Geometry owns these buffers; in-memory previews own only
-            // the converted Unity meshes and must release the importer buffers now.
-            if (_previewGeometry != null)
-                foreach (var model in models) model.Dispose();
+            // GeometryAsset.SetData copies the importer buffers into its own data.
+            // Preview conversion also leaves the original models with this call.
+            foreach (var model in models) model.Dispose();
             if (loaded != null)
             {
                 try

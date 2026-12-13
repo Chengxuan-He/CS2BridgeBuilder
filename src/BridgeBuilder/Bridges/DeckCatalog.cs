@@ -133,7 +133,9 @@ internal static class DeckCatalog
                 if (RoadBuilderCompatibility.IsDeleted(prefab) || Runtime.BridgeDeferredRemoval.ExcludedPrefab(prefab)) continue;
                 if (!roadBuilderAvailable && RoadBuilderCompatibility.OwnsPrefab(prefab)) continue;
                 var deck = Describe(prefab, byPrefab);
-                if (deck != null) decks.Add(deck);
+                // A failed native measurement returns zero. Keep that source out
+                // of this snapshot and retry it on the next catalogue refresh.
+                if (deck != null && deck.Width > 0f && deck.Width <= float.MaxValue) decks.Add(deck);
             }
             catch (Exception)
             {

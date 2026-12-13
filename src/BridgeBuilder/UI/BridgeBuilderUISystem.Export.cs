@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using BridgeBuilder.Runtime;
@@ -17,10 +18,13 @@ public partial class BridgeBuilderUISystem
     private ValueBinding<string> _exportPath = null!;
     private ValueBinding<string> _exportFolder = null!;
     private ValueBinding<bool> _exportBusy = null!;
-    private string? _exportOwner;
+    private BridgeAssetInfo[]? _exportSelection;
+    private bool _batchExport;
+    private int _exportContext;
     private WidgetBindings _exportBrowser = null!;
     private ValueBinding<bool> _exportBrowserOpen = null!;
-    private Task<(bool Success, string Message)>? _exportTask;
+    private object? _activePicker;
+    private Task<(string? Path, Exception? Error)>? _exportTask;
 
     private void BindExport()
     {
@@ -37,92 +41,147 @@ public partial class BridgeBuilderUISystem
         _exportBusy = AddValue("ExportBusy", false, new BridgeBoolWriter());
         AddBinding(new TriggerBinding<string>(Group, "BrowseExportDirectory", BrowseExportDirectory, new BridgeStringReader()));
         AddBinding(new TriggerBinding<string>(Group, "PrepareExport", PrepareExport, new BridgeStringReader()));
+        AddBinding(new TriggerBinding<string>(Group, "PrepareBatchExport", value => PrepareExport(value, true), new BridgeStringReader()));
         AddBinding(new TriggerBinding<string, string>(Group, "ConfirmExport", ConfirmExport, new BridgeStringReader(), new BridgeStringReader()));
-        AddBinding(new TriggerBinding(Group, "CancelExport", () => { _exportOwner = null; _exportPath.Update(""); }));
+        AddBinding(new TriggerBinding(Group, "CancelExport", CancelExport));
     }
 
-    private void PrepareExport(string owner)
+    private void PrepareExport(string owner) => PrepareExport(owner, false);
+
+    private void PrepareExport(string owner, bool batch)
     {
-        if (_exportTask != null) return;
+        if (_exportContext != BridgeBulkRemoval.Context) PollExport();
+        if (_exportTask != null || _exportSelection != null) return;
         try
         {
-            var bridge = BridgeAssetCatalog.Find(owner) ?? throw new IOException("Bridge not found.");
+            var selection = Selection(owner);
+            if (!batch && selection.Length != 1) throw new IOException("Invalid selection.");
             var directory = Mod.Setting?.DefaultExportDirectory ?? BridgeZipExport.DefaultDirectory;
-            _exportOwner = owner;
-            _exportFolder.Update(owner);
-            _exportPath.Update(Path.Combine(Path.GetFullPath(directory), BridgeZipExport.DefaultFileName(bridge.DisplayName)));
+            string filename = batch ? "Bridges-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture)
+                : selection[0].DisplayName;
+            string path = Path.Combine(Path.GetFullPath(directory), BridgeZipExport.DefaultFileName(filename));
+            _exportContext = BridgeBulkRemoval.Context;
+            _batchExport = batch;
+            _exportSelection = selection;
+            _exportFolder.Update(batch ? "Bridges" : owner);
+            _exportPath.Update(path);
         }
-        catch (Exception exception) { ExportFailure(exception.Message); }
+        catch (Exception exception) { ExportFailure(exception); }
+    }
+
+    private static bool AcceptExportPath(string path)
+    {
+        if (BridgeZipExport.HasOverlongName(path)) ExportFailure(RuntimeUiText.Get("ExportPathTooLong"));
+        else if (!Path.IsPathFullyQualified(path) || string.IsNullOrEmpty(Path.GetFileName(path)))
+            ExportFailure(RuntimeUiText.Get("ExportPathNotAbsolute"));
+        else return true;
+        return false;
     }
 
     private void BrowseExportDirectory(string destination)
     {
-        if (_exportOwner == null || _exportTask != null) return;
+        if (_exportSelection == null || _exportTask != null || _exportContext != BridgeBulkRemoval.Context) return;
         try
         {
-            var fullPath = Path.GetFullPath(destination);
+            var draft = destination.Trim();
+            if (!AcceptExportPath(draft)) return;
+            var fullPath = Path.GetFullPath(draft);
             var directory = Path.GetDirectoryName(fullPath)!;
             while (!Directory.Exists(directory) && Path.GetDirectoryName(directory) is string parent)
                 directory = parent;
-            var owner = _exportOwner;
+            var picker = new object();
+            void ClosePicker() { if (_activePicker == picker) CloseExportBrowser(); }
             var browser = new DirectoryBrowserPanel(directory, null, watchChanges: false, pickFiles: false, selected =>
             {
-                if (_exportOwner == owner)
-                    _exportPath.Update(Path.Combine(selected, Path.GetFileName(fullPath)));
-                CloseExportBrowser();
-            }, CloseExportBrowser);
+                if (_activePicker != picker || _exportContext != BridgeBulkRemoval.Context) return;
+                try
+                {
+                    var path = Path.Combine(selected, Path.GetFileName(fullPath));
+                    if (AcceptExportPath(path)) _exportPath.Update(path);
+                }
+                catch (Exception exception) { ExportFailure(exception); }
+                finally { ClosePicker(); }
+            }, ClosePicker);
+            // Publish the actual draft before browsing. Choosing the originally proposed
+            // directory must change the binding even if only the player had edited it.
+            _exportPath.Update(destination);
+            _activePicker = picker;
             _exportBrowser.children = ((IEditorPanel)browser).children;
             _exportBrowserOpen.Update(true);
         }
-        catch (Exception exception) { ExportFailure(exception.Message); }
+        catch (Exception exception) { CloseExportBrowser(); ExportFailure(exception); }
     }
 
     private void CloseExportBrowser()
     {
+        _activePicker = null;
         _exportBrowserOpen.Update(false);
         _exportBrowser.children = Array.Empty<IWidget>();
     }
 
+    private void CancelExport()
+    {
+        _exportSelection = null;
+        _exportPath.Update("");
+        if (_activePicker != null) CloseExportBrowser();
+    }
+
     private void ConfirmExport(string destination, string folder)
     {
-        if (_exportTask != null || _exportOwner == null) return;
+        if (_exportTask != null || _exportSelection == null || _activePicker != null) return;
+        if (_exportContext != BridgeBulkRemoval.Context) { CancelExport(); return; }
         if (!BridgeZipExport.IsValidFolderName(folder))
         {
             Mod.ShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get("ExportFolderInvalid"));
             return;
         }
-        var owner = _exportOwner;
-        _exportOwner = null;
-        _exportPath.Update("");
         try
         {
-            if (BridgeAssetCatalog.Find(owner) == null) throw new IOException("Bridge not found.");
-            if (!Path.IsPathRooted(destination)) throw new IOException("Choose an absolute export path.");
-            var source = Path.Combine(BridgeAssetCatalog.Root, owner);
+            if (!AcceptExportPath(destination)) return;
+            var selection = _exportSelection;
+            _exportSelection = null;
+            _exportPath.Update("");
+            if (!SameSelection(selection))
+                throw new IOException(RuntimeUiText.Get("ExportSourceChanged"));
+            var sources = selection.Select(item => Path.Combine(BridgeAssetCatalog.Root, item.PrefabName)).ToArray();
             _exportBusy.Update(true);
-            _exportTask = Task.Run(() =>
+            var export = _batchExport ? new BridgeZipExport.Export(sources) : new BridgeZipExport.Export(sources[0]);
+            try
             {
-                try { return (true, BridgeZipExport.Write(source, destination, folder)); }
-                catch (Exception exception) { return (false, exception.Message); }
-            });
+                _exportTask = Task.Run<(string? Path, Exception? Error)>(() =>
+                {
+                    try { return (export.Write(destination, folder), null); }
+                    catch (Exception exception) { return (null, exception); }
+                    finally { export.Dispose(); }
+                });
+            }
+            catch { export.Dispose(); throw; }
         }
-        catch (Exception exception) { _exportBusy.Update(false); ExportFailure(exception.Message); }
+        catch (Exception exception) { _exportBusy.Update(false); ExportFailure(exception); }
     }
 
     private void PollExport()
     {
+        var stale = _exportContext != BridgeBulkRemoval.Context;
+        if (stale)
+        {
+            if (_exportSelection != null) CancelExport();
+            if (!string.IsNullOrEmpty(_exportSuccessPath.value)) _exportSuccessPath.Update("");
+        }
         if (_exportTask == null || !_exportTask.IsCompleted) return;
         var result = _exportTask.GetAwaiter().GetResult();
         _exportTask = null;
         _exportBusy.Update(false);
-        if (result.Success) _exportSuccessPath.Update(result.Message);
-        else ExportFailure(result.Message);
+        if (stale) return;
+        if (result.Error != null) ExportFailure(result.Error);
+        else if (result.Path == null) ExportFailure(RuntimeUiText.Get("ExportPathTooLong"));
+        else _exportSuccessPath.Update(result.Path);
     }
 
     private void OpenExportDirectory()
     {
         var exportedPath = _exportSuccessPath.value;
-        if (string.IsNullOrEmpty(exportedPath)) return;
+        if (_exportContext != BridgeBulkRemoval.Context || string.IsNullOrEmpty(exportedPath)) return;
         try
         {
             Process.Start(new ProcessStartInfo { FileName = Path.GetDirectoryName(exportedPath)!, UseShellExecute = true });
@@ -134,6 +193,14 @@ public partial class BridgeBuilderUISystem
             Mod.ShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get("OpenExportDirectoryFailed"));
         }
     }
+
+    private static void ExportFailure(Exception exception) => ExportFailure(exception switch
+    {
+        OperationCanceledException => RuntimeUiText.Get("ExportSourceChanged"),
+        PathTooLongException => RuntimeUiText.Get("ExportPathTooLong"),
+        BridgeZipExport.InvalidRootCidException => RuntimeUiText.Get("ExportRootCidInvalid"),
+        _ => exception.Message
+    });
 
     private static void ExportFailure(string message)
     {

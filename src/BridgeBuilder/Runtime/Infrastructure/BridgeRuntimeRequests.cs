@@ -35,17 +35,20 @@ internal static class BridgeRuntimeRequests
     private static readonly Queue<BridgeRuntimeRequest> Requests = new();
     private static RuntimeUiMessage _status = new(string.Empty);
     private static int _revision;
+    private static int _catalogRevision;
     private static bool _catalogLoading = true;
+    private static bool _worldChanging;
 
     internal static bool CatalogLoading
     {
         get { lock (Gate) return _catalogLoading; }
     }
 
-    internal static void BeginCatalogLoad()
+    internal static void BeginCatalogLoad(bool worldLoaded = false)
     {
         lock (Gate)
         {
+            if (worldLoaded) _worldChanging = false;
             _catalogLoading = true;
             _revision++;
         }
@@ -67,6 +70,13 @@ internal static class BridgeRuntimeRequests
         get { lock (Gate) return _revision; }
     }
 
+    // A deletion batch publishes progress for every owner. Actual catalogue
+    // changes (including unrelated edits) may still require a full rebind.
+    internal static int CatalogRevision
+    {
+        get { lock (Gate) return _catalogRevision; }
+    }
+
     internal static string Status
     {
         get { lock (Gate) return _status.Text; }
@@ -76,6 +86,8 @@ internal static class BridgeRuntimeRequests
     {
         lock (Gate)
         {
+            // A binding from the old panel can still fire while the world is loading.
+            if (_worldChanging) return;
             // Coalesce adjacent typing events only; other actions are ordering barriers.
             if (request.Action == BridgeRuntimeAction.Refresh) _catalogLoading = true;
             BridgeRuntimeRequest? last = null;
@@ -91,16 +103,17 @@ internal static class BridgeRuntimeRequests
         }
     }
 
-    internal static void CancelDeletions()
+    internal static void WorldChanging()
     {
         lock (Gate)
         {
-            int count=Requests.Count;
-            while(count-- > 0)
-            {
-                var item=Requests.Dequeue();
-                if(item.Action!=BridgeRuntimeAction.Delete) Requests.Enqueue(item);
-            }
+            // Requests name a selection in the outgoing world. Durable deletion
+            // intent has its own owner and must never depend on this UI queue.
+            _worldChanging = true;
+            Requests.Clear();
+            _catalogLoading = true;
+            _status = new RuntimeUiMessage(string.Empty);
+            _revision++;
         }
     }
 
@@ -127,8 +140,12 @@ internal static class BridgeRuntimeRequests
         }
     }
 
-    internal static void Touch()
+    internal static void Touch(bool catalogChanged = false)
     {
-        lock (Gate) _revision++;
+        lock (Gate)
+        {
+            if (catalogChanged) _catalogRevision++;
+            _revision++;
+        }
     }
 }

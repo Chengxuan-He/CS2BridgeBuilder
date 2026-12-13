@@ -6,7 +6,8 @@
 <Compile Include="../../src/BridgeBuilder/Bridges/GenerationWork.cs" Link="GenerationWork.cs" />
 <Compile Include="../../src/BridgeBuilder/Bridges/GenerationParameters.cs" Link="GenerationParameters.cs" />
 <Compile Include="../../src/BridgeBuilder/Bridges/GenerationGpuLease.cs" Link="GenerationGpuLease.cs" />
-<Reference Include="UnityEngine.CoreModule"><HintPath>$(GameManagedDir)/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+<Compile Include="../../src/BridgeBuilder/Runtime/Preview/BridgePreviewFraming.cs" Link="BridgePreviewFraming.cs" />
+<Reference Include="UnityEngine.CoreModule"><HintPath>$(GameManagedDir)/UnityEngine.CoreModule.dll</HintPath><Private>true</Private></Reference>
 <Reference Include="Unity.Collections"><HintPath>$(GameManagedDir)/Unity.Collections.dll</HintPath><Private>false</Private></Reference>
 </ItemGroup>
 </Project>

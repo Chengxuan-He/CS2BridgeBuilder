@@ -4,6 +4,8 @@
     <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeAssetInfo.cs" Link="BridgeAssetInfo.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeAssetMetadata.cs" Link="BridgeAssetMetadata.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeFileAccess.cs" Link="BridgeFileAccess.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeZipExport.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeAssetEdits.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeSerializedReferences.cs" Link="BridgeSerializedReferences.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeAssetCatalog.cs" Link="BridgeAssetCatalog.cs" />
   </ItemGroup>

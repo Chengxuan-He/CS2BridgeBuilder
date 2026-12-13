@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <SkipStructureSource>true</SkipStructureSource>
+    <Shared>../../vendor/CS2ModShared/src</Shared>
+    <Bridges>../../src/BridgeBuilder/Bridges</Bridges>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Shared)/Conversion/PrefabGraphCloner.cs" />
+    <Compile Include="$(Shared)/Conversion/PrefabCloneNode.cs" />
+    <Compile Include="$(Shared)/Infrastructure/SerializedFields.cs" />
+    <Compile Include="$(Shared)/Infrastructure/SerializedContainers.cs" />
+    <Compile Include="$(Shared)/Infrastructure/NameSanitizer.cs" />
+    <Compile Include="$(Shared)/Infrastructure/ReferenceEqualityComparer.cs" />
+    <Compile Include="$(Bridges)/Common/BridgeNetworkFields.cs" />
+    <Compile Include="$(Bridges)/Common/BridgeGeneratorBase.Structure.cs" />
+    <Compile Include="$(Bridges)/Common/DoubleDeckComposer.cs" />
+    <Compile Include="$(Bridges)/BridgeDeckCloner.cs" />
+    <Compile Include="$(Bridges)/DeckArrangement.cs" />
+    <Compile Include="$(Bridges)/Types/Lift01/Lift01NetworkAssembly.cs" />
+  </ItemGroup>
+</Project>

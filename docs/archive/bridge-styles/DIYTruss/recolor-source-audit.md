@@ -47,7 +47,7 @@ road running materials are outside this structural source audit.
 
 ## Evidence and limits
 
-[Source bindings and decoded mask statistics](../../../../artifacts/network-recolor-20261121/trusskit/source-palette-audit.json)
+Source bindings and decoded mask statistics (`artifacts/network-recolor-20261121/trusskit/source-palette-audit.json`)
 record every source Surface, control carrier, LOD reference and digest. Original
 BC7 blocks were decoded without baking, changing source pixels or launching Unity.
 Main steel uses 2048-square controls; Approach steel uses 1024-square controls;
@@ -55,15 +55,15 @@ plain pier uses 2048-square controls. Portal LOD0/1 use 2048-square controls and
 LOD2 uses its authored 512-square control atlas. RGB channels 1/2 are exactly zero
 in all decoded steel and plain-pier mip-zero atlases; portal uses all three.
 
-[Portal region coverage](../../../../artifacts/network-recolor-20261121/trusskit/portal-part-mask-coverage.json)
+Portal region coverage (`artifacts/network-recolor-20261121/trusskit/portal-part-mask-coverage.json`)
 uses the final four-solid source-face membership and the original UV triangles.
-[Whole-source coverage](../../../../artifacts/network-recolor-20261121/trusskit/whole-source-mask-coverage.json)
+Whole-source coverage (`artifacts/network-recolor-20261121/trusskit/whole-source-mask-coverage.json`)
 checks the other three mesh families. Both rasterize pixel centers in the original
 UV domain. Shared atlas charts may be counted for multiple parts. These checks
 establish source channel eligibility at every LOD, not exact filtered/mip color
 matching, native custom-color UI behavior, GPU consumption, preview rendering,
 save/reload propagation or game visual acceptance. Those remain shared integration
-responsibilities. The [audit manifest](../../../../artifacts/network-recolor-20261121/trusskit/manifest.json)
+responsibilities. The audit manifest (`artifacts/network-recolor-20261121/trusskit/manifest.json`)
 identifies retained scripts, decoded diagnostic images and reports.
 
 To reproduce, run `audit.py` and `read_approach.py` from that audit directory,

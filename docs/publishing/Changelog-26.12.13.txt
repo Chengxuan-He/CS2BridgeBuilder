@@ -1,0 +1,5 @@
+- Added multi-select for exporting several saved bridges and deleting them with confirmation.
+- Fixed cases where locked files or another bridge's damaged cache could cause a healthy bridge to be removed during startup checks. Saved bridges keep independent copies of required external assets.
+- Fixed missing references when creating or reloading bridges with custom roads and sections. Bridge creation leaves the original road unchanged.
+- Fixed deletion and save timing issues that could leave bridge supports behind. Deletion targets only the selected bridges and their attached supports.
+- Fixed rename, preview and ZIP export issues. Export failures now show a message, including when a file name is too long.

@@ -1,3 +1,5 @@
+using BridgeBuilder;
+using BridgeBuilder.Bridges;
 using BridgeBuilder.Runtime;
 using Game.Prefabs;
 using Unity.Entities;
@@ -20,6 +22,11 @@ var root = Add(5, donor, false, Edge(milestone), Edge(intermediate));
 Check(BridgeUnlockSnapshot.Capture(donor, prefabs, manager, out var rule), "capture original native AND/OR graph");
 bool? Eval() => rule.Evaluate(id => BridgeUnlockSnapshot.IsUnlocked(id, prefabs, manager));
 Check(Eval() == false, "do not copy donor's current unlocked state");
+prefabs.ClearedSlots.Add(prefabs.All[milestone]);
+Check(!BridgeUnlockSnapshot.Capture(donor, prefabs, manager, out _),
+    "resolved native entity index with a cleared prefab slot defers snapshot capture");
+Check(Eval() == null, "resolved progression identity with a cleared prefab slot defers evaluation");
+prefabs.ClearedSlots.Clear();
 manager.All[milestone].Locked = false;
 Check(Eval() == true, "milestone and alternative development unlock");
 manager.All[devB].Locked = true;
@@ -38,9 +45,31 @@ var nativeGroups = new List<PrefabBase>();
 var untouchedLower = lower.AddComponent<Unlockable>();
 untouchedLower.m_IgnoreDependencies = true;
 var isolated = new List<PrefabBase>();
-Check(BridgeNativeUnlock.Apply(portable, rule, prefabs, isolated, out var isolatedError, includeAuxiliary: false), isolatedError);
+Check(BridgeNativeUnlock.Apply(portable, rule, prefabs, isolated, out var isolatedError), isolatedError);
 Check(ReferenceEquals(lower.GetComponent<Unlockable>(), untouchedLower), "individual migration preserves sibling unlock component");
+var borrowed = new NetGeometryPrefab { name = lower.name, isBuiltin = true };
+var borrowedManual = borrowed.AddComponent<ManualUnlockable>();
+var borrowedGate = borrowed.AddComponent<Unlockable>();
+var borrowedAll = borrowedGate.m_RequireAll = [prefabs.All[milestone]];
+var borrowedComponents = borrowed.components;
+var external = new NetGeometryPrefab { name = "third-party road" };
+var links = portable.GetComponent<AuxiliaryNets>()!;
+var originalLinks = links.m_AuxiliaryNets;
+links.m_AuxiliaryNets = [new() { m_Prefab = borrowed }, new() { m_Prefab = external },
+    originalLinks[0], originalLinks[0], new() { m_Prefab = portable }];
 Check(BridgeNativeUnlock.Apply(portable, rule, prefabs, nativeGroups, out var nativeError), nativeError);
+Check(ReferenceEquals(lower.GetComponent<Unlockable>(), untouchedLower), "root snapshot never follows auxiliary links");
+var rootSnapshot = portable.GetComponent<Unlockable>()!;
+BridgeNativeUnlock.ApplyOwnedAuxiliaries(portable, new HashSet<PrefabBase> { portable, lower });
+Check(ReferenceEquals(borrowed.components, borrowedComponents) && borrowedComponents.Count == 2 &&
+    borrowedComponents[0] == borrowedManual && borrowedComponents[1] == borrowedGate &&
+    borrowedGate.m_RequireAll == borrowedAll && borrowedAll.Single() == prefabs.All[milestone] &&
+    !borrowedGate.m_IgnoreDependencies && external.components.Count == 0,
+    "inherited builtin and third-party auxiliary networks retain their original components and gates");
+Check(portable.GetComponent<Unlockable>() == rootSnapshot && lower.GetComponent<Unlockable>() is { } ownedGate &&
+    ownedGate != untouchedLower && ownedGate != rootSnapshot && ownedGate.m_RequireAll != rootSnapshot.m_RequireAll,
+    "owned deck receives an independent gate despite repeated, same-name and self links");
+links.m_AuxiliaryNets = originalLinks;
 bool Native(PrefabBase p)
 {
     if (p.GetComponent<Unlockable>() is not { } gate)
@@ -60,7 +89,140 @@ for (var bits = 0; bits < 8; bits++)
 Check(portable.GetComponent<ManualUnlockable>() == null && lower.GetComponent<ManualUnlockable>() == null
     && nativeGroups.All(g => g.GetType() == typeof(AssetPackPrefab) && g.name.Contains(portable.name)),
     "native gates remove manual manager dependency; private groups retain bridge UUID");
+var topEntity = Add(801, portable, true);
+var lowerEntity = Add(802, lower, true);
+var metadata = portable.AddComponent<UIObject>();
+string Identity(string owner, bool pending = false) =>
+    BridgeAssetMetadata.Encode(new BridgeAssetInfo(owner, "Bridge", "Upper", "Lower", "test", "now", pending));
+var setting = new TestSetting();
+Mod.Setting = setting;
+bool? CanBuild(bool bypass, EntityManager city)
+{
+    setting.RemoveDevelopmentRestrictions = bypass;
+    return BridgeUnlockPolicy.TryPrepareBuild(portable, prefabs, city, out var locked) ? !locked : null;
+}
+Check(CanBuild(true, manager) == null, "UUID-shaped network without bridge metadata cannot bypass progression");
+metadata.name = Identity(BridgeAssetInfo.NewPrefabName());
+Check(CanBuild(true, manager) == null, "another bridge's metadata cannot make this network eligible");
+metadata.name = Identity(portable.name, pending: true);
+Check(CanBuild(true, manager) == null, "pending publication is not eligible");
+metadata.name = Identity(portable.name);
+var carriedAbove = new NetGeometryPrefab { name = portable.name + "_Upper" };
+var ordinaryRoad = new NetGeometryPrefab { name = "ordinary road" };
+BridgeDeferredRemoval.Hidden.UnionWith(new[] { portable, lower, carriedAbove });
+foreach (var deleted in BridgeDeferredRemoval.Hidden.Cast<NetGeometryPrefab>())
+{
+    Check(BridgeUnlockPolicy.PlacementBlocked(deleted), "management and create-and-build refuse a retained deleted registration");
+    foreach (var bypass in new[]{false, true})
+    foreach (var originalLock in new[]{false, true})
+    {
+        setting.RemoveDevelopmentRestrictions = bypass;
+        Check(BridgeUnlockPolicy.ToolbarLocked(deleted, prefabs, manager, originalLock, true),
+            "deletion wins over both native lock states and either placement setting");
+    }
+}
+var beforeRead = BridgeDeferredRemoval.Reads;
+Check(!BridgeUnlockPolicy.ToolbarLocked(ordinaryRoad, prefabs, manager, false, true)
+    && !BridgeUnlockPolicy.ToolbarLocked(borrowed, prefabs, manager, false, true)
+    && BridgeDeferredRemoval.Reads == beforeRead, "ordinary and builtin roads skip the deletion lookup");
+var watch = new BridgePlacementWatch();
+var toolbar = new Game.UI.InGame.ToolbarUISystem();
+var tools = new Game.Tools.ToolSystem { activePrefab = portable };
+watch.Attach(tools);
+watch.Attach(tools);
+watch.Check(toolbar);
+Check(tools.activePrefab == null && toolbar.Clears == 1, "preselected hidden bridge released on attachment");
+tools.ActivatePrefabTool(lower);
+tools.ActivatePrefabTool(ordinaryRoad);
+watch.Check(toolbar);
+Check(tools.activePrefab == ordinaryRoad && toolbar.Clears == 1, "late callback preserves a newer ordinary road selection");
+beforeRead = BridgeDeferredRemoval.Reads;
+for (int i = 0; i < 30; i++) watch.Check(toolbar);
+Check(BridgeDeferredRemoval.Reads == beforeRead, "idle toolbar performs no deletion reads");
+tools.ActivatePrefabTool(carriedAbove);
+Check(tools.activePrefab == carriedAbove, "selection callback does not re-enter the native setter");
+watch.Check(null);
+Check(tools.activePrefab == null, "stale editor selection cleared without an in-game toolbar");
+toolbar.Fail = true;
+tools.ActivatePrefabTool(portable);
+try { watch.Check(toolbar); throw new Exception("expected toolbar failure"); }
+catch (InvalidOperationException) { }
+Check(tools.activePrefab == null, "toolbar failure cannot keep a hidden bridge active");
+watch.Attach(null);
+Check(tools.EventToolChanged == null && tools.EventPrefabChanged == null && !watch.Dirty,
+    "world transition detaches both callbacks without duplicates");
+BridgeDeferredRemoval.Hidden.Clear();
+Check(!BridgeUnlockPolicy.PlacementBlocked(portable)
+    && !BridgeUnlockPolicy.ToolbarLocked(portable, prefabs, manager, false, false),
+    "refused deletion immediately restores native availability");
+setting.RemoveDevelopmentRestrictions = false;
+Check(BridgeUnlockPolicy.ToolbarLocked(portable, prefabs, manager, true, true)
+    && !BridgeUnlockPolicy.ToolbarLocked(portable, prefabs, manager, false, true),
+    "visible bridges retain exact native toolbar locks with the option off");
+setting.RemoveDevelopmentRestrictions = true;
+Check(!BridgeUnlockPolicy.ToolbarLocked(portable, prefabs, manager, true, true)
+    && BridgeUnlockPolicy.ToolbarLocked(portable, prefabs, manager, true, false),
+    "visible bridges honor the placement override only when available");
+Check(CanBuild(false, manager) == false && CanBuild(true, manager) == true,
+    "temporary placement permission works for a normally locked bridge");
+Check(manager.All[topEntity].Locked && manager.All[lowerEntity].Locked && manager.All[milestone].Locked
+    && manager.All[devA].Locked && manager.All[devB].Locked && Native(portable) == false,
+    "saving while enabled sees original root, deck, native rule and development states");
+Check(CanBuild(false, manager) == false && CanBuild(true, manager) == true && CanBuild(false, manager) == false,
+    "repeatedly disabling the option restores the current lock without waiting for a simulation tick");
+var nextCity = new EntityManager();
+foreach (var item in manager.All)
+    nextCity.All[item.Key] = new State { Locked = item.Value.Locked, Requirements = item.Value.Requirements };
+manager.All[topEntity].Locked = manager.All[lowerEntity].Locked = false;
+Check(CanBuild(true, manager) == true && CanBuild(false, manager) == true
+    && !manager.All[topEntity].Locked && !manager.All[lowerEntity].Locked,
+    "previously unlocked networks keep their native progress even with unsatisfied original conditions");
+var freeAux = new NetGeometryPrefab { name = "shared native auxiliary", isBuiltin = true };
+var freeEntity = Add(803, freeAux, false);
+var freeState = manager.All[freeEntity];
+links.m_AuxiliaryNets = [originalLinks[0], new() { m_Prefab = freeAux }];
+Check(CanBuild(true, manager) == null, "missing shared gate cannot bypass native lock data");
+freeState.HasLocked = false;
+Check(CanBuild(true, manager) == null, "an orphaned native requirements buffer still prevents placement");
+freeState.Requirements = null;
+Check(CanBuild(false, manager) == true && freeAux.components.Count == 0,
+    "initialized builtin network without a gate stays available without adding components");
+freeState.Created = true;
+Check(CanBuild(true, manager) == null, "uninitialized shared network cannot qualify as gate-free");
+freeState.Created = false;
+prefabs.ClearedSlots.Add(freeAux);
+Check(CanBuild(true, manager) == null, "cleared shared network slot cannot qualify as gate-free");
+prefabs.ClearedSlots.Clear();
+freeAux.isBuiltin = false;
+Check(CanBuild(true, manager) == null, "unproven ownership does not permit a missing unlock snapshot");
+freeAux.asset = new() { path = "other-provider/road.prefab" };
+Check(CanBuild(false, manager) == true, "registered external asset with no gate stays available");
+freeAux.asset.path = "ImportedData/old-layout/" + portable.name + "_Upper.Prefab";
+Check(CanBuild(true, manager) == null, "historical owner path still requires an independent unlock gate");
+freeAux.asset.path = "other-provider/road.prefab";
+freeAux.name = portable.name + "_Lower";
+Check(CanBuild(true, manager) == null, "owned auxiliary name still requires an independent unlock gate");
+links.m_AuxiliaryNets = originalLinks;
+Check(CanBuild(false, nextCity) == false && CanBuild(true, nextCity) == true,
+    "another city reusing the same entity indices reads only its own progression");
+nextCity.All[milestone].Locked = nextCity.All[devB].Locked = false;
+Check(CanBuild(false, nextCity) == true && nextCity.All[topEntity].Locked && nextCity.All[lowerEntity].Locked,
+    "progress while enabled permits placement and leaves permanent unlocking to the native system");
+nextCity.All[devB].Locked = true;
+nextCity.All.Remove(lowerEntity);
+Check(CanBuild(true, nextCity) == null && nextCity.All[topEntity].Locked,
+    "missing auxiliary network remains unavailable during a temporary override");
+manager.All[topEntity].Locked = manager.All[lowerEntity].Locked = true;
+var lowerGate = lower.GetComponent<Unlockable>()!;
+var previousRules = lowerGate.m_RequireAll;
+lowerGate.m_RequireAll = new PrefabBase[] { null! };
+Check(BridgeNativeUnlock.Evaluate(lower, prefabs, manager) == null && CanBuild(true, manager) == null,
+    "missing auxiliary requirement cannot be bypassed");
+lowerGate.m_RequireAll = previousRules;
 prefabs.All.Remove(milestone);
+Check(CanBuild(true, manager) == null && manager.All[topEntity].Locked && manager.All[lowerEntity].Locked,
+    "unavailable progression leaf cannot be bypassed or written back as unlocked");
+Mod.Setting = null;
 Check(Eval() == null, "missing progression leaf defers, not unlocks");
 Check(BridgeNativeUnlock.Evaluate(portable, prefabs, manager) == null, "missing native leaf is not reported as locked");
 var duplicateEmpty = new BridgeUnlockExpression { Kind = 0,
@@ -71,6 +233,12 @@ Check(BridgeNativeUnlock.Apply(compactRoot, duplicateEmpty, prefabs, compactGrou
 Check(compactGroups.Count == 1 && compactRoot.GetComponent<Unlockable>()!.m_RequireAll!.Length == 1,
     "identical nested groups share one node and outer group is stored directly on network");
 Check(BridgeNativeUnlock.Evaluate(compactRoot,prefabs,manager) == true, "compaction preserves empty-group truth");
+var leafRoot = new NetGeometryPrefab { name = "LeafRoot" };
+var leafGroups = new List<PrefabBase>();
+Check(BridgeUnlockSnapshot.Capture(prefabs.All[devA], prefabs, manager, out var leafRule)
+    && BridgeNativeUnlock.Apply(leafRoot, leafRule, prefabs, leafGroups, out _)
+    && leafGroups.Count == 0 && leafRoot.GetComponent<Unlockable>()!.m_RequireAll!.Single() == prefabs.All[devA],
+    "a single native progression leaf stays a reference and never becomes a private generated group");
 var nativeCycle = new NetGeometryPrefab();
 var cycleGate = nativeCycle.AddComponent<Unlockable>();
 cycleGate.m_IgnoreDependencies = true;
@@ -193,6 +361,37 @@ for (var bits = 0; bits < 4; bits++)
 prefabs.All.Remove(selectedEntity);
 Check(BridgeNativeUnlock.Evaluate(generated, prefabs, manager).HasValue,
     "generated gate retains no selected road dependency");
+RecordedPrerequisites.Run(Check);
+// A pair of links per level would duplicate an entire subtree on each recursive descent.
+var deepLeaf = new PrefabBase { name = "deep-leaf" };
+var deepEntity = Add(10000, deepLeaf, true, Edge(new(10000)));
+var last = deepEntity;
+const int depth = 2048;
+var deepRoot = new NetGeometryPrefab { name = "deep-root" };
+for (int i = 1; i <= depth; i++)
+    last = Add(10000 + i, i == depth ? deepRoot : new PrefabBase(), true, Edge(last, 1), Edge(last, 2));
+Check(BridgeUnlockSnapshot.Capture(deepRoot, prefabs, manager, out var deepRule) &&
+    ReferenceEquals(deepRule.Children[0], deepRule.Children[1]) && deepRule.Flags.SequenceEqual(new byte[] {1,2}),
+    "deep shared snapshot retains edge order and uses one expression per entity");
+var reads = 0;
+Check(deepRule.Evaluate(_ => { reads++; return false; }) == false && reads == 1,
+    "deep shared snapshot observes each progression leaf once per evaluation");
+var deepTarget = new NetGeometryPrefab { name = "deep-product" };
+var deepGroups = new List<PrefabBase>();
+Check(BridgeNativeUnlock.Apply(deepTarget, deepRule, prefabs, deepGroups, out var deepError)
+    && deepGroups.Count == depth-1 && BridgeNativeUnlock.Evaluate(deepTarget, prefabs, manager) == false,
+    "deep shared snapshot writes independent native groups and preserves locked state " + deepError);
+manager.All[deepEntity].Locked = false;
+Check(BridgeNativeUnlock.Evaluate(deepTarget, prefabs, manager) == true,
+    "deep graph refresh reads live state without cross-call caching");
+manager.All[deepEntity].Requirements = [Edge(last)];
+Check(!BridgeUnlockSnapshot.Capture(deepRoot, prefabs, manager, out _),
+    "deep cyclic snapshot fails without revisiting the entire graph");
+deepRule.Children[1] = deepRule;
+Check(deepRule.Evaluate(_ => true) == null &&
+    !BridgeNativeUnlock.Apply(deepTarget, deepRule, prefabs, new List<PrefabBase>(), out _) &&
+    BridgeNativeUnlock.Evaluate(deepTarget, prefabs, manager) == true,
+    "cyclic expression does not replace a valid snapshot");
 Console.WriteLine($"{count} snapshot/recovery checks passed using fake native buffers; game startup acceptance still required.");
 
 // Fixture authoring only: production never writes the historical ManualUnlockable payload.

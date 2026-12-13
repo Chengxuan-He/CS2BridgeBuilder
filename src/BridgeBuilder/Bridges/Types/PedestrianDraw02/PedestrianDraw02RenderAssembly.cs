@@ -51,7 +51,7 @@ internal static class PedestrianDraw02RenderAssembly
     {
         await GenerationWork.Next("support PedestrianDraw02RenderAssembly.CreateColumn");
         var imported = Path.Combine(Application.persistentDataPath, "ImportedData");
-        var lods = source.GetComponent<LodProperties>()?.m_LodMeshes;
+        var lods = new BridgeLodSources(source);
         var sources = new[]
         {
             source,
@@ -95,7 +95,7 @@ internal static class PedestrianDraw02RenderAssembly
     {
         await GenerationWork.Next("support PedestrianDraw02RenderAssembly.CreateFooting");
         var imported = Path.Combine(Application.persistentDataPath, "ImportedData");
-        var lods = source.GetComponent<LodProperties>()?.m_LodMeshes;
+        var lods = new BridgeLodSources(source);
         var sources = new[]
         {
             source,

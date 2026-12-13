@@ -21,7 +21,7 @@ The source is the installed 135754 revision 4 archive identified in
 [the retained source record](implementation.md). Its SHA-256 is
 `4023c3ac8e6350ee7aa1b0d224e07854a6c8320d70d93ae08b66f3e9b985d59f`.
 
-[The evidence manifest](../../../../artifacts/deck-height-20261201/parisian/evidence.json)
+The evidence manifest (`artifacts/deck-height-20261201/parisian/evidence.json`)
 contains explicit replay commands, source identity and acceptance limits.
 `DIYParisianDeckHeight.py` folds the datum into the preserved original recipe;
 `DIYParisian.py` independently reconstructs the requested datum from native source.
@@ -29,12 +29,12 @@ The baseline numerical files are retained under the evidence directory's `before
 Fresh extraction with the current numerical runtime changes minor pre-existing
 frame and X/Z rounding; integration retains those old bytes and changes only Y.
 
-The [recipe comparison](../../../../artifacts/deck-height-20261201/parisian/recipe-diff.json)
+The recipe comparison (`artifacts/deck-height-20261201/parisian/recipe-diff.json`)
 verifies all nine structural meshes, unchanged X/Z and 73 byte-identical other
-numerical resources. The [native-source replay](../../../../artifacts/deck-height-20261201/parisian/replay/verification.json)
+numerical resources. The native-source replay (`artifacts/deck-height-20261201/parisian/replay/verification.json`)
 retains 1652, 1652 and 696 original faces at LOD0/1/2, with maximum reconstruction
 error 1.9073486328125e-6 m and zero interface residual across the tested widths
-and slopes. The [captured native-matrix check](../../../../artifacts/deck-height-20261201/parisian/native-fixed-contact.json)
+and slopes. The captured native-matrix check (`artifacts/deck-height-20261201/parisian/native-fixed-contact.json`)
 passes 144 endpoint/LOD cases with maximum residual 2.1779318846171236e-6 m.
 
 ## Acceptance limits

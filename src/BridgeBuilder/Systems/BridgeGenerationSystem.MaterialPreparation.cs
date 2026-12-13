@@ -100,7 +100,8 @@ public partial class BridgeGenerationSystem
     {
         var report = new ExportReport(logIssues: false);
         report.Failed("(prepared bridge materials)", exception);
-        try { Finish(report, ExportStateStore.Load(), "Create runtime bridge", showMessage: false); }
+        // No bridge was published. A second state read could mask the material failure.
+        try { Finish(report, null, "Create runtime bridge", showMessage: false); }
         finally { BridgeRuntimeRequests.Complete("CreateFailed"); }
     }
 }

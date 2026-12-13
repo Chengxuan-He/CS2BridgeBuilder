@@ -10,7 +10,9 @@ namespace Game.Prefabs {
  public class UIObject:ComponentBase {public string m_Icon="";}
  public class Unlockable:ComponentBase {public bool m_IgnoreDependencies;}
  public class ManualUnlockable:ComponentBase {}
+ public class PlaceableNetPiece:ComponentBase {public uint m_ConstructionCost, m_ElevationCost; public float m_UpkeepCost;}
  public class AuxiliaryNets:ComponentBase {}
+ public class AssetPackPrefab:PrefabBase {}
  public class AssetPackItem:ComponentBase {public object[] m_Packs=[];}
  public class PrefabBase {
   public string name="";public int version=1;public PrefabAsset? asset;public List<ComponentBase> components=[];
@@ -23,7 +25,7 @@ namespace Game.Prefabs {
  public class NetGeometryPrefab:PrefabBase {} public class RoadPrefab:NetGeometryPrefab {}
  public class PrefabSystem { public object EntityManager=new(); }
 }
-namespace CS2Mods.Shared.Conversion {public static class PrefabGraphCloner { public static bool ShouldStripComponent(ComponentBase c,bool root)=>false;}}
+namespace CS2Mods.Shared.Conversion {public static class PrefabGraphCloner { public static bool ShouldStripComponent(ComponentBase c,bool root)=>false; public static PrefabBase? CopyProviderForEdit(PrefabBase source)=>null; }}
 namespace CS2Mods.Shared.Export {public record PrefabCloneNode(PrefabBase Source,PrefabBase Target,bool Root,bool NeedsSave,PrefabAsset? ReplacementAsset);}
 namespace BridgeBuilder.Bridges {
  public class BridgeConstructionCost:ComponentBase {}
@@ -38,22 +40,24 @@ namespace BridgeBuilder.Bridges {
 namespace BridgeBuilder {public static class Mod {public static Logger Log=new();}public class Logger{public void Error(string text){}public void Warn(string text){}public void Warn(Exception e,string text){}}}
 namespace BridgeBuilder.Runtime {
  internal static class BridgeInspectionAssets {internal record Entry(PrefabBase? Prefab,string Path);}
- internal static class BridgeAssetPack {internal static object Pack=new();internal static object Ensure(PrefabSystem s)=>Pack;internal static void Assign(PrefabBase p,object pack)=>p.AddOrGetComponent<AssetPackItem>().m_Packs=[pack];}
+ internal static class BridgeAssetPack {internal static AssetPackPrefab Pack=new();internal static void Assign(PrefabBase p,object pack)=>p.AddOrGetComponent<AssetPackItem>().m_Packs=[pack];}
  internal class BridgeUnlockExpression {}
  internal static class BridgeInspectionUnlock {internal static bool Read(PrefabBase p,PrefabSystem s,object em,out BridgeUnlockExpression rule){rule=new();return true;}}
  internal static class BridgeUnlockSnapshot {internal static bool Read(PrefabBase p,PrefabSystem s,object em,out BridgeUnlockExpression rule){rule=new();return true;}internal static bool Capture(PrefabBase p,PrefabSystem s,object em,out BridgeUnlockExpression rule)=>Read(p,s,em,out rule);}
- internal static class BridgeNativeUnlock {internal static bool Apply(PrefabBase p,BridgeUnlockExpression rule,PrefabSystem s,List<PrefabBase> created,out string error,bool includeAuxiliary){error="";p.AddOrGetComponent<Unlockable>().m_IgnoreDependencies=true;return true;}}
+ internal static class BridgeNativeUnlock {internal static bool Apply(PrefabBase p,BridgeUnlockExpression rule,PrefabSystem s,List<PrefabBase> created,out string error){error="";p.AddOrGetComponent<Unlockable>().m_IgnoreDependencies=true;return true;}}
  internal sealed class BridgeCreationDependencies {internal void Record(PrefabAsset? asset){}}
  internal static class BridgeDependencyPersistence {internal static bool Save(string owner,IEnumerable<string> ids,BridgeCreationDependencies deps,out int count,out string error,out int timing){count=timing=0;error="";return true;}}
  internal static class BridgeNativePresentation {
+  internal static bool FailDescriptions;
   internal static void Prepare(PrefabBase p){}
   internal static bool Validate(string owner,IEnumerable<PrefabBase> p,out string error,BridgeCreationDependencies deps){error="";return true;}
-  internal static bool EnsureDescriptions(BridgeAssetInfo info,out bool changed,out string error,IEnumerable<PrefabBase> p,ISet<string> paths){changed=false;error="";return true;}
+  internal static bool EnsureDescriptions(BridgeAssetInfo info,out bool changed,out string error,IEnumerable<PrefabBase> p,ISet<string> paths){changed=false;error=FailDescriptions?"locale locked":"";return !FailDescriptions;}
  }
  internal static class BridgePrefabPersistence {
   internal static int Saves;
+  internal static PrefabBase? LastSaved;
   internal static string RelativePathFor(string name)=>"ImportedData/"+name+"/Prefabs/Bridge.Prefab";
-  internal static void Save(IEnumerable<CS2Mods.Shared.Export.PrefabCloneNode> nodes){foreach(var n in nodes){Write(n.Target);Saves++;}}
+  internal static void Save(IEnumerable<CS2Mods.Shared.Export.PrefabCloneNode> nodes){foreach(var n in nodes){Write(n.Target);LastSaved=n.Target;Saves++;}}
   internal static void Write(PrefabBase p){var ui=p.GetComponent<UIObject>()!;File.WriteAllText(p.asset!.path,System.Text.Json.JsonSerializer.Serialize(new{name=p.name,components=new Dictionary<string,object?>{{"$rcontent",new[]{new Dictionary<string,object?>{{"$type","Game.Prefabs.UIObject, Game"},{"name",ui.name},{"m_Icon",ui.m_Icon}}}}},ignored=p.GetComponent<Unlockable>()!.m_IgnoreDependencies,pack=p.GetComponent<AssetPackItem>()!.m_Packs.Length}));}
   internal static RoadPrefab Reload(PrefabAsset asset){using var j=System.Text.Json.JsonDocument.Parse(File.ReadAllText(asset.path));var r=j.RootElement;var p=new RoadPrefab{name=r.GetProperty("name").GetString()!,asset=asset};var ui=r.GetProperty("components").GetProperty("$rcontent")[0];p.AddOrGetComponent<UIObject>().name=ui.GetProperty("name").GetString()!;p.GetComponent<UIObject>()!.m_Icon=ui.GetProperty("m_Icon").GetString()!;p.AddOrGetComponent<Unlockable>().m_IgnoreDependencies=r.GetProperty("ignored").GetBoolean();p.AddOrGetComponent<AssetPackItem>().m_Packs=[BridgeAssetPack.Pack];return p;}
  }

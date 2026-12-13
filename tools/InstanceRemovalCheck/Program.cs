@@ -64,6 +64,38 @@ Check(!BridgeInstanceRemoval.HasPlacedReferences(manager, roots), "composition a
 var empty = BridgeInstanceRemoval.Collect(manager, roots);
 Check(empty.DeletedEntities.Count == 0 && empty.IsComplete(manager), "repeat deletion is harmless");
 
+var retained = NodeFor(foreign);
+var shared = NodeFor(upper);
+var targetEdge = EdgeFor(upper, retained, shared);
+var realSurvivor = EdgeFor(foreign, shared, otherEnd);
+manager.GetBuffer<ConnectedEdge>(shared).Clear();
+var stale = BridgeInstanceRemoval.Collect(manager, roots);
+Check(!stale.DeletedEntities.Contains(retained) && !stale.DeletedEntities.Contains(shared)
+    && stale.UpdatedEntities.Contains(realSurvivor), "a stale buffer cannot orphan a foreign endpoint or shared node");
+manager.AddComponent<Deleted>(realSurvivor);
+Check(!stale.CanApply(manager, out _), "a vanished replacement edge blocks the map phase");
+bool began = false;
+try { stale.Apply(manager, () => began = true); throw new Exception("unsafe plan applied"); } catch (InvalidOperationException) { }
+Check(!began, "rejected map validation never commits deletion intent");
+Check(!manager.HasComponent<Deleted>(targetEdge) && manager.GetComponentData<PrefabRef>(shared).m_Prefab == upper,
+    "failed validation leaves original map untouched");
+manager.RemoveComponent<Deleted>(realSurvivor);
+manager.AddComponent<Created>(foreign);
+Check(!BridgeInstanceRemoval.Collect(manager, roots).CanApply(manager, out _), "uninitialized prefab cannot take over a junction");
+manager.RemoveComponent<Created>(foreign);
+var stable = BridgeInstanceRemoval.Collect(manager, roots);
+stable.Apply(manager, () => began = true);
+Check(began, "mutation begins only after successful validation");
+Check(manager.GetComponentData<PrefabRef>(shared).m_Prefab == foreign && !manager.HasComponent<Deleted>(retained),
+    "initialized surviving road takes over the shared node");
+Check(BridgeInstanceRemoval.PlacedPrefabs(manager).SetEquals(new[]{foreign}),
+    "map-only snapshot ignores deleted edges and non-network records");
+
+OwnedObjectChecks.Run(Check);
+PillarOwnershipChecks.Run(Check);
+SharedNodeChecks.Run(Check);
+
 var modSource = File.ReadAllText(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
     "../../../../../src/BridgeBuilder/Mod.cs")));
 Check(!modSource.Contains("BridgeMissingAssetSystem"), "no automatic memory scan on save loading");
+RemovalObservationChecks.Run(Check);

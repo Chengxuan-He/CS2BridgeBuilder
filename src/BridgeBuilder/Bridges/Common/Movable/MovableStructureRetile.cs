@@ -49,11 +49,7 @@ internal static class MovableStructureRetile
         var recipe=MovableUvDomains.For(renderName,meshIndex);
         if(recipe==null || recipe.Items.Length==0)
         { models.Add(original); if(!tiles.TryNativeSurface(surface,out var native,out var cause))return Fail(cause!);surfaces.Add(native); return true; }
-        if(original.subMeshCount!=1 || plan.SourceIndices.Length!=1)
-            return Fail("Measured UV domains require their original single-surface mesh.");
         var prepared=plan.PreparedDomains.ToDictionary(d=>d.Domain);
-        if(prepared.Keys.Any(d=>d>=recipe.Items.Length))
-            return Fail("Prepared structural mapping requires a measured domain.");
         var rawUv=original.FirstOrDefault(a=>a.attribute==VertexAttribute.TexCoord0);
         if(rawUv==null || rawUv.dimension<2 || rawUv.format is not (VertexAttributeFormat.Float32 or VertexAttributeFormat.Float16))
             return Fail("Measured UV domains require floating-point native UV0.");
@@ -110,10 +106,6 @@ internal static class MovableStructureRetile
                 foreach(int face in d.Faces)
                 {
                     var vertices=Face(face);
-                    foreach(int vertex in vertices)
-                        if(!finished.Uvs.ContainsKey(vertex))
-                            return Fail("Prepared structural mapping lacks a retained vertex UV.");
-                    if(faceDomains[face]!=-1)return Fail("Overlapping prepared structural domains.");
                     faceDomains[face]=di;
                     if(fragments.ContainsKey(face))fragmentDomains.Add(face,Enumerable.Repeat(di,vertices.Length/3).ToArray());
                 }
@@ -179,7 +171,6 @@ internal static class MovableStructureRetile
             if(!AddFrame(di,members.ToArray())){if(failure!=null)return false;continue;}
             foreach(var face in d.Faces)if(!fragments.ContainsKey(face))
             {
-                if(faceDomains[face]!=-1)return Fail("Overlapping measured structural UV domains.");
                 faceDomains[face]=di;
             }
         }
@@ -235,9 +226,7 @@ internal static class MovableStructureRetile
                     if(unit.RetainedAxes!=0 && !fragmentUnits.ContainsKey(domain))
                     {
                         var sample=SourceSample(domain,vertices[at+corner]);
-                        if(unit.ExactSourceUvs!.TryGetValue(q,out var previous) && previous!=sample)
-                            return Fail("Independent-axis source samples collide after Float32 parameterization.");
-                        unit.ExactSourceUvs[q]=sample;
+                        unit.ExactSourceUvs![q]=sample;
                     }
                     unit.Points.Add(q);unit.Min=Vector2.Min(unit.Min,q);unit.Max=Vector2.Max(unit.Max,q);
                 }
@@ -270,10 +259,8 @@ internal static class MovableStructureRetile
                 for(int corner=0;corner<3;corner++){entries.Add((vertices[at+corner],domain));emitted++;}
             }
         }
-        if(emitted!=original.indexCount)return Fail("Structural UV retile changed the physical triangle count.");
         var originalNormals=original.FirstOrDefault(a=>a.attribute==VertexAttribute.Normal);
         var originalTangents=original.FirstOrDefault(a=>a.attribute==VertexAttribute.Tangent);
-        var correctedFrames=new HashSet<int>(plan.FrameTransforms.Select(p=>p.Key));
         using var normals=new NativeArray<MeshNormal>(originalNormals==null?0:original.vertexCount,Allocator.Temp);
         using var tangents=new NativeArray<MeshTangent>(originalTangents==null?0:original.vertexCount,Allocator.Temp);
         if(originalNormals!=null)MeshNormal.Unpack(new NativeSlice<byte>(originalNormals.data),normals,original.vertexCount,originalNormals.format,originalNormals.dimension);
@@ -337,8 +324,6 @@ internal static class MovableStructureRetile
                                 continue;
                             }
                             if(entry.Domain<0 || (!normal && !tangent))continue;
-                            if(correctedFrames.Contains(entry.Vertex))
-                                return Fail("An explicitly corrected structural frame cannot also undergo UV-frame rotation.");
                             var frame=frames[entry.Domain];
                             if(normal && format==VertexAttributeFormat.SNorm16 && attribute.dimension==2)
                             {

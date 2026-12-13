@@ -29,18 +29,95 @@ var retry=Create();AsyncGPUReadback.FailWaitOnce=true;
 Check(!retry.TryDispose(out cause)&&cause!=null&&ComputeBuffer.Live==5,"Unconfirmed GPU request input released");
 Check(retry.TryDispose(out cause)&&cause==null&&ComputeBuffer.Live==0,"Wait retry lost ownership");
 retry=Create();ComputeBuffer.FailDisposeOnce=true;RenderTexture.FailReleaseOnce=true;UnityEngine.Object.FailDestroyOnce=true;
-Check(!retry.TryDispose(out cause)&&cause.Contains("buffer release")&&cause.Contains("mip release")&&cause.Contains("destruction"),"Independent cleanup failures were masked");
+Check(!retry.TryDispose(out cause)&&cause!=null&&cause.Contains("buffer release")&&cause.Contains("mip release")&&cause.Contains("destruction"),"Independent cleanup failures were masked");
 Check(ComputeBuffer.Live==1,"One release failure prevented all other buffer cleanup");
 Check(retry.TryDispose(out cause)&&cause==null&&ComputeBuffer.Live==0,"Cleanup retry failed");
 Check(retry.TryDispose(out _)&&!retry.TryRead(out _),"Disposed state is inconsistent");
 Check(!MovableAtlasChannel.TryCreate(null!,source,0,false,out failed,out cause)&&failed==null&&cause!=null,"Invalid source accepted");
 Check(!source.Released,"Borrowed source destroyed");
-Console.WriteLine("PASS result channel success, failed submission/readback/mip copy, all-mip prevalidation, independent cleanup faults, safe pending-request retention/retry, idempotence and borrowed source ownership. CPU fault-injection seam; native GPU output separately tested.");
+// TryCreate cannot hand a half-submitted channel back to the caller.
+AsyncGPUReadback.FailRequestAt=AsyncGPUReadback.Count+2;
+AsyncGPUReadback.FailWaitOnce=true;
+Check(!MovableAtlasChannel.TryCreate(shader,source,0,false,out failed,out cause)
+    && failed==null && cause!=null && cause.Contains("cleanup") && ComputeBuffer.Live==2,"Orphaned channel was released too early");
+MovableAtlasChannel.RetryCleanup(false);
+Check(ComputeBuffer.Live==2,"Update blocked or released a pending request");
+MovableAtlasChannel.RetryCleanup(true);
+Check(ComputeBuffer.Live==0,"Lost failed submission");
+AsyncGPUReadback.FailRequestAt=-1;
+retry=Create();
+ComputeBuffer.FailDisposeOnce=true;
+UnityEngine.Object.FailDestroyOnce=true;
+retry.Dispose();
+Check(ComputeBuffer.Live==1,"Dispose lost buffer retry");
+MovableAtlasChannel.RetryCleanup(false);
+Check(ComputeBuffer.Live==0 && retry.TryDispose(out _),"Frame retry failed");
+
+MovableAtlasChannel Deferred()
+{
+ Check(MovableAtlasChannel.TryCreate(shader,source,0,false,out var channel,out var reason,true),reason??"Deferred submission failed");
+ return channel;
+}
+using(var deferred=Deferred())
+{
+ Check(!deferred.Ready && !deferred.TryRead(out _),"Pending read exposed");
+ AsyncGPUReadback.CompleteAll();
+ Check(deferred.Ready && deferred.TryRead(out _) && deferred.Texture.Writes==5,"Incomplete deferred mips");
+}
+using(var deferred=Deferred())
+{
+ AsyncGPUReadback.Error=true;AsyncGPUReadback.CompleteAll();AsyncGPUReadback.Error=false;
+ Check(deferred.Ready&&!deferred.TryRead(out cause)&&cause!=null&&deferred.Texture.Writes==0,"Deferred read error reported success");
+}
+var cancelled=Deferred();var cancelledTexture=cancelled.Texture;
+cancelled.Dispose();Check(ComputeBuffer.Live==5,"Cancellation freed active buffers");
+AsyncGPUReadback.CompleteAll();
+Check(ComputeBuffer.Live==0 && cancelledTexture.Writes==0,"Callbacks leaked or published a cancelled channel");
+AsyncGPUReadback.FailRequestAt=AsyncGPUReadback.Count+3;
+Check(!MovableAtlasChannel.TryCreate(shader,source,0,false,out failed,out cause,true)&&failed==null&&ComputeBuffer.Live==3,"Deferred partial submit release");
+AsyncGPUReadback.CompleteAll();
+Check(ComputeBuffer.Live==0 && !source.Released,"Lost partial asynchronous channel");
+var target=new RenderTexture(16,8,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Linear);
+var targets=new[]{target};
+RenderTexture.FailReleaseOnce=true;
+Check(!MovableAtlasChannel.ReleasePage(targets,shader,out cause) && !target.Released && targets[0]==null,
+    "Page cleanup lost ownership or kept duplicate resources");
+MovableAtlasChannel.RetryCleanup(false);
+Check(target.Released && !source.Released,"Page target cleanup was not retried");
+var lease = new GenerationGpuLease();
+var leasedBuffer = new ComputeBuffer(4,4);
+lease.Buffers.Add(leasedBuffer);
+int shaderAttempts=0;
+lease.ReleaseShaders=()=>{if(++shaderAttempts==1)throw new InjectedFailure();};
+var work=new GenerationWork("cancel GPU lease",()=>true);
+work.Start(async()=>{using(lease)await lease.Read(leasedBuffer,new byte[16]);});
+work.Cancel();
+Check(work.Completion!.IsCanceled,"GPU read did not cancel");
+Check(ComputeBuffer.Live==1&&shaderAttempts==0,"Cancelled lease released before callback");
+ComputeBuffer.FailDisposeOnce=true;
+AsyncGPUReadback.CompleteAll();
+Check(ComputeBuffer.Live==1&&shaderAttempts==1,"First release failure lost resources");
+GenerationGpuLease.RetryCleanup();
+lease.Dispose();GenerationGpuLease.RetryCleanup();
+Check(ComputeBuffer.Live==0&&shaderAttempts==2,"Lease retry missed a resource or released twice");
+SkinBoundsCheck.Run();
+Console.WriteLine("PASS deferred callback cancellation, out-of-order mips, partial submission and automatic cleanup retry.");
+Console.WriteLine("PASS channel submission, readback and mip copy failures, independent cleanup, ownership and retry. Managed fault injection only.");
 public class InjectedFailure : Exception { }
+
+namespace BridgeBuilder
+{
+ internal static class Mod { internal static class Log { internal static void Warn(string message) { } internal static void Info(string message) { } } }
+}
 
 namespace UnityEngine
 {
- public class Object { public static bool FailDestroyOnce; public static void Destroy(object o) {if(FailDestroyOnce){FailDestroyOnce=false;throw new InjectedFailure();}} }
+ public class Object
+ {
+  public static bool FailDestroyOnce; public static int DestroyedShaders;
+  public static void Destroy(object o) {if(FailDestroyOnce){FailDestroyOnce=false;throw new InjectedFailure();}}
+  public static void DestroyImmediate(ComputeShader shader) { Destroy(shader); DestroyedShaders++; }
+ }
  public enum TextureFormat { BC7 }
  public enum TextureWrapMode { Repeat, Clamp }
  public enum RenderTextureFormat { ARGB32 }
@@ -49,43 +126,57 @@ namespace UnityEngine
  {
   public static int FailWrite=-1; public int mipmapCount = 5, anisoLevel, Writes; public bool Linear; public TextureWrapMode wrapMode;
   public Texture2D(int w,int h,TextureFormat f,bool mip,bool linear) { Linear=linear; }
-  public void SetPixelData<T>(T[] data,int mip) { if(mip==FailWrite)throw new InjectedFailure(); if(mip!=Writes++) throw new Exception("Mip order changed."); }
+  private readonly HashSet<int> _written=new();
+  public void SetPixelData<T>(T[] data,int mip) { if(mip==FailWrite)throw new InjectedFailure(); if(!_written.Add(mip)) throw new Exception("Duplicate mip."); Writes++; }
  }
  public class RenderTexture
  {
   public static bool FailReleaseOnce; public int width,height; public bool enableRandomWrite,Released;
   public RenderTexture(int w,int h,int d,RenderTextureFormat f,RenderTextureReadWrite r) {width=w;height=h;}
-  public void Create() { } public void Release() {if(FailReleaseOnce){FailReleaseOnce=false;throw new InjectedFailure();}Released=true;}
+  public bool Create()=>true;
+  public void Release() {if(FailReleaseOnce){FailReleaseOnce=false;throw new InjectedFailure();}if(Released)throw new Exception("Double release");Released=true;}
  }
  public class ComputeBuffer : IDisposable
  {
-  public static int Live; public static bool FailDisposeOnce; public UnityEngine.Rendering.RequestState State;
+  public static int Live; public static bool FailDisposeOnce; public UnityEngine.Rendering.RequestState? State;
   public ComputeBuffer(int n,int stride) {Live++;}
+  public object? Data;
+  public void SetData(object data) => Data=data;
+  public void GetData(Array data)
+  {
+   if(GenerationWork.Current!=null)throw new InvalidOperationException("Unexpected blocking read");
+   ((Array)Data!).CopyTo(data,0);
+  }
   public void Dispose() {if(FailDisposeOnce){FailDisposeOnce=false;throw new InjectedFailure();} if(State!=null && !State.Done) throw new Exception("Buffer released before readback."); Live--; }
  }
- public class ComputeShader
+ public partial class ComputeShader
  {
   public int FindKernel(string s)=>0;
   public void SetInt(string s,int v) { }
   public void SetInts(string s,params int[] v) { }
   public void SetTexture(int k,string s,RenderTexture t) { }
-  public void SetBuffer(int k,string s,ComputeBuffer b) { }
+  public void SetBuffer(int k,string s,ComputeBuffer b) { BindPreview(s,b); }
   public void Dispatch(int k,int x,int y,int z) { if(x<1 || y<1) throw new Exception("Empty dispatch."); }
  }
 }
 namespace UnityEngine.Rendering
 {
- public class RequestState { public bool Done; }
+ public static class DataCopy { public static void CopyTo<T>(this T[] source,T[] target)=>source.CopyTo(target,0); }
+ public class RequestState { public bool Done; public object? Data; }
  public struct AsyncGPUReadbackRequest
  {
   public RequestState State; public bool done=>State.Done; public bool hasError=>AsyncGPUReadback.Error;
   public void WaitForCompletion() {if(AsyncGPUReadback.FailWaitOnce){AsyncGPUReadback.FailWaitOnce=false;throw new InjectedFailure();}State.Done=true;}
-  public T[] GetData<T>() { if(!done)throw new Exception("Early read.");return Array.Empty<T>(); }
+  public T[] GetData<T>() { if(!done)throw new Exception("Early read.");return State.Data as T[]??Array.Empty<T>(); }
  }
  public static class AsyncGPUReadback
  {
   public static int Count,FailRequestAt=-1; public static bool Error,FailWaitOnce;
   public static AsyncGPUReadbackRequest Request(UnityEngine.ComputeBuffer b)
-  { if(++Count==FailRequestAt)throw new InjectedFailure();b.State=new();return new(){State=b.State}; }
+  { if(++Count==FailRequestAt)throw new InjectedFailure();b.State=new(){Data=b.Data};return new(){State=b.State}; }
+  private static readonly Stack<Action> Callbacks=new();
+  public static AsyncGPUReadbackRequest Request(UnityEngine.ComputeBuffer b,Action<AsyncGPUReadbackRequest> callback)
+  { var request=Request(b);Callbacks.Push(()=>{request.State.Done=true;callback(request);});return request; }
+  public static void CompleteAll(){while(Callbacks.Count!=0)Callbacks.Pop()();}
  }
 }

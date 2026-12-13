@@ -82,7 +82,7 @@ internal sealed partial class TowerFactory
         IReadOnlyList<int>? outline,
         float extra)
     {
-        if (source.Length != moved.Length || source.Length == 0) return null;
+        if (source.Length == 0) return null;
         if (!BridgeTowers.BringsItsOwnRailings(_styleId)) return null;
         if (!_roadEdges.HasValue) return null;
 

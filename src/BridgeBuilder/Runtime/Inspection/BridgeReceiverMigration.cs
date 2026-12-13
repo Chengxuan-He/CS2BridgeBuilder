@@ -43,6 +43,8 @@ internal static class BridgeReceiverMigration
                 originals.Add(path, bytes); originals.Add(sidecar, BridgeFileAccess.ReadBytes(sidecar));
                 replacements.Add(path, current);
             }
+            if (originals.Count != 0)
+                BridgeFileAccess.RequireOwnerWrite(Application.persistentDataPath, owner, originals.Keys);
             // Complete all backups before the first write. CID sidecars are backed up but never rewritten.
             foreach (var pair in originals)
             {

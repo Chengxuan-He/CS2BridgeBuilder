@@ -264,9 +264,11 @@ for (const selector of [".bb-filter > button", ".bb-filter-menu"]) {
 assert.equal(entries.get("BaseGame")[locales.indexOf("zh-HANS")], "基础版游戏");
 assert.equal(entries.get("BaseGame")[locales.indexOf("zh-HANT")], "基礎版遊戲");
 
-for (const selection of [[false, "", "", "style"], [false, "Road", "", ""], [true, "Road", "", "style"]]) {
+for (const selection of [[false, "", "", "style"], [false, "Road", "", ""], [true, "Road", "", "style"],
+    [false, "deleted", "", "style"], [true, "Road", "deleted", "style"], [false, "Road", "", "removed-style"]]) {
     state = selection;
     const nodes = render('CreateView({ decks, styles, status: "" })');
+    assert.equal(nodes.find(n => n.type?.name === "ModelPreview").props.ready, false);
     for (const label of ["Create", "Create and build"]) {
         const button = nodes.find(n => n.type === "button" && n.children.includes(label));
         assert(button.props.disabled, "Incomplete selection must disable both creation actions");
@@ -321,8 +323,136 @@ context.bridges.push({ prefabName: "r222", displayName: "Unavailable double", is
 state = [prefabId, custom, "R222", "double", "unavailable", "other", ""];
 const filteredManage = render('ManageView({ bridges, styles, status: "" })');
 assert.equal(filteredManage.find(n => n.type?.name === "CardGrid").props.items[0].prefabName, "r222");
-assert.equal(filteredManage.find(n => n.type?.name === "ModelPreview").props.prefabName, prefabId,
-    "Filtering must not reselect or regenerate the existing bridge");
+assert(!filteredManage.some(n => n.type?.name === "ModelPreview" || n.type?.name === "BridgeAppearance" ||
+    n.props.className === "bb-actions" || n.type === "input"),
+    "Actions for a hidden bridge must not stay active");
+assert.equal(state[0], prefabId, "A filter cannot silently change the preferred UUID");
+state = [prefabId, custom];
+assert.equal(render("ManageView({ bridges, styles })").find(n => n.type?.name === "ModelPreview").props.prefabName, prefabId);
+{
+    const previousEffect = context.window.React.useEffect;
+    context.window.React.useEffect = fn => fn();
+    state = ["r222", "Unavailable double", "", "", "", "other"];
+    const afterRemoval = render("ManageView({ bridges: bridges.slice(0, 1), styles })");
+    assert.equal(afterRemoval.filter(n => n.type?.name === "FilterBox").at(-1).props.value, "");
+    assert.equal(afterRemoval.find(n => n.type?.name === "CardGrid").props.items.length, 1);
+    assert.equal(afterRemoval.find(n => n.type?.name === "ModelPreview").props.prefabName, prefabId);
+    assert.equal(afterRemoval.find(n => n.type === "input").props.value, custom);
+    assert.equal(state[5], "", "Deleted style must not silently reappear on the next catalogue refresh");
+    state = ["deleted", "Removed", "R222"];
+    const fallback = render("ManageView({ bridges, styles })");
+    assert.equal(fallback.find(n => n.type?.name === "ModelPreview").props.prefabName, "r222");
+    state[2] = "no such card";
+    const empty = render("ManageView({ bridges, styles })");
+    assert(!empty.some(n => n.props.className === "bb-actions" || n.type?.name === "ModelPreview"));
+    context.window.React.useEffect = previousEffect;
+    console.log("PASS visible-only single selection, empty results and deleted style reset");
+}
+{
+    // Re-render after changed effect dependencies, retaining hook state across catalogue updates.
+    const react = context.window.React;
+    const { useEffect, useRef } = react;
+    function mount(expression) {
+        state = []; triggers = [];
+        const effects = [], refs = [];
+        return () => {
+            for (let pass = 0; pass < 8; pass++) {
+                const pending = [];
+                let index = 0, ref = 0;
+                react.useRef = value => refs[ref++] ??= { current: value };
+                react.useEffect = (effect, deps) => {
+                    const previous = effects[index];
+                    if (!previous || !deps || deps.some((value, i) => !Object.is(previous[i], value)))
+                        pending.push(effect);
+                    effects[index++] = deps;
+                };
+                const nodes = render(expression);
+                if (!pending.length) return nodes;
+                pending.forEach(effect => effect());
+            }
+            assert.fail("UI did not settle");
+        };
+    }
+    context.renameRows = [{ ...context.bridges[0], displayName: "Harbor" }, context.bridges[1]];
+    const manager = mount("ManageView({ bridges: renameRows, styles })");
+    const field = () => manager().find(node => node.type === "input")?.props;
+    manager().find(node => node.type?.name === "SearchBox").props.onChange("Harbor");
+    field().onChange({ target: { value: "N" } });
+    context.renameRows = [{ ...context.renameRows[0], displayName: "N" }, context.bridges[1]];
+    assert.equal(field().value, "N", "Matching card and active field must remain while typing");
+    field().onChange({ target: { value: "New" } });
+    bindings.RenameFailure = { revision: "1", owner: prefabId, attempted: "Ne", saved: "N" };
+    assert.equal(field().value, "New", "Earlier failed rename overwrote later typing");
+    bindings.RenameFailure = { revision: "2", owner: "r222", attempted: "New", saved: "Other" };
+    assert.equal(field().value, "New", "Other bridge failure changed this draft");
+    bindings.RenameFailure = { revision: "3", owner: prefabId, attempted: "New", saved: "N" };
+    assert.equal(field().value, "N", "Rejected name must revert to the saved value");
+    field().onBlur();
+    assert(!field(), "Search must apply again when editing ends");
+    context.renameRows = [{ ...context.renameRows[0], displayName: "Harbor" }, context.bridges[1]];
+    manager().find(node => node.type?.name === "SearchBox").props.onChange("Harbor");
+    field().onChange({ target: { value: "Port" } });
+    context.renameRows = [{ ...context.renameRows[0], displayName: "Port" }, context.bridges[1]];
+    assert.equal(field().value, "Port");
+    manager().filter(node => node.type?.name === "FilterBox")[1].props.onChange("available");
+    assert(!field(), "Changing any filter must release the edited card");
+    delete bindings.RenameFailure;
+    const backend = read("src/BridgeBuilder/UI/BridgeBuilderUISystem.Export.cs");
+    assert(backend.includes("Path.IsPathFullyQualified(path)"));
+    assert(backend.indexOf("_exportPath.Update(destination)") >= 0 &&
+        backend.indexOf("_exportPath.Update(destination)") < backend.indexOf("_exportBrowserOpen.Update(true)"));
+    const dialog = mount("ExportDialog()");
+    const inputs = () => dialog().filter(node => node.type === "input").map(node => node.props);
+    const proposed = bindings.ExportPath = resolve("default", "Bridge.zip");
+    const edited = resolve("other", "Bridge.zip");
+    bindings.ExportFolder = "Initial";
+    inputs()[0].onChange({ target: { value: edited } });
+    inputs()[1].onChange({ target: { value: "Custom" } });
+    dialog().find(node => node.props.className === "bb-export-browse").props.onSelect();
+    assert.deepEqual(triggers.at(-1), ["BridgeBuilder", "BrowseExportDirectory", edited]);
+    bindings.ExportPath = edited;
+    bindings.ExportBrowserOpen = true; dialog();
+    bindings.ExportBrowserOpen = false;
+    assert.deepEqual(inputs().map(input => input.value), [edited, "Custom"], "Cancel must retain both drafts");
+    bindings.ExportBrowserOpen = true; dialog();
+    bindings.ExportPath = proposed;
+    bindings.ExportBrowserOpen = false;
+    dialog()[0].props.onConfirm();
+    assert.deepEqual(triggers.at(-1), ["BridgeBuilder", "ConfirmExport", proposed, "Custom"]);
+    react.useEffect = useEffect; react.useRef = useRef;
+    delete bindings.ExportFolder; delete bindings.ExportPath; delete bindings.ExportBrowserOpen;
+    console.log("PASS search during rename, failure rollback, stale drafts, picker cancellation and original path reselection");
+}
+{
+    state = []; triggers = [];
+    const manager = () => render("ManageView({ bridges, styles })");
+    const toggle = () => manager().find(n => n.props.className?.includes("bb-batch-toggle"));
+    const grid = () => manager().find(n => n.type?.name === "CardGrid").props;
+    const actions = () => manager().filter(n => n.type === "button" && n.props.className !== toggle().props.className);
+    assert.equal(toggle().props["aria-pressed"], false);
+    toggle().props.onClick();
+    assert.equal(toggle().props["aria-pressed"], true);
+    assert(!manager().some(n => n.type?.name === "ModelPreview" || n.type?.name === "BridgeAppearance" || n.props.className === "bb-manage-right"));
+    assert.equal(actions().length, 2);
+    assert(actions().every(n => n.props.disabled));
+    const boxes = () => collect(context.gridElement(grid())).filter(n => n.type === "native-checkbox");
+    context.gridElement = vm.runInContext("CardGrid",context);
+    assert.equal(boxes().length, 2);
+    boxes()[0].props.onChange(true);
+    grid().onSelect(grid().items[1]);
+    assert(boxes().every(n => n.props.checked));
+    state[2] = "R222";
+    assert.equal(boxes().length,1);
+    assert(boxes()[0].props.checked);
+    for (const button of actions()) button.props.onClick();
+    assert.deepEqual(triggers, ["PrepareBatchExport","DeleteSelectedBridges"].map(key =>
+        ["BridgeBuilder", key, prefabId + "\nr222"]));
+    toggle().props.onClick();
+    assert(manager().some(n => n.type?.name === "ModelPreview"));
+    toggle().props.onClick();
+    assert(actions().every(n => n.props.disabled));
+    console.log("PASS batch selection, checkboxes, filter retention, exact action payloads and reset");
+}
 bindings.PreviewKey = "Road\n\nstyle\nopposite";
 bindings.PreviewLoading = true;
 bindings.PreviewStatus = "Loading";
@@ -383,6 +513,39 @@ assert.equal(restored.find(n => n.type?.name === "ModelPreview").props.upperId, 
 assert.equal(restored.find(n => n.type?.name === "ModelPreview").props.lowerId, "Train");
 assert.equal(restored.find(n => n.type === "native-checkbox").props.checked, false);
 assert.equal(restored.find(n => n.type === "input").props.value, custom);
+{
+    const previousEffect = context.window.React.useEffect;
+    context.window.React.useEffect = fn => fn();
+    state = [];
+    bindings.CatalogLoading = true;
+    const draftView = () => render("CreateView({ decks, styles, draft: savedDraft })");
+    draftView();
+    bindings.CatalogLoading = false;
+    draftView();
+    assert.equal(draftView().find(n => n.type?.name === "ModelPreview").props.ready, true,
+        "Valid Road Builder drafts must resume when the catalogue settles");
+    for (const [deleted, index] of [["Road", 1], ["Train", 2]]) {
+        state = []; triggers = [];
+        bindings.CatalogLoading = true;
+        const waiting = render('CreateView({ decks, styles, draft: savedDraft })');
+        assert.equal(waiting.find(n => n.type?.name === "ModelPreview").props.ready, false);
+        assert.equal(state[index], deleted, "A pending refresh must retain the handoff draft");
+        bindings.CatalogLoading = false;
+        context.remainingDecks = context.decks.filter(deck => deck.id !== deleted);
+        const view = () => render('CreateView({ decks: remainingDecks, styles, draft: savedDraft })');
+        view();
+        assert.equal(state[index], "", "An unavailable deck ID must be dropped after refresh");
+        const missing = view();
+        assert.equal(missing.find(n => n.type?.name === "ModelPreview").props.ready, false);
+        for (const button of missing.filter(n => n.type === "button").slice(-2)) {
+            assert(button.props.disabled);
+            button.props.onClick();
+        }
+        assert.equal(triggers.length, 0, "A missing network must not be submitted");
+        assert.equal(missing.find(n => n.type === "input").props.value, custom);
+    }
+    context.window.React.useEffect = previousEffect;
+}
 state = [];
 triggers = [];
 const emptyPicker = render('NetworkPicker({ decks: [], title: "Networks", onOpenRoadBuilder: () => trigger("OpenRoadBuilder") })');

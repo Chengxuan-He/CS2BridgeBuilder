@@ -22,6 +22,7 @@ internal abstract class MovableBridgeGeneratorBase<TSample> : BridgeGeneratorBas
     protected abstract string NativeAggregateName { get; }
     protected abstract string NativeIcon { get; }
     protected abstract float NativeRoadWidth { get; }
+    protected virtual int RequiredMechanismChildren => 2;
     // Main mechanism first, followed by the style's sampling supports.
     protected abstract RenderSources ResolveRenderRoots(TowerFactory factory);
     // External mechanisms may have no render-level DLC prerequisite; source admission remains mandatory.
@@ -61,7 +62,10 @@ internal abstract class MovableBridgeGeneratorBase<TSample> : BridgeGeneratorBas
         factory.BeginBridge(StyleId, bridgeName: target.name);
         using var sources = ResolveRenderRoots(factory);
         var roots = sources.Roots;
+        if (roots.Length == 0 || roots[0] == null)
+            throw new InvalidOperationException($"{StyleId} mechanism render root is unavailable.");
         var main = roots[0];
+        var nativeLevels = BridgeLodSources.Levels(main, RequiredMechanismChildren);
         var content = ResolveContent(main);
         var prefabs = World.DefaultGameObjectInjectionWorld.GetExistingSystemManaged<PrefabSystem>();
         if (!prefabs.TryGetEntity(selected, out var selectedEntity))
@@ -79,7 +83,6 @@ internal abstract class MovableBridgeGeneratorBase<TSample> : BridgeGeneratorBas
             throw new InvalidOperationException("The native Road surface is unavailable.");
         if (!factory.TryCreateMovableRoadMaterial(surface, out var material)) return null;
         using var materialLifetime = material;
-        var nativeLevels = new[] { main }.Concat(main.GetComponent<LodProperties>().m_LodMeshes).ToArray();
         await GenerationWork.Next("mechanism preparation");
         if (!variant.IsAvailable) throw new InvalidOperationException($"{StyleId} native content source is unavailable.");
         var moving = await BuildMechanismAsync(factory, target.name, road, nativeLevels, halfDelta, material);

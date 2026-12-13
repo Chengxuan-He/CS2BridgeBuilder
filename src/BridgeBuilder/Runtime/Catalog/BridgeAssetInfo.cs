@@ -106,14 +106,18 @@ internal sealed class BridgeAssetInfo
 
     internal static string NewPrefabName() => "b" + Guid.NewGuid().ToString("D");
 
+    // The main network uses the owner itself. The other network is named by
+    // its position relative to that root, including bridges carried above it.
+    internal static string CarriedDeckName(string owner, bool above) =>
+        owner + (above ? "_Upper" : "_Lower");
+
+    internal static bool IsCarriedDeckName(string owner, string name) =>
+        name == CarriedDeckName(owner, false) || name == CarriedDeckName(owner, true);
+
     internal static bool IsPrefabName(string? value)
     {
-        return !string.IsNullOrEmpty(value)
-            && value!.Length > 1
-            // Permanent bridge identities use b{uuid} exclusively. Older assets
-            // and their save references must be migrated offline, not aliased here.
-            // tmp previews and Road Builder road IDs are not bridge identities.
-            && value[0] == 'b'
-            && Guid.TryParseExact(value.Substring(1), "D", out _);
+        // AssetOwner is exactly 37 characters wide. Requiring the whole token
+        // excludes prefix/suffix matches and signed or 0x-prefixed Guid fields.
+        return value is { Length: 37 } && AssetOwner.IsMatch(value);
     }
 }

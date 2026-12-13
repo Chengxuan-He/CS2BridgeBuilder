@@ -63,6 +63,7 @@ internal sealed partial class MovableNetworkLanes
                 ["m_SurfaceResolver"] = SurfaceConnectionResolver.Create(ref CheckedStateRef),
                 ["m_CompositionCreateQueue"] = queue.AsParallelWriter()
             });
+        ResolvePendingSections(queue);
         Run(typeof(CompositionSelectSystem), "CreateCompositionJob", "Execute", null,
             new Dictionary<string, object> { ["m_CompositionCreateQueue"] = queue });
     }
@@ -72,8 +73,17 @@ internal sealed partial class MovableNetworkLanes
         using var query = EntityManager.CreateEntityQuery(ComponentType.ReadWrite<NetCompositionData>(),
             ComponentType.ReadWrite<NetCompositionPiece>(), ComponentType.ReadOnly<NetCompositionMeshRef>(),
             ComponentType.ReadOnly<Created>());
+        // Check precisely the selected records before native code indexes its
+        // ComponentLookups, including unregistered pieces staged by the preview.
+        using var selected = query.ToEntityArray(Allocator.Temp);
+        var inputs = new NetworkLaneInputs(EntityManager);
+        foreach (var composition in selected) inputs.Composition(composition);
         Run(typeof(NetCompositionSystem), "InitializeCompositionJob", "Execute", query,
             new Dictionary<string, object>());
+        foreach (var composition in selected)
+            if (EntityManager.HasBuffer<NetCompositionLane>(composition))
+                foreach (var lane in EntityManager.GetBuffer<NetCompositionLane>(composition, true))
+                    inputs.EdgeLane(lane);
         // Initialization appends objects/areas/crosswalks. A second calculation must not append
         // them again. No live prefab or external-world Created marker is touched.
         EntityManager.RemoveComponent<Created>(query);

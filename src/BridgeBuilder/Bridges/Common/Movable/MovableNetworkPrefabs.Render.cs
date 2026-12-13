@@ -16,13 +16,45 @@ internal sealed partial class MovableNetworkPrefabs
     // No materials, GPU batches or city prefab registrations are created here.
     internal Entity StageRender(RenderPrefab prefab)
     {
+        if (prefab == null) throw new InvalidOperationException("Missing private render prefab.");
         CheckGraph(prefab);
-        return StageRenderCore(prefab);
+        var pending = new Stack<(RenderPrefab Prefab, List<RenderPrefab>? Children)>();
+        var active = new HashSet<RenderPrefab>();
+        pending.Push((prefab, null));
+        while (pending.Count != 0)
+        {
+            var (current, children) = pending.Pop();
+            if (children != null)
+            {
+                // Staging children can move chunks. Acquire the buffer only on return.
+                var buffer = _target.GetBuffer<LodMesh>(_renders[current]);
+                foreach (var child in children) buffer.Add(new LodMesh { m_LodMesh = _renders[child] });
+                active.Remove(current);
+                continue;
+            }
+            if (active.Contains(current))
+                throw new InvalidOperationException($"Cyclic private LOD graph at '{current.name}'.");
+            if (_renders.ContainsKey(current)) continue;
+            if (!StageRenderMetadata(current)) continue;
+            var lods = current.GetComponent<LodProperties>()?.m_LodMeshes;
+            if (lods == null || lods.Length == 0) continue;
+            var ordered = new List<RenderPrefab>();
+            foreach (var child in lods)
+            {
+                if (child == null) throw new InvalidOperationException($"Missing LOD under '{current.name}'.");
+                var index = ordered.Count;
+                while (index > 0 && child.indexCount > ordered[index - 1].indexCount) index--;
+                ordered.Insert(index, child);
+            }
+            active.Add(current);
+            pending.Push((current, ordered));
+            for (int i = ordered.Count - 1; i >= 0; i--) pending.Push((ordered[i], null));
+        }
+        return _renders[prefab];
     }
 
-    private Entity StageRenderCore(RenderPrefab prefab)
+    private bool StageRenderMetadata(RenderPrefab prefab)
     {
-        if (_renders.TryGetValue(prefab, out var existing)) return existing;
         var components = new List<ComponentBase>();
         prefab.GetComponents(components);
         var types = new HashSet<ComponentType>();
@@ -36,27 +68,7 @@ internal sealed partial class MovableNetworkPrefabs
         _renders.Add(prefab, entity);
         _originals.Add(entity, prefab);
         _target.SetComponentData(entity, RenderMetadata(prefab, hasLods));
-        if (hasLods)
-        {
-            var lods = prefab.GetComponent<LodProperties>().m_LodMeshes;
-            var records = new List<LodMesh>();
-            if (lods != null)
-            {
-                // Preserve native index-count order. Check ownership before reading each child.
-                var ordered = new List<RenderPrefab>();
-                foreach (var lod in lods)
-                {
-                    var index = ordered.Count;
-                    while (index > 0 && lod.indexCount > ordered[index - 1].indexCount) index--;
-                    ordered.Insert(index, lod);
-                }
-                foreach (var lod in ordered) records.Add(new LodMesh { m_LodMesh = StageRenderCore(lod) });
-            }
-            // Recursive staging can move chunks; acquire the buffer only afterwards.
-            var buffer = _target.GetBuffer<LodMesh>(entity);
-            foreach (var record in records) buffer.Add(record);
-        }
-        return entity;
+        return hasLods;
     }
 
     // Scalar MeshData projection of Game.Prefabs.MeshSystem.OnUpdate, verified against the
@@ -72,7 +84,7 @@ internal sealed partial class MovableNetworkPrefabs
         if (prefab.isImpostor) data.m_State |= MeshFlags.Impostor;
         if (hasLods)
         {
-            var lod = prefab.GetComponent<LodProperties>();
+            var lod = new BridgeLodSources(prefab).Profile;
             data.m_LodBias = lod.m_Bias;
             data.m_ShadowBias += lod.m_Bias + lod.m_ShadowBias;
         }

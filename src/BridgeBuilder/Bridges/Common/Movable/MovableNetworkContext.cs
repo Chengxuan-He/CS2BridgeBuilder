@@ -107,7 +107,7 @@ internal sealed partial class MovableNetworkContext : IDisposable
             for (var i = 0; i < nodes.Count; i++)
             {
                 var input = nodes[i];
-                var prefab = Prefabs.Import(input.SourcePrefab);
+                var prefab = Prefabs.ImportNetwork(input.SourcePrefab);
                 var selectedRoad = BridgeRoadGeneration.ForSampling(input.SourcePrefab);
                 if (selectedRoad != null) lanes.UseRoadContext(prefab, selectedRoad);
                 Nodes[i] = lanes.CreateNode(prefab, input.Node,
@@ -116,7 +116,7 @@ internal sealed partial class MovableNetworkContext : IDisposable
             for (var i = 0; i < edges.Count; i++)
             {
                 var input = edges[i];
-                var prefab = Prefabs.Import(input.SourcePrefab);
+                var prefab = Prefabs.ImportNetwork(input.SourcePrefab);
                 var selectedRoad = BridgeRoadGeneration.ForSampling(input.SourcePrefab);
                 if (selectedRoad != null) lanes.UseRoadContext(prefab, selectedRoad);
                 Edges[i] = lanes.CreateEdge(prefab, Nodes[input.Start], Nodes[input.End], input.Curve,

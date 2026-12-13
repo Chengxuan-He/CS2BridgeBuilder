@@ -582,9 +582,7 @@ internal static class MovableRoadAssets
             for (var i = 0; i < levelModels.Count; i++)
             {
                 await GenerationWork.Checkpoint("native render publication model " + i);
-                var lods = prefabs[i].GetComponent<LodProperties>();
-                if (lods?.m_LodMeshes != null)
-                    lods.m_LodMeshes = lods.m_LodMeshes.Select(source => prefabs[indices[source] + (i / levels.Count) * levels.Count]).ToArray();
+                BridgeLodSources.BindOwned(prefabs[i], indices, prefabs, (i / levels.Count) * levels.Count);
             }
 
             for (var i = 0; i < levelModels.Count; i++)
@@ -705,18 +703,6 @@ internal static class MovableRoadAssets
         }
         usedSurfaces = materials.ToArray();
         return meshes.ToArray();
-    }
-
-    private static bool Visit(RenderPrefab source, Dictionary<RenderPrefab, int> levels,
-        HashSet<RenderPrefab> visited, HashSet<RenderPrefab> active)
-    {
-        if (source == null || !levels.ContainsKey(source) || active.Contains(source)) return false;
-        if (!visited.Add(source)) return true;
-        active.Add(source);
-        foreach (var lod in source.GetComponent<LodProperties>()?.m_LodMeshes ?? Array.Empty<RenderPrefab>())
-            if (!Visit(lod, levels, visited, active)) return false;
-        active.Remove(source);
-        return true;
     }
 
     private static bool BalanceAppearanceBatches(List<ModelImporter.Model[]> levels,

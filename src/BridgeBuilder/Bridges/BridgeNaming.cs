@@ -29,25 +29,12 @@ internal static class BridgeNaming
         return Safe(string.Join(Separator, parts));
     }
 
-    /// <summary>The name of the second asset a two-road-deck bridge needs.</summary>
-    internal static string LowerDeckName(string bridgeName) => bridgeName + Separator + "Lower";
-
-    /// <summary>
-    /// The name of the deck carried alongside a bridge, said by where it actually sits.
-    ///
-    /// Both happen. An archetype that hangs its second net above is built on the deck the player
-    /// chose, and the road they converted is the one carried - above. Calling that prefab "Lower"
-    /// because it is the carried one would be a name that contradicts the thing it names.
-    /// </summary>
     /// <summary>
     /// The name of a section derived from one of the road's own - the same section without the pieces
     /// this bridge supplies itself.
     /// </summary>
     internal static string SectionName(string bridgeName, string sectionName) =>
         bridgeName + Separator + sectionName;
-
-    internal static string CarriedDeckName(string bridgeName, bool above) =>
-        above ? bridgeName + Separator + "Upper" : LowerDeckName(bridgeName);
 
     /// <summary>
     /// Keeps the separator meaningful: a road whose own name contains an underscore would otherwise

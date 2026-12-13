@@ -16,6 +16,52 @@ internal static class RuntimeUiText
 
     private static readonly Dictionary<string, string[]> Entries = new(StringComparer.Ordinal)
     {
+        ["BatchSelect"] = new[]
+        {
+            "Multi-select", "批量选择", "批次選取", "Mehrfachauswahl", "Selección múltiple", "Sélection multiple", "Selezione multipla", "複数選択", "다중 선택", "Wybór wielu", "Seleção múltipla", "Множественный выбор"
+        },
+        ["BatchCount"] = new[]
+        {
+            "{0} selected", "已选 {0} 座", "已選 {0} 座", "{0} ausgewählt", "Selección ({0})", "Sélection ({0})", "Selezione ({0})", "{0} 件選択中", "{0}개 선택됨", "Wybrano {0}", "Seleção ({0})", "Выбрано {0}"
+        },
+        ["BatchExport"] = new[]
+        {
+            "Export selected", "批量导出", "批次匯出", "Auswahl exportieren", "Exportar selección", "Exporter la sélection", "Esporta selezione", "一括エクスポート", "일괄 내보내기", "Eksportuj wybrane", "Exportar seleção", "Экспорт выбранных"
+        },
+        ["BatchDelete"] = new[]
+        {
+            "Delete selected", "批量删除", "批次刪除", "Auswahl löschen", "Eliminar selección", "Supprimer la sélection", "Elimina selezione", "一括削除", "일괄 삭제", "Usuń wybrane", "Excluir seleção", "Удалить выбранные"
+        },
+        ["DeleteSelectionBusy"] = new[]
+        {
+            "The game is busy. Please confirm deletion of the selected bridges again later. No bridges were deleted.",
+            "当前游戏正忙，请稍后重新确认批量删除。本次未删除桥梁。",
+            "目前遊戲忙碌中，請稍後重新確認批次刪除。本次未刪除任何橋梁。",
+            "Das Spiel ist gerade beschäftigt. Bestätige das Löschen der ausgewählten Brücken später erneut. Es wurden keine Brücken gelöscht.",
+            "El juego está ocupado. Vuelve a confirmar la eliminación de los puentes seleccionados más tarde. No se ha eliminado ningún puente.",
+            "Le jeu est occupé. Veuillez confirmer à nouveau la suppression des ponts sélectionnés ultérieurement. Aucun pont n’a été supprimé.",
+            "Il gioco è occupato. Conferma di nuovo l’eliminazione dei ponti selezionati più tardi. Nessun ponte è stato eliminato.",
+            "ゲームが処理中です。しばらくしてから、選択した橋の一括削除をもう一度確定してください。今回は橋を削除していません。",
+            "게임이 다른 작업을 처리 중입니다. 잠시 후 선택한 교량의 일괄 삭제를 다시 확인하세요. 이번에는 교량이 삭제되지 않았습니다.",
+            "Gra jest teraz zajęta. Potwierdź ponownie usunięcie wybranych mostów za chwilę. Nie usunięto żadnego mostu.",
+            "O jogo está ocupado. Confirme novamente a exclusão das pontes selecionadas mais tarde. Nenhuma ponte foi excluída.",
+            "Игра сейчас занята. Позже ещё раз подтвердите удаление выбранных мостов. Ни один мост не был удалён."
+        },
+        ["ConfirmBatchDelete"] = new[]
+        {
+            "Permanently delete the selected bridges ({0}) and their placed instances and attached pillars on this map? This cannot be undone. Other saves may lose these bridges.",
+            "确定永久删除选中的 {0} 座桥梁吗？当前地图上这些桥梁的所有实例及其附属桥墩也将被移除。此操作无法撤销，其他存档可能缺失这些桥梁。",
+            "確定永久刪除選取的 {0} 座橋梁嗎？目前地圖上的所有對應實例及附屬橋墩也會移除。此操作無法復原，其他存檔可能缺少這些橋梁。",
+            "Ausgewählte Brücken ({0}) samt allen Exemplaren und zugehörigen Pfeilern auf dieser Karte endgültig löschen? Dies lässt sich nicht rückgängig machen. In anderen Spielständen können diese Brücken fehlen.",
+            "¿Eliminar los puentes seleccionados ({0}), todas sus instancias y sus pilares en este mapa? No se puede deshacer. Pueden faltar en otras partidas.",
+            "Supprimer les ponts sélectionnés ({0}), tous leurs exemplaires et leurs piles sur cette carte ? Cette action est irréversible. Ces ponts pourraient manquer dans d’autres sauvegardes.",
+            "Eliminare i ponti selezionati ({0}), tutte le loro istanze e i relativi piloni sulla mappa? Operazione irreversibile. I ponti potrebbero mancare in altri salvataggi.",
+            "選択した橋（{0} 件）と、このマップに配置されたすべての対象の橋および付属の橋脚を削除しますか？元に戻せません。他のセーブデータでこれらの橋が失われる場合があります。",
+            "선택한 교량 {0}개와 현재 지도에 배치된 해당 교량 및 부속 교각을 모두 삭제할까요? 되돌릴 수 없으며 다른 저장 파일에서 해당 교량이 사라질 수 있습니다.",
+            "Usunąć wybrane mosty ({0}), wszystkie ich wystąpienia i powiązane filary na tej mapie? Tej operacji nie można cofnąć. W innych zapisach gry może brakować tych mostów.",
+            "Excluir as pontes selecionadas ({0}), todas as suas instâncias e os respectivos pilares neste mapa? A ação é irreversível. Essas pontes podem faltar em outros jogos salvos.",
+            "Удалить выбранные мосты ({0}), все их экземпляры и связанные с ними опоры на этой карте? Действие необратимо. В других сохранениях эти мосты могут исчезнуть."
+        },
         ["AppearanceFailed"] = new[]
         {
             "Could not save bridge colors. See the BridgeBuilder log.", "无法保存桥梁颜色。请查看 BridgeBuilder 日志。", "無法儲存橋梁顏色。請查看 BridgeBuilder 記錄。", "Brückenfarben konnten nicht gespeichert werden. Siehe BridgeBuilder-Protokoll.", "No se pudieron guardar los colores del puente. Consulta el registro de BridgeBuilder.", "Impossible d’enregistrer les couleurs du pont. Consultez le journal BridgeBuilder.", "Impossibile salvare i colori del ponte. Consulta il registro di BridgeBuilder.", "橋の色を保存できませんでした。BridgeBuilder のログを確認してください。", "교량 색상을 저장하지 못했습니다. BridgeBuilder 로그를 확인하세요.", "Nie można zapisać kolorów mostu. Sprawdź dziennik BridgeBuilder.", "Não foi possível salvar as cores da ponte. Consulte o registro do BridgeBuilder.", "Не удалось сохранить цвета моста. См. журнал BridgeBuilder."
@@ -71,6 +117,66 @@ internal static class RuntimeUiText
         ["ExportFailed"] = new[]
         {
             "Bridge export failed:\n{0}", "桥梁导出失败：\n{0}", "橋梁匯出失敗：\n{0}", "Brückenexport fehlgeschlagen:\n{0}", "Error al exportar el puente:\n{0}", "Échec de l’exportation du pont :\n{0}", "Esportazione del ponte non riuscita:\n{0}", "橋のエクスポートに失敗：\n{0}", "교량 내보내기 실패:\n{0}", "Eksport mostu nie powiódł się:\n{0}", "Falha ao exportar ponte:\n{0}", "Не удалось экспортировать мост:\n{0}"
+        },
+        ["ExportPathNotAbsolute"] = new[]
+        {
+            "Use a complete ZIP path including the drive or network share and filename.",
+            "请输入完整的 ZIP 路径，包括盘符或共享目录以及文件名。",
+            "請輸入完整的 ZIP 路徑，包括磁碟機代號或網路共用資料夾，以及檔名。",
+            "Gib den vollständigen Pfad zur ZIP-Datei mit Laufwerksbuchstaben oder Netzwerkfreigabe und Dateinamen an.",
+            "Introduce la ruta completa del archivo ZIP, con la letra de la unidad o el recurso compartido de red y el nombre del archivo.",
+            "Saisissez le chemin complet du fichier ZIP, y compris la lettre du lecteur ou le partage réseau et le nom du fichier.",
+            "Inserisci il percorso completo del file ZIP, inclusi la lettera dell’unità o la condivisione di rete e il nome del file.",
+            "ドライブ文字またはネットワーク共有名とファイル名を含む ZIP ファイルのフルパスを入力してください。",
+            "드라이브 문자 또는 네트워크 공유 폴더와 파일 이름을 포함한 ZIP 파일의 전체 경로를 입력하세요.",
+            "Podaj pełną ścieżkę do pliku ZIP, uwzględniając literę dysku lub udział sieciowy oraz nazwę pliku.",
+            "Informe o caminho completo do arquivo ZIP, incluindo a letra da unidade ou o compartilhamento de rede e o nome do arquivo.",
+            "Укажите полный путь к ZIP-файлу, включая букву диска или сетевую папку, а также имя файла."
+        },
+        ["ExportPathTooLong"] = new[]
+        {
+            "The ZIP filename or path is too long. Use a shorter filename or choose a shorter path.",
+            "ZIP 文件名或路径过长，请缩短文件名或选择更短的路径。",
+            "ZIP 檔名或路徑過長，請縮短檔名或選擇較短的路徑。",
+            "Der Name oder Pfad der ZIP-Datei ist zu lang. Kürze den Dateinamen oder wähle einen kürzeren Pfad.",
+            "Se ha superado la longitud máxima del nombre o de la ruta del archivo ZIP. Acorta el nombre del archivo o elige una ruta más corta.",
+            "Le nom ou le chemin du fichier ZIP est trop long. Raccourcissez le nom du fichier ou choisissez un chemin plus court.",
+            "Il nome o il percorso del file ZIP è troppo lungo. Abbrevia il nome del file o scegli un percorso più breve.",
+            "ZIP ファイルの名前またはパスが長すぎます。ファイル名を短くするか、より短いパスを選択してください。",
+            "ZIP 파일 이름이나 경로가 너무 깁니다. 파일 이름을 줄이거나 더 짧은 경로를 선택하세요.",
+            "Nazwa pliku ZIP lub jego ścieżka jest za długa. Skróć nazwę pliku lub wybierz krótszą ścieżkę.",
+            "O nome ou o caminho do arquivo ZIP é longo demais. Encurte o nome do arquivo ou escolha um caminho mais curto.",
+            "Слишком длинное имя или путь к ZIP-файлу. Сократите имя файла или выберите более короткий путь."
+        },
+        ["ExportRootCidInvalid"] = new[]
+        {
+            "A selected bridge is missing a valid root .cid file. Check the bridge files before exporting.",
+            "所选桥梁缺少有效的根 .cid 文件，请检查桥梁文件后再导出。",
+            "所選橋梁缺少有效的根 .cid 檔案，請檢查橋梁檔案後再匯出。",
+            "Bei einer ausgewählten Brücke fehlt eine gültige .cid-Datei für das Hauptobjekt. Überprüfe die Brückendateien vor dem Export.",
+            "Uno de los puentes seleccionados no tiene un archivo .cid raíz válido. Revisa los archivos del puente antes de exportar.",
+            "Un des ponts sélectionnés ne dispose pas d’un fichier .cid racine valide. Vérifiez les fichiers du pont avant l’exportation.",
+            "Per uno dei ponti selezionati manca un file .cid radice valido. Controlla i file del ponte prima di esportare.",
+            "選択した橋に有効なルート .cid ファイルがありません。橋のファイルを確認してからエクスポートしてください。",
+            "선택한 교량에 유효한 루트 .cid 파일이 없습니다. 내보내기 전에 교량 파일을 확인하세요.",
+            "Jeden z wybranych mostów nie ma prawidłowego głównego pliku .cid. Przed eksportem sprawdź pliki mostu.",
+            "Uma das pontes selecionadas não tem um arquivo .cid raiz válido. Verifique os arquivos da ponte antes de exportar.",
+            "У одного из выбранных мостов нет действительного корневого файла .cid. Проверьте файлы моста перед экспортом."
+        },
+        ["ExportSourceChanged"] = new[]
+        {
+            "The bridge or city changed during export. Select the bridge again and retry.",
+            "导出期间桥梁或城市发生变化。请重新选择桥梁并重试。",
+            "匯出期間橋梁或城市發生變更。請重新選擇橋梁並重試。",
+            "Die Brücke oder Stadt hat sich während des Exports geändert. Wähle die Brücke erneut aus und versuche es noch einmal.",
+            "El puente o la ciudad cambió durante la exportación. Vuelve a seleccionar el puente e inténtalo de nuevo.",
+            "Le pont ou la ville a changé pendant l’exportation. Sélectionnez à nouveau le pont et réessayez.",
+            "Il ponte o la città è cambiato durante l’esportazione. Seleziona di nuovo il ponte e riprova.",
+            "エクスポート中に橋または都市が変更されました。橋を選び直して再試行してください。",
+            "내보내는 동안 다리 또는 도시가 변경되었습니다. 다리를 다시 선택하고 재시도하세요.",
+            "Podczas eksportu zmienił się most lub miasto. Wybierz most ponownie i spróbuj jeszcze raz.",
+            "A ponte ou a cidade mudou durante a exportação. Selecione a ponte novamente e tente de novo.",
+            "Во время экспорта изменился мост или город. Снова выберите мост и повторите попытку."
         },
         ["SettingsGeneral"] = new[]
         {
@@ -146,18 +252,18 @@ internal static class RuntimeUiText
         },
         ["RemoveAllBridgesConfirm"] = new[]
         {
-            "Permanently delete all Bridge Builder bridges? All bridges created with Bridge Builder on the map will also be removed. This action is irreversible.",
-            "是否永久删除全部 Bridge Builder 桥梁？地图中由 Bridge Builder 创建的所有桥梁也将一并移除。此操作不可撤销。",
-            "是否永久刪除全部 Bridge Builder 橋梁？地圖中由 Bridge Builder 建立的所有橋梁也將一併移除。此操作無法復原。",
-            "Sollen alle Bridge-Builder-Brücken endgültig gelöscht werden? Auch alle mit Bridge Builder erstellten Brücken auf der Karte werden entfernt. Dieser Vorgang ist unwiderruflich.",
-            "¿Desea borrar definitivamente todos los puentes de Bridge Builder? También se retirarán del mapa todos los puentes creados con Bridge Builder. Esta acción es irreversible.",
-            "Souhaitez-vous effacer définitivement tous les ponts Bridge Builder ? Tous les ponts créés avec Bridge Builder sur la carte seront également retirés. Cette action est irréversible.",
-            "Desidera eliminare definitivamente tutti i ponti di Bridge Builder? Verranno rimossi anche tutti i ponti creati con Bridge Builder presenti sulla mappa. Questa azione è irreversibile.",
-            "Bridge Builder の橋をすべて完全に削除しますか？マップ上にある Bridge Builder で作成された橋もすべて撤去されます。この操作は元に戻せません。",
-            "Bridge Builder 교량 전체를 영구 삭제하시겠습니까? 지도에서 Bridge Builder로 생성된 모든 교량도 함께 제거됩니다. 이 작업은 되돌릴 수 없습니다.",
-            "Czy usunąć bezpowrotnie wszystkie mosty Bridge Builder? Z mapy zostaną również usunięte wszystkie mosty utworzone za pomocą Bridge Builder. Ta operacja jest nieodwracalna.",
-            "Deseja excluir definitivamente todas as pontes do Bridge Builder? Todas as pontes criadas com o Bridge Builder presentes no mapa também serão removidas. Esta ação é irreversível.",
-            "Удалить все мосты Bridge Builder без возможности восстановления? Все мосты, созданные с помощью Bridge Builder и размещённые на карте, также будут удалены. Это действие необратимо."
+            "Permanently delete all Bridge Builder bridges? All bridges created with Bridge Builder on the map will also be removed. This action is irreversible. Other saves that use these bridges may report them missing.",
+            "是否永久删除全部 Bridge Builder 桥梁？地图中由 Bridge Builder 创建的所有桥梁也将一并移除。此操作不可撤销。其他使用这些桥的存档可能会提示桥梁资产缺失。",
+            "是否永久刪除全部 Bridge Builder 橋梁？地圖中由 Bridge Builder 建立的所有橋梁也將一併移除。此操作無法復原。其他使用這些橋的存檔可能會提示橋梁資產遺失。",
+            "Sollen alle Bridge-Builder-Brücken endgültig gelöscht werden? Auch alle mit Bridge Builder erstellten Brücken auf der Karte werden entfernt. Dieser Vorgang ist unwiderruflich. In anderen Spielständen, die diese Brücken verwenden, können sie anschließend fehlen.",
+            "¿Desea borrar definitivamente todos los puentes de Bridge Builder? También se retirarán del mapa todos los puentes creados con Bridge Builder. Esta acción es irreversible. Los puentes podrían faltar en otras partidas guardadas que los usen.",
+            "Souhaitez-vous effacer définitivement tous les ponts Bridge Builder ? Tous les ponts créés avec Bridge Builder sur la carte seront également retirés. Cette action est irréversible. Ces ponts risquent de manquer dans les autres sauvegardes qui les utilisent.",
+            "Desidera eliminare definitivamente tutti i ponti di Bridge Builder? Verranno rimossi anche tutti i ponti creati con Bridge Builder presenti sulla mappa. Questa azione è irreversibile. I ponti potrebbero mancare negli altri salvataggi che li utilizzano.",
+            "Bridge Builder の橋をすべて完全に削除しますか？マップ上にある Bridge Builder で作成された橋もすべて撤去されます。この操作は元に戻せません。これらの橋を使用する他のセーブデータで、橋のアセットが見つからなくなる場合があります。",
+            "Bridge Builder 교량 전체를 영구 삭제하시겠습니까? 지도에서 Bridge Builder로 생성된 모든 교량도 함께 제거됩니다. 이 작업은 되돌릴 수 없습니다. 이 교량들을 사용하는 다른 저장 파일에서 교량 에셋이 누락될 수 있습니다.",
+            "Czy usunąć bezpowrotnie wszystkie mosty Bridge Builder? Z mapy zostaną również usunięte wszystkie mosty utworzone za pomocą Bridge Builder. Ta operacja jest nieodwracalna. W innych zapisach gry, które korzystają z tych mostów, może ich zabraknąć.",
+            "Deseja excluir definitivamente todas as pontes do Bridge Builder? Todas as pontes criadas com o Bridge Builder presentes no mapa também serão removidas. Esta ação é irreversível. As pontes podem ficar indisponíveis em outros jogos salvos que as utilizam.",
+            "Удалить все мосты Bridge Builder без возможности восстановления? Все мосты, созданные с помощью Bridge Builder и размещённые на карте, также будут удалены. Это действие необратимо. В других сохранениях, где используются эти мосты, они могут оказаться недоступны."
         },
         ["RemoveAllBridgesDone"] = new[]
         {
@@ -1303,18 +1409,18 @@ internal static class RuntimeUiText
         },
         ["ConfirmDelete"] = new[]
         {
-            "Delete “{0}” and every placed instance in the map? The bridge structure cannot be recovered.",
-            "删除“{0}”及地图中使用它建造的桥梁？桥梁构造无法恢复。",
-            "刪除「{0}」及地圖中使用它建造的橋梁？橋梁構造無法復原。",
-            "„{0}“ und alle gebauten Exemplare auf der Karte löschen? Die Brückenkonstruktion kann nicht wiederhergestellt werden.",
-            "¿Eliminar «{0}» y todas sus instancias del mapa? La estructura no se podrá recuperar.",
-            "Supprimer « {0} » et tous ses exemplaires sur la carte ? La structure ne pourra pas être restaurée.",
-            "Eliminare «{0}» e tutte le sue istanze sulla mappa? La struttura non sarà recuperabile.",
-            "「{0}」とマップ上のすべての配置を削除しますか？橋の構造は復元できません。",
-            "“{0}” 및 지도에 배치된 모든 인스턴스를 삭제할까요? 교량 구조는 복구할 수 없습니다.",
-            "Usunąć „{0}” i wszystkie jego wystąpienia na mapie? Konstrukcji nie będzie można przywrócić.",
-            "Excluir “{0}” e todas as instâncias no mapa? A estrutura não poderá ser recuperada.",
-            "Удалить «{0}» и все его экземпляры на карте? Конструкцию нельзя будет восстановить."
+            "Delete “{0}” and every placed instance in the map? The bridge structure cannot be recovered. Other saves that use this bridge may report it missing.",
+            "删除“{0}”及地图中使用它建造的桥梁？桥梁构造无法恢复。其他使用这座桥的存档可能会提示桥梁资产缺失。",
+            "刪除「{0}」及地圖中使用它建造的橋梁？橋梁構造無法復原。其他使用這座橋的存檔可能會提示橋梁資產遺失。",
+            "„{0}“ und alle gebauten Exemplare auf der Karte löschen? Die Brückenkonstruktion kann nicht wiederhergestellt werden. In anderen Spielständen, die diese Brücke verwenden, kann sie anschließend fehlen.",
+            "¿Eliminar «{0}» y todas sus instancias del mapa? La estructura no se podrá recuperar. El puente podría faltar en otras partidas guardadas que lo usen.",
+            "Supprimer « {0} » et tous ses exemplaires sur la carte ? La structure ne pourra pas être restaurée. Ce pont risque de manquer dans les autres sauvegardes qui l’utilisent.",
+            "Eliminare «{0}» e tutte le sue istanze sulla mappa? La struttura non sarà recuperabile. Il ponte potrebbe mancare negli altri salvataggi che lo utilizzano.",
+            "「{0}」とマップ上のすべての配置を削除しますか？橋の構造は復元できません。この橋を使用する他のセーブデータで、橋のアセットが見つからなくなる場合があります。",
+            "“{0}” 및 지도에 배치된 모든 인스턴스를 삭제할까요? 교량 구조는 복구할 수 없습니다. 이 교량을 사용하는 다른 저장 파일에서 교량 에셋이 누락될 수 있습니다.",
+            "Usunąć „{0}” i wszystkie jego wystąpienia na mapie? Konstrukcji nie będzie można przywrócić. W innych zapisach gry, które korzystają z tego mostu, może go zabraknąć.",
+            "Excluir “{0}” e todas as instâncias no mapa? A estrutura não poderá ser recuperada. A ponte pode ficar indisponível em outros jogos salvos que a utilizam.",
+            "Удалить «{0}» и все его экземпляры на карте? Конструкцию нельзя будет восстановить. В других сохранениях, где используется этот мост, он может оказаться недоступен."
         },
         ["DeleteDialogFailed"] = new[]
         {
@@ -1525,6 +1631,21 @@ internal static class RuntimeUiText
             "Tworzenie nie powiodło się: brak pierwowzoru jednopoziomowego.",
             "Falha ao criar: sem protótipo de um nível.",
             "Ошибка создания: нет одноярусного прототипа."
+        },
+        ["ExportStateUnavailable"] = new[]
+        {
+            "Could not read export-state.tsv. No bridge was changed. See the Bridge Builder log.",
+            "无法读取 export-state.tsv。桥梁未更改，请查看 Bridge Builder 日志。",
+            "無法讀取 export-state.tsv。橋梁未變更，請查看 Bridge Builder 記錄。",
+            "Die Datei export-state.tsv konnte nicht gelesen werden. Keine Brücke wurde geändert. Siehe Bridge-Builder-Protokoll.",
+            "No se pudo leer export-state.tsv. No se ha modificado ningún puente. Consulta el registro de Bridge Builder.",
+            "Impossible de lire export-state.tsv. Aucun pont n’a été modifié. Consultez le journal de Bridge Builder.",
+            "Impossibile leggere export-state.tsv. Nessun ponte è stato modificato. Consulta il registro di Bridge Builder.",
+            "export-state.tsv を読み取れませんでした。橋は変更されていません。Bridge Builder のログを確認してください。",
+            "export-state.tsv 파일을 읽을 수 없습니다. 변경된 교량은 없습니다. Bridge Builder 로그를 확인하세요.",
+            "Nie można odczytać pliku export-state.tsv. Nie zmieniono żadnego mostu. Sprawdź dziennik Bridge Builder.",
+            "Não foi possível ler export-state.tsv. Nenhuma ponte foi alterada. Consulte o registro do Bridge Builder.",
+            "Не удалось прочитать файл export-state.tsv. Мосты не изменены. См. журнал Bridge Builder."
         },
         ["UuidFailed"] = new[]
         {
@@ -1750,6 +1871,21 @@ internal static class RuntimeUiText
             "Zmieniono nazwę mostu na „{0}”.",
             "Nome da ponte alterado para “{0}”.",
             "Название моста изменено на «{0}»."
+        },
+        ["DeletePending"] = new[]
+        {
+            "Deletion is pending. Cleanup may resume after restarting the game. See the Bridge Builder log.",
+            "删除待处理。重启游戏后可能继续清理，详情请查看 Bridge Builder 日志。",
+            "刪除待處理。重新啟動遊戲後可能繼續清理，詳情請查看 Bridge Builder 日誌。",
+            "Die Löschung steht noch aus. Die Bereinigung kann nach dem Spielneustart fortgesetzt werden. Details stehen im Bridge-Builder-Protokoll.",
+            "La eliminación está pendiente. La limpieza puede continuar al reiniciar el juego. Consulta el registro de Bridge Builder.",
+            "La suppression est en attente. Le nettoyage pourra reprendre après le redémarrage du jeu. Consultez le journal de Bridge Builder.",
+            "Eliminazione in sospeso. La pulizia potrebbe riprendere al riavvio del gioco. Consulta il registro di Bridge Builder.",
+            "削除は保留中です。ゲームの再起動後に処理が再開される場合があります。Bridge Builder のログをご確認ください。",
+            "삭제가 보류 중입니다. 게임을 다시 시작하면 정리가 재개될 수 있습니다. Bridge Builder 로그를 확인하세요.",
+            "Usuwanie jest w toku. Czyszczenie może zostać wznowione po ponownym uruchomieniu gry. Sprawdź dziennik Bridge Builder.",
+            "A exclusão está pendente. A limpeza pode continuar após reiniciar o jogo. Consulte o registro do Bridge Builder.",
+            "Удаление отложено. Очистка может возобновиться после перезапуска игры. Подробности в журнале Bridge Builder."
         },
         ["DeleteUnsafe"] = new[]
         {

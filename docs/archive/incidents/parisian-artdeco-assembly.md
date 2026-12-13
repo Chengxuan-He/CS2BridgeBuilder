@@ -6,7 +6,7 @@ This record concerns the 22 November 2026 gameplay report, not an acceptance res
 The installed geometry assembly was `DE9C652858D9CDB17930A0DC25B898043145ABE327CB52B6A76F2D7A29E21F97`.
 The separate card-layout candidate was subsequently installed without changing that DLL.
 
-[Captured logs and decoded observations](../../../artifacts/arch-assembly-20261122/shared/)
+Captured logs and decoded observations (`artifacts/arch-assembly-20261122/shared/`)
 retain 24 actual `OverlapExisting` events, parsed by `parse_log.py` into
 `native-collision-records.json`. The raw log is retained; the JSON does not invent
 unobserved entity state. Saved Prefab and Geometry snapshots are under `owners/`.
@@ -25,13 +25,13 @@ are evidence only; no deleted owner was restored or healthy owner removed.
 ## Road surface and bearing are different references
 
 The 15 captured native compositions in
-[actual-composition-heights.json](../../../artifacts/arch-assembly-20261122/shared/actual-composition-heights.json)
+actual-composition-heights.json (`artifacts/arch-assembly-20261122/shared/actual-composition-heights.json`)
 have `m_SurfaceHeight = [-0.2,-0.2]` and road height range `[-2,5]`.
 The surface is therefore not at the network origin. The road bottom is a separate
 reference from its running surface and upper collision allowance.
 
 The source-linked native piece evidence in
-[selected-native-heights.json](../../../artifacts/truss-followup-20261121/shared/selected-native-heights.json)
+selected-native-heights.json (`artifacts/truss-followup-20261121/shared/selected-native-heights.json`)
 identifies the actual Highway drive and shoulder meshes near Y=-0.2 and the elevated
 bottom mesh at Y=-2. This agrees with the live compositions for the selected road.
 It is not a universal road-height constant.
@@ -54,7 +54,7 @@ For example, Fourth Street portal `Entity(74612:31)` and adjacent portal
 are approximately four metres apart. The first portal's local indexed bounds span only
 X=[-13.5400391,-11], while its native `m_Size.x` is 27.0800781. The separate indexed
 bounds, native symmetric size, transform and actual collision consumer must not be
-conflated. Native `ObjectUtils.CalculateBounds` uses the actual `m_Bounds` for the non-circular branch; the symmetric size is not evidence of a shifted mesh. The inspected consumer is retained in [ObjectUtils.cs](../../../artifacts/arch-assembly-20261122/native/ObjectUtils.cs).
+conflated. Native `ObjectUtils.CalculateBounds` uses the actual `m_Bounds` for the non-circular branch; the symmetric size is not evidence of a shifted mesh. The inspected consumer is retained in ObjectUtils.cs (`artifacts/arch-assembly-20261122/native/ObjectUtils.cs`).
 
 The observed Fourth Street supports have an Elevation component and native Overground
 collision mask. This specific capture does not support explaining their failure as an
@@ -63,7 +63,7 @@ by itself, establish adjacent-span collision acceptance.
 
 ## Native placement evidence and remaining work
 
-[Native consumer inspection](../../../artifacts/arch-assembly-20261122/native/findings.json)
+Native consumer inspection (`artifacts/arch-assembly-20261122/native/findings.json`)
 records edge piece-object placement on composed curves, root sub-object endpoint frames,
 conditional native node deduplication, and network source-axis conversion. Source inspection
 is distinct from final generated placement. NodeOffset cannot be assumed to reserve a
@@ -81,15 +81,15 @@ human acceptance work after a coherent candidate is available.
 A bounded .NET process loaded the current Game.dll and called
 `BatchDataHelpers.CalculateNodeParameters`, `CalculateEdgeParameters`, and
 `ObjectUtils.LocalToWorld`/`WorldToLocal` directly on the captured structs.
-[Runner and native assembly provenance](../../../artifacts/arch-assembly-20261122/shared/node-matrix/)
+Runner and native assembly provenance (`artifacts/arch-assembly-20261122/shared/node-matrix/`)
 are retained. The process completed with exit code zero; it did not launch the game or Unity.
 
 For the proposed Parisian PreserveShape node representation, both observed nodes have one
 zero start tangent. The other tangent is approximately `(0.001953125,0.0000076293945,0)`
 or its negative. The actual native matrices 6/7 therefore contain one collapsed side and
 one side directed along world X. The
-[matrix output](../../../artifacts/arch-assembly-20261122/shared/parisian-native-node-matrices.json)
-and [six endpoint/LOD boundary cases](../../../artifacts/arch-assembly-20261122/shared/parisian-node-contact.json)
+matrix output (`artifacts/arch-assembly-20261122/shared/parisian-native-node-matrices.json`)
+and six endpoint/LOD boundary cases (`artifacts/arch-assembly-20261122/shared/parisian-node-contact.json`)
 do not support accepting this candidate. The boundary assessment also includes transverse
 frame and original-width effects; its maximum error is not attributed solely to the zero tangent.
 It replays the captured original composition, not a newly initialized candidate graph.
@@ -98,7 +98,7 @@ For Fourth Street, the three actual node headings are nearly equal, including bo
 nodes. A node's opposite-terminal rotation cannot be assumed from its position in a course.
 With the proposed local Y=-2 and 180-degree yaw, the actual cut endpoints transform to the
 support's local Z=0 plane within 0.000365 m at the tested transverse samples. The source
-wall contains that plane. See [actual node pose output](../../../artifacts/arch-assembly-20261122/shared/fourth-native-node-poses.json).
+wall contains that plane. See actual node pose output (`artifacts/arch-assembly-20261122/shared/fourth-native-node-poses.json`).
 This verifies those native transformations on captured data only. It does not execute
 SubObjectSystem object creation, establish a new support count or test an ordinary-road
 mixed junction. Those distinctions prevent promoting a conditional pose calculation to
@@ -112,7 +112,7 @@ the resulting structure below its bearing plane and removes only the replaced na
 pillar roles. The original Artdeco endpoint objects and finite span definitions remain.
 The nine experimental Fourth Street origin shifts were restored byte-for-byte;
 unverified node placement is not included. The
-[safe production snapshot](../../../artifacts/arch-assembly-20261122/artdeco/safe-production-snapshot.json)
+safe production snapshot (`artifacts/arch-assembly-20261122/artdeco/safe-production-snapshot.json`)
 records those restored resources and generator hashes.
 
 The same build includes the separately verified [central connector correction](../bridge-styles/ArchedTruss/central-connectors.md)

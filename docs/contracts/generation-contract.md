@@ -117,6 +117,10 @@ before publication. This trust does not extend to arbitrary historical assets; l
 and self-check retain their own checks under [sections 17](persistence-contract.md#generation-17-persist-external-dependencies-as-identical-cid-copies-owned-by-each-bridge)
 and [19](persistence-contract.md#generation-19-independent-native-persistence-and-additive-legacy-conversion).
 
+Follow the [export state rules](../specs/persistence-spec.md#operational-configuration).
+An existing unreadable or invalid state file stops permanent creation before UUID
+allocation. Catalogue refresh must still attempt Road Builder discovery independently.
+
 Native publication registers owned dependencies before the root and returns with
 publication pending. The normally scheduled native prefab pipeline must initialize the graph;
 do not recursively drive game systems to force readiness. Completion runs in the main loop after

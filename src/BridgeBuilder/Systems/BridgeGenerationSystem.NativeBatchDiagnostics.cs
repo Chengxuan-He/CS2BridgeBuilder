@@ -12,7 +12,7 @@ public partial class BridgeGenerationSystem
 {
     // Explicit finite diagnostic requests only. Read the actual registered native
     // batches, including GPU-only meshes, without changing their loading or materials.
-    private void CaptureNativeBatches(RenderCaptureRequest request, string folder, int capture, Action complete)
+    private void CaptureNativeBatches(RenderCaptureRequest request, string folder, int capture)
     {
         var batches = World.GetOrCreateSystemManaged<BatchManagerSystem>().GetManagedBatches();
         var capturedMeshes = new HashSet<int>();
@@ -21,11 +21,11 @@ public partial class BridgeGenerationSystem
         {
             if (batches.GetBatch(i) is not CustomBatch batch) continue;
             var material = batch.material;
-            if (material == null) continue;
+            if (material == null || material.shader == null) continue;
             bool selectedOwner = material.name.Contains(request.owner) ||
                 (batch.mesh?.name.Contains(request.owner) ?? false) ||
                 (_prefabSystem.TryGetPrefab<Game.Prefabs.RenderPrefab>(batch.sourceMeshEntity, out var source) &&
-                 source.name.Contains(request.owner)) ||
+                 source != null && source.name.Contains(request.owner)) ||
                 (material.HasProperty("_BaseColorMap") &&
                  (material.GetTexture("_BaseColorMap")?.name.Contains("[ImportedData/" + request.owner + "/") ?? false));
             if (!selectedOwner) continue;
@@ -39,31 +39,33 @@ public partial class BridgeGenerationSystem
                 mesh = mesh?.name ?? "unavailable", meshId = mesh == null ? 0 : mesh.GetInstanceID() };
             records.Add(record);
             var properties = new List<NativePropertyRecord>();
+            var overrides = batch.customProps;
             for (int p = 0; p < material.shader.GetPropertyCount(); p++)
             {
                 var name = material.shader.GetPropertyName(p);
                 var id = Shader.PropertyToID(name);
                 var type = material.shader.GetPropertyType(p);
+                var customProperties = overrides != null && overrides.HasProperty(id) ? overrides : null;
                 var property = new NativePropertyRecord { name = name, type = type.ToString(),
-                    custom = batch.customProps != null && batch.customProps.HasProperty(id) };
+                    custom = customProperties != null };
                 switch (type)
                 {
                     case ShaderPropertyType.Float:
                     case ShaderPropertyType.Range:
                         property.values = new[] { material.GetFloat(id) };
-                        if (property.custom) property.customValues = new[] { batch.customProps.GetFloat(id) };
+                        if (customProperties != null) property.customValues = new[] { customProperties.GetFloat(id) };
                         break;
                     case ShaderPropertyType.Int:
                         property.integer = material.GetInteger(id);
-                        if (property.custom) property.customInteger = batch.customProps.GetInteger(id);
+                        if (customProperties != null) property.customInteger = customProperties.GetInteger(id);
                         break;
                     case ShaderPropertyType.Color:
                     case ShaderPropertyType.Vector:
                         var value = type == ShaderPropertyType.Color ? (Vector4)material.GetColor(id) : material.GetVector(id);
                         property.values = new[] { value.x, value.y, value.z, value.w };
-                        if (property.custom)
+                        if (customProperties != null)
                         {
-                            var custom = type == ShaderPropertyType.Color ? (Vector4)batch.customProps.GetColor(id) : batch.customProps.GetVector(id);
+                            var custom = type == ShaderPropertyType.Color ? (Vector4)customProperties.GetColor(id) : customProperties.GetVector(id);
                             property.customValues = new[] { custom.x, custom.y, custom.z, custom.w };
                         }
                         break;
@@ -81,7 +83,7 @@ public partial class BridgeGenerationSystem
                             property.desiredMip = texture2D.desiredMipmapLevel;
                             property.loadingMip = texture2D.loadingMipmapLevel;
                         }
-                        property.customTexture = property.custom ? batch.customProps.GetTexture(id)?.name ?? "unavailable" : "";
+                        property.customTexture = customProperties != null ? customProperties.GetTexture(id)?.name ?? "unavailable" : "";
                         break;
                 }
                 property.rawFloatBytes = RawFloats(property.values);
@@ -123,8 +125,8 @@ public partial class BridgeGenerationSystem
             }
             catch (Exception error)
             {
+                request.readbacks.Fail(error, "Unable to capture native batch mesh.");
                 File.WriteAllText(prefix + "-error.json", JsonUtility.ToJson(new NativeReadbackRecord { status = "request failed", error = error.Message }));
-                Mod.Log.Warn(error, "Unable to capture native batch mesh.");
             }
         }
         var recordJson = JsonUtility.ToJson(new NativeBatchRecords {
@@ -135,30 +137,20 @@ public partial class BridgeGenerationSystem
 
         void ReadBuffer(GraphicsBuffer buffer, string path)
         {
-            request.pendingReadbacks++;
-            try
-            {
-                AsyncGPUReadback.Request(buffer, readback =>
+            bool submitted = request.readbacks.Request<AsyncGPUReadbackRequest>(path,
+                callback => AsyncGPUReadback.Request(buffer, callback), readback =>
                 {
-                    try
+                    if (readback.hasError)
                     {
-                        if (readback.hasError)
-                            File.WriteAllText(path + ".json", JsonUtility.ToJson(new NativeReadbackRecord { status = "readback failed" }));
-                        else
-                        {
-                            var bytes = readback.GetData<byte>().ToArray();
-                            File.WriteAllBytes(path + ".bin", bytes);
-                            File.WriteAllText(path + ".json", JsonUtility.ToJson(new NativeReadbackRecord { status = "captured", bytes = bytes.Length }));
-                        }
+                        File.WriteAllText(path + ".json", JsonUtility.ToJson(new NativeReadbackRecord { status = "readback failed" }));
+                        throw new InvalidOperationException("GPU reported a native mesh readback failure.");
                     }
-                    catch (Exception error) { Mod.Log.Warn(error, "Unable to save native mesh readback."); }
-                    finally { buffer.Dispose(); request.pendingReadbacks--; complete(); }
-                });
-            }
-            catch
-            {
-                buffer.Dispose(); request.pendingReadbacks--; throw;
-            }
+                    var bytes = readback.GetData<byte>().ToArray();
+                    File.WriteAllBytes(path + ".bin", bytes);
+                    File.WriteAllText(path + ".json", JsonUtility.ToJson(new NativeReadbackRecord { status = "captured", bytes = bytes.Length }));
+                }, buffer.Dispose);
+            if (!submitted)
+                File.WriteAllText(path + ".json", JsonUtility.ToJson(new NativeReadbackRecord { status = "request failed" }));
         }
     }
 

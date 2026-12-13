@@ -11,6 +11,10 @@ internal static class BridgeAssetPaletteSurface
 {
     internal static byte[] Apply(byte[] input, ColorSet palette)
     {
+        // The three vectors precede textures and keywords. A truncated suffix
+        // must fail the edit before any descriptor in this batch is replaced.
+        if (!BridgeSurfaceReferences.TryRead(input, (_, _) => false, out _, out var error))
+            throw new InvalidDataException(error);
         using var stream = new MemoryStream(input, false);
         using var reader = new BinaryReader(stream, Encoding.UTF8);
         if (reader.ReadUInt16() != 1) throw new InvalidDataException("Unsupported palette Surface version.");
@@ -31,8 +35,11 @@ internal static class BridgeAssetPaletteSurface
             for (int channel = 0; channel < 3; channel++)
             {
                 if (name != "_BridgeBuilderPalette" + channel) continue;
+                if ((channels & (1 << channel)) != 0)
+                    throw new InvalidDataException("Duplicate native palette vector: " + name);
                 channels |= 1 << channel;
                 var color = palette[channel].linear;
+                if (!BridgeAppearanceState.Finite(color)) throw new InvalidDataException("Invalid linear bridge palette.");
                 var values = new[] { color.r, color.g, color.b };
                 for (int component = 0; component < 3; component++)
                 {

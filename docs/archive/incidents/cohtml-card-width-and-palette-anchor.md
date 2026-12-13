@@ -58,6 +58,6 @@ was running when the candidate finished, so installation was held for the player
 No game or launcher was started or closed. Existing generated assets and the separate original
 object-color investigation were not modified.
 
-Evidence and candidate hashes: [card-width artifacts](../../../artifacts/card-width-20261122/shared/).
+Evidence and candidate hashes: card-width artifacts (`artifacts/card-width-20261122/shared/`).
 The canonical requirement is [list layout](../../specs/ui-spec.md#list-layout-and-refresh) and
 [bridge color editing](../../specs/ui-spec.md#bridge-color-editing).

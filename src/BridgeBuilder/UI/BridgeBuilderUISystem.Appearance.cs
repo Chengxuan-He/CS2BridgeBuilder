@@ -22,8 +22,20 @@ public partial class BridgeBuilderUISystem
         public Color color;
     }
     private ValueBinding<string> _appearancePresets = null!;
+    private bool _presetReadFailed;
 
     private void SelectAppearance(BridgeRuntimeRequest request)
+    {
+        try { LoadAppearance(request); }
+        catch (Exception error)
+        {
+            // BeginSelection already discarded the previous draft. Leave the
+            // editor hidden for this selection and keep the preview independent.
+            Mod.Log.Warn(error, "Could not load bridge colors for " + BridgePreviewState.Key);
+        }
+    }
+
+    private void LoadAppearance(BridgeRuntimeRequest request)
     {
         var prefabs = PrefabCatalog.GetAll(_prefabSystem);
         if (!string.IsNullOrEmpty(request.PrefabName))
@@ -40,34 +52,56 @@ public partial class BridgeBuilderUISystem
                 string.Empty, BridgeAppearanceProfile.AuditedChannels(request.StyleId)!.Value, principal, principal);
     }
 
+    private static void EditAppearance(Action edit)
+    {
+        try { edit(); }
+        catch (Exception error)
+        {
+            Mod.Log.Warn(error, "Could not apply the bridge color edit.");
+            BridgeRuntimeRequests.Complete("AppearanceFailed");
+        }
+    }
+
     private void BindAppearancePresets()
     {
         _appearancePresets = AddValue("AppearancePresets", "{\"palettes\":[]}", new BridgeStringWriter());
-        AddBinding(new TriggerBinding<string>(Group, "SaveAppearancePreset", json => {
+        AddBinding(new TriggerBinding<string>(Group, "SaveAppearancePreset", json => EditAppearance(() => {
             var edit = JsonUtility.FromJson<BridgeAppearanceState.Edit>(json);
-            if (edit.key != BridgePreviewState.Key || edit.selection != BridgePreviewState.Revision ||
-                BridgeAppearanceState.Channels == 0 || edit.colors.Length != 3) return;
+            if (edit == null || edit.key != BridgePreviewState.Key || edit.selection != BridgePreviewState.Revision ||
+                BridgeAppearanceState.Channels == 0 || !BridgeAppearanceState.Complete(edit.colors)) return;
             var system = World.GetOrCreateSystemManaged<MeshColorPaletteSystem>();
             if (system.GetColorCount() < 10) system.AddPalette(BridgeAppearanceState.From(edit.colors));
             RefreshAppearancePresets();
-        }, new BridgeStringReader()));
-        AddBinding(new TriggerBinding<string>(Group, "DeleteAppearancePreset", json => {
+        }), new BridgeStringReader()));
+        AddBinding(new TriggerBinding<string>(Group, "DeleteAppearancePreset", json => EditAppearance(() => {
             var edit = JsonUtility.FromJson<PresetEdit>(json);
-            if (edit.key != BridgePreviewState.Key || edit.selection != BridgePreviewState.Revision) return;
+            if (edit == null || edit.key != BridgePreviewState.Key || edit.selection != BridgePreviewState.Revision ||
+                BridgeAppearanceState.Channels == 0) return;
             var system = World.GetOrCreateSystemManaged<MeshColorPaletteSystem>();
             if ((uint)edit.index < system.GetColorCount()) system.RemovePalette(edit.index);
             RefreshAppearancePresets();
-        }, new BridgeStringReader()));
-        AddBinding(new TriggerBinding<string>(Group, "EditAppearancePreset", json => {
+        }), new BridgeStringReader()));
+        AddBinding(new TriggerBinding<string>(Group, "EditAppearancePreset", json => EditAppearance(() => {
             var edit = JsonUtility.FromJson<PresetEdit>(json);
-            if (edit.key != BridgePreviewState.Key || edit.selection != BridgePreviewState.Revision || (uint)edit.channel >= 3) return;
+            if (edit == null || edit.key != BridgePreviewState.Key || edit.selection != BridgePreviewState.Revision ||
+                BridgeAppearanceState.Channels == 0 || (uint)edit.channel >= 3 || !BridgeAppearanceState.Finite(edit.color)) return;
             var system = World.GetOrCreateSystemManaged<MeshColorPaletteSystem>();
             if ((uint)edit.index < system.GetColorCount()) system.UpdatePalette(edit.color, edit.index, edit.channel);
             RefreshAppearancePresets();
-        }, new BridgeStringReader()));
+        }), new BridgeStringReader()));
     }
 
     private void RefreshAppearancePresets()
+    {
+        try { ReadPresets(); _presetReadFailed = false; }
+        catch (Exception error)
+        {
+            if (!_presetReadFailed) Mod.Log.Warn(error, "Native color presets are unavailable.");
+            _presetReadFailed = true;
+        }
+    }
+
+    private void ReadPresets()
     {
         var system = World.GetOrCreateSystemManaged<MeshColorPaletteSystem>();
         var snapshot = new Presets();

@@ -15,7 +15,7 @@ internal static class Lift01ApproachAssembly
         await GenerationWork.Next("support Lift01ApproachAssembly.Apply");
         using var sources = new Lift01ApproachSources(content);
         var root = (NetPiecePrefab)sources.Roots[Numeric_Types_Lift01_Lift01ApproachAssembly_cs.Values.I32[0]];
-        var children = root.GetComponent<LodProperties>().m_LodMeshes;
+        var children = new BridgeLodSources(root);
         var originals = new[]
         {
             (RenderPrefab)root,

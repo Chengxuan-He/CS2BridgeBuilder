@@ -15,6 +15,12 @@ namespace BridgeBuilder.Bridges;
 
 internal sealed partial class TowerFactory
 {
+    // A render can reference both its own converted material and shared road
+    // Surfaces. Only descriptors produced by this factory are writable here.
+    private readonly HashSet<SurfaceAsset> _paletteSurfaces =
+        new(CS2Mods.Shared.Infrastructure.ReferenceEqualityComparer<SurfaceAsset>.Instance);
+    internal bool OwnsPaletteSurface(SurfaceAsset surface) => _paletteSurfaces.Contains(surface);
+
     // Native vertex-protocol conversion preserves source appearance, including fixed instance colors.
     internal async Task<SurfaceAsset[]> CreateRecordedNetworkSurfacesAsync(RenderPrefab source, string name, Color[] colors, int[]? sourceMeshIndices = null)
     {
@@ -22,12 +28,13 @@ internal sealed partial class TowerFactory
         var result = new SurfaceAsset[originals.Length];
         foreach (var slot in sourceMeshIndices ?? Enumerable.Range(0, result.Length).ToArray())
         {
-            var original = originals[slot];
-            original.LoadProperties(true);
-            try
+            var original = originals[slot] ?? throw new InvalidDataException($"Missing network Surface for {source.name}, slot {slot}.");
+            using (new BridgeSurfaceLease(original))
             {
                 var library = AssetDatabase.global.resources.materialLibrary;
                 var from = library.GetMaterial(original.materialTemplateHash);
+                if (from == null || from.shader == null)
+                    throw new InvalidDataException($"Missing network source shader for {source.name}, slot {slot}.");
                 int template = library.GetMaterialHash("NetCompositionMeshLit");
                 bool palette = source.TryGet<ColorProperties>(out var colorProperties) && colorProperties.active ||
                     colors.Any(color => color.r != 1f || color.g != 1f || color.b != 1f || color.a != 1f);
@@ -89,6 +96,8 @@ internal sealed partial class TowerFactory
                 });
                 var database = _previewGeometry?.NativeAssets ?? AssetDatabase.user;
                 var description = library.GetMaterialDescription(original.materialTemplateHash);
+                if (description == null)
+                    throw new InvalidDataException($"Missing network source descriptor for {source.name}, slot {slot}.");
                 var textures = new Dictionary<string, TextureAsset>();
                 var created = new List<AssetData>();
                 bool complete = false;
@@ -105,9 +114,9 @@ internal sealed partial class TowerFactory
                     using var data = new Surface(name + " " + original.id, "NetCompositionMeshLit");
                     var surface = database.AddAsset(BridgePrefabPersistence.ResourcePath(data.name, "Appearance"), data);
                     created.Add(surface);
-                    surface.SetMaterialHash(template);
                     try
                     {
+                        surface.SetMaterialHash(template);
                         var floats = new Dictionary<string, float>(); var ints = new Dictionary<string, int>();
                         var vectors = new Dictionary<string, Vector4>(); var tint = new Dictionary<string, Color>();
                         for (int i = 0; i < from.shader.GetPropertyCount(); i++)
@@ -143,16 +152,16 @@ internal sealed partial class TowerFactory
                         _previewGeometry?.RetainSurfaceProperties(surface);
                         if (BridgeRoadGeneration.CurrentDependencies is { } dependencies && !dependencies.Material(surface, Array.Empty<AssetData>()))
                             throw new InvalidOperationException(dependencies.ResolutionError);
+                        if (palette) _paletteSurfaces.Add(surface);
                         result[slot] = surface; complete = true;
                     }
-                    finally { surface.UnloadProperties(); }
+                    finally { BridgeSurfaceLease.ReleaseProperties(surface); }
                 }
                 finally
                 {
                     if (!complete) foreach (var asset in created.AsEnumerable().Reverse()) database.DeleteAsset(asset);
                 }
             }
-            finally { original.UnloadProperties(); }
         }
         return result;
     }

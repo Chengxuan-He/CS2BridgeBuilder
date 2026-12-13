@@ -6,7 +6,7 @@ This record is restored for the user-requested GOViaduct support restoration. Th
 
 ## Initial restoration: offline geometry verification
 
-The current restoration returns one generator, 73 numerical resources and two geometry tools. The offline check against the installed `166012_1` native source package passed across all three LODs. It covers disjoint structural face coverage, original road-face exclusion, source provenance, coincident seams and rigid endpoint dimensions at lengths 109.2, 182, 254.8 and 400 m, and widths 22.39990234375, 8, 32, 64 and -4 m. The [current geometry receipt](../../../../work/go-restoration-geometry-check.json) records the actual per-LOD results.
+The current restoration returns one generator, 73 numerical resources and two geometry tools. The offline check against the installed `166012_1` native source package passed across all three LODs. It covers disjoint structural face coverage, original road-face exclusion, source provenance, coincident seams and rigid endpoint dimensions at lengths 109.2, 182, 254.8 and 400 m, and widths 22.39990234375, 8, 32, 64 and -4 m. The current geometry receipt (`work/go-restoration-geometry-check.json`) records the actual per-LOD results.
 
 This is offline source/recipe geometry evidence. Native gameplay, preview appearance and independent cold loading were not tested in this restoration check. Deployment descriptions in sections 4 and 6 remain historical and do not describe this restored build. Current programs remain mod-owned; the owner-local dependency snapshots described below concern ordinary native asset dependencies, not persisted shader programs.
 
@@ -107,7 +107,7 @@ The earlier proportional-model check passed all three LODs, exactly-once structu
 source channels, recorded width mappings, nominal source identity, whole-road approach
 bounds and steel joints at scales 0.6/0.8/1/1.2/1.4, and unchanged rigid foundation dimensions.
 That check assumed an incorrect native longitudinal sign; its symmetric bounds and face counts
-did not establish correct endpoint ownership. Its historical receipt is [the proportional geometry check](../../../../work/go-placement-20261116/proportional-check.json).
+did not establish correct endpoint ownership. Its historical receipt is the proportional geometry check (`work/go-placement-20261116/proportional-check.json`).
 Native source evidence is retained under `work/go-placement-20261116/native/` and
 `work/native-bridge-lengths/roots.json`. This does not establish in-game placement, preview,
 traffic or cold-load acceptance of the repaired graph. No game was started or closed.
@@ -141,7 +141,7 @@ The independent straight-course oracle is now every-vertex correspondence:
 use the matching half-turn and their scaled joint station with unchanged local dimensions.
 At scales 0.6/0.8/1/1.2/1.4, all three LODs pass that oracle; source exterior closure faces
 remain at ±112s rather than ±91s, and the old reversed role assignment explicitly fails.
-The [orientation check receipt](../../../../work/go-placement-20261116/orientation-check.json)
+The orientation check receipt (`work/go-placement-20261116/orientation-check.json`)
 records this stronger fixture. Native evidence is in
 `work/go-placement-20261116/native/Game.Rendering.BatchMeshHelpers.decompiled.cs` and
 `work/go-unlock-20261116/SecondaryObjectSystem.cs`.
@@ -312,10 +312,10 @@ sampling-coordinate continuity, not pixel-perfect source filtering or live visua
 The updated GOViaductCheck passes all three LODs, exact unaffected-face coverage, excluded
 member identities, far-wall winding/depth, explicit UV provenance, source-width identity,
 five signed/ordinary widths and native-oriented source correspondence at scales
-0.6/0.8/1/1.2/1.4. Records are [the recipe check](../../../../work/go-placement-20261116/crossbars-check.json),
-[semantic measurements](../../../../work/go-placement-20261116/crossbars-semantic-evidence.json),
-[all-LOD end-wall comparison](../../../../work/go-placement-20261116/crossbars-endwalls.png), and
-[both grate comparison](../../../../work/go-placement-20261116/crossbars-grates.png).
+0.6/0.8/1/1.2/1.4. Records are the recipe check (`work/go-placement-20261116/crossbars-check.json`),
+semantic measurements (`work/go-placement-20261116/crossbars-semantic-evidence.json`),
+all-LOD end-wall comparison (`work/go-placement-20261116/crossbars-endwalls.png`), and
+both grate comparison (`work/go-placement-20261116/crossbars-grates.png`).
 These are decoded-source/offline output plots, not game screenshots. Near/far appearance of a
 newly generated owner and cold loading still require user-performed native game acceptance.
 Original changed files were preserved under E:/unused/CS2BridgeBuilder-go-crossbars-20261117/originals;
@@ -357,11 +357,11 @@ outer-wall clipping, source UV preservation and rigid-foundation checks still pa
 The unchanged retained corner data also preserves the side rails; no broad transverse
 slab or abutment has been removed.
 
-Receipts are [actual owner correspondence](../../../../work/go-grates-20261118/actual-owner-comparison.json),
-[exact retained-face comparison](../../../../work/go-grates-20261118/retained-face-proof.json),
-[resource hashes and byte counts](../../../../work/go-grates-20261118/resource-changes.json),
-[the all-LOD check](../../../../work/go-grates-20261118/regression.json), and
-[both-joint before/after source-space views](../../../../work/go-grates-20261118/joint-before-after.png).
+Receipts are actual owner correspondence (`work/go-grates-20261118/actual-owner-comparison.json`),
+exact retained-face comparison (`work/go-grates-20261118/retained-face-proof.json`),
+resource hashes and byte counts (`work/go-grates-20261118/resource-changes.json`),
+the all-LOD check (`work/go-grates-20261118/regression.json`), and
+both-joint before/after source-space views (`work/go-grates-20261118/joint-before-after.png`).
 The plot uses decoded source faces and the owner-verified old recipe; it is not a game
 render. Original tools, changed resources and this record are preserved under
 `E:/unused/CS2BridgeBuilder-go-grates-20261118/originals`. No player owner was edited,

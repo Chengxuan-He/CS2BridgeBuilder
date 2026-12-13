@@ -86,6 +86,20 @@ Check(!publisher.Publish(new[] { Node(rejected) }, new ExportReport(), _ => reje
 publisher.Update();
 Check(!rejectedCallback && !publisher.IsPending, "rejected publication has no success callback");
 
+var staleCallbacks = 0;
+var oldWorld = Road("publication pending at preload");
+Check(publisher.Publish(new[] { Node(oldWorld) }, new ExportReport(), _ => staleCallbacks++), "queue before preload");
+publisher.Preload();
+prefabs.NativePass();
+publisher.Update();
+Check(!publisher.IsPending && staleCallbacks == 0, "old callback survived preload");
+var newWorldReady = false;
+Check(publisher.Publish(new[] { Node(Road("new world")) }, new ExportReport(), ready => newWorldReady = ready),
+    "publication blocked after preload");
+prefabs.NativePass();
+publisher.Update();
+Check(newWorldReady && staleCallbacks == 0, "new world publication escaped its lifecycle");
+
 var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../.."));
 var modSource = File.ReadAllText(Path.Combine(root, "src/BridgeBuilder/Mod.cs"));
 var generationSource = string.Join("\n", Directory.GetFiles(Path.Combine(root, "src/BridgeBuilder/Systems"),

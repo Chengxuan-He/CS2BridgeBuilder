@@ -17,6 +17,11 @@ internal sealed class BridgeInspectionCaches
     private readonly Func<IEnumerable<MidMipCacheAsset>> _registered;
     private readonly Func<IEnumerable<string>> _paths;
     private readonly Dictionary<string,List<Entry>> _members=new(StringComparer.OrdinalIgnoreCase);
+    // A native database can expose a single registration for several copies.
+    // Keep the physical owner path even if its header or sidecar was unreadable.
+    private readonly Dictionary<string,string> _ownerPaths=new(StringComparer.OrdinalIgnoreCase);
+    internal string? OwnerPath(string owner,string cid) =>
+        _ownerPaths.TryGetValue(owner + "/" + cid, out var path) ? path : null;
     private bool _built;
     private string? _error;
     internal int Traversals { get; private set; }
@@ -32,8 +37,9 @@ internal sealed class BridgeInspectionCaches
         entries=Array.Empty<Entry>();error=null;
         if(_members.TryGetValue(surface,out var found))
         {
-            entries=found.GroupBy(x=>x.Cid,StringComparer.OrdinalIgnoreCase)
-                .Select(g=>g.OrderByDescending(x=>BridgeAssetInfo.MatchesOwner(x.Path,owner)).First()).ToArray();
+            var local=found.Where(x=>BridgeDependencyPersistence.BelongsTo(x.Path,owner)).ToList();
+            entries=(local.Count == 0 ? found : local).GroupBy(x=>x.Cid,StringComparer.OrdinalIgnoreCase)
+                .Select(g=>g.First()).ToArray();
             return true;
         }
         error=_error;return error==null;
@@ -43,6 +49,24 @@ internal sealed class BridgeInspectionCaches
     {
         _built=true;Traversals++;
         var readPaths=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var missing = new List<string>();
+        bool Accept(string path)
+        {
+            if (!readPaths.Add(Path.GetFullPath(BridgeFileAccess.Logical(path)))) return false;
+            if (!BridgeDependencyPersistence.TryPathOwner(path, out var owner)) return BridgeFileAccess.Exists(path);
+            if (BridgeFileAccess.BlockedOwner(owner))
+            { _error ??= "Unresolved cache directory mapping: " + owner; return false; }
+            // Historical generated caches used the Surface CID as their folder.
+            // Only dependency snapshots may infer a lookup key from this path.
+            string directory = Path.GetFileName(Path.GetDirectoryName(path)!);
+            if (directory.Length == 32 && BridgeAssetInfo.IsDependencyPath(path, owner))
+                _ownerPaths[owner + "/" + directory] = path;
+            if (!BridgeFileAccess.Exists(path)) return false;
+            if (!BridgeFileAccess.Exists(path + ".cid") ||
+                (directory.Length == 32 && BridgeDependencyCopies.IsPartialIdentity(BridgeFileAccess.ReadText(path + ".cid").Trim(),directory)))
+            { missing.Add(path); return false; }
+            return true;
+        }
         void Read(Entry entry,Func<Stream> open)
         {
             try
@@ -50,6 +74,8 @@ internal sealed class BridgeInspectionCaches
                 using var stream=open();Headers++;
                 if(!BridgeMidMipReferences.TryRead(stream,out var surfaces,out var failure))
                 { _error??="Native cache membership unavailable: "+entry.Cid+"; "+failure;return; }
+                if (BridgeDependencyPersistence.TryPathOwner(entry.Path, out var owner))
+                    _ownerPaths[owner + "/" + entry.Cid] = entry.Path;
                 foreach(string surface in surfaces)
                 {
                     if(!_members.TryGetValue(surface,out var list))_members.Add(surface,list=new List<Entry>());
@@ -68,10 +94,14 @@ internal sealed class BridgeInspectionCaches
                 var meta=asset.GetMeta();string path=meta.packaged?"":meta.path;
                 if(!string.IsNullOrEmpty(path))
                 {
-                    if(!BridgeFileAccess.Exists(path))continue; // Stale registration, not a usable native source.
-                    if(!readPaths.Add(Path.GetFullPath(BridgeFileAccess.Logical(path))))continue;
+                    if(!Accept(path))continue;
+                    if (!BridgeDependencyPersistence.MatchesRegistration(path,asset.id.guid.ToString()))
+                    { _error ??= "Cache registration sidecar mismatch: " + path; continue; }
                 }
-                Read(new Entry{Cid=asset.id.guid.ToString(),Asset=asset,Path=path},asset.GetReadStream);
+                // A cached database stream may refer to an earlier registration.
+                // For a verified loose pair use the file also consumed by LocalCache.
+                Read(new Entry{Cid=asset.id.guid.ToString(),Asset=asset,Path=path},
+                    string.IsNullOrEmpty(path) ? asset.GetReadStream : () => BridgeFileAccess.OpenRead(path));
                 }
                 catch (Exception exception) when (exception is not UnauthorizedAccessException){_error??="Native cache metadata unavailable: "+exception.Message;}
             }
@@ -82,14 +112,7 @@ internal sealed class BridgeInspectionCaches
         {
             try
             {
-                if(!readPaths.Add(Path.GetFullPath(BridgeFileAccess.Logical(path))) || !BridgeFileAccess.Exists(path))continue;
-                if(!BridgeFileAccess.Exists(path+".cid"))
-                {
-                    // A registered original can repair the canonical cache-CID snapshot sidecar.
-                    string parent=Path.GetFileName(Path.GetDirectoryName(path));
-                    if(_members.Values.SelectMany(x=>x).Any(x=>x.Cid.Equals(parent,StringComparison.OrdinalIgnoreCase)))continue;
-                    _error??="Native cache sidecar unavailable: "+path;continue;
-                }
+                if (!Accept(path)) continue;
                 string cid=BridgeFileAccess.ReadText(path+".cid").Trim();
                 if(!System.Text.RegularExpressions.Regex.IsMatch(cid,@"\A[a-fA-F0-9]{32}\z"))
                 {_error??="Invalid native cache sidecar: "+path;continue;}
@@ -97,5 +120,13 @@ internal sealed class BridgeInspectionCaches
             }
             catch (Exception exception) when (exception is not UnauthorizedAccessException){_error??="Owner cache inspection: "+path+"; "+exception.Message;}
         }
+        if (missing.Count == 0) return;
+        // Inventory order is arbitrary. Only complete pairs can vouch for the
+        // canonical CID directory. The writer must still compare every byte.
+        var known = new HashSet<string>(_members.Values.SelectMany(list => list).Select(x => x.Cid),
+            StringComparer.OrdinalIgnoreCase);
+        foreach (string path in missing)
+            if (!known.Contains(Path.GetFileName(Path.GetDirectoryName(path)!)))
+                _error ??= "Native cache sidecar unavailable: " + path;
     }
 }

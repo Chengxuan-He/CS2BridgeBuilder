@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using BridgeBuilder.Runtime;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
@@ -22,10 +23,9 @@ public partial class BridgeGenerationSystem
         public string owner = "";
         public int captureCount = 4;
         public float intervalSeconds = 15f;
-        public bool captureNativeMeshes;
-        public bool resourcesOnly;
-        [NonSerialized] public int pendingReadbacks;
-        [NonSerialized] public bool submitted;
+        public bool captureNativeMeshes = false;
+        public bool resourcesOnly = false;
+        [NonSerialized] public BridgeRenderReadbacks readbacks = null!;
     }
     private RenderCaptureRequest? _renderCaptureRequest;
     private DateTime _renderCaptureRequestWrite;
@@ -33,45 +33,92 @@ public partial class BridgeGenerationSystem
 
     private void ReadRenderCaptureRequest()
     {
-        var path = Path.Combine(Application.persistentDataPath, "ModsData", "BridgeBuilder", "RenderDiagnostics", "request.json");
-        if (!File.Exists(path)) return;
-        var written = File.GetLastWriteTimeUtc(path);
-        if (written == _renderCaptureRequestWrite) return;
-        _renderCaptureRequestWrite = written;
         try
         {
+            var path = Path.Combine(Application.persistentDataPath, "ModsData", "BridgeBuilder", "RenderDiagnostics", "request.json");
+            if (!File.Exists(path)) return;
+            var written = File.GetLastWriteTimeUtc(path);
+            if (written == _renderCaptureRequestWrite) return;
+            _renderCaptureRequestWrite = written;
             var request = JsonUtility.FromJson<RenderCaptureRequest>(File.ReadAllText(path));
-            if (!Guid.TryParse(request.requestId, out var id) || request.owner.Length != 37 || request.owner[0] != 'b'
+            if (request == null || !Guid.TryParse(request.requestId, out var id) || request.owner == null ||
+                request.owner.Length != 37 || request.owner[0] != 'b'
                 || !Guid.TryParse(request.owner.Substring(1), out _) || request.captureCount < 1 || request.captureCount > 8
                 || float.IsNaN(request.intervalSeconds) || request.intervalSeconds < 5f || request.intervalSeconds > 120f)
                 throw new InvalidDataException("Render capture request requires UUID requestId, bUUID owner, 1..8 captures and 5..120 seconds interval.");
             request.requestId = id.ToString("D");
-            if (File.Exists(Path.Combine(Path.GetDirectoryName(path)!, request.requestId, "complete.json"))) return;
             if (request.requestId == _lastRenderCaptureRequest) return;
-            ReleaseRoadBufferDiagnostics();
+            var folder = Path.Combine(Path.GetDirectoryName(path)!, request.requestId);
+            if (File.Exists(Path.Combine(folder, "complete.json")) || File.Exists(Path.Combine(folder, "failed.json"))) return;
+            request.readbacks = new BridgeRenderReadbacks(folder, JsonUtility.ToJson(request, true));
+            CancelRoadBufferDiagnostics();
             _lastRenderCaptureRequest = request.requestId;
             _renderCaptureRequest = request;
             _roadBufferCaptures = 0;
             Mod.Log.Info($"Render capture request accepted: {request.requestId}; owner={request.owner}; captures={request.captureCount}; interval={request.intervalSeconds}s.");
         }
-        catch (Exception error) { Mod.Log.Warn(error, "Unable to read render capture request."); }
+        catch (Exception error) { BridgeRenderReadbacks.Warn(error, "Unable to read render capture request."); }
     }
 
-    private static void RequestRoadBuffers(ref HDAdditionalCameraData.BufferAccess access) =>
-        access.RequestAccess(HDAdditionalCameraData.BufferAccessType.Normal |
-            HDAdditionalCameraData.BufferAccessType.Color);
+    private void RequestRoadBuffers(ref HDAdditionalCameraData.BufferAccess access)
+    {
+        try
+        {
+            if (_roadDiagnosticCamera == null) return;
+            access.RequestAccess(HDAdditionalCameraData.BufferAccessType.Normal |
+                HDAdditionalCameraData.BufferAccessType.Color);
+        }
+        catch (Exception error) { CancelRoadBufferDiagnostics(error); }
+    }
+
+    private void CancelRoadBufferDiagnostics(Exception? error = null)
+    {
+        ReleaseRoadBufferDiagnostics();
+        if (_renderCaptureRequest != null || error != null)
+            _roadBufferCaptures = _renderCaptureRequest?.captureCount ?? 6;
+        _renderCaptureRequest?.readbacks.Close(cancelled: true);
+        if (error != null) BridgeRenderReadbacks.Warn(error, "Stopped road render diagnostics.");
+    }
+
+    private void AttachRoadBufferDiagnostics(HDAdditionalCameraData camera, float delay)
+    {
+        // Unity may already have destroyed the old camera. Its global callback
+        // still needs detaching before subscribing for a replacement camera.
+        ReleaseRoadBufferDiagnostics();
+        _roadDiagnosticCamera = camera;
+        camera.requestGraphicsBuffer += RequestRoadBuffers;
+        RenderPipelineManager.endCameraRendering += CaptureRoadBuffers;
+        _nextRoadBufferCapture = UnityEngine.Time.realtimeSinceStartup + delay;
+    }
 
     private void ReleaseRoadBufferDiagnostics()
     {
-        RenderPipelineManager.endCameraRendering -= CaptureRoadBuffers;
-        if (_roadDiagnosticCamera != null)
-            _roadDiagnosticCamera.requestGraphicsBuffer -= RequestRoadBuffers;
+        var camera = _roadDiagnosticCamera;
         _roadDiagnosticCamera = null;
+        try { RenderPipelineManager.endCameraRendering -= CaptureRoadBuffers; }
+        catch (Exception error) { Report(error, "Unable to detach diagnostic render callback."); }
+        try
+        {
+            if (camera != null) camera.requestGraphicsBuffer -= RequestRoadBuffers;
+        }
+        catch (Exception error) { Report(error, "Unable to detach diagnostic buffer request."); }
+
+        void Report(Exception error, string message)
+        {
+            if (_renderCaptureRequest != null) _renderCaptureRequest.readbacks.Fail(error, message);
+            else BridgeRenderReadbacks.Warn(error, message);
+        }
     }
 
     // Read the native camera outputs without changing materials or generating objects.
     // Binding logs alone cannot distinguish an albedo error from incorrect lighting.
     private void CaptureRoadBuffers(ScriptableRenderContext context, Camera camera)
+    {
+        try { CaptureCameraBuffers(camera); }
+        catch (Exception error) { CancelRoadBufferDiagnostics(error); }
+    }
+
+    private void CaptureCameraBuffers(Camera camera)
     {
         if (_roadDiagnosticCamera == null || camera != _roadDiagnosticCamera.GetComponent<Camera>() ||
             UnityEngine.Time.realtimeSinceStartup < _nextRoadBufferCapture || _roadBufferCaptures >= (_renderCaptureRequest?.captureCount ?? 6)) return;
@@ -79,6 +126,7 @@ public partial class BridgeGenerationSystem
         var capture = ++_roadBufferCaptures;
         var folder = Path.Combine(Application.persistentDataPath, "ModsData", "BridgeBuilder", "RenderDiagnostics");
         var request = _renderCaptureRequest;
+        var readbacks = request?.readbacks ?? new BridgeRenderReadbacks();
         if (request != null) folder = Path.Combine(folder, request.requestId);
         Directory.CreateDirectory(folder);
         if (request != null)
@@ -103,12 +151,12 @@ public partial class BridgeGenerationSystem
                 Save("decal" + i, Shader.GetGlobalTexture("_DBufferTexture" + i) as RenderTexture);
             if (request.captureNativeMeshes)
             {
-                try { CaptureNativeBatches(request, folder, capture, CompleteRequest); }
+                try { CaptureNativeBatches(request, folder, capture); }
                 catch (Exception error)
                 {
+                    readbacks.Fail(error, "Unable to capture native batches.");
                     File.WriteAllText(Path.Combine(folder, capture + "-batches-error.json"),
                         JsonUtility.ToJson(new NativeReadbackRecord { status = "capture failed", error = error.Message }));
-                    Mod.Log.Warn(error, "Unable to capture native batches.");
                 }
             }
         }
@@ -117,17 +165,11 @@ public partial class BridgeGenerationSystem
             ReleaseRoadBufferDiagnostics();
             if (request != null)
             {
-                request.submitted = true;
-                File.WriteAllText(Path.Combine(folder, "submitted.json"), JsonUtility.ToJson(request, true));
-                CompleteRequest();
+                var submitted = BridgeRenderReadbacks.TryWriteMarker(folder, "submitted.json", JsonUtility.ToJson(request, true));
+                readbacks.Close(cancelled: !submitted);
             }
         }
-
-        void CompleteRequest()
-        {
-            if (request != null && request.submitted && request.pendingReadbacks == 0)
-                File.WriteAllText(Path.Combine(folder, "complete.json"), JsonUtility.ToJson(request, true));
-        }
+        if (request == null) readbacks.Close();
 
         void Save(string channel, RenderTexture? target)
         {
@@ -139,18 +181,13 @@ public partial class BridgeGenerationSystem
             }
             var width = target.width; var height = target.height;
             var format = target.graphicsFormat;
-            if (request != null) request.pendingReadbacks++;
-            try
+            bool submitted = readbacks.Request<AsyncGPUReadbackRequest>($"{capture}-{channel}",
+                callback => AsyncGPUReadback.Request(target, 0, TextureFormat.RGBA32, callback), readback =>
             {
-            AsyncGPUReadback.Request(target, 0, TextureFormat.RGBA32, readback =>
-            {
-                try
-                {
                 if (readback.hasError)
                 {
-                    Mod.Log.Warn($"Road render diagnostic readback failed: {channel}.");
                     File.WriteAllText(Path.Combine(folder, $"{capture}-{channel}.json"), "{\"status\":\"readback failed\"}");
-                    return;
+                    throw new InvalidOperationException("GPU reported a road buffer readback failure.");
                 }
                 var pixels = new Texture2D(width, height, TextureFormat.RGBA32, false, true);
                 try
@@ -165,23 +202,14 @@ public partial class BridgeGenerationSystem
                         $"{{\"status\":\"captured\",\"width\":{width},\"height\":{height},\"sourceFormat\":\"{format}\",\"utc\":\"{DateTime.UtcNow:O}\",\"publicCameraBuffer\":{(channel == "normal" || channel == "color" ? "true" : "false")}}}");
                     Mod.Log.Info($"Road render diagnostic: {path}; source={format}; {width}x{height}; raw channels, no gamma conversion.");
                 }
-                finally { UnityEngine.Object.Destroy(pixels); }
-                }
-                catch (Exception error) { Mod.Log.Warn(error, $"Unable to save render diagnostic {capture}-{channel}."); }
                 finally
                 {
-                    if (request != null) request.pendingReadbacks--;
-                    CompleteRequest();
+                    try { UnityEngine.Object.Destroy(pixels); }
+                    catch (Exception error) { readbacks.Fail(error, "Unable to release diagnostic texture."); }
                 }
             });
-            }
-            catch (Exception error)
-            {
-                if (request != null) request.pendingReadbacks--;
+            if (!submitted)
                 File.WriteAllText(Path.Combine(folder, $"{capture}-{channel}.json"), "{\"status\":\"readback request failed\"}");
-                Mod.Log.Warn(error, $"Unable to request render diagnostic {capture}-{channel}.");
-                CompleteRequest();
-            }
         }
     }
 
@@ -201,6 +229,12 @@ public partial class BridgeGenerationSystem
     {
         if (UnityEngine.Time.realtimeSinceStartup < _nextMaterialInspection) return;
         _nextMaterialInspection = UnityEngine.Time.realtimeSinceStartup + 15f;
+        try { InspectMaterialBindings(); }
+        catch (Exception error) { CancelRoadBufferDiagnostics(error); }
+    }
+
+    private void InspectMaterialBindings()
+    {
         ReadRenderCaptureRequest();
         if (_renderCaptureRequest?.resourcesOnly == true)
         {
@@ -214,13 +248,11 @@ public partial class BridgeGenerationSystem
             _roadDiagnosticCamera == null && Camera.main != null &&
             Camera.main.TryGetComponent<HDAdditionalCameraData>(out var requestedCamera))
         {
-            _roadDiagnosticCamera = requestedCamera;
-            requestedCamera.requestGraphicsBuffer += RequestRoadBuffers;
-            RenderPipelineManager.endCameraRendering += CaptureRoadBuffers;
-            _nextRoadBufferCapture = UnityEngine.Time.realtimeSinceStartup + 15f;
+            AttachRoadBufferDiagnostics(requestedCamera, 15f);
         }
         foreach (var material in Resources.FindObjectsOfTypeAll<Material>())
         {
+            if (material == null || material.shader == null) continue;
             var requested = _renderCaptureRequest;
             bool ownerMaterial = requested != null && (material.name.Contains(requested.owner) ||
                 (material.HasProperty("_BaseColorMap") &&
@@ -232,10 +264,7 @@ public partial class BridgeGenerationSystem
             if (_roadBufferCaptures < (requested?.captureCount ?? 6) && _roadDiagnosticCamera == null && selectedCapture && Camera.main != null &&
                 Camera.main.TryGetComponent<HDAdditionalCameraData>(out var cameraData))
             {
-                _roadDiagnosticCamera = cameraData;
-                cameraData.requestGraphicsBuffer += RequestRoadBuffers;
-                RenderPipelineManager.endCameraRendering += CaptureRoadBuffers;
-                _nextRoadBufferCapture = UnityEngine.Time.realtimeSinceStartup + (requested == null ? 2f : 15f);
+                AttachRoadBufferDiagnostics(cameraData, requested == null ? 2f : 15f);
             }
             var details = new StringBuilder();
             details.Append($"name={material.name}; shader={material.shader.name}; queue={material.renderQueue}; keywords={string.Join(",", material.shaderKeywords)};");

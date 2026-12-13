@@ -10,7 +10,7 @@ The December 2 log identifies DIYTruss owner `b0f81a08b-d650-4aa7-8e11-310c9ac50
 and DIYTrussApproach owner `bdf4e662d-68e7-4033-9a4b-b5f3d07128ae`, both generated from
 Road Builder identity `r10f81fc0-7603-440d-ad80-7912c2c6e72a-76561199197854251`,
 22.5 m wide with no sidewalks. Saved originals and the current log were read without modification.
-The [observation manifest](../../../artifacts/burrard-connection-20261202/shared/observations.json)
+The observation manifest (`artifacts/burrard-connection-20261202/shared/observations.json`)
 records copied evidence identities.
 
 ## Native branches and excluded hypothesis
@@ -43,7 +43,7 @@ Completion is persisted; it does not rerun validation, intercept jobs or modify 
 The initial diagnostic DLL retained both original arch flags. The source-only candidate removing
 StraightNodeEnd was restored after that diagnostic compilation. This diagnostic deployment was
 subsequently superseded by the terminal-surface candidate below.
-The [deployment record](../../../artifacts/burrard-connection-20261202/shared/deployment.json)
+The deployment record (`artifacts/burrard-connection-20261202/shared/deployment.json`)
 contains DLL/PDB identities, original-only backup and request/output paths. Installation was
 performed with Cities2 count zero. Release compilation, 531 packaged material payloads,
 2218 numeric resources and 12-language checks passed.
@@ -69,7 +69,7 @@ including every terminal and geometry resource. Release compilation, prepared pa
 numeric resource/holder checks and 12-language checks passed. The
 [style-specific record](../bridge-styles/DIYTruss/rounded-dead-end-20261202.md) records
 the carrier, terminal selector and all-LOD checks. The
-[final deployment record](../../../artifacts/burrard-connection-20261202/shared/round-cap-deployment.json)
+final deployment record (`artifacts/burrard-connection-20261202/shared/round-cap-deployment.json`)
 records installation with Cities2 count zero and original DLL/PDB backup. Installed DLL SHA-256
 is `C61674DEB35181BE84FF1755F1137C83648AB7A6D6A4235455ADD4F978C89933`.
 
@@ -91,7 +91,7 @@ The new arch owner is `b78338ad4-3572-4123-b7f0-fe82b76b98a7`; its saved Portal-
 contains only state 80, not 89. The approach owner remains the earlier `bdf4e662d` owner.
 Request `7adc0679-e2fd-4adb-b358-6e54d4f60e0e` captured the actual placement at
 2026-12-02T12:30:31Z under build `f58f8ce299a8`. The
-[capture](../../../artifacts/burrard-connection-20261202/shared/current-capture/placement.txt)
+capture (`artifacts/burrard-connection-20261202/shared/current-capture/placement.txt`)
 contains 45 distinct entities with no traversal-limit truncation.
 
 Actual Game.dll CheckGeometryShape was invoked offline on all nine captured edge/start/end
@@ -101,8 +101,8 @@ Intersection, and neither contains StraightNodeEnd. Float32 reconstruction of ea
 tangent/forward dot yields 0.9999999403953552, above the native 0.99999 threshold;
 the two outer endpoint results are 1.0. Thus the captured data establishes the independent
 FixedNodeSize plus Intersection failure branch, not a folded surface or direction violation.
-See [shape results](../../../artifacts/burrard-connection-20261202/shared/current-capture/shape-results.json)
-and [fixed-branch arithmetic](../../../artifacts/burrard-connection-20261202/shared/current-capture/fixed-branch.json).
+See shape results (`artifacts/burrard-connection-20261202/shared/current-capture/shape-results.json`)
+and fixed-branch arithmetic (`artifacts/burrard-connection-20261202/shared/current-capture/fixed-branch.json`).
 The latter is arithmetic replay, not execution of the full native validation job.
 
 The freshly extracted `Game.Net.CompositionSelectSystem` source in the shared artifacts
@@ -124,7 +124,7 @@ is zero, and the selected road retains native terminal and mixed-junction constr
 The default placement height is not overwritten. DIYTrussApproach already matched the generic
 connection settings; its 57.5 m span, Bottom layer, measured bearing and height range remain
 unchanged, as recorded in the
-[approach comparison](../../../artifacts/burrard-connection-20261202/approach/generic-default-comparison.json).
+approach comparison (`artifacts/burrard-connection-20261202/approach/generic-default-comparison.json`).
 
 The full steel span restores all source faces at all three LODs, including eleven zero-area
 source faces formerly absent from the split representation. Fifteen restored source-resource
@@ -143,7 +143,7 @@ failed set comparison; the check project now explicitly includes its two require
 sources and current resource glob, with duplicate shared inclusion disabled. The final check
 verified the actual candidate resource set, not the stale result.
 
-The [final installation record](../../../artifacts/burrard-connection-20261202/shared/default-deployment.json)
+The final installation record (`artifacts/burrard-connection-20261202/shared/default-deployment.json`)
 records Cities2 count zero, original DLL/PDB backup and matching installed hashes. DLL SHA-256
 is `95A94B5D08E5A09B0ACEF83B195AB93B4DF7708E78A2F7922CE757263D93EE48`.
 Existing saved bridge owners remain unchanged and retain their serialized previous configuration;

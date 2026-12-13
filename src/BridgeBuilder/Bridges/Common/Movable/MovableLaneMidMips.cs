@@ -229,10 +229,10 @@ internal static class MovableLaneMidMips
         result=null!;error=null;
         try
         {
-            if(source.database.TryGetAsset(cid,out AssetData asset)){result=asset;return true;}
-            if(AssetDatabase.global.TryGetAsset(cid,out asset)){result=asset;return true;}
+            if(source.database.TryGetAsset(cid,out AssetData asset) && !NativeSurfaceCaches.Blocked(asset)){result=asset;return true;}
+            if(AssetDatabase.global.TryGetAsset(cid,out asset) && !NativeSurfaceCaches.Blocked(asset)){result=asset;return true;}
             foreach(var database in AssetDatabase.global.databases)
-                if(database.TryGetAsset(cid,out AssetData candidate)){result=candidate;return true;}
+                if(database.TryGetAsset(cid,out AssetData candidate) && !NativeSurfaceCaches.Blocked(candidate)){result=candidate;return true;}
             error="Missing original native lane texture dependency: "+cid;return false;
         }
         catch(Exception exception){error="Native lane dependency lookup: "+cid+"; "+exception;return false;}

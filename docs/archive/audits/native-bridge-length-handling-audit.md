@@ -46,11 +46,11 @@ piece/object/LOD references and geometry CIDs are retained. Meshless carriers re
 Evidence and reproduction (run scripts from the repository root with their explicit local Python
 dependencies available; no Unity or game startup is involved):
 
-- [Extractor](../../../artifacts/native-bridge-lengths/extract.py) and [summarizer](../../../artifacts/native-bridge-lengths/summarize.py).
-- [Coverage and source hashes](../../../artifacts/native-bridge-lengths/coverage.json): installed files, all official package inventories, version, current PrefabsMap and geometry coverage.
-- [75-root CSV](../../../artifacts/native-bridge-lengths/inventory.csv) and [JSON](../../../artifacts/native-bridge-lengths/inventory.json): exact GUID/path ID, content prerequisite, length fields, fixed sequences/states, support placements and per-root graph membership.
-- [Source graph](../../../artifacts/native-bridge-lengths/graph.json): source-byte SHA-256, current UnityGUID, serialized fields, LOD links, geometry/material CIDs and package provenance.
-- [Extra official Prefab inventory](../../../artifacts/native-bridge-lengths/package-prefabs.json) and [count summary](../../../artifacts/native-bridge-lengths/summary.json).
+- Extractor (`artifacts/native-bridge-lengths/extract.py`) and summarizer (`artifacts/native-bridge-lengths/summarize.py`).
+- Coverage and source hashes (`artifacts/native-bridge-lengths/coverage.json`): installed files, all official package inventories, version, current PrefabsMap and geometry coverage.
+- 75-root CSV (`artifacts/native-bridge-lengths/inventory.csv`) and JSON (`artifacts/native-bridge-lengths/inventory.json`): exact GUID/path ID, content prerequisite, length fields, fixed sequences/states, support placements and per-root graph membership.
+- Source graph (`artifacts/native-bridge-lengths/graph.json`): source-byte SHA-256, current UnityGUID, serialized fields, LOD links, geometry/material CIDs and package provenance.
+- Extra official Prefab inventory (`artifacts/native-bridge-lengths/package-prefabs.json`) and count summary (`artifacts/native-bridge-lengths/summary.json`).
 
 The resource-file SHA-256 is `3840f65ca2b0bfae1bcb4e38369e24851dca670b656f3a7bcf6c6c33369e10e6`; the installed `Game.dll` SHA-256 is `f076df4b70aa0f21a80345e03a052ca2273bc6754f41dab7e63d837837a43745`.
 The GUID map was read anew from the same resource file; no historical map substitutes for current
@@ -124,13 +124,13 @@ their relationship from the parent's recorded `AuxiliaryNets`, not a guessed sec
 
 ### Ordinary composition and the arch distinctions
 
-[NetInitializeSystem](../../../artifacts/native-bridge-lengths/native/NetInitializeSystem.cs)
+NetInitializeSystem (`artifacts/native-bridge-lengths/native/NetInitializeSystem.cs`)
 copies each piece's reference length/node offsets, requirements and flags. For a positive bridge
 segment length it normally sets the edge range to `0.6S..1.4S`; `m_AllowMinimalLength` leaves the
 existing minimum rather than forcing `0.6S`. A zero segment length retains existing defaults and
 does not mean a zero-length bridge. Curvature and hanging remain separate native fields.
 
-[BatchMeshHelpers.GenerateCompositionMesh](../../../artifacts/native-bridge-lengths/native/Game.Rendering.BatchMeshHelpers.cs)
+BatchMeshHelpers.GenerateCompositionMesh (`artifacts/native-bridge-lengths/native/Game.Rendering.BatchMeshHelpers.cs`)
 normalizes longitudinal mesh positions using half the selected composition piece's reference
 length. Section inversion, flipping, offsets, half-length selection and node composition affect
 that mapping. The renderer then uses the actual edge/node curve frame. A piece length is therefore
@@ -154,7 +154,7 @@ piece/support graph is meant. It never means globally scaling piers with the spa
 
 ### Fixed sequences and native validation
 
-[CourseSplitSystem.TryAddCoursePhase2](../../../artifacts/native-bridge-lengths/native/Game.Tools.CourseSplitSystem.cs)
+CourseSplitSystem.TryAddCoursePhase2 (`artifacts/native-bridge-lengths/native/Game.Tools.CourseSplitSystem.cs`)
 allocates lengths and counts for the entire sequence. Zero count bounds mean unbounded native
 limits `(0,10000)` in that allocation, not automatically zero instances. For positive available
 length it distributes excess through ranged elements. For a course shorter than the combined
@@ -169,7 +169,7 @@ The dam is not a conversion donor merely because it provides this example. The 1
 quays remain separate domains; their exact zero/default or 10000 segment settings are in the CSV.
 No bridge-root fixed sequence in this installed version uses this mixed zero-length arrangement.
 
-[ValidationHelpers](../../../artifacts/native-bridge-lengths/native/Game.Net.ValidationHelpers.cs)
+ValidationHelpers (`artifacts/native-bridge-lengths/native/Game.Net.ValidationHelpers.cs`)
 uses the initialized range, but relaxes an equal-min/max fixed element's minimum to `0.6L`.
 HalfLength composition further multiplies the minimum by `0.1`; the maximum is multiplied by `1.1`.
 It compares the actual start/end edge center curves' XZ lengths and emits native ShortDistance or
@@ -179,7 +179,7 @@ immutable total/span, and a custom epsilon range would be a policy-changing work
 
 ### Nodes, rigid supports and object repetition
 
-[GeometrySystem](../../../artifacts/native-bridge-lengths/native/Game.Net.GeometrySystem.cs)
+GeometrySystem (`artifacts/native-bridge-lengths/native/Game.Net.GeometrySystem.cs`)
 uses the maximum of edge and node composition offsets, together with node shape, intersections,
 minimum offsets and slope/width terms. For example, `LimitHeightDelta` includes
 `max(edge.NodeOffset,node.NodeOffset) + abs(slope)*edge.Width*0.25`. Do not treat NodeOffset as a
@@ -199,10 +199,10 @@ rotation, spacing, anchors and flags; placeholders retain their actual candidate
 rules. Native vertical ground-reaching stacks are not evidence that a pier may be stretched along
 the bridge. Distinct endpoint halves are distinct parts even if their contacts coincide.
 
-[NetCompositionSystem.AddCompositionObjects](../../../artifacts/native-bridge-lengths/native/Game.Prefabs.NetCompositionSystem.cs)
+NetCompositionSystem.AddCompositionObjects (`artifacts/native-bridge-lengths/native/Game.Prefabs.NetCompositionSystem.cs`)
 selects and composes `NetPieceObjects`, respecting section requirements, offsets, inversion and
 cross-sectional deduplication. Spacing X is a deduplication distance; Z is the longitudinal interval,
-not a command to repeat in a 2D grid. [SecondaryObjectSystem.CreateSecondaryEdgeObjects](../../../artifacts/native-bridge-lengths/native/Game.Objects.SecondaryObjectSystem.cs)
+not a command to repeat in a 2D grid. SecondaryObjectSystem.CreateSecondaryEdgeObjects (`artifacts/native-bridge-lengths/native/Game.Objects.SecondaryObjectSystem.cs`)
 uses the actual composed curve length, phase range, minimum length, probability and orientation.
 Without the avoidance-spacing branch, ordinary count is `floor(L/s+0.5)` with its small-count
 fallback and step `L/count`; EvenSpacing adjusts endpoint contributions, subtracts one count and

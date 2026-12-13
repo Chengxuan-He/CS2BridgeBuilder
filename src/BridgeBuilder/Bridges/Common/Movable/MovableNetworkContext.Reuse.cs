@@ -17,10 +17,9 @@ internal sealed partial class MovableNetworkContext
 
     private RenderPrefab ResolveRoadLod(RenderPrefab source,int lod)
     {
-        var key=(source.GetInstanceID(),lod);
+        var key=(BridgeLodSources.RequireRoot(source).GetInstanceID(),lod);
         if(_resolvedLods.TryGetValue(key,out var found))return found;
-        var levels=source.GetComponent<LodProperties>()?.m_LodMeshes;
-        var render=lod>0 && levels!=null && levels.Length>0?levels[Math.Min(lod-1,levels.Length-1)]:source;
+        var render=BridgeLodSources.SelectNative(source,lod);
         _resolvedLods.Add(key,render);return render;
     }
     private static string LaneSnapshotKey(IReadOnlyList<OwnerIndex> owners,float3 origin)

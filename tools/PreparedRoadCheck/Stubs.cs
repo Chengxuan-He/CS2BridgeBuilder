@@ -17,7 +17,18 @@ namespace Colossal.IO.AssetDatabase
         internal Dictionary<string, TextureAsset> textures = new();
         internal Dictionary<string, float> floats = new();
         internal HashSet<string> keywords = new();
-        internal void LoadProperties(bool useVT) { if(Fault=="load") throw new IOException("injected load"); Leases++; }
+        internal object vectors = new(), ints = new(), colors = new();
+        internal int[]? VTAtlassingInfos => null;
+        internal bool isVTMaterial => false;
+        internal int Reads;
+        internal void PreRegisterToVT(int[] ignored) => throw new InvalidOperationException();
+        internal void LoadHeader() { }
+        internal void LoadProperties(bool useVT)
+        {
+            if (++Leases != 1) return;
+            Reads++;
+            if(Fault=="load" || (Fault=="second-load" && Reads==2)) throw new IOException("injected load");
+        }
         internal void UnloadProperties() { Leases--; if(Fault=="unload")throw new IOException("injected unload"); }
         internal bool TryGetTexture(string property, out TextureAsset? texture) => textures.TryGetValue(property, out texture);
         internal bool TryGetFloatProperty(string property, out float value) => floats.TryGetValue(property, out value);
@@ -35,7 +46,12 @@ namespace Colossal.IO.AssetDatabase
     internal sealed class Global { internal Resources resources = new(); }
     internal sealed class Resources { internal Library materialLibrary = new(); }
     internal sealed class Library { internal Template GetMaterial(int id) => new(); }
-    internal sealed class Template { internal float GetFloat(string property) => .125f; }
+    internal sealed class Template
+    {
+        internal object shader = new();
+        internal bool IsKeywordEnabled(string keyword) => false;
+        internal float GetFloat(string property) => .125f;
+    }
 }
 namespace BridgeBuilder.Runtime
 {

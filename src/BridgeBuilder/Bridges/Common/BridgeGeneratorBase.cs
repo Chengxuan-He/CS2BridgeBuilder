@@ -32,9 +32,6 @@ namespace BridgeBuilder.Bridges;
 /// </summary>
 internal abstract partial class BridgeGeneratorBase
 {
-    /// <summary>Below this the towers read as fitted; above it the difference is visible on screen.</summary>
-    private const float NoticeableWidthDifference = 3f;
-
     protected readonly ExportReport _report;
     protected readonly TowerFactory? _towers;
 
@@ -319,9 +316,8 @@ internal abstract partial class BridgeGeneratorBase
             target.name, measuredDeck?.name ?? "(unavailable)", style.Id, roadWidth, targetWidth,
             structureWidth, towerWidth, overheadExtra, variant.Name));
         await GenerationWork.Next("fixed tower construction");
-        var fitted = FitTower(
+        FitTower(
             target, style, towerWidth, variant, chosen, primarySourceRoadWidth);
-        if (!fitted) ReportTooNarrow(target.name, towerWidth, variant.StructureWidth);
 
         _report.Note(string.Format(
             CultureInfo.InvariantCulture,

@@ -1,1 +1,18 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup><ItemGroup><Compile Include="../../src/BridgeBuilder/Runtime/Appearance/BridgeAssetPalette.cs" Link="BridgeAssetPalette.cs"/><Compile Include="../../src/BridgeBuilder/Runtime/Appearance/BridgeAssetPaletteSurface.cs" Link="BridgeAssetPaletteSurface.cs"/></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/BridgeBuilder/Runtime/Appearance/*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeAssetEdits.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeSurfaceReferences.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeFileAccess.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeAssetInfo.cs" />
+    <Compile Include="../../src/BridgeBuilder/Systems/BridgeGenerationSystem.Appearance.cs" />
+    <Compile Include="../../vendor/CS2ModShared/src/Conversion/PrefabCloneNode.cs" />
+    <Compile Include="../../vendor/CS2ModShared/src/Infrastructure/ReferenceEqualityComparer.cs" />
+  </ItemGroup>
+</Project>

@@ -28,8 +28,13 @@ assert(renderer.includes('Preview readback failed:') && renderer.includes('else 
     'Keep technical readback/render failure diagnostics without error popups');
 const deletion = generation.slice(generation.indexOf('private void FailDeletion('), generation.indexOf('private HashSet<string> LoadedExportNames'));
 assert.equal((deletion.match(/Log\.Error\(/g) || []).length, 2, 'Keep explicit deletion failure diagnostics');
-for (const message of ['Bridge preview continuation failed.', 'Cancelled preview cleanup failed.', 'Material preparation failure callback failed;', 'Could not activate runtime bridge', 'could not save operation state or diagnostics.'])
+for (const message of ['Bridge preview continuation failed.', 'Cancelled preview cleanup failed.', 'Material preparation failure callback failed;', 'Could not activate runtime bridge',
+    'could not save the bridge export state.', 'could not save operation diagnostics.'])
     assert(generation.includes(message), `Retain actual operation failure reporting: ${message}`);
+assert.match(generation, /try\s*\{\s*state\?\.Save\(\);\s*\}\s*catch\s*\(Exception exception\)[\s\S]*?try\s*\{\s*report\.Save\(/,
+    'A failed state write must still allow the independent diagnostic report to be saved');
+assert(!read('src/BridgeBuilder/Systems/BridgeGenerationSystem.MaterialPreparation.cs').includes('ExportStateStore.Load()'),
+    'Material preparation diagnostics must not depend on another export state read');
 assert(generation.includes('report.FailureDetails'), 'Error logs must include the original failure reason');
 assert(generation.includes("report.FailedRoads != failuresBefore"), "Do not remove publication guards");
 assert(generation.includes("_previewReleasePending = true"), "Failed previews must release resources");
@@ -39,23 +44,23 @@ const report = read("vendor/CS2ModShared/src/Infrastructure/ExportReport.cs");
 assert(report.includes("ExportReport(bool logIssues = true)"), "Other hosts keep default logging");
 assert(report.includes("FailedRoads++"), "Silent reports must still count failures");
 assert.equal((report.match(/if \(_logIssues\) ModHost\.Log\./g) || []).length, 3);
-console.log("PASS error panel errors and retained generation failure guards");
-
 const requests = read(`${runtime}/Infrastructure/BridgeRuntimeRequests.cs`);
 assert(requests.includes('if (_status.Text.Length != 0)') && requests.includes('Mod.Log.Error('));
 const create = generation.split('private void CreateRuntimeBridge(')[1].split('private bool CompleteRuntimeBridge(')[0];
-assert(create.indexOf('BridgeSessionState.RestartRequired') < create.indexOf('ExportStateStore.Load()'),
-    'Restart must block creation before any UUID/asset allocation');
 const activate = generation.split('private bool ActivatePrefab(string prefabName)')[1].split('private void RenameRuntimeBridge')[0];
-assert(activate.indexOf('BridgeSessionState.RestartRequired') < activate.indexOf('PrefabCatalog.GetAll'),
-    'Restart guard must report its real reason, not an unloaded prefab');
-for (const key of ['BridgeRestartRequired', 'ActivateUnloaded', 'ActivateNotReady', 'ActivateToolFailed', 'ActivateFailed'])
+assert(create.includes('ExportStateStore.Load()') && activate.includes('PrefabCatalog.GetAll'),
+    'Locate actual creation and activation operations');
+assert(!/BridgeSessionState\.RestartRequired|BridgeRestartRequired/.test(generation + requests),
+    'Inspection must not fabricate a restart-required failure during ordinary operations');
+for (const key of ['ActivateUnloaded', 'ActivateNotReady', 'ActivateToolFailed', 'ActivateFailed'])
     assert(activate.includes(`"${key}"`), `Missing activation failure classification ${key}`);
 assert.equal((generation.match(/: _activationLocked \? "(?:CreatedLocked|ActivateLocked)" : _activationFailure/g) || []).length, 2,
     'Both create-and-build and management build must preserve the failure reason');
 const ui = read('src/BridgeBuilder/UI/BridgeBuilderUISystem.cs');
 assert(ui.includes('Mod.Log.Error(exception, "Bridge panel error: stage=') && ui.includes('UiRefreshFailed'));
 
-assert(read('src/BridgeBuilder/UI/BridgeBuilder.mjs').includes('trigger("PreviewImageFailed", resultKey, image)'),
-    'Browser image failures must reach the C# error log');
+const panel = read('src/BridgeBuilder/UI/BridgeBuilder.mjs');
+assert(panel.includes('trigger("PreviewImageFailed", frame.key, frame.image)'),
+    'Browser image failures must report the key and image of the failed frame');
 assert(ui.includes('"PreviewImageFailed", BridgePreviewState.ImageFailed'));
+console.log("PASS error panel errors and retained generation failure guards");
