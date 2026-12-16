@@ -110,7 +110,7 @@ Keep `export-state.tsv` in its current schema. Read the whole file before accept
 any records. Reject an empty file, an invalid header, incomplete rows, duplicate names
 or invalid timestamps. Never replace an unreadable history with an empty or partial
 one. A refresh can still use registered bridges and discover Road Builder roads.
-Malformed advisory history produces a silent warning during creation. Use loaded
+Malformed advisory history may remain a silent warning only if creation commits. Use loaded
 identities and reserved directories without writing that history. An actual read failure
 ends creation before allocation and triggers the localized file warning. The settings
 action that identifies one bridge by its decks and style also reports a state read
@@ -118,6 +118,232 @@ failure before confirmation. When saving changes, compare the original bytes aga
 before replacement. If the file was absent, publish without overwriting a file that
 appeared in the meantime. Log later state or diagnostics write failures separately.
 They cannot undo a committed bridge.
+
+<a id="asset-naming-and-identity"></a>
+
+## Asset naming and identity
+
+The [naming contract](../contracts/persistence-contract.md#asset-naming-responsibilities)
+applies to all generated bridge assets. Use the following terms consistently
+in producer code, diagnostics and acceptance records.
+
+### Three naming layers
+
+| Layer | Value | Scope and purpose |
+| --- | --- | --- |
+| Prefab name | `PrefabBase.name` | Internal name of the game object definition. Participates in the native `PrefabID`. A RenderPrefab and its Geometry resource have separate identities even if their labels match. |
+| Asset name | Producer resource label and registered `AssetData.name` | The producer supplies a label for a native resource or path. After registration, read the asset name from the database by ID. Record both values when they differ. A Prefab also has a backing asset when bound. |
+| File name | Final payload basename with its native extension | The physical path combines the game root, owner directory, category, any permitted subdirectory and filename. The matching sidecar adds `.cid` to the entire payload path. |
+
+A label supplied to `AssetDataPath.Create` may already have had the owner removed. Never
+assume that the registered asset name contains the original UUID, that a resource has a
+Prefab of its own, or that stripping a file extension reconstructs the serialized Prefab name.
+
+<a id="duplicate-name-rules"></a>
+
+### Duplicate names and unique identities
+
+These are Bridge Builder requirements for distinct outputs. Repeated references to the same
+object are permitted. Compare names within the scope shown below, including both decks of a
+single bridge. Permission to repeat a label never authorizes overwriting a file.
+
+| Value compared | May it repeat? | Scope and condition |
+| --- | --- | --- |
+| Permanent owner UUID | No | Each independently created bridge must reserve its own owner. Both decks belong to that one owner. |
+| Prefab name (`PrefabBase.name`) | Yes, conditionally | Independently registered Prefabs may share the name only if their complete IDs differ and every required lookup can distinguish them. Preserve the prescribed main and carried network names. |
+| Complete `PrefabID` | No | Independent entries in the same native registry must differ in type, name or native hash. Two unbound Prefabs with the same type, name and default hash collide. |
+| Producer resource label | Yes, conditionally | Different outputs may share a label only if the producer keeps their references, registration keys and physical destinations distinct. Where a label alone keys a cache, distinct entries in that cache require different labels. |
+| Registered asset name (`AssetData.name`) | Yes, conditionally | The name may repeat where the native database accepts separate identities and consumers resolve the intended asset unambiguously. A name-only lookup cannot distinguish two same-name entries in its search scope. |
+| Native asset CID | No for independent identities | Keep one identity for a shared asset. Required byte-identical external snapshots preserve the source CID in separate owners under the [snapshot rules](#persistence-external-dependency-snapshots). Never assign that CID to an unrelated asset. |
+| File stem without extension | Yes | Different native extensions can distinguish files in the same directory. Check each final payload and sidecar path. |
+| File name including extension | Yes across directories, no within one directory | Separate owners may each contain `Prefabs/Bridge.Prefab`. Distinct files in the same directory must have distinct final names under the filesystem comparison rules. |
+| Full physical path, including any `.cid` sidecar | No | Distinct outputs must never claim the same destination, including aliases and case-only differences on Windows. Reusing an existing identical pair during an authorized migration preserves one output. |
+
+For example, `Tower Mesh.Prefab` and `Tower Mesh.Geometry` may share a stem. Two independent
+sections with the same name and different native hashes still need different output paths.
+Conversely, writing `Side_2.Prefab` cannot distinguish two identical PrefabIDs. Apply the
+[collision rules](#collision-boundaries-and-acceptance) at each affected layer.
+
+### Display labels and identities
+
+- Follow [candidate, saved asset and map names](ui-spec.md#candidate-saved-asset-and-map-names).
+  A player rename or locale change leaves all three naming layers and the owner unchanged.
+- For the descriptive base name, take the upper input's asset name, optional lower input's
+  asset name and stable style ID in order. Trim each part, use `Unnamed` for an empty part,
+  replace underscores within parts with hyphens, join with underscores, make the result
+  filesystem-safe and replace periods with underscores. This label cannot reserve a path.
+- Use the [reserved creation identity](../contracts/persistence-contract.md#generation-permanent-creation-identity).
+  One permanent creation owns one directory across both decks. A preview uses a temporary
+  identity and has no permanent claim.
+- Compare complete `PrefabID` values by type name, internal Prefab name and native hash.
+  A valid explicit override takes precedence. Otherwise a bound asset supplies the hash
+  of its nonempty platform ID or, when absent, its asset GUID. With neither override nor
+  binding the hash defaults to zero. Equal names alone do not establish equal IDs.
+- Preserve the registered asset CID and serialized references. Two distinct objects with
+  matching labels must not be merged on that basis. Preserve repeated references to one
+  shared object. A physical suffix cannot repair a duplicate native PrefabID.
+
+### Internal names by producer
+
+Use `<owner>` for the complete permanent token `b{uuid}`. All paths below are relative
+to `ImportedData/<owner>/`. Angle brackets denote substitutions. The database reports
+`AssetData.name` separately from these producer inputs and paths.
+
+#### Prefab objects and their backing files
+
+For each owned Prefab, let `N` be the producer-assigned `PrefabBase.name` in the second
+column. Use the parent object's producer-assigned name wherever a parent is referenced.
+Keep literal spaces and separators in the templates.
+
+| Prefab role | Internal name N | Natural payload path |
+| --- | --- | --- |
+| Main network | `<owner>` | `Prefabs/Bridge.Prefab` |
+| Carried network | `<owner>_<position>`, with `Upper` or `Lower` relative to the main network | `Prefabs/<position>.Prefab` |
+| Automatically named private road clone | `<safe-prefix>_<readable-part>_<short-hash>-<owner>` with any [local counter](#private-road-dependency-names) | `Prefabs/<stem(N)>.Prefab` |
+| Section with deck pieces removed | `Safe(<target-network>_<source-section>)` | `Prefabs/<stem(N)>.Prefab` |
+| Primary tower | `Safe(<prefix>-<owner>)` | `Prefabs/<stem(N)>.Prefab` |
+| Secondary tower | `Safe(<prefix>-<owner> <source-tower>)` | `Prefabs/<stem(N)>.Prefab` |
+| Widened overhead section | `Safe(<bridge-name>-<source-section>)` | `Prefabs/<stem(N)>.Prefab` |
+| Tower mesh | `<tower> Mesh<slot>` | `Prefabs/<stem(N)>.Prefab` |
+| Section piece | `<section> Piece<slot>` | `Prefabs/<stem(N)>.Prefab` |
+| Conditional section | `<owner> Condition Section <condition-index>` | `Prefabs/<stem(N)>.Prefab` |
+| Moving copy | `<owner> Moving <kind> <creation-index>` | `Prefabs/<stem(N)>.Prefab` |
+| Render level | `<base-name><lod><group>` | `Prefabs/<stem(N)>.Prefab` |
+
+- `Safe` applies `NameSanitizer.MakeFileSystemSafe`, replaces periods with underscores
+  and substitutes `UnnamedAsset` for an empty result. The tower prefix is
+  `Safe(<style-id>-<deck-width>)` with invariant width format `0.#`. Towers and widened
+  sections may append ` (2)`, ` (3)` and so on to the sanitized name before assigning `N`.
+- Omit each zero-valued suffix independently. For nonzero indices use ` <index>` for
+  `<slot>`, ` LOD<level>` for `<lod>` and ` Appearance Group <index>` for `<group>`.
+  Always include condition and creation indices, including zero.
+- `stem(N)` is `BridgeAssetInfo.FileStem(N, owner)`. Remove the first case-insensitive
+  owner match together with an immediately preceding hyphen and one immediately
+  following hyphen, underscore or space if present. Apply the
+  [filename character rules](#persistence-safe-owned-asset-filename-stems).
+  An empty final stem is invalid.
+- Use the natural path for an uncontested target. The [permanent Prefab plan](#road-child-destinations)
+  assigns both the final internal name and the final payload path before registration.
+  Append `.cid` to the assigned path.
+
+#### Resources and their payload files
+
+| Resource role | Producer label or resource key | Physical file example |
+| --- | --- | --- |
+| Geometry | Use the corresponding render label, for example `<owner> Tower Mesh LOD1`. | `Geometry/Tower Mesh LOD1.Geometry` |
+| Derived network Surface | Combine the producer name and original asset ID, for example `<owner> Deck <id>`. | `Appearance/Deck <id>.Surface` |
+| Network texture | Add the texture property to the corresponding network label and original ID. | `Appearance/Deck <id> <property>.Texture` |
+| Composed road Surface | Use owner, ` Road Surface`, repeat or composite role and page. | `Appearance/Road Surface Composite 0.Surface` |
+| Composite road texture | Add the channel to the composite page label. | `Appearance/Road Surface Composite 0 1.Texture` |
+| Locale | Join owner and locale ID with a hyphen, for example `<owner>-en-US`. | `Locales/en-US.loc` |
+| Native mid-mip cache | Retain the native tag and distinguish caches by CID directory. | `Appearance/MidMips/<cacheCID>/<tag>.MidMips` |
+| External snapshot | Original CID and resolved source extension | [Dependency naming rules](#dependency-snapshot-names) |
+
+Keep the [material rules](material-spec.md) for other routes and reused originals. Follow
+[filename and identity rules](#persistence-filename-and-identity-rules) for cache and snapshot
+exceptions. Built-in assets kept by reference require no new owned payload.
+
+### Dependency snapshot names
+
+Apply this mapping to new byte-identical copies of external, non-built-in assets,
+including transitive dependencies and sources supplied by another owner. Built-ins
+stay by reference. Owned outputs, including [private road clones](#private-road-dependency-names),
+keep their own category paths. Preserve all serialized names, references and CIDs.
+
+| Source | Payload relative to `ImportedData/<owner>/` | Identity sidecar |
+| --- | --- | --- |
+| Ordinary external asset, including a Prefab | `Dependencies/<cid><ext>` | `Dependencies/<cid><ext>.cid` |
+| Native mid-mip cache | `Dependencies/<cid>/<native-file>` | `Dependencies/<cid>/<native-file>.cid` |
+
+- `<cid>` is the source asset's nonzero CID rendered as 32 lowercase hexadecimal
+  digits without the serialized `CID:` prefix. Write this value as UTF-8 in a new
+  sidecar. Ordinary snapshot filenames omit the source stem and bridge label.
+- `<ext>` is the resolved source extension including its leading period, followed
+  by one or more ASCII letters or digits. Preserve its spelling. A valid extension
+  alone does not establish support for the resource format.
+- For the `.MidMips` extension (case-insensitive), require the complete original
+  basename to match `TS[0-9]+_MB[0-9]+[.]MidMips` exactly, including case.
+  Native streaming reads the tag from this name. Reject missing or invalid tags.
+  Different cache CIDs may repeat the same basename in separate CID directories.
+- Deduplicate by CID within each owner, independently of source path or label.
+  Different owners may repeat the same relative path and CID in their own trees.
+  Reuse an identical pair. Fail on conflicting bytes or identity without overwriting
+  or allocating a suffix. Apply [sidecar repair](self-check-spec.md#self-check-each-confirmed-owner)
+  only to verified incomplete pairs. Preserve historical relative names during
+  [layout migration](#persistence-7-legacy-to-owner-directory-migration).
+
+### Private road dependency names
+
+For automatically named road dependencies the ordinary form before any local counter is
+
+```text
+<safe-prefix>_<readable-part>_<short-hash>-<owner>
+```
+
+- Form the prefix from the configured name prefix (default `RBBridge`) plus `Dep`. Remove
+  whitespace and invalid filename characters. The sanitizer's empty-prefix fallback is `RBExport`.
+- Form the readable part from the target type name, an underscore and the source name.
+  Normalize to Unicode Form KC. Collapse runs of invalid filename characters, whitespace
+  and hyphens into separators. Trim outer underscores, periods and spaces. Use `Road` when empty.
+- Hash the UTF-8 bytes of the target type name, a colon and the original source name with
+  SHA-256. Use the first ten lowercase hexadecimal digits. A null source name uses `Unnamed`
+  for both inputs. This short hash excludes the owner, provider ID, geometry and material data.
+  It is independent of the native PrefabID hash and cannot guarantee uniqueness.
+- Escape embedded owner tokens in the generated label before appending the real owner.
+  Use the [safe stem rules](#persistence-safe-owned-asset-filename-stems) only when deriving
+  the physical filename. Keep internal counters independent of physical suffixes.
+
+For a `NetSectionPrefab` named `RB_2.5` with the default prefix and no collision, the
+internal name and relative payload path are
+
+```text
+RBBridgeDep_NetSectionPrefab_RB_2.5_d1aff8cf1c-<owner>
+ImportedData/<owner>/Prefabs/RBBridgeDep_NetSectionPrefab_RB_2_5_d1aff8cf1c.Prefab
+```
+
+### Naming and registration workflow
+
+```mermaid
+flowchart TD
+    A[Select inputs and style] --> B{Permanent creation?}
+    B -->|Preview| C[Use temporary identity and release preview resources]
+    B -->|Yes| D[Reserve owner and assign network roles]
+    D --> E{Classify each graph member}
+    E -->|Private Prefab| F[Assign internal Prefab name]
+    E -->|Generated resource| G[Assign resource label and category]
+    E -->|Borrowed or external| H[Keep native reference or exact dependency snapshot]
+    F --> I[Plan all new Prefab names and paths by original PrefabID before registration]
+    G --> J[Derive category path or use native staging and relocation]
+    I --> K{Destination authorized and available?}
+    J --> K
+    K -->|No| L[Stop the affected write and report the original cause]
+    K -->|Yes| M[Register at assigned path and preserve asset references and CID sidecars]
+    H --> N[Complete persistence for the whole graph before publication]
+    M --> N
+```
+
+For ordinary owned output, use the game-provided persistent root and
+[approved category layout](#persistence-6-approved-owner-directory-layout). Apply the
+[safe stem rules](#persistence-safe-owned-asset-filename-stems) before appending the native
+extension. A staged resource can have a different initial path. Preserve its identity
+through relocation and stop if the final payload or sidecar already exists.
+
+### Collision boundaries and acceptance
+
+| Conflict | Required outcome |
+| --- | --- |
+| Occupied owner UUID | Apply owner reservation before creation. Preserve the occupied tree. |
+| Same internal name | Compare full native identity for lookup and object reference for sharing. Never infer duplicate content from a name. |
+| Same complete PrefabID for independent targets | Resolve the identity conflict at the producer before independent registration. Renaming a file cannot disambiguate the lookup. |
+| Same planned path for new private Prefabs | Apply the [Prefab plan](#road-child-destinations) across both decks before persistence. |
+| Occupied file, other resource or migration conflict | Apply the [transaction rules](../contracts/persistence-contract.md#persistence-transaction-and-collision-rules) for that operation. Never extend the Prefab counter to other assets by implication. |
+
+There is no common counter across Prefabs, Geometry, Surfaces and textures. For a naming
+change, compare the source and output object references, internal Prefab names and full
+PrefabIDs where applicable, producer labels, registered asset names and CIDs, final payload
+paths and sidecars. Check the main and carried roles, any local suffixes, a player rename
+and cold-load lookup separately. Keep these comparisons in offline and native acceptance
+work. They introduce no additional runtime graph scan.
 
 <a id="persistence-safe-owned-asset-filename-stems"></a>
 
@@ -131,9 +357,79 @@ extension separately. For example, `RB_Empty_Section_2.5` becomes
 
 Creation, generated-resource relocation and backed-up file-only migration share
 `BridgeAssetInfo.FileStem`. Collision checks still apply: never overwrite a
-different payload or CID. External dependency snapshots remain byte-identical and use the dependency layout
-in [sections 3](persistence-spec.md#persistence-3-evidence-from-the-existing-creation-path) and 7; stem sanitization does not rename their payloads. Native mid-mip tag filenames remain unchanged. Extensions
+different payload or CID. External snapshots follow the
+[dependency naming rules](#dependency-snapshot-names). Stem sanitization leaves their
+payloads and native mid-mip tag filenames unchanged. Extensions
 and paired `.cid` suffixes are not part of the stem replacement.
+
+<a id="road-child-destinations"></a>
+
+### Prefab path planning for permanent creation
+
+The [writer](../contracts/persistence-contract.md#persistence-transaction-and-collision-rules)
+must finish a single plan for both decks and all new private Prefabs of the owner before
+the first Prefab asset registration or serialization. Preview, resource production,
+external snapshots, edits and migration retain their own rules.
+
+```mermaid
+flowchart TD
+    A[Collect distinct new targets by reference] --> B[Reserve main and carried paths]
+    B --> C[Group remaining targets by natural physical path]
+    C --> D[Resolve conflicts by original PrefabID and zero-based rank]
+    D --> E{All planned payloads and sidecars unique, authorized and vacant?}
+    E -->|No| F[Stop before registration and preserve existing files]
+    E -->|Yes| G[Apply planned names and verify final identities]
+    G --> H[Register the entire plan at its assigned paths]
+    H --> J{Bindings confirmed and bound PrefabIDs available?}
+    J -->|Yes| I[Serialize the graph and persist required dependencies]
+    J -->|No| K[Fail the transaction before serialization]
+```
+
+- Apply [Section reuse](generation-spec.md#reuse-of-derived-road-sections) at derivation.
+  Repeated orientations of one derived Section share one asset binding and one CID.
+  Collapse repeated references to one target. Keep distinct objects even when their
+  original IDs are equal. Only fresh, unbound private targets without a replacement
+  asset may be renamed. Fix the main and carried roles by object reference. Keep
+  `Bridge.Prefab`, `Upper.Prefab` and `Lower.Prefab` for their respective active roles.
+- Compare full natural paths after owner removal, stem sanitization, native path
+  conversion and extension addition using `BridgeFileAccess.PathComparer`. Windows
+  comparisons ignore case. Leave uncontested names and paths intact.
+- Within each conflict group sort the original, pre-registration `PrefabID` by type
+  name, internal name and hash text in ascending ordinal order. An absent hash precedes
+  a present hash. Equal IDs retain first graph occurrence order. Never allocate a CID
+  to break a tie. Fixed roles do not participate in ranking.
+- Assign **every** conflicting private target, including the first, the internal name
+  `<original-name>_<i>` and path `Prefabs/<original-safe-stem>_<i>.Prefab`.
+  Use invariant decimal ranks starting at zero independently per group. Append the
+  suffix to each original stem separately so removing a trailing owner cannot consume
+  the new underscore. Object references continue to target the same instances.
+- Process natural path groups by ascending full path length. Preserve first graph
+  occurrence order for equal lengths. An earlier numbered assignment has priority
+  over a later natural path or internal name. Treat that later group as a new conflict
+  group and rank its own members by their original IDs, starting again at zero.
+  A sole private claimant against a reserved role also receives `_0`.
+- A secondary conflict never changes an earlier rank. If two targets claim stem `X`,
+  their assignments are `X_0` and `X_1`. A separate natural `X_0` then receives
+  `X_0_0`. If two targets originally claimed `X_0`, they receive `X_0_0` and
+  `X_0_1` instead. Apply this rule at each further level using the displaced group's
+  original stem. Each suffix increases path length, so a single shortest-first pass
+  covers the chain. Never skip ranks to evade existing files.
+- Validate the entire plan, including every `.Prefab.cid`, before changing names.
+  Reject an occupied payload, lone sidecar, unauthorized destination or unresolved
+  conflict before registration. Verify distinct final IDs for new objects within the
+  plan. Register using the exact planned paths. Require each target to retain its
+  assigned name and the asset returned by registration. A missing binding must stop
+  serialization before the writer can derive a fallback path.
+- After binding, read the complete IDs again. Reject duplicate native IDs within the
+  batch and query the active game registry by each bound ID before serialization.
+  An existing mapping to the same instance is valid. A different instance occupying
+  that ID stops creation without replacing it. Use native equality for this check.
+  Display strings are diagnostic only. Preserve published names, identities and files.
+
+[PersistencePathCheck](../../tools/PersistencePathCheck/Program.cs) covers shared references,
+equal IDs, input permutations, normalized collisions, canonical decks, secondary conflicts,
+owner suffixes and zero registrations on occupied destinations. Verify native save and
+cold-load reference resolution separately.
 
 <a id="persistence-2-component-and-resource-decisions"></a>
 
@@ -359,16 +655,8 @@ A different candidate, a retry or a write starts a new file observation.
 Stage each new file in a temporary sibling,
 flush it and publish it atomically. An interruption between publications requires the
 [sidecar repair checks](self-check-spec.md#self-check-each-confirmed-owner).
-Use the owner-local dependency destination shared by creation and migration:
-
-```text
-ImportedData/<bridgeUUID>/Dependencies/<CID>.<original extension>
-ImportedData/<bridgeUUID>/Dependencies/<CID>.<original extension>.cid
-```
-
-For native `.MidMips` only, retain the tag-bearing original `TS*_MB*.MidMips` basename
-under `Dependencies/<CID>/`, with the unchanged payload and its original CID. The native
-cache records implicit Surface dependencies through primary and duplicate Surface CID memberships;
+Apply the [dependency snapshot names](#dependency-snapshot-names) to each new pair.
+The native cache records implicit Surface dependencies through primary and duplicate Surface CID memberships;
 traverse these alongside serialized references. Current-owner caches remain discoverable without
 the installed prepared-material map; other owners' files may supply independent dependency copies.
 
@@ -551,8 +839,9 @@ or legacy registry acceptance. Road Builder source-road identifiers are unchange
 - Internal Prefab names, serialized references, versions, geometry, materials and animation remain
   unchanged during layout migration. The on-disk basename may therefore differ from the internal name;
   validators must not require equality. Retain UUID-bearing internal names for native identity.
-- Flattening or UUID removal can produce a filename collision. Reuse only byte-identical
+- During layout migration, flattening or UUID removal can produce a filename collision. Reuse only byte-identical
   payload/CID pairs; otherwise report the conflict without overwriting or inventing a suffix.
+  For new creation, apply [Prefab planning](#road-child-destinations) within its stated scope.
   Unknown types are handled under [section 7](persistence-spec.md#persistence-7-legacy-to-owner-directory-migration).
 - Dependency snapshots keep their CID-based filenames and original contents; native `.MidMips`
   keeps its original tag-bearing basename inside a CID subdirectory as specified above. Never apply owned-file

@@ -4,6 +4,6 @@
     <Compile Include="../../src/BridgeBuilder/Runtime/Infrastructure/BridgeLogRotation.cs" Link="BridgeLogRotation.cs" />
 
     <Compile Include="../../src/BridgeBuilder/Runtime/Infrastructure/BridgeLoggingFallback.cs" Link="BridgeLoggingFallback.cs" />
-    <PackageReference Include="Lib.Harmony" Version="2.3.6" />
+    <Compile Include="../../vendor/CS2ModShared/src/Infrastructure/QueuedLog.cs" Link="QueuedLog.cs" />
   </ItemGroup>
 </Project>

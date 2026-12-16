@@ -17,10 +17,12 @@ internal sealed class QueuedLog
         internal readonly ConcurrentQueue<(QueuedLog Owner, Severity Level, Exception? Cause, string Message)> Pending = new();
         internal int Count, Scheduled, Omitted;
         internal Task? Startup;
+        internal Action<ILog, Level, string, Exception?>? Writer;
     }
 
     private static Session? _session;
-    internal static void Start(Task? startup = null) => Volatile.Write(ref _session, new Session { Startup = startup });
+    internal static void Start(Task? startup = null, Action<ILog, Level, string, Exception?>? writer = null) =>
+        Volatile.Write(ref _session, new Session { Startup = startup, Writer = writer });
     internal static void Stop() => Interlocked.Exchange(ref _session, null);
 
     internal ILog? Native { get; }
@@ -81,7 +83,12 @@ internal sealed class QueuedLog
                     var omitted = Interlocked.Exchange(ref session.Omitted, 0);
                     var message = omitted == 0 ? item.Message
                         : item.Message + $" (log backlog omitted {omitted} records)";
-                    if (item.Level == Severity.Info) sink.Info(message);
+                    if (item.Level != Severity.Error && session.Writer is { } writer)
+                    {
+                        var level = item.Level == Severity.Warning ? Level.Warn : Level.Info;
+                        if (sink.isLevelEnabled(level)) writer(sink, level, message, item.Cause);
+                    }
+                    else if (item.Level == Severity.Info) sink.Info(message);
                     else if (item.Level == Severity.Warning)
                     {
                         if (item.Cause == null) sink.Warn(message);
@@ -108,7 +115,8 @@ internal sealed class QueuedLog
                             }
                             catch (Exception) { /* UI dispatch must not prevent the file record. */ }
                         }
-                        sink.Internal_WriteStream(null, Level.Error, "[ERROR]  " + text, null, null);
+                        if (session.Writer is { } errorWriter) errorWriter(sink, Level.Error, text, null);
+                        else sink.Internal_WriteStream(null, Level.Error, "[ERROR]  " + text, null, null);
                     }
                 }
                 catch (Exception) { /* Never feed a failed write back to the logger. */ }

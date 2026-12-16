@@ -210,7 +210,7 @@ internal static partial class MovableRoadObjects
                 var buffer = manager.AddBuffer<NetPieceObject>(piece.m_Piece);
                 foreach (var item in copied) buffer.Add(item);
             }
-            else ;            manager.GetBuffer<NetCompositionPiece>(composition).Add(piece);
+            manager.GetBuffer<NetCompositionPiece>(composition).Add(piece);
         }
 
         var composer = world.GetOrCreateSystemManaged<ObjectCompositionSystem>();

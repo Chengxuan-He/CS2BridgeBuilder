@@ -41,8 +41,8 @@ public sealed class Mod : IMod
 
     public void OnLoad(UpdateSystem updateSystem)
     {
-        QueuedLog.Start(Runtime.BridgeLogRotation.Start(UnityEngine.Application.persistentDataPath));
-        Runtime.BridgeLoggingFallback.Start();
+        var userData = UnityEngine.Application.persistentDataPath;
+        QueuedLog.Start(Runtime.BridgeLogRotation.Start(userData), new Runtime.BridgeLoggingFallback(userData).Write);
 #if DEBUG
         Runtime.BridgeRenderDiagnosticSession.Start();
 #endif
@@ -142,7 +142,6 @@ public sealed class Mod : IMod
 
         BridgeBuilder.Bridges.MovableRoadGpu.RetryCleanup(wait: true);
         QueuedLog.Stop();
-        Runtime.BridgeLoggingFallback.Stop();
     }
 
     private static string BuildStamp()

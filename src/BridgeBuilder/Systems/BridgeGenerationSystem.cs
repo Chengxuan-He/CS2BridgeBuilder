@@ -486,6 +486,31 @@ public partial class BridgeGenerationSystem : GameSystemBase
 
     internal static void WarnCreationIO(ExportReport report)
     {
+        if (report.FileWarningShown) return;
+        try { RequireCreated(report); }
+        catch (System.IO.IOException failure)
+        {
+            report.FileWarningShown = true;
+            if (report.FileError != null) ShowFileWarning(report.FileError);
+            else Mod.ShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get("CreationNotCommitted", failure.Message));
+            return;
+        }
+        WarnFileOnly(report);
+    }
+
+    // The durable commit, not the presence or severity of diagnostics, decides success.
+    internal static void RequireCreated(ExportReport report)
+    {
+        if (report.ExportedRoads > 0) return;
+        if ((report.FileError ?? report.FailureCause) is System.IO.IOException original)
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(original).Throw();
+        var reason = report.FailureCause is { } cause ? ExportReport.Reason(cause) : report.FailureDetails;
+        throw new System.IO.IOException(string.IsNullOrWhiteSpace(reason)
+            ? "No bridge was committed." : reason);
+    }
+
+    private static void WarnFileOnly(ExportReport report)
+    {
         if (report.FileError == null || report.FileWarningShown) return;
         report.FileWarningShown = true;
         ShowFileWarning(report.FileError);

@@ -15,15 +15,33 @@ register temporary objects for disposal. Preserve the original file failure for 
 
 This policy takes precedence over earlier failure reporting rules for interactive generation, including movable sampling, cloning, persistence and native publication. Apply it to every style and both decks. Keep offline diagnostics and test assertions strict.
 
-- Only an actual file or directory I/O failure (including access denial) may interrupt the player with a warning dialog. Catch it at the operation boundary, retain its cause through asynchronous completion and show one localized warning per creation. A dependency resolution or conversion failure must never be recast as an I/O exception.
-- Classify the original cause across wrappers and aggregate failures. An incomplete in-memory record, an assembly load failure, a general security exception, an invalid UUID, a storage ownership conflict or a stale state snapshot is a silent warning. Retain the actual file cause beneath a data or conversion exception. Preserve OS error details and explicit filesystem permission denials. Never infer file access from message text.
+- Permanent creation has two terminal outcomes. A committed bridge may carry silent
+  recovery warnings. An attempt ending without a committed bridge must raise a standard
+  `System.IO.IOException` at the result boundary, even when earlier stages only returned
+  a warning or false. Handle that failure once at the UI boundary. Keep preview and
+  deferred work outside this terminal check.
+- Rethrow an existing I/O failure with its original stack. Otherwise signal the missing
+  creation output directly with a plain `IOException` and the recorded reason. Never
+  wrap another exception. Retain original diagnostics separately. Only attribute a
+  failure to file access when observed. Show one localized failure notification even
+  for validation, ownership or native publication failures. Preserve real access denials.
 - Stop a write that violates ownership without touching the destination. Keep the winning state snapshot when a concurrent writer has changed it. Leave an already committed bridge available.
 - Decide movable render-graph success after model release. If release triggers rollback, return no prefabs and report failure. Preserve any earlier failure. Count release failures and capture their first cause in the release loop.
 - Keep the [creation failure context](logging-spec.md#failure-context-and-slow-creation) through asynchronous continuations. Slow phases do not cancel a bridge or open a dialog.
 - During cancellation and preview replacement, release independent resources even if one disposer fails. Clear retired references and report cleanup problems to the log. Never surface errors from superseded work in the next request.
 - For unsupported optional content log a warning without a dialog. Use the native default effect placement and colour for unsupported lamp settings, a compatible road surface for unsupported shader slots, and fit oversized structural units to the native texture page. Keep supported inputs unchanged. Preserve pre-existing mechanism lighting conditions. Borrow the style's read-only `Road/NativeAsphalt.Surface` for unsupported road materials. Reduce only oversize BC7 page axes, retaining the full UV domain and all faces. Keep authored attributes where a degenerate UV frame cannot define a new direction.
 - Normalize sets whose members would collapse on native reload to native default equality on the private output only. Preserve source objects, references and ownership. Never mutate the selected road or another bridge.
-- If required geometry, dependencies or registration cannot safely be produced even with defaults, cancel quietly, release the busy state and retain failed-creation cleanup. Never publish a partial bridge or report success before native registration. A failed automatic tool activation leaves the bridge available in management. Preserve native unlock notices and manual build behavior.
+- If required geometry, dependencies or registration cannot safely be produced even with defaults, signal the failed creation outcome, release the busy state and retain failed-creation cleanup. Never publish a partial bridge or report success before native registration. A failed automatic tool activation leaves the bridge available in management. Preserve native unlock notices and manual build behavior.
+
+### Reuse of derived road sections
+
+When suppressing span railings, derive at most one private Section for each source
+object and identical rule within the target deck. Point both orientations at that
+instance. Preserve each parent's inversion, offset and requirements. Keep unchanged
+sources by reference. Never edit the source or share a mutable copy between builds.
+Use reference identity, never a name or content comparison. Distinct sources whose
+destinations coincide follow [Prefab path planning](persistence-spec.md#road-child-destinations).
+Apply the same derivation to preview and permanent creation.
 
 ## Generation workflow
 

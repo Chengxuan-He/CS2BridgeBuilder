@@ -16,6 +16,21 @@ internal static class RuntimeUiText
 
     private static readonly Dictionary<string, string[]> Entries = new(StringComparer.Ordinal)
     {
+        ["CreationNotCommitted"] = new[]
+        {
+            "Bridge creation failed.\n{0}",
+            "桥梁创建失败。\n{0}",
+            "橋梁建立失敗。\n{0}",
+            "Brückenerstellung fehlgeschlagen.\n{0}",
+            "No se pudo crear el puente.\n{0}",
+            "Échec de la création du pont.\n{0}",
+            "Creazione del ponte non riuscita.\n{0}",
+            "橋の作成に失敗しました。\n{0}",
+            "교량 생성에 실패했습니다.\n{0}",
+            "Nie udało się utworzyć mostu.\n{0}",
+            "Falha ao criar a ponte.\n{0}",
+            "Не удалось создать мост.\n{0}"
+        },
         ["CreationFileWarning"] = new[]
         {
             "A file could not be read or saved during bridge creation. Check disk space and permissions.\n{0}",
@@ -1721,21 +1736,6 @@ internal static class RuntimeUiText
             "Nie zapisano metadanych mostu {0}. Tworzenie nie zostało ukończone.",
             "Não foi possível salvar os metadados da ponte {0}. A criação não foi concluída.",
             "Не удалось сохранить метаданные моста {0}. Создание не завершено."
-        },
-        ["CreateFailed"] = new[]
-        {
-            "Bridge creation failed. Restart the game to recover unfinished assets.",
-            "桥梁创建失败。请重启游戏以恢复处理未完成的资产。",
-            "橋梁建立失敗。請重新啟動遊戲以復原處理未完成的資產。",
-            "Brückenerstellung fehlgeschlagen. Spiel zur Wiederherstellung unvollständiger Assets neu starten.",
-            "Error al crear el puente. Reinicia el juego para recuperar los recursos incompletos.",
-            "Échec de création du pont. Redémarrez le jeu pour récupérer les ressources incomplètes.",
-            "Creazione ponte fallita. Riavvia il gioco per recuperare le risorse incomplete.",
-            "橋の作成に失敗しました。ゲームを再起動して未完了のアセットを復旧してください。",
-            "교량 생성 실패. 게임을 다시 시작하여 미완성 에셋을 복구하세요.",
-            "Tworzenie mostu nie powiodło się. Uruchom grę ponownie, aby odzyskać niekompletne zasoby.",
-            "Falha ao criar a ponte. Reinicie o jogo para recuperar os recursos incompletos.",
-            "Ошибка создания моста. Перезапустите игру для восстановления незавершённых ресурсов."
         },
         ["ActivateInvalid"] = new[]
         {

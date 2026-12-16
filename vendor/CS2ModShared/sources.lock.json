@@ -61,7 +61,7 @@
   },
   {
     "path": "src/Infrastructure/QueuedLog.cs",
-    "sha256": "A33003AC9DC5DF17041637B29CB6478F9A0A0A6AF62DD82F61C1B8212352C5E5"
+    "sha256": "26AAE1E04BC8C55F9598D194B712A2EED9BC53A350ED0A96C2270F2F07FE0E2B"
   },
   {
     "path": "src/Infrastructure/ReferenceEqualityComparer.cs",

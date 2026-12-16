@@ -1,3 +1,5 @@
+using CS2Mods.Shared.Conversion;
+using Game.Prefabs;
 using BridgeBuilder.Runtime;
 using Colossal.IO.AssetDatabase;
 const string owner = "b11111111-2222-3333-4444-555555555555";
@@ -30,6 +32,125 @@ try {
     Check(BridgeAssetInfo.ShortName(owner+"  Mesh.Geometry",owner)==" Mesh.Geometry","only one following space consumed");
     Check(BridgeAssetInfo.ShortName(owner+"\tMesh.Geometry",owner)=="\tMesh.Geometry","tabs remain unchanged");
     Check(BridgeAssetInfo.ShortName(" Mesh.Geometry",owner)==" Mesh.Geometry","no retroactive trimming without owner match");
+    PrefabCloneNode Child(PrefabBase p, string name) {
+        p.name=owner+"-"+name;
+        return new PrefabCloneNode { NeedsSave=true, Target=p };
+    }
+    var registry=new PrefabSystem();
+    var written=PrefabAssetExtensions.Written;
+    string Leaf(PrefabCloneNode n)=>Path.GetFileName(written[n.Target]);
+    var deck=new PrefabCloneNode { NeedsSave=true,Target=new PrefabBase { name=owner } };
+    var carried=Child(new PrefabBase(),"Upper");
+    carried.Target.name=owner+"_Upper";
+    var products=new BridgeDeckProducts { Main=deck.Target, Carried=carried.Target };
+    void ResetBindings() {
+        foreach(var target in written.Keys) target.asset=null;
+        written.Clear();
+        registry.Registered.Clear();
+    }
+    foreach(bool reverse in new[]{false,true}) {
+        ResetBindings();
+        var section=Child(new NetSectionPrefab(),"RB_2.5");
+        var piece=Child(new NetPiecePrefab(),"RB_2_5");
+        var lane=Child(new NetLanePrefab(),"RB_2:5");
+        var displaced=Child(new NetLanePrefab(),"RB_2_5_0");
+        var again=Child(new NetPiecePrefab(),"RB_2_5_0_0");
+        var same=new PrefabCloneNode { NeedsSave=true,Target=section.Target };
+        var rootCollision=Child(new NetPiecePrefab(),"Bridge");
+        var carriedCollision=Child(new NetSectionPrefab(),"Upper");
+        var unique=Child(new NetSectionPrefab(),"Unique");
+        var entries=new List<PrefabCloneNode>{section,piece,lane,displaced,again,same,rootCollision,deck,carriedCollision,carried,unique};
+        if(reverse) entries.Reverse();
+        var plan=BridgePrefabPersistence.PlanNew(entries,products,sandbox,owner);
+        Check(written.Count==0 && section.Target.name==owner+"-RB_2.5","planning has no registration or rename side effects");
+        plan.Save(registry);
+        Check(written.Count==10 && entries.Count==10 && written.Values.Distinct(BridgeFileAccess.PathComparer).Count()==10,
+            "shared child registered once, distinct targets registered separately");
+        Check(Leaf(deck)=="Bridge.Prefab" && Leaf(rootCollision)=="Bridge_0.Prefab" &&
+              Leaf(carried)=="Upper.Prefab" && Leaf(carriedCollision)=="Upper_0.Prefab" &&
+              Leaf(unique)=="Unique.Prefab" && unique.Target.name==owner+"-Unique","fixed roles and uncontested target");
+        Check(Leaf(lane)=="RB_2_5_0.Prefab" && Leaf(piece)=="RB_2_5_1.Prefab" && Leaf(section)=="RB_2_5_2.Prefab" &&
+              lane.Target.name==owner+"-RB_2:5_0" && piece.Target.name==owner+"-RB_2_5_1" &&
+              section.Target.name==owner+"-RB_2.5_2","zero-based PrefabID order independent of input order");
+        Check(Leaf(displaced)=="RB_2_5_0_0.Prefab" && Leaf(again)=="RB_2_5_0_0_0.Prefab","secondary conflicts cascade");
+    }
+    ResetBindings();
+    var x=Child(new NetSectionPrefab(),"x");
+    var y=Child(new NetSectionPrefab(),"y");
+    var z=Child(new NetSectionPrefab(),"z");
+    x.Target.name=y.Target.name=z.Target.name="Part-"+owner;
+    x.Target.Hash="bb"; y.Target.Hash=z.Target.Hash="aa";
+    var dot=Child(new NetPiecePrefab(),"Part.2");
+    var colon=Child(new NetPiecePrefab(),"Part:2");
+    BridgePrefabPersistence.PlanNew(new(){x,y,z,colon,dot,deck,carried},products,sandbox,owner).Save(registry);
+    Check(Leaf(y)=="Part_0.Prefab" && Leaf(z)=="Part_1.Prefab" && Leaf(x)=="Part_2.Prefab" &&
+          y.Target.name=="Part-"+owner+"_0","hash ordering, stable exact ties and trailing owner suffix");
+    Check(Leaf(dot)=="Part_2_0.Prefab" && Leaf(colon)=="Part_2_1.Prefab","ordinal name ordering");
+    var occupied=Path.Combine(sandbox,written[y.Target]);
+    Directory.CreateDirectory(Path.GetDirectoryName(occupied)!);
+    foreach (var file in new[]{occupied,occupied+".cid"}) {
+        ResetBindings();
+        var left=Child(new NetLanePrefab(),"Part");
+        var right=Child(new NetLanePrefab(),"Part");
+        File.WriteAllText(file,"original");
+        try { BridgePrefabPersistence.PlanNew(new(){left,right,deck,carried},products,sandbox,owner); throw new Exception("expected conflict"); }
+        catch(IOException e) when(e.GetType()==typeof(IOException) && e.InnerException==null && e.Message.StartsWith("Prefab destination already exists:")) { }
+        Check(written.Count==0 && left.Target.name==owner+"-Part" && File.ReadAllText(file)=="original","occupied file aborts before rename or registration");
+        File.Delete(file);
+    }
+    if (BridgeFileAccess.PathComparer.Equals("A","a")) {
+        ResetBindings();
+        var upper=Child(new NetPiecePrefab(),"Side");
+        var lower=Child(new NetPiecePrefab(),"side");
+        BridgePrefabPersistence.PlanNew(new(){lower,upper,deck,carried},products,sandbox,owner).Save(registry);
+        Check(Leaf(upper)=="Side_0.Prefab" && Leaf(lower)=="side_1.Prefab","filesystem case aliases share one ordinal ranking");
+    }
+    ResetBindings();
+    var boundA=Child(new NetPiecePrefab(),"One");
+    var boundB=Child(new NetPiecePrefab(),"Two");
+    var saves=CS2Mods.Shared.Export.PrefabAssetWriter.Saves;
+    PrefabAssetExtensions.OnBind=t=> {
+        if(t is NetPiecePrefab) t.BoundId=new PrefabID("NetPiecePrefab","duplicate","same");
+    };
+    try {
+        BridgePrefabPersistence.PlanNew(new(){boundA,boundB,deck,carried},products,sandbox,owner).Save(registry);
+        throw new Exception("duplicate bound ID accepted");
+    }
+    catch(InvalidOperationException e) when(e.Message.StartsWith("Duplicate registered PrefabID:")) {}
+    finally { PrefabAssetExtensions.OnBind=null; }
+    Check(written.Count==4 && saves==CS2Mods.Shared.Export.PrefabAssetWriter.Saves,
+        "bound IDs checked after registration and before serialization");
+    ResetBindings();
+    var missing=Child(new NetLanePrefab(),"Missing");
+    PrefabAssetExtensions.OnBind=t=> { if(ReferenceEquals(t,missing.Target)) t.asset=null; };
+    try {
+        BridgePrefabPersistence.PlanNew(new(){missing,deck,carried},products,sandbox,owner).Save(registry);
+        throw new Exception("missing binding accepted");
+    }
+    catch(InvalidOperationException e) when(e.Message.StartsWith("Prefab did not retain its planned binding:")) {}
+    finally { PrefabAssetExtensions.OnBind=null; }
+    Check(saves==CS2Mods.Shared.Export.PrefabAssetWriter.Saves,"missing asset cannot fall back to a recomputed path");
+    ResetBindings();
+    var active=Child(new NetLanePrefab(),"Live");
+    var foreign=new NetLanePrefab { name=active.Target.name,Hash="bound" };
+    registry.Registered.Add(foreign.GetPrefabID(),foreign);
+    PrefabAssetExtensions.OnBind=t=> { if(ReferenceEquals(t,active.Target)) t.Hash="bound"; };
+    try {
+        BridgePrefabPersistence.PlanNew(new(){active,deck,carried},products,sandbox,owner).Save(registry);
+        throw new Exception("occupied native ID accepted");
+    }
+    catch(InvalidOperationException e) when(e.Message.StartsWith("PrefabID already registered to another object:")) {}
+    finally { PrefabAssetExtensions.OnBind=null; }
+    Check(saves==CS2Mods.Shared.Export.PrefabAssetWriter.Saves && registry.Registered[foreign.GetPrefabID()]==foreign,
+        "conflicting bound ID fails before serialization and preserves registry entry");
+    ResetBindings();
+    registry.Registered.Add(deck.Target.GetPrefabID(),deck.Target);
+    registry.Registered.Add(foreign.GetPrefabID(),foreign);
+    var different=Child(new NetLanePrefab(),"Live");
+    different.Target.Hash="other";
+    BridgePrefabPersistence.PlanNew(new(){different,deck,carried},products,sandbox,owner).Save(registry);
+    Check(saves+1==CS2Mods.Shared.Export.PrefabAssetWriter.Saves,
+        "same registry object and equal names with different hashes remain valid");
     var db=new FakeDatabase(sandbox);
     AssetData Make(string name) {
         var source=Path.Combine(sandbox,"BridgeBuilder",name+".Surface");
@@ -53,7 +174,7 @@ try {
     Check(failing.GetMeta().path==failureOld && File.Exists(failureOld) && File.Exists(failureOld+".cid"),"failed re-registration restores original payload and CID");
     var collision=Make(owner+" Road Surface");
     try { BridgePrefabPersistence.RelocateGenerated(collision,owner,"Appearance"); throw new Exception("collision expected"); }
-    catch(IOException) { }
+    catch(InvalidOperationException e) when (e.Message.StartsWith("Generated resource destination already exists:")) { }
     Check(File.Exists(collision.GetMeta().path)&&File.ReadAllBytes(final).SequenceEqual(new byte[]{2,4,6}),"generation collision never replaces existing file");
     AssetData Cache(string cacheOwner, string cid, byte value)
     {
@@ -120,15 +241,42 @@ namespace Colossal.IO.AssetDatabase {
   public void SetTimestamp(Identifier id,DateTime a,DateTime b,DateTime c){}
  }
  static class AssetDatabase { public static FakeDatabase user=new(Path.GetTempPath()); }
- static class PrefabAssetExtensions { public static void AddAsset(FakeDatabase d,AssetDataPath p,CS2Mods.Shared.Conversion.Target t){} }
+ static class PrefabAssetExtensions {
+    public static Dictionary<PrefabBase,string> Written=new();
+    public static Action<PrefabBase>? OnBind;
+    public static object AddAsset(FakeDatabase d,AssetDataPath p,PrefabBase t) {
+        Written.Add(t,p.ToPath(new())+".Prefab");
+        var asset=t.asset=new object();
+        OnBind?.Invoke(t);
+        return asset;
+    }
+ }
+}
+namespace Game.Prefabs {
+ readonly record struct PrefabID(string TypeName,string Name,string Hash) {
+    public string GetName()=>Name;
+    public string ToUrlSegment()=>TypeName+"/"+Uri.EscapeDataString(Name)+"/"+Hash;
+ }
+ class PrefabBase {
+    public string name="", Hash="";public object? asset;
+    public PrefabID? BoundId;
+    public PrefabID GetPrefabID()=>BoundId ?? new PrefabID(GetType().Name,name,Hash);
+ }
+ class PrefabSystem {
+    public readonly Dictionary<PrefabID,PrefabBase> Registered=new();
+    public bool TryGetPrefab(PrefabID id,out PrefabBase target)=>Registered.TryGetValue(id,out target!);
+ }
+ class NetSectionPrefab : PrefabBase {}
+ class NetPiecePrefab : PrefabBase {}
+ class NetLanePrefab : PrefabBase {}
 }
 namespace CS2Mods.Shared.Conversion {
- class Target { public string name="";public object? asset; }
- class PrefabCloneNode {public bool NeedsSave;public object? ReplacementAsset;public Target Target=new();}
+ class PrefabCloneNode {public bool NeedsSave;public object? ReplacementAsset;public PrefabBase Target=new();}
 }
-namespace CS2Mods.Shared.Export {class PrefabAssetWriter {public int Save(IReadOnlyList<CS2Mods.Shared.Conversion.PrefabCloneNode> nodes)=>0;}}
+namespace CS2Mods.Shared.Export {class PrefabAssetWriter {public static int Saves; public int Save(IReadOnlyList<CS2Mods.Shared.Conversion.PrefabCloneNode> nodes)=>++Saves;}}
 namespace BridgeBuilder.Runtime {
  sealed class BridgeDeckProducts {
+    internal PrefabBase Main=null!; internal PrefabBase? Carried;
     internal static void RequireBoundNetworks(IReadOnlyList<CS2Mods.Shared.Conversion.PrefabCloneNode> nodes, BridgeDeckProducts? products) { }
  }
 }

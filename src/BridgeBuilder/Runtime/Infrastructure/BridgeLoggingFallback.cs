@@ -2,58 +2,34 @@ using System;
 using System.Globalization;
 using System.IO;
 using Colossal.Logging;
-using HarmonyLib;
 using UnityEngine;
 
 namespace BridgeBuilder.Runtime;
 
-// Recover only the failed native file-output boundary; ordinary log policy stays native.
-internal static class BridgeLoggingFallback
+// Only the owning queue calls this writer. No patch or subscription on shared logging.
+internal sealed class BridgeLoggingFallback
 {
-    private const string HarmonyId = "BridgeBuilder.LoggingFallback";
     private static readonly object FileGate = new();
-    private static string? _fallbackPath;
-    private static bool _installed;
+    private readonly string _userData;
     [ThreadStatic] private static bool _writing;
 
-    internal static void Start()
+    internal BridgeLoggingFallback(string userData) => _userData = userData;
+
+    internal void Write(ILog sink, Level level, string message, Exception? cause)
     {
-        if (_installed) return;
-        _fallbackPath = Path.Combine(Application.persistentDataPath, "Logs", "BridgeBuilder.LoggingFallback.log");
         try
         {
-            var method = AccessTools.DeclaredMethod(typeof(UnityLogger), "Internal_WriteStream",
-                new[] { typeof(UnityEngine.Object), typeof(Level), typeof(string), typeof(Exception), typeof(TextWriter) });
-            var writer = AccessTools.Field(typeof(UnityLogger), "m_StreamWriter");
-            if (method == null || writer == null || !typeof(TextWriter).IsAssignableFrom(writer.FieldType))
-                throw new MissingMemberException("Native UnityLogger stream boundary is unavailable.");
-            new Harmony(HarmonyId).Patch(method,
-                finalizer: new HarmonyMethod(typeof(BridgeLoggingFallback), nameof(FinalizeWrite)));
-            _installed = true;
+            sink.Internal_WriteStream(null, level, "[" + level + "]  " + message, cause, null);
         }
-        catch (Exception error)
+        catch (NullReferenceException failure) when (
+            sink is UnityLogger logger && !logger.isOpen &&
+            logger.name is "BridgeBuilder" or "BridgeBuilder.SelfCheck" or "BridgeBuilder.Deletion")
         {
-            new Harmony(HarmonyId).UnpatchAll(HarmonyId);
-            TryWrite("BridgeBuilder", "Error", "Logging fallback could not be installed; native logging retained.", null, error);
+            if (!TryWrite(sink.name, level.ToString(), message, cause, failure)) throw;
         }
     }
 
-    internal static void Stop()
-    {
-        if (!_installed) return;
-        new Harmony(HarmonyId).UnpatchAll(HarmonyId);
-        _installed = false;
-    }
-
-    private static Exception? FinalizeWrite(Exception? __exception, UnityLogger __instance,
-        object? ___m_StreamWriter, Level level, string format, Exception exception)
-    {
-        if (__exception is not NullReferenceException || ___m_StreamWriter != null) return __exception;
-        return TryWrite(__instance.name, level?.ToString() ?? "Unknown", format, exception, __exception)
-            ? null : __exception;
-    }
-
-    private static bool TryWrite(string category, string level, string message, Exception? supplied, Exception failure)
+    private bool TryWrite(string category, string level, string message, Exception? supplied, Exception failure)
     {
         if (_writing) return false;
         _writing = true;
@@ -73,17 +49,18 @@ internal static class BridgeLoggingFallback
             }
             catch (Exception sinkError)
             {
-                if (_fallbackPath == null || !BridgeLogRotation.Ready) return false;
+                if (string.IsNullOrEmpty(_userData) || !BridgeLogRotation.Ready) return false;
+                var path = Path.Combine(_userData, "Logs", "BridgeBuilder.LoggingFallback.log");
                 lock (FileGate)
                 {
-                    Directory.CreateDirectory(Path.GetDirectoryName(_fallbackPath)!);
-                    File.AppendAllText(_fallbackPath, record + Environment.NewLine
+                    Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                    File.AppendAllText(path, record + Environment.NewLine
                         + "Default sink failure: " + sinkError + Environment.NewLine);
                 }
                 return true;
             }
         }
-        catch (Exception) { return false; } // Leave the original exception to the native handler.
+        catch (Exception) { return false; } // Preserve the original write failure for the queue.
         finally { _writing = false; }
     }
 }

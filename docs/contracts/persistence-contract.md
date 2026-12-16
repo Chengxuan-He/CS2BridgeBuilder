@@ -23,6 +23,29 @@ isolation, and propagate actual IO failures. A directory failure never permits f
 the city save. Existing owner-file self-check migration retains its scope and does not authorize
 read-time cleanup or migration of city-save entities.
 
+<a id="asset-naming-responsibilities"></a>
+
+## Asset naming responsibilities
+
+Apply the [naming specification](../specs/persistence-spec.md#asset-naming-and-identity)
+to every bridge family. Identify the field and scope whenever a change
+affects a name. Keep these responsibilities separate.
+
+| Owner | Responsibility |
+| --- | --- |
+| Creation coordinator | Reserve the permanent owner UUID and assign the main and carried roles. Keep player-facing labels independent of storage and registration. |
+| Prefab producer | Assign the internal `PrefabBase.name`. Distinct Prefabs intended for independent lookup must have distinct complete native `PrefabID` values at registration. Preserve shared object references and leave borrowed objects unchanged. |
+| Resource producer | Supply the resource label and category for each owned output. Preserve native identity and the references to the registered asset. Distinguish the supplied label from the database-reported asset name. |
+| Writer | Allocate the physical destination under the [transaction and collision rules](#persistence-transaction-and-collision-rules). Use the reserved path at registration and keep the payload paired with its CID sidecar. |
+| Consumers and recovery | Follow the assigned references even when names differ. Preserve published identities. A new naming conflict grants no authority to rename or replace existing assets. |
+
+Apply the [duplicate-name rules](../specs/persistence-spec.md#duplicate-name-rules) at each
+producer, registry and file boundary. A producer using a name as its sole lookup key must
+keep that name unique within the lookup scope, even when another layer permits repetition.
+
+A display label, short hash or physical suffix cannot establish independent native identities.
+Report conflicts at the layer where they occur. Preserve the original failure cause.
+
 <a id="repository-source-input-ownership"></a>
 
 ## Source input ownership
@@ -91,6 +114,7 @@ not only an in-memory material binding.
 
 ## Contents
 
+- [Asset naming responsibilities](#asset-naming-responsibilities) and [asset naming and identity](../specs/persistence-spec.md#asset-naming-and-identity)
 - [Safe owned asset filename stems](../specs/persistence-spec.md#persistence-safe-owned-asset-filename-stems)
 - [Write completion before reads](persistence-contract.md#persistence-write-completion-before-reads)
 - [1. Four distinct operations](persistence-contract.md#persistence-1-four-distinct-operations)
@@ -232,6 +256,22 @@ and packaging with Bridge Builder enabled in game before claiming that acceptanc
 
 The writer owns the complete owner-scoped transaction and its rollback outcomes.
 
+For permanent creation in every bridge family, the shared
+Prefab writer owns [permanent Prefab path planning](../specs/persistence-spec.md#road-child-destinations).
+One plan covers both decks and all producers. Preserve distinct private targets and shared
+references. Plan every new Prefab destination and its sidecar before any Prefab registration.
+Resolve collisions by assigning zero-based suffixes to private names and paths in original
+PrefabID order. Apply the completed plan and verify asset bindings
+and bound IDs against the batch and active Prefab registry before serializing the graph. A collision between
+planned names alone must neither abort creation nor produce a file warning.
+
+The writer must use the approved paths for native registration and keep each payload paired
+with its own CID sidecar. An occupied planned destination or ownership conflict stops the write
+before registration. Preserve existing files and report the original cause under
+[creation warnings and defaults](../specs/generation-spec.md#creation-warnings-and-defaults).
+This authority does not extend to renaming existing assets, replacing owner UUIDs, relocating
+generated resources or resolving migration and dependency snapshot conflicts.
+
 For palette edits, finish all backups before changing the active asset graph. A backup failure
 alone must not rewrite any active file. Keep original Prefab registrations, palette data,
 Surface vectors and native files available until the edit completes. If a write or refresh
@@ -356,17 +396,9 @@ These obligations do not permit saving preview-only state or omitting required n
 
 ## Deduplicate within a bridge, never across bridges
 
-Store copies under:
-
-```text
-ImportedData/<bridgeUUID>/Dependencies/<CID>.<original extension>
-ImportedData/<bridgeUUID>/Dependencies/<CID>.<original extension>.cid
-```
-
-Native `.MidMips` snapshots are the narrow filename exception: use
-`Dependencies/<CID>/<original TS*_MB*.MidMips basename>` and its `.cid` sidecar.
-Native streaming derives the tile-size/mip-count tag from that basename. Preserve the
-original cache bytes and CID; do not rename the cache to `<CID>.MidMips` or fabricate empty data.
+The dependency writer owns the [snapshot naming rules](../specs/persistence-spec.md#dependency-snapshot-names)
+for each bridge's `Dependencies` directory. Keep the source CID, bytes and native cache
+tag intact. Never fabricate empty cache data.
 Traverse Surface-to-MidMips dependencies through the cache's native primary and duplicate Surface
 CID memberships, including current-owner snapshots when the source package is absent. The same
 resource validity and destination conflict checks apply before copying these caches.

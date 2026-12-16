@@ -144,31 +144,33 @@ generate a warning but must never become a creation failure or a file dialog.
 
 ## Native logging boundary
 
-While Bridge Builder is enabled, protect the shared Colossal UnityLogger stream-write boundary,
-including SceneFlow and other logger categories. This is a narrowly scoped runtime patch, not a
-replacement logger or a change to game assemblies on disk. Install before Bridge Builder startup
-work and remove only this patch on disposal. Native successful logging remains unchanged.
+Limit stream recovery to messages submitted through the active Bridge Builder queue
+for `BridgeBuilder`, `BridgeBuilder.SelfCheck` and `BridgeBuilder.Deletion`. Never patch,
+replace or unpatch the shared UnityLogger, its handlers or another category. Leave
+SceneFlow, third-party output and their exception handling untouched, including during
+mod reload and game termination.
+
+Install the local writer as part of the queue session. Hold delivery for startup
+rotation and retire it with that session. Use the native severity filter and category
+stream directly on the existing worker for information, warnings and errors. Preserve
+the warning cause and the error detail prepared by the queue. Keep UI error dispatch
+separate. Do not re-enter the global log handler or publish a second native record.
 
 ## Missing writer fallback
 
-If Internal_WriteStream throws NullReferenceException and its stream writer is absent, preserve
-the original category, level, message, supplied exception and the logging failure in a timestamped
-fallback record. Use Unity's default DebugLogHandler directly, never Debug.Log, Mod.Log or the
-custom handler. If that sink fails, append to Logs/BridgeBuilder.LoggingFallback.log under the
-game-provided persistent root. Do not suppress the original failure unless a sink accepted the
-record. Do not intercept unrelated exceptions or failures with a non-null writer. A thread-local
-recursion guard prevents fallback from calling itself indefinitely.
+When an owned stream write raises `NullReferenceException` and its UnityLogger is
+no longer open, preserve the category, level, message, supplied cause and logging
+failure in a timestamped recovery record. Use the public open state. Never inspect
+private game fields or modify another logger. An open stream, unrelated fault or
+foreign category is ineligible. Keep the original exception at the writer boundary
+if recovery is ineligible or both sinks fail. The queue isolates sink failures from
+gameplay.
 
-The native Open implementation can hide the initial file-open failure. Recovery must not invent
-its cause or claim the ordinary category file was written. It does not modify prefab handling,
-asset recovery, severity policy or player saves. Protecting this failure is not proof that a
-reported game crash has been fixed. Missing or incompatible native signatures leave the native
-implementation intact and emit a direct fallback diagnostic.
-
-This emergency recovery also serves native callers outside the mod. Its last-resort
-append is synchronous when both the native writer and Unity's default handler fail.
-It is never a delivery path for routine gameplay reports. Changing that boundary
-requires preserving the original exception when neither sink can accept the record.
+Try Unity's default DebugLogHandler directly with a fixed format. If unavailable,
+append to `Logs/BridgeBuilder.LoggingFallback.log` under the game-provided root only
+after rotation. This last resort runs on the logging worker. Guard against recursion
+and concurrent file writes. Never infer why opening a stream failed or report the
+ordinary file as successfully written. Keep the final deletion journal independent.
 
 ## Final shutdown records
 
@@ -254,12 +256,13 @@ and frame times separately from log bytes. A quiet file cannot establish low ove
 Exercise [queue delivery](../../tools/QueuedLogCheck/Program.cs) with slow and failing
 sinks, mixed severities, concurrent producers, rejected UI dispatch, broken exception
 formatting and session replacement. Verify bounded retention and no idle worker.
-Exercise the actual patch with the [managed logging fixture](../../tools/LoggingFallbackCheck/Program.cs).
-Cover successful writes, absent writer,
-non-null-writer null reference, unrelated exceptions, message braces and Unicode, supplied exception,
-default-sink failure, both sinks failing, recursive fallback, concurrent callers and unpatching.
-Check the installed native method/field shape independently. Fixture execution is not evidence of
-GDK binary equivalence or in-game crash reproduction.
+Exercise the [local writer fixture](../../tools/LoggingFallbackCheck/Program.cs) with all
+three categories, level filtering, an open and closed writer, unrelated failures, Unicode,
+braces, supplied exceptions, recursion, concurrent writes and both emergency sinks failing.
+Verify that foreign writes retain native behavior before, during and after a queue session.
+Check that no shared logging patch is installed or removed. Validate native startup,
+playset changes and shutdown separately. Managed fixtures cannot prove that a reported
+native crash is fixed.
 
 Exercise synchronous and asynchronous completion, repeated callbacks, cancellation, failed
 submission, failed output and disposal, unavailable logging and terminal marker write or rename

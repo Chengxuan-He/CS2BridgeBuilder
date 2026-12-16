@@ -19,6 +19,10 @@ if ($start -lt 0 -or $rollback -lt 0 -or $finish -lt 0 -or $end -lt 0) { throw '
 $cleanup = $asset.Substring($start, $rollback - $start) + "                result.RolledBack = true;
             }
 " + $asset.Substring($finish, $end - $finish)
+$deck = [IO.File]::ReadAllText((Join-Path $repo 'src/BridgeBuilder/Bridges/Common/BridgeGeneratorBase.Deck.cs'))
+$methodStart = $deck.IndexOf('    private void RemoveDeckRailings(')
+$railings = $deck.Substring($methodStart, $deck.IndexOf('    private const float DeckSurface', $methodStart) - $methodStart)
+Copy-Item (Join-Path $repo 'vendor/CS2ModShared/src/Infrastructure/ReferenceEqualityComparer.cs') $out
 $test = @"
 using CS2Mods.Shared.Infrastructure;
 using System.Reflection;
@@ -36,12 +40,14 @@ class Test
     static void Main()
     {
         CheckRelease();
+        new SectionFixture().Run();
         var app = new Test();
         var sink = ModHost.Log;
         var path = ExportPaths.ReportFile;
         var quiet = new ExportReport(false);
         quiet.BeginCreation("Draw01", "upper-id", "", false, false);
         quiet.Stage("save-prefabs", "bridge-id");
+        quiet.Exported("bridge-id");
         app.Finish(quiet, null, "Create runtime bridge", false);
         Drain();
         if (sink.OperationWarnings != 0 || quiet.DiagnosticContext.Length != 0) throw new Exception("Noisy normal creation");
@@ -58,19 +64,21 @@ class Test
         app.Finish(details, null, "Create runtime bridge", false);
         Drain();
         if (sink.OperationWarnings != 1 || !ReferenceEquals(sink.Original, originalError) ||
-            sink.Original.StackTrace == null || Mod.Dialogs != 0) throw new Exception("Stack lost or duplicated notification");
+            sink.Original.StackTrace == null || Mod.Dialogs != 1) throw new Exception("Stack lost or duplicated notification");
         foreach (var token in new[] { "upper=upper-id", "lower=lower-id", "opposite=True", "build=True",
                    "owner=bridge-UUID", "style=Draw01", "stage=save-dependencies", "slowPhase=material-preparation",
                    "wallMs=", "injected null" })
             if (!sink.Operation.Contains(token) || !File.ReadAllText(path).Contains(token)) throw new Exception("Missing " + token);
+        Mod.Dialogs = 0;
         var slow = new ExportReport(false);
         slow.BeginCreation("Draw01", "upper-id", "", false, false);
         phase.SetValue(slow, System.Diagnostics.Stopwatch.GetTimestamp() - System.Diagnostics.Stopwatch.Frequency * 3L);
+        slow.Exported("committed");
         app.Finish(slow, null, "Create runtime bridge", false);
         Drain();
         if(sink.OperationWarnings != 2 || !sink.Operation.Contains("slowPhase=setup") || slow.FailedRoads != 0 ||
            Mod.Dialogs != 0 || sink.Original != null) throw new Exception("Slow creation changed business outcome");
-        Console.WriteLine("PASS quiet success, slow-only alert, merged failure context, original stack and no non-file dialogs");
+        Console.WriteLine("PASS quiet success, slow-only alert, merged failure context, original stack and a single failure dialog");
         File.WriteAllText(path, "previous report");
         foreach (var cause in new Exception?[] { null, new InvalidOperationException(), new InvalidDataException(),
             new EndOfStreamException(), new IOException(), new UnauthorizedAccessException(),
@@ -82,6 +90,7 @@ class Test
             Mod.Dialogs = 0;
             var report = new ExportReport(false);
             if (cause != null) report.Failed("test", cause);
+            else report.Exported("committed");
             var original = File.ReadAllText(path);
             var warnings = sink.ReportWarnings;
             using (var lease = lockReport ? File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None) : null)
@@ -95,11 +104,22 @@ class Test
                 !sink.LastWarning.Contains("Create runtime bridge") || !sink.LastWarning.Contains("Exception")))
                 throw new Exception("Missing report identity or reason, or prior report lost");
             WarnCreationIO(report);
-            var expected = cause is UnauthorizedAccessException { InnerException: null }
-                || cause?.GetType() == typeof(IOException) || cause is InvalidDataException { InnerException: IOException }
-                || cause is AggregateException;
-            if (Mod.Dialogs != (expected ? 1 : 0)) throw new Exception("Incorrect warning count: " + cause);
+            if (Mod.Dialogs != (cause == null ? 0 : 1)) throw new Exception("Incorrect warning count: " + cause);
+            if (cause != null) {
+                try { RequireCreated(report); throw new Exception("Missing IOException"); }
+                catch (IOException outputFailure) {
+                    if (report.FileError is IOException originalIO && !ReferenceEquals(originalIO, outputFailure))
+                        throw new Exception("Original IOException lost");
+                    if (outputFailure.InnerException != null) throw new Exception("Wrapped failure");
+                }
+            }
         }
+        var noOutput = new ExportReport(false);
+        noOutput.Warning("warning without output");
+        try { RequireCreated(noOutput); throw new Exception("Warning-only failure escaped"); }
+        catch (IOException outputFailure) when (outputFailure.InnerException == null && outputFailure.Message.Contains("warning without output")) {}
+        noOutput.Exported("committed");
+        RequireCreated(noOutput);
         if (sink.Errors != 0) throw new Exception("Creation warnings became errors");
         Console.WriteLine("PASS 24 completion scenarios, locked report isolation and repeated warning dispatch");
 
@@ -201,7 +221,7 @@ class Test
         optional.Save("test", "no path");
         ExportPaths.Fault = false;
         sink.Unavailable = false;
-        WarnCreationIO(optional);
+        WarnFileOnly(optional);
         if (Mod.Dialogs != 0 || optional.FailedRoads != 1 || optional.FileError != null || ExportPaths.WorkerAccess != 0)
             throw new Exception("Diagnostic failure changed gameplay or accessed game paths on a worker");
         Console.WriteLine("PASS unavailable logging, unavailable output root and caller-thread path capture");
@@ -248,6 +268,45 @@ $cleanup
         Console.WriteLine("PASS model release, rollback, primary cause and creation result agree");
     }
 $methods
+class SectionFixture
+{
+    const float DeckSurface = .25f;
+    enum RoadRailingPolicy { EndsAndNodesOnly }
+    static class BridgeStyleDefinitions {
+        public static RoadRailingPolicy RoadRailingsOf(string? id) => RoadRailingPolicy.EndsAndNodesOnly;
+    }
+    static class BridgeNaming { public static string SectionName(string a,string b)=>a+"_"+b; }
+    class NetSectionPrefab { public string name="Highway Side 0"; }
+    class Slot(NetSectionPrefab section,bool invert) {
+        public NetSectionPrefab m_Section=section;
+        public bool Invert=invert;
+    }
+    class RoadPrefab { public string name="owner"; public Slot[] m_Sections=[]; }
+    class Towers {
+        public int Calls;
+        public NetSectionPrefab? WithoutDeckPieces(NetSectionPrefab source,string name,float height) {
+            Calls++;
+            return source.name=="unchanged" ? null : new NetSectionPrefab { name=name };
+        }
+    }
+    readonly Towers _towers = new();
+$railings
+    public void Run() {
+        var shared = new NetSectionPrefab();
+        var other = new NetSectionPrefab();
+        var kept = new NetSectionPrefab { name="unchanged" };
+        RoadPrefab Deck() => new() { m_Sections=[new(shared,true),new(shared,false),new(other,false),new(kept,true),new(kept,false)] };
+        var first=Deck(); var second=Deck();
+        RemoveDeckRailings(first,"TrussArch01");
+        RemoveDeckRailings(second,"TrussArch01");
+        var a=first.m_Sections;
+        if (_towers.Calls!=6 || a[0].m_Section!=a[1].m_Section || a[0].m_Section==shared ||
+            !a[0].Invert || a[1].Invert || a[0].m_Section==a[2].m_Section ||
+            a[3].m_Section!=kept || a[4].m_Section!=kept || a[0].m_Section==second.m_Sections[0].m_Section)
+            throw new Exception("Invalid Section sharing");
+        Console.WriteLine("PASS shared orientations, distinct same-name sources, unchanged sections and separate decks");
+    }
+}
 static class ExportPaths
 {
     public static string Name = "last-export-report.txt";
@@ -305,7 +364,7 @@ static class Mod
     public static int Dialogs;
     public static void ShowMessage(string title, string message)
     {
-        if (message != "CreationFileWarning") throw new Exception("Unexpected dialog");
+        if (message != "CreationFileWarning" && message != "CreationNotCommitted") throw new Exception("Unexpected dialog");
         Dialogs++;
     }
 }

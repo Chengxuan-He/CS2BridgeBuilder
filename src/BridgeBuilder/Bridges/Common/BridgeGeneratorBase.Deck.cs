@@ -161,20 +161,21 @@ internal abstract partial class BridgeGeneratorBase
         var sections = target.m_Sections;
         if (sections == null) return;
 
+        // Inversion belongs to the parent slot. The derivation rule and deck are
+        // constant for this pass, so both orientations can share one private Section.
+        var derived = new Dictionary<NetSectionPrefab, NetSectionPrefab?>(
+            CS2Mods.Shared.Infrastructure.ReferenceEqualityComparer<NetSectionPrefab>.Instance);
         foreach (var info in sections)
         {
             if (info == null || info.m_Section == null) continue;
-
             var section = info.m_Section;
-
-            var without = _towers.WithoutDeckPieces(
-                section,
-                BridgeNaming.SectionName(target.name, section.name),
-                DeckSurface);
-
-            if (without == null) continue;
-
-            info.m_Section = without;
+            if (!derived.TryGetValue(section, out var without))
+            {
+                without = _towers.WithoutDeckPieces(section,
+                    BridgeNaming.SectionName(target.name, section.name), DeckSurface);
+                derived.Add(section, without);
+            }
+            if (without != null) info.m_Section = without;
         }
     }
 

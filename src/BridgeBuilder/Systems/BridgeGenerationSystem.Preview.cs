@@ -214,7 +214,7 @@ public partial class BridgeGenerationSystem
                         if ((report.FileError ?? report.FailureCause) is { } error)
                             Mod.Log.Warn(error, $"{context} {report.FailureDetails}");
                         else Mod.Log.Warn($"{context} {report.FailureDetails}");
-                        WarnCreationIO(report);
+                        WarnFileOnly(report);
                     }
                     FailPreview(revision, "PreviewBuildFailed");
                     _previewReleasePending = true;

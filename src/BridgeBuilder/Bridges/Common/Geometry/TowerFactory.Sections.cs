@@ -171,34 +171,6 @@ internal sealed partial class TowerFactory
         }
     }
 
-    /// <summary>
-    /// One widened net piece. The width has to move with the mesh: it is what the composition lays the
-    /// piece out by, so a widened mesh under an unchanged width would be drawn clipped to the old one.
-    /// </summary>
-
-    /// <summary>
-    /// A copy of a section with the pieces that stand on the deck taken out, or null if it has none.
-    ///
-    /// A copy, and not the section itself. <c>Highway Side 0</c> belongs to every highway in the game:
-    /// taking the railing off it in place takes the railing off all of them, which is the same fault
-    /// as stripping a track's pillars in place and is worse than the one being fixed.
-    /// </summary>
-
-    /// <summary>
-    /// Whether a piece is drawn along the elevated deck itself, rather than at the point where the
-    /// deck meets the ground.
-    ///
-    /// The game gates these by state. A piece that requires <c>Elevated</c> and nothing else is the
-    /// straight run of the bridge; one that also requires <c>HighTransition</c> or <c>LowTransition</c>
-    /// is at the end, where the deck comes down to meet the road - the turnaround. The bridge brings
-    /// its own railing along the run and none at the end, so that is where the road's own is wanted
-    /// and where it is not.
-    ///
-    /// Asked of the requirements rather than of the shape, because the shape cannot say it. Reading
-    /// "a side piece standing above the deck" took the road's tunnel, lowered, raised and sound
-    /// barrier pieces off as well: they stand above their own deck, on roads that are not this bridge.
-    /// </summary>
-
     /// <summary>One more requirement on a piece, without disturbing the ones it had.</summary>
     private static NetPieceRequirements[] With(
         NetPieceRequirements[]? requirements, NetPieceRequirements added)
@@ -215,6 +187,7 @@ internal sealed partial class TowerFactory
         return all;
     }
 
+    // Keep transition railings where the bridge meets the road.
     private static bool OnTheElevatedRun(NetPieceInfo piece)
     {
         var all = piece.m_RequireAll;
@@ -231,6 +204,7 @@ internal sealed partial class TowerFactory
         return elevated;
     }
 
+    // Keep the shared source intact. The caller reuses the private copy across orientations.
     internal NetSectionPrefab? WithoutDeckPieces(
         NetSectionPrefab source, string name, float above)
     {
@@ -289,6 +263,7 @@ internal sealed partial class TowerFactory
         return copy;
     }
 
+    // The composition uses piece width to place and clip the widened mesh.
     private NetPiecePrefab? WidenPiece(
         NetPiecePrefab original, string sectionName, int index, float extra,
         TowerWidening.Profile? profile, bool preserveGeometry)

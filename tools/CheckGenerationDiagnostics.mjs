@@ -84,7 +84,8 @@ const publication = read('src/BridgeBuilder/Systems/BridgePublicationSystem.cs')
 assert(!publication.includes('Log.Error(') && publication.includes('WarnCreationIO(report)'));
 assert(generation.includes('report.FileError == null || report.FileWarningShown'));
 assert(generation.includes('RuntimeUiText.Get("CreationFileWarning", file.Message)'));
-assert(!generation.includes('Complete("CreateFailed")'));
+assert(generation.includes('RequireCreated(report)') && generation.includes('RuntimeUiText.Get("CreationNotCommitted"'),
+    'An uncommitted bridge must surface its creation failure');
 assert.equal((generation.match(/new ExportReport\(logIssues: false\)/g) || []).length, 2,
     "Reports aggregate diagnostics; permanent failures are surfaced once by Finish");
 const renderer = read(`${runtime}/Preview/BridgePreviewRenderer.cs`);
@@ -133,4 +134,4 @@ const panel = read('src/BridgeBuilder/UI/BridgeBuilder.mjs');
 assert(panel.includes('trigger("PreviewImageFailed", frame.key, frame.image)'),
     'Browser image failures must report the key and image of the failed frame');
 assert(ui.includes('"PreviewImageFailed", BridgePreviewState.ImageFailed'));
-console.log("PASS idle diagnostic guards, bounded reports, silent generation warnings, file warning dispatch and publication guards");
+console.log("PASS idle diagnostic guards, bounded reports, committed creation warnings, file warning dispatch and publication guards");

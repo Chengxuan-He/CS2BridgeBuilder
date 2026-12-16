@@ -17,7 +17,6 @@ using Game.Prefabs;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using System.Linq;
 
 using Unity.Entities;
@@ -274,18 +273,11 @@ public partial class BridgeGenerationSystem
             {
                 BridgeNativePresentation.Prepare(node.Target);
             }
-            // Check the actual child destinations before native registration can write a CID.
-            var gameRoot = UnityEngine.Application.persistentDataPath;
-            var childPaths = nodes
-                .Where(n => n.NeedsSave && n.Target is (NetSectionPrefab or NetPiecePrefab or NetLanePrefab))
-                .Select(n => Path.Combine(gameRoot, BridgePrefabPersistence.RelativePathFor(n.Target.name)))
-                .ToArray();
-            if (childPaths.Distinct(BridgeFileAccess.PathComparer).Count() != childPaths.Length)
-                throw new InvalidOperationException("Road children share a physical asset name.");
-            BridgeFileAccess.RequireOwnerWrite(gameRoot, exportName,
-                childPaths.SelectMany(path => new[] { path, path + ".cid" }));
+            report.Stage("plan-prefabs");
+            var plan = BridgePrefabPersistence.PlanNew(nodes, products,
+                UnityEngine.Application.persistentDataPath, exportName);
             report.Stage("save-prefabs");
-            report.SavedDependencies = BridgePrefabPersistence.Save(nodes, products);
+            report.SavedDependencies = plan.Save(_prefabSystem);
             var savedDeck = products.Carried;
             BridgeAssetCatalog.SavedRoot(exportName, clone.asset.id.guid.ToString(),
                 savedDeck?.name, savedDeck?.asset.id.guid.ToString());
