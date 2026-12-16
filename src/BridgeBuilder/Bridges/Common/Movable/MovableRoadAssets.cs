@@ -223,9 +223,6 @@ internal static class MovableRoadAssets
                 var skeleton = level.Skeleton;
                 var boneCount = skeleton?.m_Bones.Length ?? 0;
                 var levelName = i == 0 ? name : name + " LOD" + i;
-                if (preview == null && AssetDatabase.user.Exists<GeometryAsset>(
-                        BridgeBuilder.Runtime.BridgePrefabPersistence.ResourcePath(levelName, "Geometry"), out _))
-                { error = $"Movable render geometry already exists: '{levelName}'."; return false; }
                 timing?.Stage("roadCopy");
                 var roadTriangles = level.Triangles;
                 var roadSurfaces = (SurfaceAsset[])level.Surfaces.Clone();
@@ -596,9 +593,11 @@ internal static class MovableRoadAssets
                     { error = $"Could not capture moving road LOD {i} preview geometry."; return false; }
                     continue;
                 }
-                var asset = AssetDatabase.user.AddAsset(
-                    BridgeBuilder.Runtime.BridgePrefabPersistence.ResourcePath(prefabs[i].name, "Geometry"),
-                    new Geometry(levelModels[i]));
+                var destination = BridgeBuilder.Runtime.BridgePrefabPersistence.ResourcePath(
+                    prefabs[i].name, "Geometry", ".Geometry");
+                if (AssetDatabase.user.Exists<GeometryAsset>(destination, out _))
+                { error = $"Movable render geometry already exists: '{prefabs[i].name}'."; return false; }
+                var asset = AssetDatabase.user.AddAsset(destination, new Geometry(levelModels[i]));
                 assets.Add(asset);
                 // AddAsset copies model buffers into native asset data (CreateDataFromGeometry).
                 // The input importer models remain ours to dispose in both preview and save paths.

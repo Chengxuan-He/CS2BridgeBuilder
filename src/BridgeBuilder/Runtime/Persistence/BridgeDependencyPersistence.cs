@@ -12,7 +12,8 @@ namespace BridgeBuilder.Runtime;
 internal static class BridgeDependencyPersistence
 {
     internal static bool Save(string owner, IEnumerable<string> seeds, BridgeCreationDependencies creation,
-        out int count, out string error, out int writtenFiles, bool throwOnFileError = false)
+        out int count, out string error, out int writtenFiles, bool throwOnFileError = false,
+        Action<string>? reserve = null)
     {
         count=writtenFiles=0;error="";
         if(creation.ResolutionError!=null){error=creation.ResolutionError;return false;}
@@ -26,7 +27,7 @@ internal static class BridgeDependencyPersistence
             {
                 recordFailure?.Invoke(exception);
                 creation.MarkUnconfirmed();
-            }, timing);
+            }, timing, reserve);
         if (!result && creation.ResolutionError != null) error = creation.ResolutionError;
         if (!result && !creation.Unconfirmed && creation.CheckUnresolvedIdentity(owner) is string identityFailure)
             error += "; " + identityFailure;

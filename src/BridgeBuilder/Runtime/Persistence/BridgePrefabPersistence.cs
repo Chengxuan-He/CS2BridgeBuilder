@@ -24,11 +24,19 @@ internal static class BridgePrefabPersistence
         return AssetImportPipeline.GetPath(null, name, name, DataType.Prefab, AssetDatabase.user, false);
     }
 
-    internal static AssetDataPath ResourcePath(string name, string category) =>
-        BridgeAssetInfo.TryFileOwner(name, out var owner)
-            ? AssetDataPath.Create(BridgeAssetInfo.OwnedDirectory(owner, category),
-                BridgeAssetInfo.FileStem(name, owner), EscapeStrategy.None)
-            : AssetDataPath.Create("BridgeBuilder", BridgeAssetInfo.FileStem(name, ""), EscapeStrategy.None);
+    internal static AssetDataPath ResourcePath(string name, string category, string? extension = null)
+    {
+        bool owned = BridgeAssetInfo.TryFileOwner(name, out var owner);
+        var folder = owned ? BridgeAssetInfo.OwnedDirectory(owner, category) : "BridgeBuilder";
+        var stem = BridgeAssetInfo.FileStem(name, owner);
+        if (extension != null && BridgeDirectoryPlan.Current is { } plan)
+            return plan.Resource(folder, stem, extension);
+        return AssetDataPath.Create(folder, stem, EscapeStrategy.None);
+    }
+
+    internal static AssetDataPath CachePath(string folder, string tag) =>
+        BridgeDirectoryPlan.Current?.Resource(folder, tag, ".MidMips", fixedName: true)
+            ?? AssetDataPath.Create(folder, tag, EscapeStrategy.None);
 
     internal static string RelativePathFor(string name) =>
         PathFor(name).ToPath(new FileSystemDataSource.PathEscapePolicy()) + ".Prefab";
@@ -44,11 +52,17 @@ internal static class BridgePrefabPersistence
         var folder = BridgeAssetInfo.OwnedDirectory(owner, category);
         // Native caches share a tag basename; distinguish them by unchanged asset identity.
         if (midMips) folder = Path.Combine(folder, oldId.guid.ToString());
-        var path = AssetDataPath.Create(folder,
-            midMips ? Path.GetFileNameWithoutExtension(original.path) : BridgeAssetInfo.FileStem(asset.name, owner), EscapeStrategy.None);
-        var target = Path.Combine(database.rootPath,
-            path.ToPath(new FileSystemDataSource.PathEscapePolicy()) + original.extension);
+        var stem = midMips ? Path.GetFileNameWithoutExtension(original.path) : BridgeAssetInfo.FileStem(asset.name, owner);
+        string Destination(AssetDataPath value) => Path.Combine(database.rootPath,
+            value.ToPath(new FileSystemDataSource.PathEscapePolicy()) + original.extension);
+        var path = AssetDataPath.Create(folder, stem, EscapeStrategy.None);
+        var target = Destination(path);
         if (Path.GetFullPath(original.path).Equals(Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase)) return;
+        if (BridgeDirectoryPlan.Current is { } directory)
+        {
+            path = directory.Resource(folder, stem, original.extension, fixedName: midMips);
+            target = Destination(path);
+        }
         if (BridgeFileAccess.Exists(target) || BridgeFileAccess.Exists(target + ".cid"))
             throw new InvalidOperationException("Generated resource destination already exists: " + target);
         Directory.CreateDirectory(BridgeFileAccess.Native(Path.GetDirectoryName(target)!));
@@ -118,25 +132,27 @@ internal static class BridgePrefabPersistence
     }
 
     internal static CreationPlan PlanNew(List<PrefabCloneNode> nodes, BridgeDeckProducts products,
-        string gameRoot, string owner)
+        BridgeDirectoryPlan directory)
     {
+        var owner = directory.Owner;
         BridgeDeckProducts.RequireBoundNetworks(nodes, products);
         var seen = new HashSet<PrefabBase>(ReferenceEqualityComparer<PrefabBase>.Instance);
         bool Fresh(PrefabCloneNode n) => n.NeedsSave && n.ReplacementAsset == null && n.Target.asset == null;
         nodes.RemoveAll(n => Fresh(n) && !seen.Add(n.Target));
 
-        var escape = new FileSystemDataSource.PathEscapePolicy();
-        string Physical(AssetDataPath path) => Path.GetFullPath(Path.Combine(gameRoot, path.ToPath(escape) + ".Prefab"));
         var folder = BridgeAssetInfo.OwnedDirectory(owner, "Prefabs");
-        var files = new HashSet<string>(BridgeFileAccess.PathComparer);
+        BridgeDirectoryPlan.Leaf Destination(AssetDataPath path) =>
+            directory.Lookup(directory.Physical(path, ".Prefab"));
+        var files = new List<string>();
         var entries = new List<(PrefabBase Target, string Name, AssetDataPath Path)>();
-        var children = new List<(PrefabBase Target, AssetDataPath Path, string File)>();
+        var buckets = new List<BridgeDirectoryPlan.Leaf>?[BridgeDirectoryPlan.MaxLeafLength + 1];
         var assignedNames = new HashSet<string>(StringComparer.Ordinal);
 
-        void Reserve(PrefabBase target, string name, AssetDataPath path, string file)
+        void Reserve(PrefabBase target, string name, AssetDataPath path, BridgeDirectoryPlan.Leaf leaf)
         {
-            if (!files.Add(file) || !files.Add(file + ".cid"))
-                throw new BridgePathConflictException("Duplicate planned Prefab path: " + file);
+            directory.Assign(leaf, target);
+            files.Add(leaf.File);
+            files.Add(leaf.File + ".cid");
             assignedNames.Add(name);
             entries.Add((target, name, path));
         }
@@ -146,23 +162,44 @@ internal static class BridgePrefabPersistence
             if (!Fresh(node)) continue;
             var target = node.Target;
             var path = PathFor(target.name);
-            var file = Physical(path);
+            var leaf = Destination(path);
             if (ReferenceEquals(target, products.Main) || ReferenceEquals(target, products.Carried))
-                Reserve(target, target.name, path, file);
-            else
-                children.Add((target, path, file));
+            {
+                Reserve(target, target.name, path, leaf);
+                continue;
+            }
+            if (leaf.Pending == null)
+            {
+                leaf.Pending = new List<(PrefabBase, AssetDataPath)>();
+                int length = Path.GetFileName(leaf.File).Length;
+                (buckets[length] ??= new List<BridgeDirectoryPlan.Leaf>()).Add(leaf);
+            }
+            leaf.Pending.Add((target, path));
         }
 
-        // A generated X_0 takes priority over a natural X_0. Process the shorter
-        // parent group first so a displaced group can allocate its own ranks.
-        foreach (var group in children.GroupBy(c => c.File, BridgeFileAccess.PathComparer)
-                     .OrderBy(g => g.Key.Length))
+        // Suffixes only increase length. A destination's natural claimants are
+        // already in a later bucket, so a cascade never needs a tree rescan.
+        foreach (var bucket in buckets)
         {
-            var first = group.First();
-            if (group.Count() == 1 && !files.Contains(group.Key) && !assignedNames.Contains(first.Target.name))
+            if (bucket == null) continue;
+            foreach (var leaf in bucket) Resolve(leaf);
+        }
+
+        void Resolve(BridgeDirectoryPlan.Leaf leaf)
+        {
+            var group = leaf.Pending!;
+            leaf.Pending = null;
+            var first = group[0];
+            if (group.Count == 1 && !leaf.Reserved && !assignedNames.Contains(first.Target.name))
             {
-                Reserve(first.Target, first.Target.name, first.Path, first.File);
-                continue;
+                Reserve(first.Target, first.Target.name, first.Path, leaf);
+                return;
+            }
+            leaf.Prune();
+            if (group.Count == 1)
+            {
+                AssignRank(first.Target, first.Target.GetPrefabID().GetName(), 0);
+                return;
             }
 
             // PrefabID has no native ordering. For equal type and name the URL segment
@@ -172,26 +209,35 @@ internal static class BridgePrefabPersistence
                 .ThenBy(c => c.Id.GetName(), StringComparer.Ordinal)
                 .ThenBy(c => c.Id.ToUrlSegment(), StringComparer.Ordinal);
             int index = 0;
-            foreach (var item in ranked)
+            foreach (var item in ranked) AssignRank(item.Target, item.Id.GetName(), index++);
+        }
+
+        void AssignRank(PrefabBase target, string original, int rank)
+        {
+            if (!BridgeAssetInfo.TryFileOwner(original, out var token) ||
+                !token.Equals(owner, StringComparison.OrdinalIgnoreCase))
+                throw new BridgePathConflictException("Unexpected Prefab owner: " + original);
+            string suffix = "_" + rank.ToString(CultureInfo.InvariantCulture);
+            // ShortName consumes a separator after an owner. Append the physical
+            // suffix independently so a trailing owner cannot swallow its underscore.
+            var stem = original.Equals(owner, StringComparison.OrdinalIgnoreCase)
+                ? "Bridge" : BridgeAssetInfo.FileStem(original, owner);
+            while (true)
             {
-                var original = item.Id.GetName();
-                if (!BridgeAssetInfo.TryFileOwner(original, out var token) ||
-                    !token.Equals(owner, StringComparison.OrdinalIgnoreCase))
-                    throw new BridgePathConflictException("Unexpected Prefab owner: " + original);
-                string suffix = "_" + (index++).ToString(CultureInfo.InvariantCulture);
-                // ShortName consumes a separator after an owner. Append the physical
-                // suffix independently so a trailing owner cannot swallow its underscore.
-                var stem = original.Equals(owner, StringComparison.OrdinalIgnoreCase)
-                    ? "Bridge" : BridgeAssetInfo.FileStem(original, owner);
                 var path = AssetDataPath.Create(folder, stem + suffix, EscapeStrategy.None);
-                Reserve(item.Target, original + suffix, path, Physical(path));
+                var destination = Destination(path);
+                if (!destination.Reserved && !assignedNames.Contains(original + suffix))
+                {
+                    Reserve(target, original + suffix, path, destination);
+                    break;
+                }
+                destination.Prune();
+                suffix += "_0";
             }
         }
 
-        BridgeFileAccess.RequireOwnerWrite(gameRoot, owner, files);
-        foreach (var file in files)
-            if (BridgeFileAccess.Exists(file))
-                throw new IOException("Prefab destination already exists: " + file);
+        BridgeFileAccess.RequireOwnerWrite(directory.GameRoot, owner, files);
+        if (entries.Count != seen.Count) throw new IOException("Incomplete Prefab directory plan.");
         return new CreationPlan(nodes, entries);
     }
 

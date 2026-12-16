@@ -257,8 +257,12 @@ and packaging with Bridge Builder enabled in game before claiming that acceptanc
 The writer owns the complete owner-scoped transaction and its rollback outcomes.
 
 For permanent creation in every bridge family, the shared
-Prefab writer owns [permanent Prefab path planning](../specs/persistence-spec.md#road-child-destinations).
-One plan covers both decks and all producers. Preserve distinct private targets and shared
+writer owns [permanent directory planning](../specs/persistence-spec.md#road-child-destinations).
+One path tree covers the entire owner directory, both decks and every producer. Reserve payload
+and sidecar together before each native resource write, the complete Prefab batch before
+binding, the external closure before copying and locale destinations before publication.
+Redistribute candidates until each Prefab leaf has one target and no pending claims.
+Keep fixed identities and existing files protected. Preserve distinct private targets and shared
 references. Plan every new Prefab destination and its sidecar before any Prefab registration.
 Resolve collisions by assigning zero-based suffixes to private names and paths in original
 PrefabID order. Apply the completed plan and verify asset bindings

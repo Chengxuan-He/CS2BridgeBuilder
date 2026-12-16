@@ -108,7 +108,7 @@ internal static class MovableMaterialCompatibility
                 {
                     if(decoded == null || decoded.Material.GetTexture(pair.Value) is not Texture2D pixels)
                     {error="Native source layer is not readable texture data: "+pair.Value;return false;}
-                    extractedTexture=database.AddAsset<TextureAsset>(BridgePrefabPersistence.ResourcePath(owner+" Compatible Texture "+source.id+" "+pair.Key,"Appearance"));
+                    extractedTexture=database.AddAsset<TextureAsset>(BridgePrefabPersistence.ResourcePath(owner+" Compatible Texture "+source.id+" "+pair.Key,"Appearance", ".Texture"));
                     assets.Add(extractedTexture);extractedTexture.SetData(pixels);extractedTexture.Save(compress:preview==null);extractedTexture.Unload();
                     extracted.Add(pair.Value,extractedTexture);
                 }
@@ -121,7 +121,7 @@ internal static class MovableMaterialCompatibility
                 if(neutral.Value!.textures.TryGetValue("_ControlMask",out var control)&&control!=null)textures.Add("_ControlMask",control);
             }
             using var data=new Surface(owner+" Compatible Material "+source.id,projected?"DefaultCutout":alpha?"DefaultCutoutDoubleSided":"DefaultDoubleSided");
-            var output=database.AddAsset(BridgePrefabPersistence.ResourcePath(data.name,"Appearance"),data);assets.Add(output);
+            var output=database.AddAsset(BridgePrefabPersistence.ResourcePath(data.name,"Appearance", ".Surface"),data);assets.Add(output);
             try
             {
                 output.UpdateTextures(textures);

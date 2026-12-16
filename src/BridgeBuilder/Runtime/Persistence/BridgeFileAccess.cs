@@ -99,7 +99,7 @@ internal static class BridgeFileAccess
 
     // Only self-check can detach an owner mapping. Refuse late replacements
     // before any write, move or removal. Ancestors of an owner may stay mapped.
-    private static void RequireOrdinaryOwner(string path, bool tree, string? selected = null, HashSet<string>? checkedPaths = null)
+    internal static void RequireOrdinaryOwner(string path, bool tree, string? selected = null, HashSet<string>? checkedPaths = null)
     {
         var directories = new Stack<string>();
         for (string? current = Path.GetFullPath(Logical(path)); current != null; current = Path.GetDirectoryName(current))

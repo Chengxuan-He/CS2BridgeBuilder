@@ -106,13 +106,13 @@ internal sealed partial class TowerFactory
                     foreach (var channel in channels)
                     {
                         var property = description.m_Stacks[channel.Key.Stack].m_PropertyNames[channel.Key.Layer];
-                        var texture = database.AddAsset<TextureAsset>(BridgePrefabPersistence.ResourcePath(name + " " + original.id + " " + property, "Appearance"));
+                        var texture = database.AddAsset<TextureAsset>(BridgePrefabPersistence.ResourcePath(name + " " + original.id + " " + property, "Appearance", ".Texture"));
                         created.Add(texture);
                         using (var output = texture.GetWriteStream()) output.Write(channel.Value, 0, channel.Value.Length);
                         textures.Add(property, texture);
                     }
                     using var data = new Surface(name + " " + original.id, "NetCompositionMeshLit");
-                    var surface = database.AddAsset(BridgePrefabPersistence.ResourcePath(data.name, "Appearance"), data);
+                    var surface = database.AddAsset(BridgePrefabPersistence.ResourcePath(data.name, "Appearance", ".Surface"), data);
                     created.Add(surface);
                     try
                     {

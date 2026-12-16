@@ -1,0 +1,3 @@
+- Fixed bridge creation failures when different road parts produced the same file name, including repeated name conflicts.
+- Reduced duplicate files by sharing identical road sections used in opposite directions.
+- Limited logging recovery to Bridge Builder to avoid interfering with other mods.

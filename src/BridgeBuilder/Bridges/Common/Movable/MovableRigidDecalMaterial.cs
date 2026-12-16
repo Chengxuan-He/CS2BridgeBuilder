@@ -26,7 +26,7 @@ internal static class MovableRigidDecalMaterial
             using(var input=source.GetReadStream())using(var bytes=new MemoryStream())
             {input.CopyTo(bytes);data=bytes.ToArray();}
             var database=preview?.NativeAssets??AssetDatabase.user;
-            var output=database.AddAsset<SurfaceAsset>(BridgePrefabPersistence.ResourcePath(owner+" Native Decal", "Appearance"));
+            var output=database.AddAsset<SurfaceAsset>(BridgePrefabPersistence.ResourcePath(owner+" Native Decal", "Appearance", ".Surface"));
             assets.Add(output);
             if(!MovableMaterialConversion.TryWriteDescriptor(data,targetTemplate,output,out error))return false;
             using var properties = new BridgeSurfaceLease(output);

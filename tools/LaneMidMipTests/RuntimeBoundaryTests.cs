@@ -197,6 +197,7 @@ namespace Unity.Entities
 namespace UnityEngine { public static class Application { public static string persistentDataPath = System.IO.Path.GetFullPath("runtime-boundary-fixture"); } }
 namespace BridgeBuilder.Bridges { internal sealed class PreviewGeometry { internal Database NativeAssets = new(); } }
 namespace BridgeBuilder.Runtime { internal static class BridgePrefabPersistence {
+    internal static AssetDataPath CachePath(string folder, string tag) => new(folder, tag);
     internal static void RelocateGenerated(AssetData asset, string owner, string category) =>
         asset.Path = BridgeAssetInfo.OwnedDirectory(owner, category) + "/" + asset.id.guid + "/" + Path.GetFileName(asset.Path);
 } }

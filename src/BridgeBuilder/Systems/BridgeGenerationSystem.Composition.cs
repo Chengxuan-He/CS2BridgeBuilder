@@ -123,6 +123,9 @@ public partial class BridgeGenerationSystem
 
         try
         {
+            using var directory = preview == null
+                ? new BridgeDirectoryPlan(UnityEngine.Application.persistentDataPath, exportName, UiStringCatalog.LocaleIds)
+                : null;
             report.Stage("road-context");
             using var roadContext = new BridgeRoadGeneration(_prefabSystem, upper.Prefab,
                 options.DoubleDeck ? chosen?.Prefab : null);
@@ -274,18 +277,17 @@ public partial class BridgeGenerationSystem
                 BridgeNativePresentation.Prepare(node.Target);
             }
             report.Stage("plan-prefabs");
-            var plan = BridgePrefabPersistence.PlanNew(nodes, products,
-                UnityEngine.Application.persistentDataPath, exportName);
+            var plan = BridgePrefabPersistence.PlanNew(nodes, products, directory!);
             report.Stage("save-prefabs");
             report.SavedDependencies = plan.Save(_prefabSystem);
             var savedDeck = products.Carried;
             BridgeAssetCatalog.SavedRoot(exportName, clone.asset.id.guid.ToString(),
-                savedDeck?.name, savedDeck?.asset.id.guid.ToString());
+                savedDeck?.name, savedDeck?.asset.id.guid.ToString(), directory!.LocalePaths);
             report.Stage("save-dependencies");
             if (!BridgeDependencyPersistence.Save(clone.name,
                 nodes.Where(node => node.NeedsSave && node.Target.asset != null)
                     .Select(node => roadContext.Dependencies.Record(node.Target.asset)), roadContext.Dependencies,
-                out var copied, out var copyError, out _, throwOnFileError: true))
+                out var copied, out var copyError, out _, throwOnFileError: true, reserve: directory.Reserve))
             {
                 report.Failed(exportName, new InvalidOperationException("External dependency persistence failed: " + copyError));
                 return false;

@@ -2,7 +2,7 @@
  * Cities: Skylines II UI Module
  * Id: BridgeBuilder
  * Author: BridgeBuilder
- * Version: 26.12.16
+ * Version: 26.12.17
  * Dependencies:
  */
 const React = window.React;

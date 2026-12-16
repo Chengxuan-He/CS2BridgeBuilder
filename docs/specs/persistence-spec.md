@@ -364,26 +364,78 @@ and paired `.cid` suffixes are not part of the stem replacement.
 
 <a id="road-child-destinations"></a>
 
-### Prefab path planning for permanent creation
+### Directory and Prefab path planning for permanent creation
+
+Use one path tree rooted at `ImportedData/<owner>/`. Reserve each
+normalized full payload path and its `.cid` together before its first write. Include
+both decks, all private Prefabs, Geometry at every LOD, Appearance (including textures,
+Surfaces, VT and provisional and final MidMips), Dependencies and Locales. Rewrites
+of the same binding reuse its assignment. No directory scan is required. Never
+overwrite an occupied destination to resolve an in-memory collision.
+
+#### Tree representation and lifetime
+
+[BridgeDirectoryPlan](../../src/BridgeBuilder/Runtime/Persistence/BridgeDirectoryPlan.cs)
+normalizes the absolute path and rejects any destination outside the exact owner root.
+Walk one component at a time. Each branch indexes child directories and file leaves
+separately using the filesystem comparer. A name cannot be both. The last component
+includes the extension, so equal stems in different directories or with different
+extensions do not compete. A payload and its sidecar occupy two sibling leaves.
+
+| Prefab leaf state | Action |
+| --- | --- |
+| Pending candidates only | Append distinct targets in graph order. Schedule the leaf once. |
+| Assigned target and pending candidates | Keep the assignment. Redistribute the pending group when its bucket runs. |
+| Assigned target only | Keep its path and refuse any second assignment. |
+| Empty after redistribution | Remove the leaf from its parent. |
+
+The permanent synchronous generation scope owns the tree. Native resource producers
+use the active scope. The Prefab writer receives that same tree explicitly. Dependency
+copying receives its reservation callback. Only the locale path map needs to survive
+for deferred publication. Closing the scope releases the thread's active plan.
 
 The [writer](../contracts/persistence-contract.md#persistence-transaction-and-collision-rules)
-must finish a single plan for both decks and all new private Prefabs of the owner before
-the first Prefab asset registration or serialization. Preview, resource production,
-external snapshots, edits and migration retain their own rules.
+extends the plan in native production order. Reserve locales up front. Register generated
+resources only after reserving their destinations, since native streaming and graph
+construction require their bindings. For independent generated resources that share
+a path, retain the first assignment and try successive decimal suffixes from `_0`
+until free. Preserve fixed locale IDs, dependency CIDs and native cache tags. Reject
+a conflicting fixed destination. Finish the entire Prefab batch before binding it.
+Reserve the complete external copy batch after discovering serialized references and
+before copying. Publication writes the reserved locales and updates the bound root.
+Preview, shared packs, existing asset edits and migration retain their own rules.
 
 ```mermaid
 flowchart TD
-    A[Collect distinct new targets by reference] --> B[Reserve main and carried paths]
-    B --> C[Group remaining targets by natural physical path]
+    P[Reserve locales and generated resources before use] --> A[Collect distinct new targets by reference]
+    A --> B[Reserve main and carried paths]
+    B --> C[Insert private targets into natural leaves and queue them]
     C --> D[Resolve conflicts by original PrefabID and zero-based rank]
-    D --> E{All planned payloads and sidecars unique, authorized and vacant?}
+    D --> R{Candidate name or path still reserved?}
+    R -->|Yes| S[Append another zero suffix and recheck]
+    S --> R
+    R -->|No| T{More pending leaves?}
+    T -->|Yes| D
+    T -->|No| E{All Prefab payloads and sidecars authorized and vacant?}
     E -->|No| F[Stop before registration and preserve existing files]
     E -->|Yes| G[Apply planned names and verify final identities]
     G --> H[Register the entire plan at its assigned paths]
     H --> J{Bindings confirmed and bound PrefabIDs available?}
-    J -->|Yes| I[Serialize the graph and persist required dependencies]
+    J -->|Yes| I[Serialize the graph and plan all dependency copies]
+    I --> L[Copy dependencies and publish with reserved locales]
     J -->|No| K[Fail the transaction before serialization]
 ```
+
+#### Prefab allocation and termination
+
+[PlanNew](../../src/BridgeBuilder/Runtime/Persistence/BridgePrefabPersistence.cs)
+uses a reference set, an ordinal set of assigned internal names and 256 length
+buckets. Every natural leaf enters one bucket on its first pending claim.
+Drain buckets in increasing filename length and insertion order. A suffix always
+increases length within the common Prefab directory. Any natural leaf displaced by
+a ranked candidate therefore has a later turn already scheduled. A newly created
+leaf with only an assignment needs no turn. Process a single displaced candidate
+directly with rank zero. Only groups of two or more need a stable sort.
 
 - Apply [Section reuse](generation-spec.md#reuse-of-derived-road-sections) at derivation.
   Repeated orientations of one derived Section share one asset binding and one CID.
@@ -403,8 +455,7 @@ flowchart TD
   Use invariant decimal ranks starting at zero independently per group. Append the
   suffix to each original stem separately so removing a trailing owner cannot consume
   the new underscore. Object references continue to target the same instances.
-- Process natural path groups by ascending full path length. Preserve first graph
-  occurrence order for equal lengths. An earlier numbered assignment has priority
+- An earlier numbered assignment has priority
   over a later natural path or internal name. Treat that later group as a new conflict
   group and rank its own members by their original IDs, starting again at zero.
   A sole private claimant against a reserved role also receives `_0`.
@@ -412,9 +463,15 @@ flowchart TD
   their assignments are `X_0` and `X_1`. A separate natural `X_0` then receives
   `X_0_0`. If two targets originally claimed `X_0`, they receive `X_0_0` and
   `X_0_1` instead. Apply this rule at each further level using the displaced group's
-  original stem. Each suffix increases path length, so a single shortest-first pass
-  covers the chain. Never skip ranks to evade existing files.
-- Validate the entire plan, including every `.Prefab.cid`, before changing names.
+  original stem. Loop until both the internal name and the physical pair are free.
+  For a blocked ranked candidate append `_0` to that candidate and check again.
+  With two `A` targets and natural `A_0`, `A_0_0`, `A_0_0_0` in the same plan,
+  assign `A_0`, `A_1`, `A_0_0`, `A_0_0_0`, `A_0_0_0_0` respectively.
+  Never skip ranks to evade existing files. Fail with an I/O error if the next
+  filename cannot fit the filesystem limit. If the three suffixed leaves already
+  have fixed assignments, preserve them and retry the first ranked candidate until
+  it reaches `A_0_0_0_0`. The other candidate retains `A_1`.
+- Validate the entire Prefab batch, including every `.Prefab.cid`, before changing names.
   Reject an occupied payload, lone sidecar, unauthorized destination or unresolved
   conflict before registration. Verify distinct final IDs for new objects within the
   plan. Register using the exact planned paths. Require each target to retain its
@@ -426,10 +483,39 @@ flowchart TD
   that ID stops creation without replacing it. Use native equality for this check.
   Display strings are diagnostic only. Preserve published names, identities and files.
 
-[PersistencePathCheck](../../tools/PersistencePathCheck/Program.cs) covers shared references,
-equal IDs, input permutations, normalized collisions, canonical decks, secondary conflicts,
-owner suffixes and zero registrations on occupied destinations. Verify native save and
-cold-load reference resolution separately.
+#### Complexity and verification
+
+Count `n` input claims including repeated references, `b = 256` buckets, `r` additional
+candidate probes and `kᵢ` pending members in each sorted leaf. With bounded path
+and ID lengths and expected constant-time dictionary operations, the in-memory
+cost is as follows.
+
+| Operation | Expected time |
+| --- | --- |
+| Insert claims, collapse references and drain buckets | `O(n + b)` |
+| Stable ordering of conflicting groups | `O(Σ kᵢ log kᵢ)` |
+| Assign paths, check internal names and retry occupied candidates | `O(n + r)` |
+| Total | `O(n + b + r + Σ kᵢ log kᵢ)` |
+
+Space is `O(n + b)` for bounded directory depth, including sidecars, pending
+references and sort buffers. A conflict-free batch is linear. If all targets
+share one natural path, sorting costs `O(n log n)` plus the cost of probing.
+The resource cursor remembers the next decimal suffix to try for each natural
+leaf. Prefab retries preserve the assigned rank and grow by two characters per
+retry. Reject a component over 255 characters, including the sidecar suffix.
+Neither retry requires scanning the tree again.
+
+For variable lengths, include the characters processed in normalization, splitting,
+hashing and comparisons. Storage includes retained path strings and directory nodes.
+These bounds exclude disk access, ownership checks, native binding, dependency graph
+discovery and serialization.
+
+[PersistencePathCheck](../../tools/PersistencePathCheck/Program.cs) covers shared
+references, input permutations, three levels of pending and already assigned
+collisions, fixed decks, orphan sidecars and 1,000 repeated resource claims.
+[DependencyCopyCheck](../../tools/DependencyCopyCheck/Program.cs) checks that the
+whole copy batch is planned before publication. [NativeLocaleCheck](../../tools/NativeLocaleCheck/Program.cs)
+checks a late sidecar. Verify native save and cold-load resolution separately.
 
 <a id="persistence-2-component-and-resource-decisions"></a>
 
