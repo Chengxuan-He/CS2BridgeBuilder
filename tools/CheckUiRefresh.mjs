@@ -151,6 +151,28 @@ decode(back()); assert.equal(front().getAttribute('src'),'E');
 const settledReads=boxReads;
 act(()=>{for(let i=0;i<30;i++)tick(1000+i*16);});
 assert.equal(boxReads,settledReads,'switching preview images must not start another presentation scan');
+for (const [styleId, variantId] of [['Quay','QuayMedium01'],['Pier','Ferry Pier'],['Dam','Hydroelectric_Power_Plant_01 Dam']]) {
+    requests.length=0;
+    const upperId='Road "A"';
+    act(()=>panel.render(React.createElement(previewContext.testUI.CreateView, {
+        key:styleId, decks:[{id:upperId,name:upperId}],
+        styles:[{id:styleId,name:styleId,supportsSingle:true,variants:[{id:variantId,name:variantId}]}],
+        draft:{upperId,styleId,variantId}
+    })));
+    for (const button of document.querySelectorAll('.bb-create-actions button')) click(button);
+    const recipes=requests.filter(r=>/^(PreviewBridge|CreateBridge|CreateAndBuildBridge)/.test(r.action));
+    assert.deepEqual(recipes.map(r=>r.action),['PreviewBridge','CreateBridge','CreateAndBuildBridge']);
+    for(const {payload} of recipes) {
+        assert.equal(typeof payload,'object');
+        const data=payload;
+        assert.equal(typeof data.appearance,'string');
+        assert.equal(Object.keys(data).length,6);
+        assert.equal(data.upperDeckId,upperId);
+        assert.equal(data.styleId,styleId+'\n'+variantId);
+        assert.equal(data.lowerDeckOpposite,true);
+    }
+}
+console.log('PASS: Quay, Pier and Dam preview and creation use the published six-field recipe.');
 act(()=>panel.unmount());
 assert.equal(frames.size,0);
 assert.equal(timers.size,0);

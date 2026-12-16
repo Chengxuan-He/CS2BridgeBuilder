@@ -237,11 +237,23 @@ public partial class BridgeBuilderUISystem : UISystemBase
         else BridgePreviewState.Clear();
     }
 
+    // The published six-field recipe carries the same style selection as the appearance key.
+    private static void ResolveQuasiSelection(BridgeRuntimeRequest request)
+    {
+        var separator = request.StyleId.IndexOf('\n');
+        if (separator < 0) return;
+        var family = request.StyleId.Substring(0, separator);
+        if (!BridgeStyleDefinitions.IsQuasi(family)) return;
+        request.VariantName = request.StyleId.Substring(separator + 1);
+        request.StyleId = family;
+    }
+
     private void PreviewBridge(BridgeRuntimeRequest request)
     {
         if (!_panelOpen.value) return;
+        ResolveQuasiSelection(request);
         BridgePreviewState.Select(request.UpperDeckId, request.LowerDeckId, request.StyleId,
-            request.LowerDeckOpposite);
+            request.LowerDeckOpposite, request.VariantName);
         SelectAppearance(request);
     }
 
@@ -254,6 +266,7 @@ public partial class BridgeBuilderUISystem : UISystemBase
 
     private static void QueueCreate(BridgeRuntimeRequest request, bool buildAfterCreate)
     {
+        ResolveQuasiSelection(request);
         request.Action = BridgeRuntimeAction.Create;
         request.BuildAfterCreate = buildAfterCreate;
         BridgeRuntimeRequests.Enqueue(request, "Creating");
@@ -456,6 +469,9 @@ public partial class BridgeBuilderUISystem : UISystemBase
                         Family = BridgeStyleDefinitions.Family(style.Id),
                         Icon = preview == null ? string.Empty : preview.RecordedIcon ?? ImageSystem.GetIcon(preview.Donor) ?? string.Empty,
                         Source = style.Source,
+                        Variants = BridgeStyleDefinitions.IsQuasi(style.Id)
+                            ? style.Variants.Where(item => item.IsAvailable).ToArray()
+                            : Array.Empty<BridgeStyleVariant>(),
                         SupportsSingle = style.Variants.Any(variant => variant.IsAvailable && !variant.IsDoubleDeck),
                         SupportsDouble = style.Variants.Any(variant => variant.IsAvailable && variant.IsDoubleDeck),
                     };
@@ -539,6 +555,7 @@ internal sealed class BridgeStyleUiItem : IJsonWritable
     internal string Icon { get; set; } = string.Empty;
     internal string Family { get; set; } = string.Empty;
     internal string Source { get; set; } = string.Empty;
+    internal BridgeStyleVariant[] Variants { get; set; } = Array.Empty<BridgeStyleVariant>();
     internal bool SupportsSingle { get; set; }
     internal bool SupportsDouble { get; set; }
     internal bool IsMovable { get; set; }
@@ -552,6 +569,21 @@ internal sealed class BridgeStyleUiItem : IJsonWritable
         writer.PropertyName("iconRatio"); writer.Write(BridgeCardIcon.Ratio(Icon, Id));
         Property(writer, "family", Family);
         Property(writer, "source", Source);
+        writer.PropertyName("variants");
+        JsonWriterExtensions.ArrayBegin(writer, Variants.Length);
+        for (int i = 0; i < Variants.Length; i++)
+        {
+            var variant = Variants[i];
+            var dictionary = GameManager.instance?.localizationManager?.activeDictionary;
+            var title = dictionary != null && dictionary.TryGetValue($"Assets.NAME[{variant.Name}]", out var text)
+                && !string.IsNullOrWhiteSpace(text) ? text : Name;
+            writer.TypeBegin("BridgeVariant");
+            Property(writer, "id", variant.Name);
+            Property(writer, "name", $"{title} · {i + 1} · {variant.RoadWidth:0.##} m");
+            Property(writer, "source", variant.Source.LocalizedLabel);
+            writer.TypeEnd();
+        }
+        writer.ArrayEnd();
         writer.PropertyName("supportsSingle"); writer.Write(SupportsSingle);
         writer.PropertyName("supportsDouble"); writer.Write(SupportsDouble);
         writer.PropertyName("isMovable"); writer.Write(IsMovable);

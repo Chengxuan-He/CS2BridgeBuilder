@@ -170,12 +170,16 @@ foreach (var style in new[] { "ArchedTruss", "ArchedTrussDouble", "ArchedTrussHo
 }
 Check(BridgeStyleSources.For("SwingBridge").SequenceEqual(new[] { "mod:153832", "content:BridgesAndPorts" }), "Swing ordered complete source set");
 dlc.isBuiltin = true;
+BridgePrototypeSource.BindPorts(Array.Empty<PrefabBase>());
+Check(BridgePrototypeSource.RecordedBaseGame.IsAvailable && !BridgePrototypeSource.RecordedPorts.IsAvailable, "Base waterfront variants without DLC");
+BridgePrototypeSource.BindPorts(new PrefabBase[] { dlc });
 var swing = BridgeStyleSources.For("SwingBridge").Select(key => BridgePrototypeSource.Required(key, new PrefabBase[] { dlc })).ToArray();
 foreach (bool modOn in new[] { false, true }) foreach (bool contentOn in new[] { false, true }) foreach (bool databaseOn in new[] { false, true })
 {
     active.Active.Clear(); if (modOn) active.Active.Add("153832"); dlc.Available = contentOn;
     AssetDatabase.global.Databases.Clear();
     if (databaseOn) AssetDatabase.global.Databases[dlc.name] = new NativeDatabase { dlcId = new DlcId(5) };
+    Check(BridgePrototypeSource.RecordedBaseGame.IsAvailable && BridgePrototypeSource.RecordedPorts.IsAvailable == (contentOn && databaseOn), "Independent waterfront DLC variants");
     Check(swing.All(source => source.IsAvailable) == (modOn && contentOn && databaseOn), "Swing mod/content/native database requirements");
 }
 Console.WriteLine($"PASS {checks} prototype source checks (separate BXP IDs, shared category collision, DLC, inactive/stale/invalid metadata).");

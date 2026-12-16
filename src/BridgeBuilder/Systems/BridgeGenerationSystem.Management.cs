@@ -56,7 +56,7 @@ public partial class BridgeGenerationSystem
         var lower = string.IsNullOrEmpty(request.LowerDeckId)
             ? null
             : DeckCatalog.Find(request.LowerDeckId);
-        var style = BridgeStyleCatalog.Find(request.StyleId);
+        var style = BridgeStyleCatalog.Find(request.StyleId, request.VariantName);
 
         if (upper == null)
         {

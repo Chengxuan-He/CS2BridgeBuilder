@@ -134,7 +134,7 @@ public partial class BridgeGenerationSystem
     {
         try
         {
-            var style = string.IsNullOrEmpty(request.PrefabName) ? BridgeStyleCatalog.Find(request.StyleId) : null;
+            var style = string.IsNullOrEmpty(request.PrefabName) ? BridgeStyleCatalog.Find(request.StyleId, request.VariantName) : null;
             // Saved previews borrow their owner graph and do not require the original source.
             // New previews must reject an unavailable provider before any dependent file IO,
             // including when the material-preparation continuation resumes a stale request.
@@ -187,7 +187,7 @@ public partial class BridgeGenerationSystem
             {
                 var upper = DeckCatalog.Find(request.UpperDeckId);
                 var lower = string.IsNullOrEmpty(request.LowerDeckId) ? null : DeckCatalog.Find(request.LowerDeckId);
-                var style = BridgeStyleCatalog.Find(request.StyleId);
+                var style = BridgeStyleCatalog.Find(request.StyleId, request.VariantName);
                 var doubleDeck = !string.IsNullOrEmpty(request.LowerDeckId);
                 // DeckCatalog validates network types; both tracks and roads can be
                 // primary decks. IsRoad only guides archetype selection in the composer.

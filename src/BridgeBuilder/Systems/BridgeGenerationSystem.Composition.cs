@@ -36,11 +36,16 @@ public partial class BridgeGenerationSystem
             return;
         }
         // Both entry points allocate a UUID and publish through the same creation path.
+        var exportStyle = BridgeStyleCatalog.Resolve(setting?.BridgeStyleId);
         CreateRuntimeBridge(new BridgeRuntimeRequest
         {
             UpperDeckId = setting?.UpperDeckId ?? string.Empty,
             LowerDeckId = setting?.LowerDeckId ?? string.Empty,
-            StyleId = BridgeStyleCatalog.Resolve(setting?.BridgeStyleId)?.Id ?? string.Empty,
+            StyleId = exportStyle?.Id ?? string.Empty,
+            // The options page has no service picker. Pin the same base default as the creation panel.
+            VariantName = exportStyle != null && BridgeStyleDefinitions.IsQuasi(exportStyle.Id)
+                ? exportStyle.Variants.FirstOrDefault(item => item.IsAvailable && item.Source.IsBaseGame)?.Name ?? string.Empty
+                : string.Empty,
             DisplayName = setting?.BridgeName ?? string.Empty,
             LowerDeckOpposite = setting?.LowerDeckOpposite ?? true,
         }, setting?.ToBridgeOptions());

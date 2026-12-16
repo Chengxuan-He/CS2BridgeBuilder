@@ -9,6 +9,7 @@ Contracts define obligations and ownership. Specifications define behavior and a
 | [General generation](generation-contract.md) | [Generation](../specs/generation-spec.md) · [LOD selection](../specs/lod-spec.md) |
 | [Generator organization](generator-contract.md) | [Generator organization](../specs/generator-spec.md) |
 | [Movable bridges](movable-contract.md) | [Movable bridges](../specs/movable-spec.md) |
+| [Quasi-bridges](quasi-bridge-contract.md) | [Quasi-bridges](../specs/quasi-bridge-spec.md) |
 | [Non-Network prototypes](non-network-contract.md) | [Non-Network prototypes](../specs/non-network-spec.md) |
 | [Materials](material-contract.md) | [Materials](../specs/material-spec.md) · [Custom shaders](../specs/custom-shader-spec.md) |
 | [Persistence](persistence-contract.md) | [Persistence](../specs/persistence-spec.md) |

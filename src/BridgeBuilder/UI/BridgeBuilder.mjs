@@ -110,6 +110,7 @@ const defaultText = {
     "FamilyViaduct": "Viaducts",
     "FamilyCovered": "Covered bridges",
     "FamilyBascule": "Bascule bridges",
+    "FamilyQuasi": "Waterfront structures",
     "FamilyLift": "Lift bridges",
     "AllTypes": "All network types",
     "TypeRoad": "Roads",
@@ -753,10 +754,11 @@ function CreateView({ decks, styles, draft, onSaveDraft = () => {} }) {
     const [styleQuery, setStyleQuery] = React.useState(draft?.styleQuery ?? "");
     const [lowerDeckOpposite, setLowerDeckOpposite] = React.useState(draft?.lowerDeckOpposite ?? true);
     const [styleFamily, setStyleFamily] = React.useState(draft?.styleFamily ?? "");
+    const [variantId, setVariantId] = React.useState(draft?.variantId ?? "");
     const [awaitingDraft, setAwaitingDraft] = React.useState(!!draft && loading);
 
     const openRoadBuilder = () => {
-        onSaveDraft({ doubleDeck, upperId, lowerId, styleId, name, customName, styleQuery, lowerDeckOpposite, styleFamily: activeFamily });
+        onSaveDraft({ doubleDeck, upperId, lowerId, styleId, variantId, name, customName, styleQuery, lowerDeckOpposite, styleFamily: activeFamily });
         trigger("OpenRoadBuilder");
     };
 
@@ -771,9 +773,13 @@ function CreateView({ decks, styles, draft, onSaveDraft = () => {} }) {
         if (activeFamily !== styleFamily) setStyleFamily("");
     }, [activeFamily, styleFamily]);
     const selectedStyle = availableStyles.find(style => style.id === styleId);
+    const variants = selectedStyle?.variants ?? [];
+    const variant = variantId ? variants.find(item => item.id === variantId) : variants[0];
+    const variantName = variant?.id ?? "";
+    const recipeStyleId = variantName ? styleId + '\n' + variantName : styleId;
     const selectedUpper = decks.find(deck => deck.id === upperId);
     const selectedLower = doubleDeck ? decks.find(deck => deck.id === lowerId) : null;
-    const ready = !awaitingDraft && !!selectedStyle && !!selectedUpper && (!doubleDeck || !!selectedLower);
+    const ready = !awaitingDraft && (!variants.length || !!variant) && !!selectedStyle && !!selectedUpper && (!doubleDeck || !!selectedLower);
 
     React.useEffect(() => {
         if (!doubleDeck) setLowerId("");
@@ -781,7 +787,7 @@ function CreateView({ decks, styles, draft, onSaveDraft = () => {} }) {
         // committed catalogue before forgetting IDs from the previous one.
         if (loading) return;
         if (awaitingDraft) setAwaitingDraft(false);
-        if (styleId && !selectedStyle) setStyleId("");
+        if (styleId && !selectedStyle) { setStyleId(""); setVariantId(""); }
         if (upperId && !selectedUpper) setUpperId("");
         if (doubleDeck && lowerId && !selectedLower) setLowerId("");
     }, [loading, awaitingDraft, doubleDeck, styleId, upperId, lowerId, selectedStyle, selectedUpper, selectedLower]);
@@ -789,14 +795,14 @@ function CreateView({ decks, styles, draft, onSaveDraft = () => {} }) {
     // Default labels follow the selection/language. Text typed by the player is
     // never translated, and is not used as the prefab's UUID identity.
     const defaultName = ready
-        ? [selectedStyle.name, selectedUpper.name, ...(doubleDeck ? [selectedLower.name,
+        ? [variants.length > 1 ? variant.name : selectedStyle.name, selectedUpper.name, ...(doubleDeck ? [selectedLower.name,
             t(lowerDeckOpposite ? "OppositeDirection" : "SameDirection")] : [])].join("·") : "";
     const displayName = customName ? name : defaultName;
 
     const create = (buildAfterCreate, event) => {
         if (!ready || event?.detail > 1) return;
         const request = {
-            upperDeckId: upperId, lowerDeckId: doubleDeck ? lowerId : "", styleId, lowerDeckOpposite,
+            upperDeckId: upperId, lowerDeckId: doubleDeck ? lowerId : "", styleId: recipeStyleId, lowerDeckOpposite,
             displayName: displayName.trim() || defaultName,
             appearance: JSON.stringify(appearanceDraft.current || JSON.parse(appearance))
         };
@@ -816,8 +822,8 @@ function CreateView({ decks, styles, draft, onSaveDraft = () => {} }) {
             doubleDeck ? h(NetworkPicker, { key: "lower", decks, selectedId: lowerId, onOpenRoadBuilder: openRoadBuilder,
                 onSelect: item => setLowerId(item.id), title: t("LowerPicker") }) : null),
         h("section", { className: "bb-right" },
-            h(BridgeAppearance, { attached: true, onDraft: value => { appearanceDraft.current = value; }, selectionKey: upperId + '\n' + (doubleDeck ? lowerId : '') + '\n' + styleId + '\n' + (lowerDeckOpposite ? 'opposite' : 'same') }),
-            h(ModelPreview, { upperId, lowerId: doubleDeck ? lowerId : "", styleId, lowerDeckOpposite, ready }),
+            h(BridgeAppearance, { attached: true, onDraft: value => { appearanceDraft.current = value; }, selectionKey: upperId + '\n' + (doubleDeck ? lowerId : '') + '\n' + recipeStyleId + '\n' + (lowerDeckOpposite ? 'opposite' : 'same') }),
+            h(ModelPreview, { upperId, lowerId: doubleDeck ? lowerId : "", styleId: recipeStyleId, lowerDeckOpposite, ready }),
             h("div", { className: "bb-mode-tabs" },
                 h("button", { className: !doubleDeck ? "bb-active" : "", onClick: () => setDoubleDeck(false) }, t("SingleDeck")),
                 h("button", { className: doubleDeck ? "bb-active" : "", onClick: () => setDoubleDeck(true) }, t("DoubleDeck"))),
@@ -831,9 +837,12 @@ function CreateView({ decks, styles, draft, onSaveDraft = () => {} }) {
                 h(SearchBox, { value: styleQuery, onChange: setStyleQuery, label: t("SearchStyles") }),
                 h(FilterBox, { value: activeFamily, onChange: setStyleFamily, label: t("AllBridgeTypes"),
                     options: [{ id: "", name: t("AllBridgeTypes") }, ...families.map(id => ({ id, name: t("Family" + id) }))] })),
+            (variants.length > 1 || (variants.length && !variant)) ? h("div", { className: "bb-filters" },
+                h(FilterBox, { value: variantName, onChange: setVariantId, label: selectedStyle.name,
+                    options: variants.map(item => ({ id: item.id, name: item.name + " · " + item.source })) })) : null,
             h(ScrollArea, { className: "bb-style-list", filterKey: `${doubleDeck}\n${styleQuery}\n${activeFamily}` },
                 h(CardGrid, { items: visibleStyles, selectedId: styleId,
-                    onSelect: item => setStyleId(item.id), emptyText: t(availableStyles.length ? "NoMatches" : "NoStyles") })),
+                    onSelect: item => { if (item.id !== styleId) setVariantId(""); setStyleId(item.id); }, emptyText: t(availableStyles.length ? "NoMatches" : "NoStyles") })),
             h("div", { className: "bb-create-bar" },
                 h(NativeTextInput, { ...textInputProps, value: displayName, maxLength: 250, placeholder: t("DisplayName"),
                     onChange: event => { setCustomName(true); setName(event.target.value); } }),

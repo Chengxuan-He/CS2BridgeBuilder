@@ -23,6 +23,7 @@ internal sealed class BridgeRuntimeRequest
     internal string DisplayName { get; set; } = string.Empty;
     internal string UpperDeckId { get; set; } = string.Empty;
     internal string LowerDeckId { get; set; } = string.Empty;
+    internal string VariantName { get; set; } = string.Empty;
     internal string StyleId { get; set; } = string.Empty;
     internal Game.Rendering.ColorSet? Palette { get; set; }
     internal int AppearanceRevision { get; set; }

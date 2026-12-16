@@ -668,6 +668,10 @@ internal static class RuntimeUiText
         {
             "Bascule bridges", "开合桥", "開合橋", "Klappbrücken", "Puentes basculantes", "Ponts basculants", "Ponti basculanti", "跳ね橋", "도개교", "Mosty zwodzone", "Pontes basculantes", "Раскрывающиеся мосты"
         },
+        ["FamilyQuasi"] = new[]
+        {
+            "Waterfront structures", "滨水设施", "濱水設施", "Uferbauwerke", "Obras ribereñas", "Ouvrages riverains", "Strutture sul lungofiume", "水辺の施設", "수변 시설", "Budowle nadwodne", "Estruturas à beira-d’água", "Прибрежные сооружения"
+        },
         ["FamilySwing"] = new[]
         {
             "Swing bridges", "平旋桥", "平旋橋", "Drehbrücken", "Puentes giratorios", "Ponts tournants", "Ponti girevoli", "旋回橋", "선회교", "Mosty obrotowe", "Pontes giratórias", "Поворотные мосты"

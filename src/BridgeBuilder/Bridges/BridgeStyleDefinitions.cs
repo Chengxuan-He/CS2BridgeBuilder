@@ -90,8 +90,10 @@ internal static class BridgeStyleDefinitions
     internal const string Default = "Suspension";
     // Independent native mechanisms, not aliases. Admission does not imply a connected generator.
     internal static bool IsMovable(string? id) => id is "ClarkStreet" or "SwingBridge" or "Draw01" or "Draw02" or "Draw03" or "Lift01" or "Lift02" or "Lift03" or "Lift04" or "Lift05" or "PedestrianDraw01" or "PedestrianDraw02";
+    internal static bool IsQuasi(string? id) => id is "Quay" or "Pier" or "Dam";
     internal static string Family(string id) => id switch
     {
+        "Quay" or "Pier" or "Dam" => "Quasi",
         "Suspension" or "SuspensionDouble" or "Suspension01" or "Suspension02" or "SuspensionGolden"
             or "GoldenGate" or "GoldenGateDouble" or "Grand" => "Suspension",
         "CableStayed" or "Extradosed01" or "Extradosed02" or "Extradosed03" or "ExtradosedLarge" or "Nanpu" => "CableStayed",
@@ -140,6 +142,7 @@ internal static class BridgeStyleDefinitions
         "TrussArch03",
         "TiedArch",
         "Grand",
+        "Quay", "Pier", "Dam",
     };
     /// <summary>The common catalogue, preview and generation admission rule.</summary>
     internal static string? GenerationUnsupportedReason(string? styleId, bool doubleDeck = false)
@@ -167,6 +170,7 @@ internal static class BridgeStyleDefinitions
         "ArtDecoViaduct" or "TrussViaduct" or "ArcPedestrian" or "CoveredPedestrian" or "GOViaduct" or "Nanpu" or "Lupu" => !doubleDeck,
         "DIYArtDecoOlympic" or "DIYArtDecoFourthStreet" or "DIYParisian" or "DIYTruss" or "DIYTrussApproach" or "ArchedTruss" => !doubleDeck,
         "ArchedTrussDouble" or "ArchedTrussHollow" => doubleDeck,
+        "Quay" or "Pier" or "Dam" => !doubleDeck,
         "GoldenGate" => !doubleDeck,
         "GoldenGateDouble" => doubleDeck,
         "Lift03" => doubleDeck,
@@ -344,6 +348,9 @@ internal static class BridgeStyleDefinitions
  "tiedarch"),
         new BridgeStyleDefinition("Grand", "Extra-Large Suspension Bridge", Numeric_BridgeStyleDefinitions_cs.Values.I32[30], // 23.2 over 2
  "grandbridge"),
+        new BridgeStyleDefinition("Quay", "Quay", 0),
+        new BridgeStyleDefinition("Pier", "Pier", 0),
+        new BridgeStyleDefinition("Dam", "Dam", 0),
     });
     /// <summary>The style a prefab belongs to, or null when it is not one of the named styles.</summary>
     internal static BridgeStyleDefinition? Match(string prefabName)

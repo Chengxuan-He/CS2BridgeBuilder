@@ -37,6 +37,15 @@ internal sealed class BridgePrototypeSource
 
     internal string Label { get; }
 
+    internal static BridgePrototypeSource RecordedBaseGame { get; } =
+        new("Base game", null, Array.Empty<AssetPackPrefab>());
+
+    internal static BridgePrototypeSource RecordedPorts { get; private set; } =
+        new("content:BridgesAndPorts", null, Array.Empty<AssetPackPrefab>(), metadataReadable: false);
+
+    internal static void BindPorts(PrefabBase[] resources) =>
+        RecordedPorts = Required("content:BridgesAndPorts", resources);
+
     internal static BridgePrototypeSource RecordedContent(ContentPrefab content)
     {
         if (!content.isBuiltin)
@@ -107,6 +116,7 @@ internal sealed class BridgePrototypeSource
             try
             {
                 if (!_metadataReadable) return false;
+                if (ReferenceEquals(this, RecordedBaseGame)) return true;
                 if (_prefab == null) return _modId != null
                     && AssetDatabase<ParadoxMods>.instance.dataSource is ParadoxModsDataSource source
                     && source.ContainsActiveMod(_modId);

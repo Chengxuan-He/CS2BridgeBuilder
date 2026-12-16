@@ -10,4 +10,5 @@ Read the complete [LOD specification](../../docs/specs/lod-spec.md) for generati
 
 - [Generation and execution](../../docs/contracts/generation-contract.md#runtime-generation-and-execution)
 - [Materials, ownership and persistence](../../docs/contracts/persistence-contract.md#runtime-materials-ownership-and-persistence)
+- [Quasi-bridge requirements](../../docs/contracts/reading-map.md#quasi-bridge-contract) for Quay, Pier or Dam work
 - [Verification and delivery](../../docs/contracts/development-contract.md#runtime-verification-and-delivery)

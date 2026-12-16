@@ -34,6 +34,7 @@ and every instruction document being changed before editing.
 | Geometry identification or metadata generation under `tools/GeometryMetaprogram` | This file, contract sections 1–9 and 13, and [`tools/GeometryMetaprogram/AGENTS.md`](tools/GeometryMetaprogram/AGENTS.md) |
 | Diagnosis or visual validation | Contract sections 1 and 6–9, plus the nearest directory-level `AGENTS.md` |
 | Double-deck bridge work | The complete project and bridge generation contracts, especially section 11 |
+| Quasi-bridge work (Quay, Pier or Dam) | Complete project and bridge generation contracts plus the [quasi-bridge scope](docs/contracts/reading-map.md#quasi-bridge-contract) |
 | Non-Network virtual bridge prototypes | The complete project and bridge generation contracts and [virtual prototype preparation before generation](docs/contracts/reading-map.md#non-network-bridges-contract) |
 | Movable bridge work (draw, lift, pedestrian or other mechanisms) | The complete project and bridge generation contracts and [movable-bridges-contract.md](docs/contracts/reading-map.md#movable-bridges-contract) |
 | Cross-environment testing or a requested release | [Cross-environment testing contract](docs/contracts/reading-map.md#cross-environment-testing-contract); one manually triggered/pre-release round, with one independent agent per concrete environment |

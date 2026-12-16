@@ -56,6 +56,9 @@ internal static class BridgeGeneratorRouter
         ["Lift04"] = (report, towers) => new Lift04BridgeGenerator(report, towers),
         ["PedestrianDraw01"] = (report, towers) => new PedestrianDraw01BridgeGenerator(report, towers),
         ["PedestrianDraw02"] = (report, towers) => new PedestrianDraw02BridgeGenerator(report, towers),
+        ["Quay"] = (report, towers) => new QuayBridgeGenerator(report, towers),
+        ["Pier"] = (report, towers) => new PierBridgeGenerator(report, towers),
+        ["Dam"] = (report, towers) => new DamBridgeGenerator(report, towers),
         ["Grand"] = (report, towers) => new GrandBridgeGenerator(report, towers),
     };
 

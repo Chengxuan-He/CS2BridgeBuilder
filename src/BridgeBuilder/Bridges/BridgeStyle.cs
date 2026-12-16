@@ -294,6 +294,9 @@ internal sealed class BridgeStyle
     /// <summary>Bind the declared direct source and every explicit required source, in order.</summary>
     internal void BindSources(PrefabBase[] resources)
     {
+        // Each recorded waterfront variant carries its own native provider. A DLC pier
+        // must neither disappear under the base category nor gate base-game leisure piers.
+        if (BridgeStyleDefinitions.IsQuasi(Id)) return;
         var keys = Sources;
         var directKey = keys.Length == 0 ? "base" : keys[0];
         _variants.RemoveAll(variant => !string.Equals(variant.Source.Key, directKey, StringComparison.Ordinal));

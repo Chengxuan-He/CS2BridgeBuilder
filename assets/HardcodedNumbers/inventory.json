@@ -496,6 +496,38 @@
     "payloadBytes": 108
   },
   {
+    "source": "src/BridgeBuilder/Bridges/Types/Dam/DamBridgeGenerator.cs",
+    "resource": "Dam/Types_Dam_DamBridgeGenerator_cs.bin",
+    "originalSha256": "380AB0A9F4F8BF8678DE8A27A7A6C659F0CA5C1A5808C7EB6DA52BC93C12EBAA",
+    "counts": [
+      27,
+      0,
+      0,
+      0,
+      8,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 196,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/Dam/DamRenders.cs",
+    "resource": "Dam/Types_Dam_DamRenders_cs.bin",
+    "originalSha256": "86706FFDF7876FF240718A0F85A0CCA94B4DEEB146093A48562CCA72DC8D4B91",
+    "counts": [
+      24,
+      0,
+      0,
+      0,
+      4,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 168,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
     "source": "src/BridgeBuilder/Bridges/Types/DIYArtDecoFourthStreet/DIYArtDecoFourthStreetBridgeGenerator.cs",
     "resource": "DIYArtDecoFourthStreet/Types_DIYArtDecoFourthStreet_DIYArtDecoFourthStreetBridgeGenerator_cs.bin",
     "originalSha256": "E69D99711026F5CB377F6493CACC41A88ABAE87876E34B5AB196210F2E53F64F",
@@ -6590,6 +6622,22 @@
     "arrays": 2,
     "verified": "Exact typed numerical bits and order against the unchunked original C# syntax",
     "payloadBytes": 87040
+  },
+  {
+    "source": "src/BridgeBuilder/Bridges/Types/Quay/QuayBridgeGenerator.cs",
+    "resource": "Quay/Types_Quay_QuayBridgeGenerator_cs.bin",
+    "originalSha256": "AFEC59478BC01F7499D1492910BB04959F36FEE3A5DFF978C83A15C8E43BCD48",
+    "counts": [
+      50,
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 264,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
   },
   {
     "source": "src/BridgeBuilder/Bridges/Types/Suspension/SuspensionGeometry.cs",

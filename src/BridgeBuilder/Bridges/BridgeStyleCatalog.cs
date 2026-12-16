@@ -40,6 +40,20 @@ internal static class BridgeStyleCatalog
         get { lock (Gate) return _scanned; }
     }
 
+    // The catalogue stays immutable while a preview and a queued creation use different variants.
+    internal static BridgeStyle? Find(string? id, string variantName)
+    {
+        var style = Find(id);
+        if (!BridgeStyleDefinitions.IsQuasi(id)) return string.IsNullOrEmpty(variantName) ? style : null;
+        if (style == null || string.IsNullOrEmpty(variantName)) return null;
+        var variant = style.Variants.FirstOrDefault(item => item.Name == variantName && item.IsAvailable);
+        if (variant == null) return null;
+        var selected = new BridgeStyle(style.Id, style.NameSuffix, () => style.DisplayName,
+            style.AuthoredClearance, style.ArchetypeStructureAllowance);
+        selected.Add(variant);
+        return selected;
+    }
+
     internal static BridgeStyle? Find(string? id)
     {
         if (string.IsNullOrEmpty(id)) return null;
@@ -123,6 +137,18 @@ internal static class BridgeStyleCatalog
         // These fixed generators reconstruct their network and geometry plans from measured data.
         // An available native resource supplies provenance; the original network is not needed.
         var resources = PrefabCatalog.GetAll(prefabSystem).ToArray();
+        BridgePrototypeSource.BindPorts(resources);
+        bool ports = BridgePrototypeSource.RecordedPorts.IsAvailable;
+        AddQuasi("Quay", QuayBridgeGenerator.Variants(ports));
+        AddQuasi("Pier", PierBridgeGenerator.Variants(ports));
+        AddQuasi("Dam", DamBridgeGenerator.Variants(ports));
+
+        void AddQuasi(string id, IEnumerable<BridgeStyleVariant> variants)
+        {
+            foreach (var variant in variants) byId[id].Add(variant);
+            recorded.Add(id);
+        }
+
         AddRecordedFixed("ClarkStreet", true, ClarkStreetMetadata.NativeName, ClarkStreetMetadata.AnchorName,
             ClarkStreetMetadata.Icon, ClarkStreetMetadata.RoadWidth, ClarkStreetMetadata.StructureWidth);
         AddRecordedFixed("SwingBridge", false, SwingBridgeMetadata.NativeName, SwingBridgeMetadata.AnchorName,

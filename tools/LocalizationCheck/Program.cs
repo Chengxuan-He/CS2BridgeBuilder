@@ -44,7 +44,14 @@ internal static class Program
             var key="Family"+BridgeBuilder.Bridges.BridgeStyleDefinitions.Family(definition.Id);
             foreach(var locale in RuntimeUiText.LocaleIds) Check(RuntimeUiText.ForLocale(locale).ContainsKey(key),"Missing family: "+key+"/"+locale);
         }
-        Check(BridgeBuilder.Bridges.BridgeStyleDefinitions.All.Count == 47, "Only 47 concrete style definitions");
+        Check(BridgeBuilder.Bridges.BridgeStyleDefinitions.All.Count == 50, "Only 50 concrete style definitions");
+        foreach (var id in new[] { "Quay", "Pier", "Dam" })
+        {
+            Check(BridgeBuilder.Bridges.BridgeStyleDefinitions.All.Count(x => x.Id == id) == 1, "One entry per category");
+            Check(BridgeBuilder.Bridges.BridgeStyleDefinitions.CanList(id)
+                && BridgeBuilder.Bridges.BridgeStyleDefinitions.Family(id) == "Quasi"
+                && !BridgeBuilder.Bridges.BridgeStyleDefinitions.SupportsDeckMode(id, true), "Single-deck waterfront category");
+        }
         foreach (var id in new[] { "PedestrianDraw", "Draw", "Lift" })
         {
             Check(!BridgeBuilder.Bridges.BridgeStyleDefinitions.All.Any(x => x.Id == id), "Historical group is not a style: " + id);

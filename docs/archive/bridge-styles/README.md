@@ -54,6 +54,10 @@ Browse measurements, generator decisions and test results by style ID. Each reco
 
 - [Covered wooden pedestrian bridge: above-deck central column audit and repair](CoveredWood/covered-wood-dev-audit-20260919.md)
 
+## Dam
+
+- [Hydroelectric dam source and native behavior](Dam/native-source.md)
+
 ## DIYArtDecoOlympic
 
 - [Olympic road-to-structure height implementation](DIYArtDecoOlympic/deck-height-implementation.md)
@@ -284,6 +288,14 @@ Browse measurements, generator decisions and test results by style ID. Each reco
 - [PedestrianDraw02 material preparation](PedestrianDraw02/tools/PreparedMaterials/PedestrianDraw02/README.md)
 - [PedestrianDraw02 source texture and sampler mapping](PedestrianDraw02/tools/PreparedMaterials/PedestrianDraw02/source-sampling.md)
 - [Native mechanism configuration and generator for PedestrianDraw02](../implementation/movable-mechanism-configurations.md#scope-and-generators)
+
+## Pier
+
+- [Leisure and service pier networks](Pier/native-pier-networks.md)
+
+## Quay
+
+- [Quay implementation and source variants](Quay/implementation.md)
 
 ## SwingBridge
 

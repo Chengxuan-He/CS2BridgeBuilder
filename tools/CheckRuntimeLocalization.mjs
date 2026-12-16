@@ -167,6 +167,22 @@ for (let column = 0; column < locales.length; column++) {
                 "Only enqueue the chosen action; closing/activation must wait for backend success");
         }
     }
+    context.waterfront = [{ id: "Pier", name: "Pier", supportsSingle: true, supportsDouble: false,
+        variants: [{ id: "LeisurePier01Small01", name: "Leisure" }, { id: "Ferry Pier", name: "Ferry" }] }];
+    state = [false, "Road", "", "Pier", "", false];
+    const pierView = 'CreateView({ decks, styles: waterfront })';
+    const pier = render(pierView);
+    const variants = pier.find(n => n.type?.name === "FilterBox" && n.props.value === "LeisurePier01Small01");
+    assert(variants && variants.props.options.length === 2);
+    variants.props.onChange("Ferry Pier");
+    const selected = render(pierView);
+    assert(selected.some(n => n.type?.name === "ModelPreview" && n.props.styleId === "Pier\nFerry Pier"));
+    triggers = [];
+    selected.find(n => n.type === "button" && n.children.includes(activeTexts.Create)).props.onClick();
+    assert.equal(triggers[0][2].styleId, "Pier\nFerry Pier");
+    context.waterfront[0].variants.pop();
+    assert(render(pierView).find(n => n.type === "button" && n.children.includes(activeTexts.Create)).props.disabled,
+        "Do not silently substitute another service after DLC loss");
     for (const lower of ["Road", "Train"]) {
         state = [true, "Train", lower, "style", "", false];
         const create = render('CreateView({ decks, styles, status: "" })');

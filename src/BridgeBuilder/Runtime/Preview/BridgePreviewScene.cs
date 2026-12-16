@@ -230,7 +230,8 @@ internal static partial class BridgePreviewScene
             if (deck.TryGet<AuxiliaryNets>(out var auxiliary))
                 foreach (var item in auxiliary.m_AuxiliaryNets ?? Array.Empty<AuxiliaryNetInfo>())
                 {
-                    if (item?.m_Prefab is not NetGeometryPrefab other) continue;
+                    // A pier berth's service waterway carries vessels, not a second deck.
+                    if (item?.m_Prefab is not NetGeometryPrefab other || other is WaterwayPrefab) continue;
                     var local = Matrix4x4.Translate(item.m_Position);
                     var childSpans = spans;
                     var childCrossingEnds = crossingEnds;

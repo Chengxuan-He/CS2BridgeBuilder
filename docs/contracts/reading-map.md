@@ -3,7 +3,7 @@
 Read every destination in each applicable mandatory scope. Numbers beside links identify separate parts of the same topic. Contracts and specifications are both normative. For documentation changes, also read the [documentation standards](../documentation-standards.md).
 
 - [Project obligations](#project-contract) · [Repository instructions](#repository) · [Runtime instructions](#runtime) · [Geometry metaprogram instructions](#metaprogram)
-- [Generator organization](#generator-code-contract) · [Non-Network prototypes](#non-network-bridges-contract) · [Cross-environment testing](#cross-environment-testing-contract)
+- [Quasi-bridges](#quasi-bridge-contract) · [Generator organization](#generator-code-contract) · [Non-Network prototypes](#non-network-bridges-contract) · [Cross-environment testing](#cross-environment-testing-contract)
 - [Startup self-check and recovery](#bridge-self-check-contract) · [Bridge assets and dependencies](#bridge-asset-persistence) · [Bridge preview](#bridge-preview-specification) · [Deletion and shutdown](#bridge-deletion)
 - [Generation and geometry](#bridge-generation-contract) · [Material generation](#material-generation-contract) · [Movable bridges](#movable-bridges-contract) · [Movable bridge runtime invariants](#movable-runtime-invariants)
 - [Specialist topics](#former-contract-index) · [Documentation requirements](#documentation-index) · [Movable sections 16–24](#movable-sections-16-24)
@@ -91,6 +91,15 @@ For publishing metadata, versions, changelogs or descriptions, also read the com
 - [Numerical parameter lifetime](generator-contract.md#generator-numerical-parameter-lifetime)
 - [Routing and compatibility](generator-contract.md#generator-routing-and-compatibility)
 - [Implementation policy](generator-contract.md#generator-implementation-policy)
+
+<a id="quasi-bridge-contract"></a>
+
+## Quasi-bridges
+
+For Quay, Pier or Dam work, read the complete [quasi-bridge contract](quasi-bridge-contract.md)
+and [quasi-bridge specification](../specs/quasi-bridge-spec.md) in addition to the
+[project obligations](#project-contract), [generation and geometry](#bridge-generation-contract)
+and all applicable specialist scopes.
 
 <a id="non-network-bridges-contract"></a>
 
@@ -223,6 +232,8 @@ Read the complete [persistence contract](persistence-contract.md) and [persisten
 <a id="bridge-generation-contract"></a>
 
 ## Generation and geometry
+
+For Quay, Pier or Dam work, also read the [quasi-bridge scope](#quasi-bridge-contract).
 
 Read the complete [generation contract](generation-contract.md), [generation specification](../specs/generation-spec.md) and [LOD specification](../specs/lod-spec.md) for this scope, including integrated topic details. The section routes below preserve earlier entry points.
 

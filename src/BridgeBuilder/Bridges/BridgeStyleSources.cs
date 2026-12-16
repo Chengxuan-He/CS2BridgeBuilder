@@ -27,7 +27,7 @@ internal static class BridgeStyleSources
             => new[] { "content:BridgesAndPorts" },
         "ArcPedestrian" or "CoveredPedestrian" or "WoodenCovered" or "Suspension" or
         "Extradosed01" or "ExtradosedLarge" or "CableStayed" or "TrussArch01" or
-        "TrussArch" or "TiedArch" or "Grand" => Array.Empty<string>(),
+        "TrussArch" or "TiedArch" or "Grand" or "Quay" or "Pier" or "Dam" => Array.Empty<string>(),
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, "Style sources are not registered.")
     };
 }

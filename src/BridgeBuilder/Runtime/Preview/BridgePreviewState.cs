@@ -24,11 +24,11 @@ internal static class BridgePreviewState
         (_statusKey == "PreviewBuilding" || _statusKey == "PreviewDisplaying");
 
     // UI bindings and the owning GameSystem both run on Unity's main thread.
-    internal static void Select(string upper, string lower, string style, bool opposite = true)
+    internal static void Select(string upper, string lower, string style, bool opposite = true, string variantName = "")
     {
-        Selection = new BridgeRuntimeRequest { UpperDeckId = upper, LowerDeckId = lower, StyleId = style,
+        Selection = new BridgeRuntimeRequest { UpperDeckId = upper, LowerDeckId = lower, StyleId = style, VariantName = variantName,
             LowerDeckOpposite = opposite };
-        Key = upper + "\n" + lower + "\n" + style + "\n" + (opposite ? "opposite" : "same");
+        Key = upper + "\n" + lower + "\n" + style + (variantName.Length == 0 ? "" : "\n" + variantName) + "\n" + (opposite ? "opposite" : "same");
         BeginSelection();
     }
 

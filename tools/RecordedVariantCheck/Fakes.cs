@@ -44,6 +44,7 @@ namespace BridgeBuilder.Bridges
     }
     internal static class BridgeStyleDefinitions
     {
+        internal static bool IsQuasi(string? id) => id is "Quay" or "Pier" or "Dam";
         internal static bool SupportsDeckMode(string id, bool doubleDeck) => id is "Lift03" or "ArchedTrussDouble" or "ArchedTrussHollow" ? doubleDeck : !doubleDeck;
     }
     internal static class BridgeTowers
