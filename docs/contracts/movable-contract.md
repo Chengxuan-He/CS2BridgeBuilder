@@ -305,7 +305,7 @@ Related requirements: [Movable Spec](../specs/movable-spec.md#movable-stage-timi
 Measure native sampling, geometric conversion, paint clipping, graph assembly, registration,
 serialization, dependency copying and publication separately. Include input identity, LOD/triangle
 counts, graph counts, cache state and total elapsed time. Do not sum nested stage timings twice.
-Performance work must preserve required appearance and native graph semantics. Compare full dependency footprints on the same basis with the prototype.
+Performance work must preserve required appearance and native graph semantics. Compare full dependency footprints with the prototype offline on the same basis.
 
 <a id="movable-13-acceptance-and-completion-criteria-part-2"></a>
 
@@ -415,7 +415,7 @@ unrelated bridges or native resources. Cold-load tests remain a separate accepta
 
 Related requirements: [Movable Spec](../specs/movable-spec.md#movable-22-performance-and-diagnostic-requirements), [Movable Spec](../specs/movable-spec.md#movable-22-performance-and-diagnostic-requirements-part-3), [Movable Contract](movable-contract.md#movable-22-performance-and-diagnostic-requirements-part-4).
 
-Log `snapshotMs`, `parallelPlanMs` and `totalMs` from `MovableRenderAssembly` alongside the
+In a dedicated performance investigation use scalar measurements taken during construction. Record `snapshotMs`, `parallelPlanMs` and `totalMs` from `MovableRenderAssembly` alongside the
 other generation stages. The structural subtotal excludes later native render-graph creation;
 it is not total preview or permanent-generation time and must not be counted twice.
 
@@ -425,10 +425,12 @@ it is not total preview or permanent-generation time and must not be counted twi
 
 Related requirements: [Movable Spec](../specs/movable-spec.md#movable-22-performance-and-diagnostic-requirements), [Movable Contract](movable-contract.md#movable-22-performance-and-diagnostic-requirements-part-2), [Movable Spec](../specs/movable-spec.md#movable-22-performance-and-diagnostic-requirements-part-3).
 
-Record sampling, road conversion, GPU composition/readback, texture and VT writing, mid-mip
+For a performance investigation, record sampling, road conversion, GPU composition/readback,
+texture and VT writing, mid-mip
 completion, paint generation, dependency persistence and registration timings separately. Include
 selected road/style, cold versus warm generation, output texture dimensions, Repeat/VT treatment,
-material and triangle counts by LOD, and native dependency errors. Count total time without double
+material and triangle counts by LOD, and native dependency errors. Collect runtime evidence
+inside the functional loops and use offline tools for additional analysis. Collect GPU transfer counters and stage durations with an external profiler. Count total time without double
 counting nested stages. The user requested seconds-scale creation; do not assert that target is
 met without a new measurement. Stale log labels such as 'paint uses native decals' are not proof
 that the current renderer uses projectors; trace the actual `AttachMovablePaint` path.

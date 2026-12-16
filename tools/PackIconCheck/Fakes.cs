@@ -56,8 +56,8 @@ namespace BridgeBuilder.Systems { internal static class BridgeStartupAssetSystem
  internal static bool HasChangedOwnerFiles(string owner)=>owner==Changed;
 } }
 namespace BridgeBuilder { internal static class Mod {internal static class Log {
- public static void Error(string message){}
- public static void Error(Exception cause,string message){}
+ public static void Warn(string message){}
+ public static void Warn(Exception cause,string message){}
 } } }
 namespace UnityEngine { public static class Application { public static string persistentDataPath=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"BBPackIcon-"+Guid.NewGuid().ToString("N")); } }
 namespace BridgeBuilder.Settings { internal static class BridgeRecoveryLocation { public static string Path=UnityEngine.Application.persistentDataPath+"-backup"; } }

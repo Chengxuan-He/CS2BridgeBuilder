@@ -58,13 +58,22 @@ internal sealed class GenerationGpuLease : IDisposable
 
     private bool Release(bool logFailure)
     {
+        Exception? firstBufferError = null;
         for (int i = Buffers.Count - 1; i >= 0; i--)
         {
             try { Buffers[i].Dispose(); Buffers.RemoveAt(i); }
-            catch (Exception error) { if (logFailure) Mod.Log.Warn("Generation GPU resource release: " + error.Message); }
+            catch (Exception error) { firstBufferError ??= error; }
         }
+        if (logFailure && firstBufferError != null)
+            Warn(firstBufferError, $"Generation GPU buffer release failed. Retrying {Buffers.Count} buffer(s).");
         try { ReleaseShaders?.Invoke(); ReleaseShaders = null; }
-        catch (Exception error) { if (logFailure) Mod.Log.Warn("Generation shader release: " + error.Message); }
+        catch (Exception error) { if (logFailure) Warn(error, "Generation shader release failed. Retrying cleanup."); }
         return Buffers.Count == 0 && ReleaseShaders == null;
+
+        static void Warn(Exception failure, string message)
+        {
+            try { Mod.Log.Warn(failure, message); }
+            catch (Exception) { /* Disposal and retry ownership must survive a failed sink. */ }
+        }
     }
 }

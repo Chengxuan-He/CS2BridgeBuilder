@@ -86,7 +86,6 @@ internal static class GoldenBridgeRailings
         internal bool Remove => !RoadEdge.IsSidewalk || SidewalkWidth <= Numeric_GoldenBridgeRailings_cs.Values.F32[6];
         internal float RailingGap => SidewalkWidth;
         internal float RoadOuterBoundary => RoadEdge.OuterBoundary;
-        internal float SidewalkInnerBoundary => RoadEdge.InnerBoundary;
         internal float OuterInset => RoadOuterBoundary - OuterEdgeAfter;
         // Anchor to the selected outermost sidewalk, not to the whole road's outer edge.
         // A shoulder/empty strip outside that sidewalk must not shift its inner railing outward.

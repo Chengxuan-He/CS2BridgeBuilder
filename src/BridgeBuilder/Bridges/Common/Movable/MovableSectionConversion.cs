@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CS2Mods.Shared.Infrastructure;
 using Game.Prefabs;
 using UnityEngine;
 
@@ -95,21 +96,17 @@ internal static class MovableSectionConversion
                         all = Copy(original.m_RequireAll);
                         none = Copy(original.m_RequireNone);
                     }
-                    var entry = new NetSectionInfo
-                    {
-                        m_Section = section,
-                        m_RequireAll = all, m_RequireAny = any, m_RequireNone = none,
-                        m_HiddenLayers = original.m_HiddenLayers | rule.HiddenLayers,
-                        m_Invert = original.m_Invert, m_Flip = original.m_Flip,
-                        m_Median = original.m_Median, m_Offset = original.m_Offset,
-                        m_HalfLength = rule.HalfLength ?? original.m_HalfLength
-                    };
+                    var entry = SerializedFields.CopyOccurrence(original, original.m_Section, section);
+                    entry.m_RequireAll = all;
+                    entry.m_RequireAny = any;
+                    entry.m_RequireNone = none;
+                    entry.m_HiddenLayers |= rule.HiddenLayers;
+                    entry.m_HalfLength = rule.HalfLength ?? original.m_HalfLength;
                     result.Add(entry);
                     trace.Add(new Occurrence(i, j, entry));
                 }
             }
             sections = result.ToArray(); created = wrappers.ToArray(); occurrences = trace.ToArray();
-            Mod.Log.Info($"{owner}: movable network entries={sections.Length}; unique root sections={sections.Select(entry => entry.m_Section).Distinct().Count()}; condition wrappers={conjunctions.Count}; modified network prefabs={created.Length-conjunctions.Count}.");
             return true;
         }
         catch (Exception exception)

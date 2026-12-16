@@ -1,7 +1,5 @@
-using CS2Mods.Shared.Infrastructure;
 using Game.Prefabs;
 using System;
-using System.Globalization;
 using System.Linq;
 
 
@@ -20,15 +18,8 @@ namespace BridgeBuilder.Bridges;
 /// An auxiliary is owned by its carrier. Native tools allow connections at its endpoint nodes,
 /// while restricting independent mid-edge splitting of that owned network.
 /// </summary>
-internal sealed class DoubleDeckComposer
+internal static class DoubleDeckComposer
 {
-    private readonly ExportReport _report;
-
-    internal DoubleDeckComposer(ExportReport report)
-    {
-        _report = report;
-    }
-
     /// <summary>
     /// Attaches <paramref name="auxiliary"/> alongside <paramref name="target"/>, by the archetype's own
     /// arrangement - below it, or above it where the archetype carries its second net above.
@@ -48,8 +39,8 @@ internal sealed class DoubleDeckComposer
     /// before either is cloned and the offset here needs no adjustment at all - see
     /// <see cref="DeckArrangement"/>.
     /// </summary>
-    internal void Apply(
-        NetPrefab target, NetPrefab auxiliary, string description, AuxiliaryNetInfo archetype,
+    internal static void Apply(
+        NetPrefab target, NetPrefab auxiliary, AuxiliaryNetInfo archetype,
         bool linkEndOffsets, bool opposite)
     {
         // Which way up the archetype hangs its second net, and what has to happen when it hangs it
@@ -94,35 +85,19 @@ internal sealed class DoubleDeckComposer
         // rule intact.
         nets.m_LinkEndOffsets = linkEndOffsets;
         nets.active = true;
-
-        _report.Note(string.Format(
-            CultureInfo.InvariantCulture,
-            "{0}: second deck = {1}, {2:0.#} m {3} it, {4}; node end offsets {5}. {6}",
-            target.name,
-            description,
-            Math.Abs(arrangement.Offset),
-            arrangement.CarriedIsAbove ? "above" : "below",
-            opposite ? "running the opposite way" : "running the same way",
-            linkEndOffsets ? "linked as the bridge prototype specifies" : "left independent",
-            arrangement.SecondNetAbove
-                ? "The archetype carries its second net above, so the bridge is built on the deck "
-                    + "chosen and the converted road is the one carried."
-                : "The archetype's own arrangement."));
     }
 
     /// <summary>
     /// Turns a clone of a net into an auxiliary: no toolbar entry, no
-    /// zoning, no auxiliary nets of its own, and no pillars. Returns how many pillars were taken off,
-    /// so the report can say.
+    /// zoning, no auxiliary nets of its own, and no pillars. Report both operations
+    /// from the same pass that prepares the private deck.
     ///
     /// That last one is not tidiness. A prefab that carried the double deck component while also being
     /// its auxiliary would name itself, and nothing good is on the other side of that. Building a
     /// separate auxiliary prefab instead of pointing the bridge at itself is also what the reference
     /// pack does, and it is why this needs a second clone rather than one reference.
     /// </summary>
-
-
-    internal static int PrepareDeck(
+    internal static (int RemovedPillars, bool CopiedSeam) PrepareDeck(
         NetGeometryPrefab deck, NetGeometryPrefab carrier, NetGeometryPrefab? archetype)
     {
         deck.components.RemoveAll(component => component is UIObject or AuxiliaryNets);
@@ -139,7 +114,7 @@ internal sealed class DoubleDeckComposer
         // The selected deck already owns the correct state table for its transport. Preserve it when
         // the prototype auxiliary is incompatible; copy the prototype table and aggregate only when
         // the roles really match.
-        if (archetype != null) CopyCompatibleSeamBehavior(deck, archetype, copyAggregate: true);
+        var copiedSeam = archetype != null && CopyCompatibleSeamBehavior(deck, archetype, copyAggregate: true);
 
         // PlaceableNet and ServiceObject are intentionally retained. The reference auxiliary nets on
         // ExtradosedBridge01 and on the double-deck suspension bridge both carry them. UIObject is what
@@ -161,9 +136,10 @@ internal sealed class DoubleDeckComposer
         // inventing a different fixed-segment layout. Replace any component inherited from the selected
         // deck so the generated auxiliary has exactly one authoritative Bridge component.
         var authoredBridge = archetype?.GetComponent<Bridge>() ?? carrier.GetComponent<Bridge>();
+        if (authoredBridge == null)
+            throw new InvalidOperationException($"'{deck.name}' has no auxiliary bridge behaviour source.");
         deck.components.RemoveAll(component => component is Bridge);
-        if (authoredBridge != null) deck.AddComponentFrom(authoredBridge);
-
+        deck.AddComponentFrom(authoredBridge);
 
         // And no pillars of its own.
         //
@@ -175,11 +151,11 @@ internal sealed class DoubleDeckComposer
         // connection marker, and no structure at all.
         var subObjects = deck.GetComponent<NetSubObjects>();
         var entries = subObjects?.m_SubObjects;
-        if (entries == null) return 0;
+        if (entries == null) return (0, copiedSeam);
 
         var kept = entries.Where(info => !IsPillar(info)).ToArray();
         subObjects!.m_SubObjects = kept;
-        return entries.Length - kept.Length;
+        return (entries.Length - kept.Length, copiedSeam);
     }
 
     /// <summary>
@@ -214,15 +190,6 @@ internal sealed class DoubleDeckComposer
     /// place a thing under a raised net and a name is what somebody typed. A placeholder carries the
     /// component too, so the test reaches both halves of a swapped pair.
     /// </summary>
-
-    /// <summary>How many of a net's sub objects stand it up. Counted rather than removed, for a prefab
-    /// that is shared: see the caller.</summary>
-    internal static int PillarsOn(NetPrefab? net)
-    {
-        var entries = net?.GetComponent<NetSubObjects>()?.m_SubObjects;
-        return entries?.Count(IsPillar) ?? 0;
-    }
-
     private static bool IsPillar(NetSubObjectInfo? info) =>
         info?.m_Object != null && info.m_Object.Has<PillarObject>();
 }

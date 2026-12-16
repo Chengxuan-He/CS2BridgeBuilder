@@ -2,7 +2,7 @@
  * Cities: Skylines II UI Module
  * Id: BridgeBuilder
  * Author: BridgeBuilder
- * Version: 26.12.13
+ * Version: 26.12.16
  * Dependencies:
  */
 const React = window.React;
@@ -271,50 +271,6 @@ function Card({ item, selected, onSelect, subtitle }) {
     subtitle ? h("small", { title: subtitle }, subtitle) : null);
 }
 
-const layoutReports = new WeakMap();
-function reportLayout(kind, element, parent) {
-    // Bounded capture for the reported Cohtml-only layout fault, not a validator.
-    const count = layoutReports.get(element) || 0;
-    if (count >= 3) return;
-    layoutReports.set(element, count + 1);
-    const box = node => {
-        const r = node.getBoundingClientRect();
-        const css = window.getComputedStyle(node);
-        return { x: r.left, y: r.top, width: r.width, height: r.height, clientWidth: node.clientWidth, offsetWidth: node.offsetWidth,
-            style: node.getAttribute("style"), position: css.position, overflow: css.overflow, fontSize: css.fontSize };
-    };
-    console.info("[BridgeBuilder.Layout] " + JSON.stringify({ kind, parent: box(parent), element: box(element),
-        cards: kind === "cards" ? Array.from(element.children).filter(cell => cell.firstElementChild).slice(0, 3)
-            .map(cell => ({ cell: box(cell), button: box(cell.firstElementChild),
-                title: box(cell.firstElementChild.querySelector(".bb-card-name")) })) : undefined }));
-}
-
-const presentationReports = new WeakMap();
-function tracePresentation(kind, element) {
-    // One bounded opening/image handoff trace per element. Observe existing UI;
-    // do not validate it or change rendering based on these observations.
-    if (!element || presentationReports.has(element)) return () => {};
-    presentationReports.set(element, true);
-    let frame = 0, tick = 0;
-    const samples = [];
-    let reported = false;
-    const flush = reason => { if (!reported) { reported = true; console.info("[BridgeBuilder.Presentation] " + JSON.stringify({ kind, reason, samples })); } };
-    const read = node => {
-        const css = window.getComputedStyle(node), r = node.getBoundingClientRect();
-        return { className: node.className, x: r.left, y: r.top, width: r.width, height: r.height,
-            opacity: css.opacity, visibility: css.visibility, transform: css.transform,
-            complete: node.tagName === "IMG" ? node.complete : undefined };
-    };
-    const sample = () => {
-        samples.push({ tick: tick++, time: performance.now(), element: read(element),
-            children: Array.from(element.children).slice(0, 3).map(read) });
-        if (tick < 24) frame = requestAnimationFrame(sample);
-        else flush("completed");
-    };
-    frame = requestAnimationFrame(sample);
-    return () => { cancelAnimationFrame(frame); flush("disposed-or-replaced"); };
-}
-
 function sizeCardGrid(grid) {
     // Read the engine-resolved CSS unit instead of interpreting computed font
     // size strings. Keep all placement in the same local pixel coordinates.
@@ -366,7 +322,7 @@ function CardGrid({ items, selectedId, checked, onSelect, emptyText }) {
         let frame = 0, settling = 0, stable = 0;
         const settle = () => {
             if (sizeCardGrid(grid)) stable++; else stable = 0;
-            if (stable >= 2) { grid.style.visibility = "visible"; reportLayout("cards", grid, grid.parentElement); }
+            if (stable >= 2) grid.style.visibility = "visible";
             else if (--settling > 0) frame = requestAnimationFrame(settle);
         };
         const schedule = () => {
@@ -493,18 +449,15 @@ function ModelPreview({ upperId = "", lowerId = "", styleId = "", prefabName = "
     const status = api.useValue(previewStatusBinding);
     const loading = api.useValue(previewLoadingBinding);
     const resultKey = api.useValue(previewKeyBinding);
-    const [imageError, setImageError] = React.useState(false);
+    const [imageError, setImageError] = React.useState("");
     const [front, setFront] = React.useState(0);
     const [frames, setFrames] = React.useState([{ key: "", image: "" }, { key: "", image: "" }]);
     const pendingFrame = React.useRef(null);
-    const framesRef = React.useRef(frames);
-    framesRef.current = frames;
+    const nextFrameId = React.useRef(0);
     const [imageSize, setImageSize] = React.useState({ width: 0, height: 0 });
     const frameRef = React.useRef(null);
     const [physicalWidth, setPhysicalWidth] = React.useState(0);
     const [viewportReady, setViewportReady] = React.useState(false);
-    React.useEffect(() => image ? tracePresentation("preview-image", frameRef.current) : undefined, [image]);
-    React.useEffect(() => setImageError(false), [image]);
     React.useEffect(() => {
         let frame = null, previous = "", remaining = 0;
         const measure = () => {
@@ -564,34 +517,45 @@ function ModelPreview({ upperId = "", lowerId = "", styleId = "", prefabName = "
     selectionRef.current = key;
     const current = ready && resultKey === key;
     const imageReady = ready && frames[front].key === key && !!frames[front].image && imageSize.width > 0 && viewportReady;
-    React.useEffect(() => {
-        if (!current || !image || pendingFrame.current !== null || frames[front].image === image) return;
-        const back = 1 - front;
-        pendingFrame.current = back;
-        setFrames(previous => previous.map((value, index) => index === back ? { key, image } : value));
-    }, [image, current, key, front, frames]);
+    React.useLayoutEffect(() => {
+        // A reset can return to the displayed image before the intermediate
+        // decode finishes. Keep the displayed node and revoke that old callback.
+        if (current && frames[front].key === key && frames[front].image === image)
+            pendingFrame.current = null;
+    }, [current, key, image, front, frames]);
     React.useEffect(() => {
         pendingFrame.current = null;
         setFrames([{ key: "", image: "" }, { key: "", image: "" }]);
     }, [key]);
+    React.useEffect(() => setImageError(""), [image, key]);
+    React.useEffect(() => {
+        if (!current || !image || image === imageError || pendingFrame.current !== null ||
+            (frames[front].key === key && frames[front].image === image)) return;
+        const back = 1 - front;
+        // A → B → A can reuse an identical PNG. Give each replacement a new
+        // image node so an unchanged src cannot leave the back slot waiting.
+        const frame = { key, image, id: ++nextFrameId.current };
+        pendingFrame.current = frame;
+        setFrames(previous => previous.map((value, index) => index === back ? frame : value));
+    }, [image, current, key, front, frames, imageError]);
     // No text (including a broken image's alt text) is drawn in the frame.
     // Failures stop the spinner; error dialogs and logging are handled by the backend.
-    const failure = !current ? "" : imageError ? t("PreviewImageFailed") : !loading && !image ? status : "";
+    const failure = !current ? "" : imageError && imageError === image ? t("PreviewImageFailed") : !loading && !image ? status : "";
     const spinning = ready && !failure && !imageReady;
     return h("div", { className: "bb-preview bb-model-preview" },
         h("div", { className: "bb-preview-image", ref: frameRef, "aria-label": t("PreviewAlt"), "aria-busy": spinning,
             style: imageSize.width > 0 ? { height: `${imageSize.height}px` } : undefined },
             frames.map((frame, index) => frame.image && frame.key === key && imageSize.width > 0 ? h("img", {
-                key: index, src: frame.image, width: 1024, height: 512, alt: "",
+                key: frame.id, src: frame.image, width: 1024, height: 512, alt: "",
                 style: { width: `${imageSize.width}px`, height: `${imageSize.height}px`,
                     position: "absolute", top: 0, left: 0, opacity: imageReady && index === front ? 1 : 0 },
                 onLoad: () => {
-                    if (selectionRef.current !== frame.key || pendingFrame.current !== index || framesRef.current[index].image !== frame.image) return;
+                    if (selectionRef.current !== frame.key || pendingFrame.current !== frame) return;
                     pendingFrame.current = null; setFront(index);
                 },
                 onError: () => {
-                    if (selectionRef.current !== frame.key || pendingFrame.current !== index || framesRef.current[index].image !== frame.image) return;
-                    pendingFrame.current = null; setImageError(true);
+                    if (selectionRef.current !== frame.key || pendingFrame.current !== frame) return;
+                    pendingFrame.current = null; setImageError(frame.image);
                     trigger("PreviewImageFailed", frame.key, frame.image);
                 } }) : null),
             spinning ? h("div", { className: "bb-preview-loading", role: "status", "aria-label": t("PreviewDisplaying") },
@@ -646,7 +610,6 @@ function BridgeAppearanceContent({ selectionKey, attached = false, active = true
     const ready = positioned && positionedKey === snapshot.key && snapshot.key === selectionKey;
     const [placement, setPlacement] = React.useState({ left: "0px", top: "0px" });
     const [foldoutRevision, setFoldoutRevision] = React.useState(0);
-    React.useEffect(() => tracePresentation(attached ? "appearance-create" : "appearance-manage", appearanceRef.current), []);
     React.useLayoutEffect(() => {
         setPositioned(false);
         setPositionedKey(null);
@@ -674,8 +637,7 @@ function BridgeAppearanceContent({ selectionKey, attached = false, active = true
         const observer = typeof window.ResizeObserver === "function" ? new window.ResizeObserver(schedule) : null;
         observer?.observe(contentRef.current); observer?.observe(appearanceRef.current.parentElement);
         window.addEventListener("resize", schedule); measure(); schedule();
-        const report = setTimeout(() => reportLayout("appearance", appearanceRef.current, appearanceRef.current.parentElement), 350);
-        return () => { cancelled = true; clearTimeout(report); if (frame !== null) cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener("resize", schedule); };
+        return () => { cancelled = true; if (frame !== null) cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener("resize", schedule); };
     }, [attached, active, selectionKey, snapshot.key, presets.length, foldoutRevision]);
     const sequence = React.useRef(0);
     const dirty = React.useRef(false);
@@ -691,7 +653,9 @@ function BridgeAppearanceContent({ selectionKey, attached = false, active = true
     }, [encoded]);
     const text = key => translate(`SelectedInfoPanel.${key}`);
     const send = (palette, commit, reset = false) => {
-        if (!reset) onDraft({ ...snapshot, colors: palette });
+        // An empty appearance asks generation for the principal palette. Record
+        // Reset synchronously, even when Create precedes the binding reply.
+        onDraft(reset ? {} : { ...snapshot, colors: palette });
         trigger("EditAppearance", JSON.stringify({ key: snapshot.key, selection: snapshot.selection,
             sequence: ++sequence.current, colors: palette, commit, reset }));
     };
@@ -703,16 +667,23 @@ function BridgeAppearanceContent({ selectionKey, attached = false, active = true
         if (!dirty.current) return;
         dirty.current = false; send(latest.current, true);
     };
+    const reset = () => {
+        dirty.current = false;
+        // Subsequent edits and Copy must see Reset even before its binding reply.
+        latest.current = snapshot.principal;
+        setColors(latest.current);
+        send(latest.current, true, true);
+    };
     const icon = (name, action, tooltip, disabled = false) => h(NativeAppearanceTooltip, { tooltip },
         h(NativeAppearanceButton, { src: `Media/Game/Icons/NewUI/${name}.svg`, tinted: true,
             className: nativeAppearanceTheme.actionButton, theme: nativeAppearanceTheme,
             onSelect: action, disabled }));
-    const content = h("div", { ref: appearanceRef,
+    const content = h("div", { ref: attached ? appearanceRef : null,
         className: attached ? "bb-appearance bb-appearance-attached" : "bb-appearance bb-appearance-embedded",
         style: attached ? { ...placement, visibility: ready ? "visible" : "hidden" } : undefined },
         h(ScrollArea, { className: "bb-appearance-scroll", filterKey: selectionKey,
             style: attached ? { height: `${contentHeight}px`, flex: "0 0 auto" } : undefined },
-        h("div", { ref: contentRef, className: `bb-appearance-content ${nativePanelTheme.content}` },
+        h("div", { ref: attached ? contentRef : null, className: `bb-appearance-content ${nativePanelTheme.content}` },
         h(NativeAppearanceSection, { initialExpanded: true, expandFromContent: true, disableFocus: true,
             onToggleExpanded: () => setFoldoutRevision(value => value + 1),
             header: h(NativeAppearanceFocusDisabled, null, h(NativeAppearanceRow, { uppercase: true, left: text("VISUAL_CUSTOMIZATION") })) },
@@ -738,7 +709,7 @@ function BridgeAppearanceContent({ selectionKey, attached = false, active = true
                     const palette = clipboard.map((color, index) => ({ ...color, a: latest.current[index].a }));
                     latest.current = palette; setColors(palette); dirty.current = false; send(palette, true);
                 }, text("COLOR_PASTE"), !clipboard),
-                icon("Reset_Button", () => { dirty.current = false; send(latest.current, true, true); },
+                icon("Reset_Button", reset,
                     text("COLOR_RESET_TOOLTIP"), !snapshot.overridden))),
             presets.map((preset, index) => h("div", { key: index, className: "bb-appearance-preset" },
                 h("div", { className: "bb-appearance-colors" }, preset.colors.map((color, channel) =>
@@ -771,6 +742,7 @@ function CreateView({ decks, styles, draft, onSaveDraft = () => {} }) {
     const appearance = api.useValue(appearanceBinding);
     const loading = api.useValue(catalogLoadingBinding);
     const appearanceDraft = React.useRef(null);
+    const submitted = React.useRef(null);
     const t = useText();
     const [doubleDeck, setDoubleDeck] = React.useState(draft?.doubleDeck ?? false);
     const [upperId, setUpperId] = React.useState(draft?.upperId ?? "");
@@ -821,13 +793,20 @@ function CreateView({ decks, styles, draft, onSaveDraft = () => {} }) {
             t(lowerDeckOpposite ? "OppositeDirection" : "SameDirection")] : [])].join("·") : "";
     const displayName = customName ? name : defaultName;
 
-    const create = buildAfterCreate => {
-        if (!ready) return;
-        trigger(buildAfterCreate ? "CreateAndBuildBridge" : "CreateBridge", {
+    const create = (buildAfterCreate, event) => {
+        if (!ready || event?.detail > 1) return;
+        const request = {
             upperDeckId: upperId, lowerDeckId: doubleDeck ? lowerId : "", styleId, lowerDeckOpposite,
             displayName: displayName.trim() || defaultName,
             appearance: JSON.stringify(appearanceDraft.current || JSON.parse(appearance))
-        });
+        };
+        // Keyboard and programmatic clicks may not report a click count. Limit
+        // same-turn repeats here; the backend owns admission until publication.
+        const identity = JSON.stringify([buildAfterCreate, request]);
+        if (submitted.current === identity) return;
+        submitted.current = identity;
+        Promise.resolve().then(() => { if (submitted.current === identity) submitted.current = null; });
+        trigger(buildAfterCreate ? "CreateAndBuildBridge" : "CreateBridge", request);
     };
 
     return h("div", { className: "bb-workspace" },
@@ -859,8 +838,8 @@ function CreateView({ decks, styles, draft, onSaveDraft = () => {} }) {
                 h(NativeTextInput, { ...textInputProps, value: displayName, maxLength: 250, placeholder: t("DisplayName"),
                     onChange: event => { setCustomName(true); setName(event.target.value); } }),
                 h("div", { className: "bb-create-actions" },
-                    h("button", { disabled: !ready, onClick: () => create(false) }, t("Create")),
-                    h("button", { className: "bb-primary", disabled: !ready, onClick: () => create(true) }, t("CreateBuild"))))));
+                    h("button", { disabled: !ready, onClick: event => create(false, event) }, t("Create")),
+                    h("button", { className: "bb-primary", disabled: !ready, onClick: event => create(true, event) }, t("CreateBuild"))))));
 }
 
 function ManageView({ bridges, styles = [] }) {

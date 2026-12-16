@@ -41,9 +41,10 @@ internal static class BridgeRenderBounds
                 if (!prefabs.TryGetPrefab<NetPrefab>(manager.GetComponentData<PrefabRef>(entity), out var prefab)
                     || prefab == null || !BridgeAssetInfo.TryFileOwner(prefab.name, out _)) continue;
             }
-            catch (ArgumentOutOfRangeException error)
+            catch (ArgumentOutOfRangeException)
             {
-                Mod.Log.Warn(error, $"Skipping obsolete network registration on {entity}.");
+                // A native row may outlive its registration. It has no verified
+                // bridge identity, so retain its native bounds without reporting it.
                 continue;
             }
             if (!completed)

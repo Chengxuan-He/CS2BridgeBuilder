@@ -53,8 +53,38 @@ foreach (var preview in new[] { false, true })
     var auxiliarySource = Road();
     auxiliarySource.m_ZoneBlock = new();
     var auxiliary = Clone(auxiliarySource);
-    DoubleDeckComposer.PrepareDeck(auxiliary, fixedRoad, new RoadPrefab { m_NodeStates = [null!] });
-    new DoubleDeckComposer(new()).Apply(fixedRoad, auxiliary, "lower", new(), true, false);
+    var pillar = new ObjectPrefab();
+    pillar.AddOrGetComponent<PillarObject>();
+    var connection = new NetSubObjectInfo { m_Object = new MarkerObjectPrefab() };
+    auxiliary.AddOrGetComponent<NetSubObjects>().m_SubObjects = [new() { m_Object = pillar }, connection];
+    var prototype = new RoadPrefab { m_NodeStates = [null!], m_EdgeStates = [new()], m_AggregateType = new() };
+    prototype.AddOrGetComponent<Bridge>().m_FixedSegments = [new()];
+    fixedRoad.AddOrGetComponent<Bridge>().m_FixedSegments = [new(), new()];
+    var (removed, copied) = DoubleDeckComposer.PrepareDeck(auxiliary, fixedRoad, prototype);
+    Check(removed == 1 && auxiliary.GetComponent<NetSubObjects>()!.m_SubObjects.SequenceEqual([connection]),
+        "Carry only non-pillar placements");
+    Check(copied && auxiliary.m_NodeStates != prototype.m_NodeStates &&
+        auxiliary.m_EdgeStates != prototype.m_EdgeStates && auxiliary.m_EdgeStates!.Length == 1 &&
+        auxiliary.m_AggregateType == prototype.m_AggregateType, "Compatible seam was not copied");
+    Check(auxiliary.GetComponent<Bridge>()!.m_FixedSegments!.Length == 1 &&
+        auxiliary.GetComponent<Bridge>() != prototype.GetComponent<Bridge>(), "Auxiliary did not inherit the prototype bridge");
+    foreach (var other in new NetGeometryPrefab?[] { null, new TrackPrefab() })
+    {
+        var fallback = Clone(auxiliarySource);
+        var ownSeam = fallback.m_EdgeStates = [new()];
+        var result = DoubleDeckComposer.PrepareDeck(fallback, fixedRoad, other);
+        Check(!result.CopiedSeam && result.RemovedPillars == 0 && fallback.m_EdgeStates == ownSeam &&
+            fallback.GetComponent<Bridge>()!.m_FixedSegments!.Length == 2,
+            "Preserve selected seam and use the carrier bridge without a compatible auxiliary");
+    }
+    try
+    {
+        DoubleDeckComposer.PrepareDeck(Clone(auxiliarySource), Road(), null);
+        throw new Exception("Missing carrier and prototype bridge sources accepted");
+    }
+    catch (InvalidOperationException ex) when (ex.Message.Contains("bridge behaviour source"))
+    { Check(true, "Missing auxiliary behaviour source"); }
+    DoubleDeckComposer.Apply(fixedRoad, auxiliary, new(), true, false);
     Reject(() => BridgeNetworkFields.Require(fixedRoad), "m_NodeStates");
     Check(auxiliarySource.m_NodeStates == null && auxiliarySource.m_ZoneBlock != null,
         "Double-deck assembly changed the source");

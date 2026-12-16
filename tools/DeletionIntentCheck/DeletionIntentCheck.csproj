@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><SkipStructureSource>true</SkipStructureSource></PropertyGroup>
-  <ItemGroup><Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgePrefabRetirement.cs" /><Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgeShutdownCleanup.cs" />
+  <ItemGroup>
+    <Compile Include="../../src/BridgeBuilder/Runtime/Infrastructure/BridgeLogRotation.cs" Link="BridgeLogRotation.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgePrefabRetirement.cs" /><Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgeShutdownCleanup.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgeDeletionIntent.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgeRemovalFiles.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Removal/BridgeDeferredRemoval.cs" />

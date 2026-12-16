@@ -1,3 +1,4 @@
+using Colossal.Core;
 using Game;
 using Game.Net;
 using HarmonyLib;
@@ -23,16 +24,24 @@ internal static class BridgeRailSeamPatch
     private const string HarmonyId = "BridgeBuilder.RailSeams";
     internal const string NodeControllerSystemName = "NodeController.Main.Systems.NcGeometrySystem";
     private static readonly Dictionary<Type, Backend> Backends = new();
-    private static bool _active, _nodeControllerAttempted;
-    private static int _nextDiscoveryFrame;
+    private static AssemblyLoadEventHandler? _onAssemblyLoad;
 
     private sealed class Backend
     {
         internal readonly Type SystemType, JobType;
         internal readonly FieldInfo Entities;
         internal readonly Harmony Harmony;
-        internal bool CornerPatched, SchedulePatched, ScheduleObserved;
-        internal int Reports;
+        internal bool CornerPatched, SchedulePatched;
+        internal (Type? Type, int Code) TopologyFailure, CalculationFailure;
+
+        internal void WarnOnce(ref (Type? Type, int Code) last, Exception cause, string stage)
+        {
+            var key = (cause.GetType(), cause.HResult);
+            if (last == key) return;
+            last = key;
+            Mod.Log.Warn(cause, $"Rail seam {stage} failed for {SystemType.FullName}; native batch retained. The next batch will retry.");
+        }
+
         internal Backend(Type system, Type job, FieldInfo entities)
         {
             SystemType = system;
@@ -42,40 +51,52 @@ internal static class BridgeRailSeamPatch
         }
     }
     [ThreadStatic] private static HashSet<(Entity Edge, Entity Node)>? _seams;
-    [ThreadStatic] private static HashSet<(Entity Edge, Entity Node)>? _visited;
-    [ThreadStatic] private static int _hits;
 
     internal static void Start()
     {
-        _active = true;
-        _nodeControllerAttempted = false;
-        _nextDiscoveryFrame = 0;
-        BridgeRailSeamScope.ResetDiagnostics();
         Install(typeof(GeometrySystem));
-        EnsureCompatiblePipelines();
+        StopDiscovery();
+        // Subscribe before the single startup lookup. AssemblyLoad may run on
+        // a loader thread, so post exactly one main-thread action for NC.
+        AssemblyLoadEventHandler? observer = null;
+        observer = (_, args) =>
+        {
+            if (!IsNodeController(args.LoadedAssembly)) return;
+            MainThreadDispatcher.RegisterUpdater(() =>
+            {
+                if (ReferenceEquals(_onAssemblyLoad, observer)) InstallNodeController(args.LoadedAssembly);
+            });
+        };
+        _onAssemblyLoad = observer;
+        AppDomain.CurrentDomain.AssemblyLoad += observer;
+        var loaded = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(IsNodeController);
+        if (loaded != null) InstallNodeController(loaded);
     }
 
-    internal static void EnsureCompatiblePipelines(bool forceDiscovery = false)
+    private static bool IsNodeController(Assembly assembly) => assembly.GetName().Name == "NodeController";
+
+    private static void StopDiscovery()
     {
-        if (!_active || _nodeControllerAttempted || (!forceDiscovery && UnityEngine.Time.frameCount < _nextDiscoveryFrame)) return;
-        _nextDiscoveryFrame = UnityEngine.Time.frameCount + 120;
-        // Discovery is on the main thread, after optional mods can load. Do not load a DLL from
-        // disk, require Node Controller, enable the disabled vanilla system, or replace NC jobs.
-        var assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == "NodeController");
-        if (assembly == null) return;
-        _nodeControllerAttempted = true;
-        var system = assembly.GetType(NodeControllerSystemName, false);
-        if (system == null)
+        if (_onAssemblyLoad == null) return;
+        AppDomain.CurrentDomain.AssemblyLoad -= _onAssemblyLoad;
+        _onAssemblyLoad = null;
+    }
+
+    private static void InstallNodeController(Assembly assembly)
+    {
+        StopDiscovery();
+        try
         {
-            Mod.Log.Warn("Rail seam Node Controller adapter unavailable: geometry system not found.");
-            return;
+            // NC disables the vanilla GeometrySystem and schedules its own
+            // CalculateEdgeGeometryJob. Leave the other NC jobs intact.
+            var system = assembly.GetType(NodeControllerSystemName, false);
+            if (system != null) Install(system);
+            else Mod.Log.Warn("Rail seam Node Controller adapter unavailable: geometry system not found.");
         }
-        // Verified revision 13 SHA256 60CCCC7A885B9C517340110250159715426344D298041B2919333AD50C6DAEC5.
-        // Previously inspected SHA256 AB3E4510CF70C9C131A42230AB961D668
-        // 280B33392CAC085F0434D6C37E9DB85 (2026-09-30). Mod.OnLoad disables GeometrySystem and
-        // schedules NcGeometrySystem instead. Its CalculateEdgeGeometryJob retains the same
-        // GetTopOwner/CompareLanes predicate; its other jobs implement NC's node settings.
-        Install(system);
+        catch (Exception error)
+        {
+            Mod.Log.Warn(error, "Could not inspect the Node Controller geometry system. Native pipeline retained.");
+        }
     }
 
     private static void Install(Type system)
@@ -108,7 +129,6 @@ internal static class BridgeRailSeamPatch
                 Mod.Log.Warn($"Rail seam repair unavailable for {system.FullName}: IL pattern changed; pipeline retained.");
                 return;
             }
-            Mod.Log.Info($"Rail seam repair installed for {system.FullName}: direct straight-track calculation, including partial geometry batches; no ownership or lane deletion.");
         }
         catch (Exception exception)
         {
@@ -123,11 +143,10 @@ internal static class BridgeRailSeamPatch
 
     internal static void Stop()
     {
-        _active = false;
+        StopDiscovery();
         foreach (var backend in Backends.Values) backend.Harmony.UnpatchAll(backend.Harmony.Id);
         Backends.Clear();
         _seams = null;
-        _visited = null;
     }
 
     private static IEnumerable<CodeInstruction> CornerTranspiler(IEnumerable<CodeInstruction> instructions,
@@ -152,12 +171,7 @@ internal static class BridgeRailSeamPatch
     }
 
     private static bool KeepStraight(bool native, Entity edge, Entity node)
-    {
-        if (_seams == null || !_seams.Contains((edge, node))) return native;
-        _visited?.Add((edge, node));
-        _hits++;
-        return true;
-    }
+        => native || _seams?.Contains((edge, node)) == true;
 
     private static IEnumerable<CodeInstruction> ScheduleTranspiler(IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)
     {
@@ -187,19 +201,15 @@ internal static class BridgeRailSeamPatch
         // that job's managed Execute. They never run through the unpatched Burst calculation.
         // Unrelated edges keep Burst; the downstream pipeline retains its ORIGINAL full list.
         dependency.Complete();
-        if (!backend.ScheduleObserved)
-        {
-            backend.ScheduleObserved = true;
-            Mod.Log.Info($"Rail seam schedule entered: backend={backend.SystemType.FullName}, batchEdges={list.Length}; installation alone is not a repair hit.");
-        }
         BridgeRailSeamScope scope;
         try
         {
             scope = new BridgeRailSeamScope(system, job, list);
+            backend.TopologyFailure = default;
         }
         catch (Exception exception)
         {
-            Mod.Log.Warn(exception, $"Rail seam topology inspection failed for {backend.SystemType.FullName}; native batch retained. The next batch will retry.");
+            backend.WarnOnce(ref backend.TopologyFailure, exception, "topology inspection");
             return job.Schedule(list, batch, dependency);
         }
         if (scope.Indices.Count == 0) return job.Schedule(list, batch, dependency);
@@ -222,17 +232,8 @@ internal static class BridgeRailSeamPatch
             backend.Entities.SetValue(boxed, bridges.AsArray());
             var calculation = (IJobParallelForDefer)boxed;
             _seams = scope.Seams;
-            _visited = new HashSet<(Entity Edge, Entity Node)>();
-            _hits = 0;
             for (var i = 0; i < bridges.Length; i++) calculation.Execute(i);
-            // An unchanged neighbour is a read dependency, not an expected Execute call.
-            // Do not reject partial updates merely because only one side was calculated.
-            var audit = system.World.GetExistingSystemManaged<BridgeBuilder.Systems.BridgeRailSeamAuditSystem>();
-            foreach (var seam in _visited) audit?.Observe(seam.Node);
-            if (backend.Reports++ < 20)
-                Mod.Log.Info($"Rail seam direct calculation: backend={backend.SystemType.FullName}, "
-                    + $"batchEdges={list.Length}, straightEdges={bridges.Length}, nativeEdges={ordinary.Length}, "
-                    + $"visitedEndpoints={_visited.Count}, predicateHits={_hits}; {scope.Evidence}");
+            backend.CalculationFailure = default;
         }
         catch (Exception exception)
         {
@@ -240,10 +241,10 @@ internal static class BridgeRailSeamPatch
             // A transient failure must not disable protection for all later recalculations.
             _seams = null;
             foreach (var snapshot in snapshots) snapshot.Restore(system.EntityManager);
-            Mod.Log.Warn(exception, $"Rail seam direct calculation failed for {backend.SystemType.FullName}; native batch retained. The next batch will retry.");
+            backend.WarnOnce(ref backend.CalculationFailure, exception, "direct calculation");
             RunNative(job, backend, bridges, batch, dependency);
         }
-        finally { _seams = null; _visited = null; }
+        finally { _seams = null; }
         // Both partitions are complete before Flatten/Finish/NodeGeometry are scheduled.
         return dependency;
     }

@@ -469,8 +469,9 @@ positions in the same ordered contribution stream, preserving the exact bounds r
 The batch may retain owned arrays and immutable deformation inputs, never native mesh or resource
 references. Transfer these inputs before dispatch; cancellation may dispose the draw owner while
 the worker finishes, but must prevent obsolete bounds publication. Do not retain batches across requests.
-Report completed worker counts, computation time and queue time aggregated by stage so dispatch
-overhead and geometric work can be distinguished without per-vertex logging.
+Preserve request and stage identity for failures. Do not time individual continuations,
+worker transitions or frames to log successful preview scheduling. Use a profiler when
+investigating dispatch time or worker delays.
 
 The asynchronous native dispatcher drains ready main-thread continuations without an artificial frame budget,
 rather than delaying each logical stage by a whole frame. Completed worker results are eligible
@@ -478,7 +479,7 @@ at the next available main-thread dispatch point without an additional mandatory
 Unfinished GPU requests or workers must not busy-poll. Use asynchronous completion
 or bounded later-update observation, never synchronous waits or joins on the game thread. GPU
 completion/publication still obeys native thread affinity and actual engine-frame ordering.
-Record maximum individual native-step and complete dispatch times; neither measurement implies preemption of native calls.
+During profiling, record maximum individual native-step and complete dispatch times; neither measurement implies preemption of native calls.
 
 Acquire parameter/data leases before scheduling workers. Suppress unrelated execution-context
 propagation and attach only explicit request data; never expose the preview pump or native
@@ -545,7 +546,7 @@ For procedural moving geometry, camera framing must use indexed vertices transfo
 flowchart TD
     A[Current request loading] --> B{Operation outcome?}
     B -->|Success| C[Display current image without frame text]
-    B -->|Failure| D[Stop loading; localized dialog and contextual ERROR]
+    B -->|Failure| D[Stop loading and warn in the log. Show a dialog only for file access failures]
     B -->|Superseded| E[Reject stale result without false success]
 ```
 
@@ -553,7 +554,7 @@ The preview frame contains no text in idle, loading, success or failure states. 
 explicit loading state. Stop it on failure and reject stale results. Keep the image accessibility
 label without exposing broken-image fallback text.
 
-Report operation failures through the existing localized dialogs and ERROR logging. Permanently
+Follow [creation warnings and defaults](generation-spec.md#creation-warnings-and-defaults) when generating previews. Obsolete revisions never show dialogs. After pending work completes, detach retired preview objects before releasing them. A failing cleanup must not block later releases, leak exceptions into the next update or cancel the next request. Permanently
 omit the old inline error footer below the action buttons. Messages and controls follow the same
 behavior for every registered style, regardless of completeness.
 
@@ -580,7 +581,7 @@ acceptance. Do not use computer-control tools. Humans perform the in-game checks
 | Bounds and LODs | Full open envelope framed; relevant generated near/far geometry consistent |
 | Lifecycle | Repeated selection, cancellation, close/reopen and create/manage switching without stale images or leaked resources |
 | Isolation | City lighting, source roads, saved bridges and formal asset files remain unchanged by preview |
-| Failure | Ordinary error dialog and useful ERROR log; no inline footer, unfinished notice or partial success |
+| Failure | Silent warning with a localized dialog only for file access failures; no inline footer, unfinished notice or partial success |
 
 State separately what was inspected, implemented, built/deployed and visually accepted. Keep unresolved
 appearance or animation findings explicit. Preview acceptance does not prove vessel coordination,
@@ -608,11 +609,19 @@ Follow the [bridge preview specification](../contracts/reading-map.md#bridge-pre
 ends and the complete central mechanism in an open pose; frame and centre the complete transformed
 assembly, including skinned bounds. Preview and formal creation share geometry and material rules,
 but preview does not publish permanent assets. Use the same localized style/name and normal error
-handling as other bridges. A missing generator raises ERROR; it is not replaced by an ordinary road.
+handling as other bridges. A missing generator stops preview with a log warning. Do not substitute an ordinary road.
 
 <a id="repository-performance-and-deployment-part-4"></a>
 
 ## Request-local preview execution
+
+A queued creation can supersede unfinished preview work for the current selection. Preserve the
+selection and its submitted colors. A delayed GPU callback still owns its resources until completion
+and cannot replace a newer preview. An identical image in the inactive buffer must be displayable
+without waiting for a second load event for the same URL. When selection returns
+to the displayed image during a different decode, revoke that pending callback
+immediately. A delayed success or failure from the intermediate image cannot
+replace or clear the visible frame, or force the displayed image to decode again.
 
 Related requirements: [Development Contract](../contracts/development-contract.md#repository-performance-and-deployment), [Generation Spec](generation-spec.md#repository-performance-and-deployment-part-2), [Development Contract](../contracts/development-contract.md#repository-performance-and-deployment-part-3).
 

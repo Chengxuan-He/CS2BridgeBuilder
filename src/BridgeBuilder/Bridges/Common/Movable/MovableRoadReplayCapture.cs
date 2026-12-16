@@ -1,3 +1,4 @@
+#if DEBUG
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -13,15 +14,16 @@ internal sealed class MovableRoadReplayCapture
 {
     private readonly string _folder;
     private long _bytes;
+    private bool _reportedLimit;
     private const long Limit=512L*1024*1024;
     private MovableRoadReplayCapture(string folder){_folder=folder;Directory.CreateDirectory(folder);}
     internal static MovableRoadReplayCapture? Begin(string style,string graph,bool preview)
     {
         if(preview)return null;
-        var root=Path.Combine(Application.persistentDataPath,"ModsData","BridgeBuilder","RoadReplay");
-        var marker=Path.Combine(root,"capture.once");
         try
         {
+            var root=Path.Combine(Application.persistentDataPath,"ModsData","BridgeBuilder","RoadReplay");
+            var marker=Path.Combine(root,"capture.once");
             if(!File.Exists(marker)||File.ReadAllText(marker).Trim()!=style)return null;
             var claimed=Path.Combine(root,"capture."+Guid.NewGuid().ToString("N")+".claimed");
             File.Move(marker,claimed);File.Delete(claimed);
@@ -30,7 +32,7 @@ internal sealed class MovableRoadReplayCapture
             Mod.Log.Info("Road replay capture armed for this request: "+capture._folder);
             return capture;
         }
-        catch(Exception e){Mod.Log.Warn("Road replay capture unavailable: "+e.Message);return null;}
+        catch(Exception e){Mod.Log.Warn(e, $"Road replay unavailable: style={style}; graph={graph}.");return null;}
     }
     internal void Write(int lod,string role,MovableRoadLodCache.Key key,
         IReadOnlyList<MovableRoadGeometry.BoundTriangle> expected)
@@ -38,7 +40,12 @@ internal sealed class MovableRoadReplayCapture
         try
         {
             long bytes=(long)key.Triangles.Count*Marshal.SizeOf<MovableRoadGeometry.Triangle>();
-            if(bytes+_bytes>Limit){Mod.Log.Warn("Road replay capture exceeded its 512 MiB request limit; incomplete diagnostic only.");return;}
+            if(bytes+_bytes>Limit)
+            {
+                if (!_reportedLimit) Mod.Log.Warn($"Road replay exceeds 512 MiB: folder={_folder}; first omitted={role}/{lod}.");
+                _reportedLimit = true;
+                return;
+            }
             _bytes+=bytes;
             string path=Path.Combine(_folder,role+"-lod"+lod+".bin");
             using(var writer=new BinaryWriter(File.Create(path)))
@@ -72,6 +79,7 @@ internal sealed class MovableRoadReplayCapture
             }
             Mod.Log.Info("Road replay captured: "+path+"; input="+key.Triangles.Count+"; output="+expected.Count);
         }
-        catch(Exception e){Mod.Log.Warn("Road replay capture failed (generation unchanged): "+e.Message);}
+        catch(Exception e){Mod.Log.Warn(e, $"Road replay failed: folder={_folder}; role={role}; lod={lod}. Generation unchanged.");}
     }
 }
+#endif

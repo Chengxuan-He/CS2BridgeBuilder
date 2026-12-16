@@ -131,8 +131,11 @@ namespace BridgeBuilder.Runtime
     {
         internal static string Status = "";
         internal static BridgeRuntimeRequest? Pending;
+        internal static BridgeRuntimeRequest? PendingAppearance(string owner) =>
+            Pending?.PrefabName == owner ? Pending : null;
         internal static void Enqueue(BridgeRuntimeRequest request, string status) { Pending = request; Status = status; }
         internal static void Complete(string status) => Status = status;
+        internal static void CompleteReportedFailure(string status) => Status = status;
     }
     internal static class BridgePreviewState { internal static int Revision => 1; }
     internal static class BridgeAssetMetadata

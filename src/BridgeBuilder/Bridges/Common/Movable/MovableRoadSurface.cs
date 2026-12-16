@@ -46,7 +46,12 @@ internal static class MovableRoadSurface
         return MovableSurfaceAssets.TryReadSource(source,out material,out error);
 
         }
-        catch (Exception exception) { error = exception.GetType().Name + ": " + exception.Message; return false; }
+        catch (Exception exception)
+        {
+            BridgeCreationDiagnostics.Capture(exception);
+            error = exception.GetType().Name + ": " + exception.Message;
+            return false;
+        }
         finally
         {
             if (error != null) { material = null!; asphalt = null!; uvScale = 0; }

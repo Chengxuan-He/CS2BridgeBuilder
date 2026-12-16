@@ -75,7 +75,7 @@ internal static partial class MovableNestedRoadObjects
         {
             var source = stationary.Pop();
             if (!native.Add(source)) continue;
-            foreach (var child in Records(source)) stationary.Push(child.m_Object);
+            foreach (var child in ResolvedChildren(source)) stationary.Push(child.m_Object);
         }
 
         // Either retained branch already contributes its entire native closure.
@@ -96,7 +96,7 @@ internal static partial class MovableNestedRoadObjects
         return plans;
     }
 
-    private static ObjectSubObjectInfo[] Records(ObjectPrefab source)
+    internal static ObjectSubObjectInfo[] ResolvedChildren(ObjectPrefab source)
     {
         if (source == null) throw new InvalidOperationException("Missing attachment hierarchy root.");
         // ObjectInitializeSystem skips unresolved child objects. Use the same ordered
@@ -139,7 +139,7 @@ internal static partial class MovableNestedRoadObjects
                 if (done.ContainsKey((source, eligible))) continue;
                 if (!active.Add(source))
                     throw new InvalidOperationException("Nested attachment contains an ancestry cycle: " + source.name);
-                records = Records(source);
+                records = ResolvedChildren(source);
                 merge = eligible && CanMerge(source, source == root);
                 pending.Push((source, eligible, records, merge));
                 for (int i = records.Length - 1; i >= 0; i--)

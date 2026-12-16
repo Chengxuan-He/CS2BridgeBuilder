@@ -190,9 +190,6 @@ internal sealed partial class TowerFactory
                     var triangle = sourceTriangle++;
                     if (omittedTriangles != null && omittedTriangles[triangle]) continue;
                     if (dropped != null
-                        && corners[corner] < dropped.Length
-                        && corners[corner + 1] < dropped.Length
-                        && corners[corner + 2] < dropped.Length
                         && dropped[corners[corner]]
                         && dropped[corners[corner + 1]]
                         && dropped[corners[corner + 2]])

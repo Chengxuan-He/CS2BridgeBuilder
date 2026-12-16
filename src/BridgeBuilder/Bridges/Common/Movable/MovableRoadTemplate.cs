@@ -30,8 +30,6 @@ internal static class MovableRoadTemplate
         // unsupported types reuse that mapping, and supported composites still
         // need the original mask coordinates. A prototype projection must never
         // erase those inputs before the per-layer decision has been made.
-        var prepared = input.Select(b => b.Geometry).ToArray();
-        Mod.Log.Info($"Hardcoded road domains: selectedFaces={input.Length}; preparedFaces={prepared.Length}; prototype intersections=0.");
-        return prepared;
+        return input.Select(b => b.Geometry).ToArray();
     }
 }

@@ -4,7 +4,7 @@ Contracts define obligations and ownership. Specifications define behavior and a
 
 | Contract or reading scope | Related requirements |
 | --- | --- |
-| [Development](development-contract.md) | [Logging recovery](../specs/logging-spec.md) · [Publishing metadata](../specs/metadata-spec.md) |
+| [Development](development-contract.md) | [Lightweight logging and failure recovery](../specs/logging-spec.md) · [Publishing metadata](../specs/metadata-spec.md) |
 | [Runtime instructions](reading-map.md#runtime) | [Native game UI](../specs/ui-spec.md) |
 | [General generation](generation-contract.md) | [Generation](../specs/generation-spec.md) · [LOD selection](../specs/lod-spec.md) |
 | [Generator organization](generator-contract.md) | [Generator organization](../specs/generator-spec.md) |

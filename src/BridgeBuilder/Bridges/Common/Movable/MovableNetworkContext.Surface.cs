@@ -42,7 +42,7 @@ internal sealed partial class MovableNetworkContext
         try{return await _stages.Get("source-surface",SurfaceStageKey(edgeIndex,part,origin,replacedStructureLayers,trackSourceFaces,lod),
             ()=>CompileSurfaceCoreAsync(edgeIndex,part,origin,replacedStructureLayers,trackSourceFaces,lod));}
         catch(OperationCanceledException){throw;}
-        catch(Exception exception){return new Surface($"Native source surface: owner={_generationOwner}; edge={edgeIndex}; part={part}; LOD={lod}; {exception.Message}");}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); return new Surface($"Native source surface: owner={_generationOwner}; edge={edgeIndex}; part={part}; LOD={lod}; {exception.Message}");}
     }
 
     private async System.Threading.Tasks.Task<Surface> CompileSurfaceCoreAsync(int edgeIndex, SurfacePart part, float3 origin,
@@ -81,14 +81,13 @@ internal sealed partial class MovableNetworkContext
                 continue;
             var slots = new List<SurfaceAsset>();
             var faces = trackSourceFaces ? new List<BridgePreviewNetMesh.SourceFace>() : null;
-            // Build emits native packed geometry. Its preview-only bounds/matrix block is not
-            // consumed; evaluation uses the actual network parameters calculated above.
+            // Native GenerateCompositionMesh supplies the packed vertex protocol.
+            // Realize each visible Surface after evaluation, including compatible
+            // third-party templates and the default for unsupported road shaders.
             if (!generator.Build(new[] { piece }, data, resources,
-                    manager.GetComponentData<Curve>(edge).m_Length, out var mesh, out _, out _, slots, faces, lod))
+                    manager.GetComponentData<Curve>(edge).m_Length, out var mesh, out _, out _, slots, faces, lod,
+                    sampleOnly: true))
                 return Fail($"Native mesh generation failed for '{piece.Prefab.name}'.");
-            foreach (var surface in slots)
-                if (surface == null || (surface.materialTemplateHash != 17 && surface.materialTemplateHash != 33))
-                    return Fail($"'{piece.Prefab.name}' requires a different composition shader path.");
             var evaluated = await MovableStraightRoadEvaluation.EvaluateAsync(mesh, parameters, origin, i);
             if (evaluated.Error != null) return Fail($"'{piece.Prefab.name}': {evaluated.Error}");
             var triangles = evaluated.Triangles;
@@ -106,7 +105,7 @@ internal sealed partial class MovableNetworkContext
         return new Surface(output.ToArray(), surfaces.ToArray(), pieces, data, sourceFaces);
         }
         catch(OperationCanceledException){throw;}
-        catch(Exception exception){return Fail(exception.Message);}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); return Fail(exception.Message);}
     }
 
     // All contributions share one closed-pose coordinate frame. Compile lane visuals once over
@@ -123,7 +122,7 @@ internal sealed partial class MovableNetworkContext
         try{return await _stages.Get("source-road",RoadStageKey(contributions,laneOwners,origin,replacedStructureLayers,trackSourceFaces,lod),
             ()=>CompileRoadCoreAsync(contributions,laneOwners,origin,replacedStructureLayers,trackSourceFaces,lod));}
         catch(OperationCanceledException){throw;}
-        catch(Exception exception){return new MovableClosedRoad.Result($"Native closed road: owner={_generationOwner}; LOD={lod}; {exception.Message}");}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); return new MovableClosedRoad.Result($"Native closed road: owner={_generationOwner}; LOD={lod}; {exception.Message}");}
     }
 
     private async System.Threading.Tasks.Task<MovableClosedRoad.Result> CompileRoadCoreAsync(IReadOnlyList<(int Edge, SurfacePart Part)> contributions,
@@ -174,12 +173,10 @@ internal sealed partial class MovableNetworkContext
         if(result.Sidewalks.Error!=null)return Fail(result.Sidewalks.Error);
         var centers = new List<UnityEngine.Vector3>();
         var roadLanes = new List<RoadLane>();
-        var laneSources = new HashSet<string>();
         var visited = new HashSet<Entity>();
         foreach (var owner in laneOwners)
         foreach (var entry in World.EntityManager.GetBuffer<Game.Net.SubLane>(Owner(owner), true))
         {
-            laneSources.Add(Prefabs.Original(World.EntityManager.GetComponentData<PrefabRef>(Owner(owner)).m_Prefab).name);
             var lane = entry.m_SubLane;
             if (!visited.Add(lane) ||
                 World.EntityManager.HasComponent<Game.Net.MasterLane>(lane) ||
@@ -205,17 +202,14 @@ internal sealed partial class MovableNetworkContext
             roadLanes.Add(new RoadLane((UnityEngine.Vector3)(curve.a-origin),
                 (UnityEngine.Vector3)(curve.b-origin), (UnityEngine.Vector3)(curve.c-origin),
                 (UnityEngine.Vector3)(curve.d-origin), data.m_Width,
-                data.m_Width * widthScale.x, data.m_Width * widthScale.z, data.m_Flags,
-                curve.a.x == curve.b.x && curve.a.x == curve.c.x && curve.a.x == curve.d.x,
-                Prefabs.Original(prefab).name));
+                data.m_Width * widthScale.x, data.m_Width * widthScale.z, data.m_Flags));
         }
         result.CarLaneCenters = centers.ToArray();
         result.RoadLanes = roadLanes.ToArray();
-        result.LaneContext = "owner="+_generationOwner+"; sources="+string.Join("|",laneSources);
         return result;
         }
         catch(OperationCanceledException){throw;}
-        catch(Exception exception){return Fail(exception.Message);}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); return Fail(exception.Message);}
     }
 
     private Entity SurfaceComposition(int edgeIndex, SurfacePart part)

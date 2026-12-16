@@ -55,7 +55,7 @@ internal static class NativeSurfaceCaches
             }
             caches=found.ToArray();return true;
         }
-        catch(Exception exception){error="Native cache CID lookup: "+exception.Message;return false;}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); error="Native cache CID lookup: "+exception.Message;return false;}
     }
 
     internal static bool TryFind(SurfaceAsset source, TextureStreamingSystem streaming, int levels,
@@ -125,7 +125,7 @@ internal static class NativeSurfaceCaches
         if (found.Count == 0) { error = "Missing native MidMips membership for selected Surface " + cid; return false; }
         caches = found; return true;
         }
-        catch (Exception exception) { error = exception.GetType().Name + ": " + exception.Message; return false; }
+        catch (Exception exception) {BridgeCreationDiagnostics.Capture(exception);  error = exception.GetType().Name + ": " + exception.Message; return false; }
         finally { if (error != null) error = $"Native cache lookup: owner={owner}; source={source?.name}; levels={levels}; {error}"; }
     }
 }

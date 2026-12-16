@@ -5,4 +5,7 @@
     <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableSurfaceAssets.cs" Link="MovableSurfaceAssets.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Rendering/BridgeSurfaceLease.cs" Link="BridgeSurfaceLease.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/BridgeBuilder/Runtime/Infrastructure/BridgeCreationDiagnostics.cs" />
+  </ItemGroup>
 </Project>

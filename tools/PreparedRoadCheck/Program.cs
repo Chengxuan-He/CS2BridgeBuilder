@@ -10,6 +10,50 @@ foreach (var folder in Directory.GetDirectories(Path.GetFullPath(args[0])))
     if (!File.Exists(surfacePath)) continue;
     var prepared = Read(surfacePath);
     BridgePreparedMaterials.Style = style; BridgePreparedMaterials.Prepared = prepared;
+    var templates = AssetDatabase.global.resources.materialLibrary.Materials;
+    templates[9001] = new Template { shader = null };
+    templates[9002] = new Template { shader = new Shader { isSupported = false } };
+    templates[9003] = new Template { shader = templates[0].shader };
+    templates[9004] = new Template();
+    templates[9005] = new Template();
+    templates[9005].Description.m_Stacks = new[] { new StackProperties() };
+    foreach (int template in new[] { 9000, 9001, 9002, 9003, 9004, 9005, 17 })
+    {
+        var custom = new SurfaceAsset { materialTemplateHash = template, isVTMaterial = template is 9004 or 9005 };
+        var texture = new TextureAsset { id = Guid.NewGuid().ToString("N") };
+        custom.textures["_CustomChannel"] = texture;
+        bool fallback = template is 9000 or 9001 or 9002 or 9004;
+        using var diagnostics = new BridgeBuilder.BridgeCreationDiagnostics(e => e as IOException);
+        var warnings = BridgeBuilder.Mod.Log.Warnings;
+        int priorWarnings = warnings.Count, reads = BridgePreparedMaterials.Reads;
+        Require(MovableSurfaceAssets.TryReadSource(custom, out var resolved, out var issue, style) &&
+            ReferenceEquals(resolved, fallback ? prepared : custom), "Road shader resolution: " + issue);
+        Require(custom.materialTemplateHash == template && custom.textures.Single().Value == texture &&
+            custom.Leases == 0 && prepared.Leases == 0 && custom.Saves == 0 && prepared.Saves == 0,
+            "Road fallback must preserve the source, prepared descriptor and leases");
+        Require(diagnostics.FileError == null && warnings.Count == priorWarnings + (fallback ? 1 : 0) &&
+            BridgePreparedMaterials.Reads == reads + (fallback ? 1 : 0), "Only unsupported templates may borrow a road and warn");
+        if (!fallback) continue;
+        Require(!MovableSurfaceAssets.TryReadSource(custom, out _, out _) &&
+            BridgePreparedMaterials.Reads == reads + 1, "Non-road requests remain strict");
+        var damaged = new SurfaceAsset { materialTemplateHash = 0 };
+        BridgePreparedMaterials.Prepared = damaged;
+        try
+        {
+            Require(!MovableSurfaceAssets.TryReadSource(custom, out resolved, out issue, style) &&
+                resolved == null && issue != null && damaged.Leases == 0, "Missing fallback textures are a failure");
+        }
+        finally { BridgePreparedMaterials.Prepared = prepared; }
+        SurfaceAsset.Fault = "load";
+        try
+        {
+            Require(!MovableSurfaceAssets.TryReadSource(custom, out resolved, out issue, style) &&
+                resolved == null && issue != null && issue.Contains("IOException") && custom.Leases == 0 &&
+                diagnostics.FileError is IOException,
+                "Actual read failures must not become a road substitution");
+        }
+        finally { SurfaceAsset.Fault = ""; }
+    }
     foreach (bool preview in new[] { false, true })
     foreach (float? scale in new float?[] { null, 0f, -1f, .03125f, .125f, .5f })
     {
@@ -53,21 +97,24 @@ foreach (var folder in Directory.GetDirectories(Path.GetFullPath(args[0])))
         foreach(var fault in new[]{"load","second-load","unload"}) {
             var invalid=Source(); invalid.textures["_WorldspaceAlbedo"]=new TextureAsset {id=Guid.NewGuid().ToString("N")};
             var partial=new List<AssetData>(); SurfaceAsset.Fault=fault;
+            using var diagnostics = new BridgeBuilder.BridgeCreationDiagnostics(e => e as IOException);
             try {
                 Require(!MovableRoadSurface.TryCreate("test-owner",style,invalid,capture,partial,out var failed,out var failedScale,out var failedTexture,out error)
                     && failed==null && failedTexture==null && failedScale==0 && error!=null,"Native fault must not expose partial success: "+fault);
                 Require(invalid.Leases==0 && partial.Cast<SurfaceAsset>().All(x=>x.Leases==0),"Native fault must balance source/result leases: "+fault);
+                Require(diagnostics.FileError is IOException, "Native road I/O cause lost: " + fault);
             } finally {SurfaceAsset.Fault="";}
             int previous = invalid.Reads;
+            using var retry = new BridgeBuilder.BridgeCreationDiagnostics(e => e as IOException);
             Require(MovableRoadSurface.TryCreate("test-owner",style,invalid,capture,partial,out var recovered,out _,out _,out error)
-                && ReferenceEquals(invalid,recovered) && invalid.Reads==previous+2 && invalid.Leases==0,
+                && ReferenceEquals(invalid,recovered) && invalid.Reads==previous+2 && invalid.Leases==0 && retry.FileError==null,
                 "Retry must reopen the source with no leaked references: "+fault);
         }
         cases++;
     }
 }
 Require(cases > 0, "No prepared roads inspected");
-Console.WriteLine($"PASS production road binding: {cases} style/preview/density cases with original texture identity, missing dependencies, injected lease failures and retries.");
+Console.WriteLine($"PASS production road binding: {cases} style/preview/density cases with original texture identity, missing dependencies, shader defaults, injected lease failures and retries.");
 static SurfaceAsset Read(string path)
 {
     using var r = new BinaryReader(File.OpenRead(path));

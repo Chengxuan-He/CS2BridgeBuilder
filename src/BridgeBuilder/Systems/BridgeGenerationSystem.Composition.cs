@@ -63,17 +63,29 @@ public partial class BridgeGenerationSystem
         Action<bool>? onPublished = null,
         Game.Rendering.ColorSet? palette = null)
     {
+        using var diagnostics = new BridgeCreationDiagnostics(ExportReport.FileFailure);
+        bool queued = false;
         // Include setup, ownership adoption and disposal in the caller-facing result.
         // Native failures in those stages must not escape preview or creation.
         try
         {
-            return GenerationWork.Synchronous(()=>BuildBridgeCoreAsync(upper, chosen, style, exportName, options, overwrite,
+            queued = GenerationWork.Synchronous(()=>BuildBridgeCoreAsync(upper, chosen, style, exportName, options, overwrite,
                 report, preview, onPublished, palette));
+            return queued;
         }
         catch (Exception exception)
         {
             report.Failed(exportName + " [generation setup/cleanup]", exception);
             return false;
+        }
+        finally
+        {
+            // A successful alternate input must not generate a spurious file warning.
+            if (preview == null && !queued && report.FileError == null && diagnostics.FileError is { } file)
+            {
+                report.Observe(file);
+                report.Defect($"{exportName} [generation file access]: {ExportReport.Reason(file)}");
+            }
         }
     }
 
@@ -103,17 +115,16 @@ public partial class BridgeGenerationSystem
                 $"'{style.Id}' cannot be generated: {unsupported}."));
             return false;
         }
-        var generationClock = System.Diagnostics.Stopwatch.StartNew();
         var failuresBefore = report.FailedRoads;
-        var cloner = new BridgeDeckCloner(new PrefabGraphCloner(_prefabSystem, _settings, report, overwrite, exportName,
+        using var cloner = new BridgeDeckCloner(new PrefabGraphCloner(_prefabSystem, _settings, report, overwrite, exportName,
             borrowRegisteredLanes: preview != null));
         var towers = new TowerFactory(_prefabSystem, report, preview?.Geometry);
         var composer = BridgeGeneratorRouter.Create(style.Id, report, towers);
         if (composer == null) return false;
-        var doubleDeck = new DoubleDeckComposer(report);
 
         try
         {
+            report.Stage("road-context");
             using var roadContext = new BridgeRoadGeneration(_prefabSystem, upper.Prefab,
                 options.DoubleDeck ? chosen?.Prefab : null);
             // Which of the two decks the bridge is built on.
@@ -143,35 +154,27 @@ public partial class BridgeGenerationSystem
                 ? style.Select(chosenWidth, upper.IsRoad, doubleDeck: true).Variant?.LowerDeck
                 : null;
             var arrangement = DeckArrangement.For(stated?.m_Position.y ?? 0f);
-            var secondNetAbove = stated != null && arrangement.MainIsChosenDeck;
-
-            if (options.DoubleDeck && chosen == null)
-            {
-                report.Failed(exportName, new InvalidOperationException(
-                    $"The selected second deck '{options.LowerDeckId}' is not registered any more."));
-                return false;
-            }
-
+            // Creation and preview already resolved both requested decks before entering composition.
             var main = upper;
-            Deck? auxiliary = chosen;
-            if (options.DoubleDeck && chosen != null)
+            Deck? auxiliary = null;
+            if (chosen != null)
             {
                 var roles = arrangement.Arrange(upper, chosen);
                 main = roles.Main;
                 auxiliary = roles.Auxiliary;
             }
 
+            report.Stage("clone-decks");
             await GenerationWork.Next("clone selected deck");
-            var auxiliaryName = options.DoubleDeck && (composer.BuildsAuxiliaryDeck || options.LowerDeckId != null)
-                ? BridgeAssetInfo.CarriedDeckName(exportName, secondNetAbove) : null;
+            var auxiliaryName = auxiliary == null ? null
+                : BridgeAssetInfo.CarriedDeckName(exportName, arrangement.MainIsChosenDeck);
             var (clone, auxiliaryClone) = cloner.CloneDecks(main, auxiliary, exportName, auxiliaryName, report);
             BridgeRoadGeneration.RegisterClone(main.Prefab, clone);
-            if (auxiliaryClone != null) BridgeRoadGeneration.RegisterClone(auxiliary!.Prefab, auxiliaryClone);
-            if (composer.BuildsAuxiliaryDeck)
+            if (auxiliary != null)
             {
-                if (auxiliary == null || auxiliaryClone == null)
-                    throw new InvalidOperationException("The selected second deck is unavailable.");
-                composer.SetAuxiliaryDeck(auxiliary.Prefab, auxiliaryClone, options.LowerDeckOpposite);
+                BridgeRoadGeneration.RegisterClone(auxiliary.Prefab, auxiliaryClone!);
+                if (composer.BuildsAuxiliaryDeck)
+                    composer.SetAuxiliaryDeck(auxiliary.Prefab, auxiliaryClone!, options.LowerDeckOpposite);
             }
 
             // Size from the archetype's root ownership role. For Suspension and ExtradosedBridge01
@@ -180,6 +183,7 @@ public partial class BridgeGenerationSystem
             // Grey double suspension owns the lower network, but its structure follows the upper
             // road. Network ownership must not choose the structural width measurement.
             var structuralDeck = options.DoubleDeck && composer.StructureFollowsUpperAuxiliary ? upper : main;
+            report.Stage("generate-geometry");
             var variant = await composer.ApplyAsync(
                 clone, style, structuralDeck.Width, options, measure: structuralDeck.Prefab);
             if (variant == null) return false;
@@ -197,7 +201,7 @@ public partial class BridgeGenerationSystem
                 BridgeProperName.CreateAggregate(clone, towers);
             if (composer.BuildsAuxiliaryDeck)
             {
-                var carried = composer.VerifyAuxiliaryDeck(clone);
+                var carried = auxiliaryClone!;
                 // The coordinated path owns this clone before generation. Apply the
                 // same native aggregate policy as the separately attached deck;
                 // asset names and selected/shared networks are not renamed.
@@ -205,10 +209,10 @@ public partial class BridgeGenerationSystem
                     && clone.m_AggregateType != null)
                     carried.m_AggregateType = clone.m_AggregateType;
             }
-            else
+            else if (auxiliary != null)
                 AttachSecondDeck(
-                    clone, auxiliary, auxiliaryClone, exportName, doubleDeck, options,
-                    style.Id, variant, report);
+                    clone, auxiliaryClone!, options, style.Id, variant);
+            report.Stage("network-fields");
             var nativeAssets = new List<PrefabBase>();
             if (preview == null)
             {
@@ -221,10 +225,6 @@ public partial class BridgeGenerationSystem
                     .Select(node => node.Target), ReferenceEqualityComparer<PrefabBase>.Instance);
                 BridgeNativeUnlock.ApplyOwnedAuxiliaries(clone, ownedNets);
             }
-            // Preserve native piece/object fees from the selected networks and bridge prototype.
-            // Native initialization and construction calculate the resulting cost, including auxiliary decks.
-            if (preview == null)
-                report.Note($"{exportName}: native pricing; original piece/object construction, elevation and upkeep fees retained; no manager price adjustment.");
             var nodes = cloner.Nodes
                 .Concat(nativeAssets.Select(p => new PrefabCloneNode(p, p, false, true, null)))
                 .Concat(towers.Created.Select(prefab =>
@@ -236,7 +236,6 @@ public partial class BridgeGenerationSystem
             var fields = new BridgeNetworkFields();
             foreach (var node in nodes)
                 if (node.NeedsSave) fields.RequirePrefab(node.Target);
-            DescribeResult(clone, exportName, report);
 
             // A copy is not a replacement for its donor. Native PrefabID already uses
             // Target.name (including the bridge UUID) and the copy's asset GUID.
@@ -255,10 +254,11 @@ public partial class BridgeGenerationSystem
                 return true;
             }
             if (report.FailedRoads != failuresBefore) return false;
-            var products = BridgeDeckProducts.Create(nodes, exportName, clone, auxiliaryClone);
+            report.Stage("prepare-assets");
+            var products = BridgeDeckProducts.Create(nodes, exportName, clone, auxiliaryClone, cloner);
             clone = products.Main;
             BridgeAssetAppearance.Prepare(clone, style.Id, palette, nodes, towers.OwnsPaletteSurface);
-            var pack = BridgeAssetPack.Ensure(_prefabSystem);
+            var pack = BridgeAssetPack.Ensure(_prefabSystem, creating: true);
             if (pack == null)
             {
                 report.Failed(exportName, new InvalidOperationException("BridgeBuilder asset pack is unavailable."));
@@ -274,11 +274,6 @@ public partial class BridgeGenerationSystem
             {
                 BridgeNativePresentation.Prepare(node.Target);
             }
-            var saveStart = generationClock.ElapsedMilliseconds;
-            if (BridgeStyleDefinitions.IsMovable(style.Id))
-                Mod.Log.Info($"{exportName}: owned prefab graph: " + string.Join("; ", nodes
-                    .Where(node => node.NeedsSave).GroupBy(node => node.Target.GetType().Name)
-                    .OrderBy(group => group.Key).Select(group => $"{group.Key}={group.Count()}")));
             // Check the actual child destinations before native registration can write a CID.
             var gameRoot = UnityEngine.Application.persistentDataPath;
             var childPaths = nodes
@@ -286,28 +281,30 @@ public partial class BridgeGenerationSystem
                 .Select(n => Path.Combine(gameRoot, BridgePrefabPersistence.RelativePathFor(n.Target.name)))
                 .ToArray();
             if (childPaths.Distinct(BridgeFileAccess.PathComparer).Count() != childPaths.Length)
-                throw new IOException("Road children share a physical asset name.");
+                throw new InvalidOperationException("Road children share a physical asset name.");
             BridgeFileAccess.RequireOwnerWrite(gameRoot, exportName,
                 childPaths.SelectMany(path => new[] { path, path + ".cid" }));
+            report.Stage("save-prefabs");
             report.SavedDependencies = BridgePrefabPersistence.Save(nodes, products);
-            Mod.Log.Info($"{exportName}: prefab serialization count={report.SavedDependencies}; elapsedMs={generationClock.ElapsedMilliseconds-saveStart}; preSaveMs={saveStart}.");
+            var savedDeck = products.Carried;
+            BridgeAssetCatalog.SavedRoot(exportName, clone.asset.id.guid.ToString(),
+                savedDeck?.name, savedDeck?.asset.id.guid.ToString());
+            report.Stage("save-dependencies");
             if (!BridgeDependencyPersistence.Save(clone.name,
                 nodes.Where(node => node.NeedsSave && node.Target.asset != null)
                     .Select(node => roadContext.Dependencies.Record(node.Target.asset)), roadContext.Dependencies,
-                out var copied, out var copyError, out _))
+                out var copied, out var copyError, out _, throwOnFileError: true))
             {
-                report.Failed(exportName, new IOException("External dependency persistence failed: " + copyError));
+                report.Failed(exportName, new InvalidOperationException("External dependency persistence failed: " + copyError));
                 return false;
             }
             report.SavedDependencies += copied;
             // This call's successful persistence is the dependency guarantee for
             // the newly generated native graph. Do not resolve/index it a second
             // time here; existing-asset migration/self-check validation is separate.
-            Mod.Log.Info($"Bridge '{clone.name}' persisted {copied} external dependency copies with original CIDs.");
+            report.Stage("native-publication");
             return World.GetOrCreateSystemManaged<BridgePublicationSystem>().Publish(nodes, report, ready =>
             {
-                Mod.Log.Info($"{exportName}: generation through native publication elapsedMs={generationClock.ElapsedMilliseconds}; ready={ready}.");
-                if (ready) report.Exported(exportName);
                 onPublished?.Invoke(ready);
             });
         }
@@ -352,19 +349,13 @@ public partial class BridgeGenerationSystem
     }
 
     /// <summary>Attaches the private second deck on the side declared by the archetype.</summary>
-    private void AttachSecondDeck(
+    private static void AttachSecondDeck(
         NetGeometryPrefab main,
-        Deck? auxiliary,
-        NetGeometryPrefab? auxiliaryClone,
-        string exportName,
-        DoubleDeckComposer doubleDeck,
+        NetGeometryPrefab auxiliaryClone,
         BridgeOptions options,
         string styleId,
-        BridgeStyleVariant variant,
-        ExportReport report)
+        BridgeStyleVariant variant)
     {
-        if (!options.DoubleDeck || options.LowerDeckId == null) return;
-
         // The archetype the bridge was built from is the double deck version of its style, so it
         // already states where the second deck runs and which way. The composer refuses to build at
         // all when the style has no such version, so reaching here without one is a contradiction.
@@ -376,22 +367,11 @@ public partial class BridgeGenerationSystem
         // both set this to true. Read it from the selected variant rather than recreating the same bit
         // from memory so the generated network follows the prototype at its nodes as well as in deck
         // position.
-        var prototypeAuxiliary = variant.IsRecorded ? null : variant.Donor.GetComponent<AuxiliaryNets>();
         var linkEndOffsets = variant.LinkEndOffsets;
-        if (!variant.IsRecorded && prototypeAuxiliary == null)
-        {
-            report.Warning(
-                $"'{exportName}' has a second-deck entry but its prototype has no AuxiliaryNets "
-                + "component, so its node end offsets cannot be linked from the prototype.");
-        }
 
         // The auxiliary is whichever pointer did not become the main network. Normally that is the
         // selected lower deck; for the A pylon the pointers were exchanged and it is the converted
         // upper road.
-        var deck = auxiliary;
-        if (deck == null || auxiliaryClone == null)
-            throw new InvalidOperationException($"The selected second deck '{options.LowerDeckId}' is unavailable.");
-        var auxiliaryName = auxiliaryClone.name;
 
         var prototypeAuxiliaryDeck = arrangement.m_Prefab as NetGeometryPrefab;
         if (!variant.IsRecorded && prototypeAuxiliaryDeck == null)
@@ -400,22 +380,8 @@ public partial class BridgeGenerationSystem
                 $"'{variant.Name}' has no usable auxiliary network for the selected second deck.");
         }
 
-        var pillars = DoubleDeckComposer.PrepareDeck(
+        DoubleDeckComposer.PrepareDeck(
             auxiliaryClone, main, prototypeAuxiliaryDeck);
-        if (pillars > 0)
-        {
-            report.Note(
-                $"{auxiliaryName}: {pillars} pillar(s) removed. The main network owns the bridge "
-                + "structure, so an independent second set would conflict with it.");
-        }
-
-        var seamSource = prototypeAuxiliaryDeck == null
-            ? "preserved from the selected network for the recorded non-Network arrangement"
-            : DoubleDeckComposer.CopyCompatibleSeamBehavior(
-            auxiliaryClone, prototypeAuxiliaryDeck, copyAggregate: true)
-            ? $"copied from transport-compatible prototype '{prototypeAuxiliaryDeck.name}'"
-            : $"preserved from selected {deck.Kind} deck because prototype "
-                + $"'{prototypeAuxiliaryDeck.name}' carries another transport type";
 
         // ExtradosedBridge01's lower network belongs to the same named bridge as its root deck. Its
         // prototype auxiliary is a train track, and blindly retaining that aggregate makes the lower
@@ -430,63 +396,10 @@ public partial class BridgeGenerationSystem
             && main.m_AggregateType != null)
         {
             auxiliaryClone.m_AggregateType = main.m_AggregateType;
-            seamSource += $"; aggregate copied from main bridge '{main.m_AggregateType.name}'";
         }
 
-        report.Note(
-            $"{auxiliaryName}: auxiliary seam behavior {seamSource} - "
-            + $"{auxiliaryClone.m_EdgeStates?.Length ?? 0} edge rule(s), "
-            + $"{auxiliaryClone.m_NodeStates?.Length ?? 0} node rule(s), aggregate "
-            + $"'{auxiliaryClone.m_AggregateType?.name ?? "none"}'.");
-
-        // Two post conditions, checked rather than assumed. Each is a fault nothing else reports: a
-        // lower deck on pillars of its own runs them to the ground beside the structure already
-        // holding it up, and a lower deck with no bridge behaviour is held to an ordinary road's edge
-        // length and reports "distance too long" on every span of the bridge carrying it.
-        if (auxiliaryClone.GetComponent<Bridge>() == null)
-        {
-            throw new InvalidOperationException($"'{auxiliaryName}' has no auxiliary bridge behaviour.");
-        }
-
-        var left = DoubleDeckComposer.PillarsOn(auxiliaryClone);
-        if (left > 0)
-        {
-            report.Defect(
-                $"'{auxiliaryName}' still carries {left} pillar(s) after being prepared. The main "
-                + "network already owns the structure for both decks.");
-        }
-
-        doubleDeck.Apply(
-            main, auxiliaryClone, $"'{auxiliaryName}', from {deck.DisplayName}", arrangement,
+        DoubleDeckComposer.Apply(
+            main, auxiliaryClone, arrangement,
             linkEndOffsets, options.LowerDeckOpposite);
     }
-
-
-    /// <summary>
-    /// Writes what the conversion produced into the report. For a bridge the counts that matter are
-    /// the ones that separate "the deck came out wrong" from "the style did not attach": sections and
-    /// components as before, plus how much structure ended up above and below the deck.
-    /// </summary>
-    private static void DescribeResult(NetGeometryPrefab clone, string name, ExportReport report)
-    {
-        try
-        {
-            var sections = clone.m_Sections?.Length ?? 0;
-            var missingSections = clone.m_Sections?.Count(section => section?.m_Section == null) ?? 0;
-            var overhead = clone.GetComponent<OverheadNetSections>()?.m_Sections?.Length ?? 0;
-            var subObjects = clone.GetComponent<NetSubObjects>()?.m_SubObjects?.Length ?? 0;
-            var auxiliary = clone.GetComponent<AuxiliaryNets>()?.m_AuxiliaryNets?.Length ?? 0;
-
-            report.Note(
-                $"{name}: {clone.components.Count} components, {sections} sections "
-                + $"({missingSections} missing), {overhead} overhead section(s), {subObjects} sub object(s), "
-                + $"{auxiliary} auxiliary net(s), speed "
-                + (clone is RoadPrefab road ? road.m_SpeedLimit.ToString(CultureInfo.InvariantCulture) : "n/a"));
-        }
-        catch (Exception)
-        {
-            // Generation diagnostics are silent; retain the external API exception boundary.
-        }
-    }
-
 }

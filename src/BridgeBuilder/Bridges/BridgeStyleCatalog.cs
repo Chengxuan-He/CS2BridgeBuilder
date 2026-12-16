@@ -196,8 +196,6 @@ internal static class BridgeStyleCatalog
             }
         }
 
-        var bridgeCapable = 0;
-        var donors = 0;
         foreach (var prefab in PrefabCatalog.GetAll(prefabSystem).OfType<NetGeometryPrefab>())
         {
             Bridge? bridge;
@@ -236,8 +234,6 @@ internal static class BridgeStyleCatalog
                 continue;
             }
 
-            bridgeCapable++;
-
             var definition = BridgeStyleDefinitions.Match(prefab.name);
             if (definition == null || !byId.TryGetValue(definition.Id, out var style)) continue;
             if (recorded.Contains(style.Id)) continue;
@@ -246,17 +242,6 @@ internal static class BridgeStyleCatalog
             if (!BridgeStyleDefinitions.SupportsDeckMode(style.Id, variant.IsDoubleDeck)) continue;
             if (!BridgeStyleDefinitions.AcceptsSource(style.Id, variant.Source.IsBaseGame)) continue;
             style.Add(variant);
-
-            if (variant.IsAvailable)
-            {
-                donors++;
-            }
-            else
-            {
-                ModHost.Log.Info(
-                    $"  [{style.Id}] rejected donor '{prefab.name}' from {variant.Source.Label}: "
-                    + "the owning DLC/mod prerequisite is unavailable");
-            }
         }
 
         var ordered = named;
@@ -264,56 +249,11 @@ internal static class BridgeStyleCatalog
         {
             style.BindSources(resources);
         }
-        donors = ordered.Sum(style => style.Variants.Count(variant => variant.IsAvailable));
 
         lock (Gate)
         {
             _styles = ordered;
             _scanned = true;
-        }
-
-        Report(ordered, bridgeCapable, donors);
-    }
-
-    /// <summary>
-    /// Writes what discovery saw into the log. This is the one place that can explain a style list the
-    /// player did not expect, and it distinguishes the two ways it goes wrong: a style with no
-    /// variants at all, versus variants that were found but grouped under the wrong style.
-    /// </summary>
-    private static void Report(List<BridgeStyle> styles, int bridgeCapable, int donors)
-    {
-        var installed = styles.Count(style => style.IsInstalled);
-        ModHost.Log.Info(
-            $"Bridge styles: {installed} of {styles.Count} available, from {donors} donor prefab(s) "
-            + $"out of {bridgeCapable} bridge-capable prefab(s); {BridgeMeasurements.Count} recorded widths");
-        foreach (var style in styles)
-        {
-            if (!style.IsInstalled)
-            {
-                var unavailable = style.Variants
-                    .Where(variant => !variant.IsAvailable)
-                    .Select(variant => variant.Source.Label)
-                    .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .OrderBy(source => source, StringComparer.OrdinalIgnoreCase)
-                    .ToList();
-                ModHost.Log.Info(unavailable.Count == 0
-                    ? $"  [{style.Id}] not available - nothing registered provides it"
-                    : $"  [{style.Id}] not available - prerequisite unavailable: "
-                        + string.Join(", ", unavailable));
-                continue;
-            }
-
-            ModHost.Log.Info(
-                $"  [{style.Id}] clearance {style.AuthoredClearance?.ToString() ?? "averaged"}m from {style.Source}: "
-                + string.Join(", ", style.Variants.Where(variant => variant.IsAvailable).Select(variant =>
-                    $"{variant.Name} road {variant.RoadWidth:0.#}m tower {variant.StructureWidth:0.#}m (+{variant.Clearance:0.#}m)")));
-
-            // One line per donor naming its towers individually. The aggregate above says how wide the
-            // widest is; this says what they are, which is what a list of towers has to be built from.
-            foreach (var variant in style.Variants.Where(variant => variant.IsAvailable))
-            {
-                ModHost.Log.Info($"    towers of {variant.Name}: {variant.DescribeTowers()}");
-            }
         }
     }
 }

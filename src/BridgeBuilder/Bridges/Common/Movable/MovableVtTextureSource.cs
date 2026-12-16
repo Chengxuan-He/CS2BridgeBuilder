@@ -46,7 +46,7 @@ internal static class MovableVtTextureSource
             }
             return read.Upload(width,height,format,filter,wrap,aniso,raw,out texture);
         }
-        catch(Exception exception){return read.Fail("Native VT texture read/upload: "+exception);}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); return read.Fail("Native VT texture read/upload: "+exception);}
         finally{error=read.Error;if(error!=null)texture=null!;}
     }
 
@@ -107,7 +107,7 @@ internal static class MovableVtTextureSource
             }
             textures=made;complete=true;return true;
         }
-        catch(Exception exception){return read.Fail("Native VT surface read/upload: "+exception);}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); return read.Fail("Native VT surface read/upload: "+exception);}
         finally
         {
             if(!complete)foreach(var texture in made.Values)read.Destroy(texture);
@@ -160,10 +160,10 @@ internal static class MovableVtTextureSource
                 texture.filterMode=filter;texture.wrapMode=wrap;texture.anisoLevel=aniso;texture.hideFlags=HideFlags.DontSave;
                 texture.LoadRawTextureData(bytes);texture.Apply(false,true);result=texture;return true;
             }
-            catch(Exception exception){if(texture!=null)Destroy(texture);return Fail("Native VT upload: "+exception);}
+            catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); if(texture!=null)Destroy(texture);return Fail("Native VT upload: "+exception);}
         }
         internal void Destroy(Texture2D texture)
-        {try{UnityEngine.Object.Destroy(texture);}catch(Exception exception){Fail("Native VT cleanup: "+exception);}}
+        {try{UnityEngine.Object.Destroy(texture);}catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); Fail("Native VT cleanup: "+exception);}}
         internal bool Exact(BinaryReader reader,int count,out byte[] bytes)
         {
             bytes=Array.Empty<byte>();

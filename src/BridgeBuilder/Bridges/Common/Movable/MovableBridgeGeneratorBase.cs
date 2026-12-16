@@ -73,11 +73,9 @@ internal abstract class MovableBridgeGeneratorBase<TSample> : BridgeGeneratorBas
 
         await GenerationWork.Next("selected road sampling");
         if (!variant.IsAvailable) throw new InvalidOperationException($"{StyleId} native content source is unavailable.");
-        var clock = Stopwatch.StartNew();
         using var road = await SampleRoadAsync(target.name, selectedEntity, roots, content, halfDelta, RandomSeed.Next());
         if (!variant.IsAvailable) throw new InvalidOperationException($"{StyleId} native content source is unavailable.");
         if(road.MaterialError!=null){_report.Failed(target.name,new InvalidOperationException(road.MaterialError));return null;}
-        var samplingMs = clock.ElapsedMilliseconds;
         // Shared native tileable asphalt source, independent of each structural atlas.
         if (!AssetDatabase.global.TryGetAsset(Colossal.Hash128.Parse("1d7dad9f64c9fe55a809f1080c39fb92"), out SurfaceAsset surface))
             throw new InvalidOperationException("The native Road surface is unavailable.");
@@ -87,7 +85,6 @@ internal abstract class MovableBridgeGeneratorBase<TSample> : BridgeGeneratorBas
         if (!variant.IsAvailable) throw new InvalidOperationException($"{StyleId} native content source is unavailable.");
         var moving = await BuildMechanismAsync(factory, target.name, road, nativeLevels, halfDelta, material);
         if (moving == null) return null; // The owned graph factory already records the material failure.
-        var mechanismMs = clock.ElapsedMilliseconds - samplingMs;
         await GenerationWork.Next("supports and network assembly");
         if (!variant.IsAvailable) throw new InvalidOperationException($"{StyleId} native content source is unavailable.");
         await AssembleBridgeAsync(target, factory, roots, content, halfDelta, road, moving);
@@ -98,8 +95,6 @@ internal abstract class MovableBridgeGeneratorBase<TSample> : BridgeGeneratorBas
         var ui = target.GetComponent<UIObject>();
         if (ui != null) ui.m_Icon = NativeIcon;
         else _report.Warning($"'{target.name}' has no UIObject; the recorded bridge icon could not be assigned.");
-        Mod.Log.Info($"{target.name}: {StyleId} generation samplingMs={samplingMs}; mechanismMs={mechanismMs}; " +
-            $"supports/objects/networkMs={clock.ElapsedMilliseconds - samplingMs - mechanismMs}; totalMs={clock.ElapsedMilliseconds}.");
         // Transfer material ownership only after the complete native graph exists.
         if (!material.TryKeep()) return null;
         return variant;

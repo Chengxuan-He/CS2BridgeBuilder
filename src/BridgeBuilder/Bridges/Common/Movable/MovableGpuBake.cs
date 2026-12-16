@@ -20,7 +20,6 @@ internal static class MovableGpuBake
             try { _template = bundle.LoadAsset<ComputeShader>("Assets/BridgeBake.compute"); }
             finally { bundle.Unload(false); }
             if (_template == null) throw new InvalidOperationException("The GPU geometry compute program is missing.");
-            Mod.Log.Info($"Moving road GPU geometry: {SystemInfo.graphicsDeviceName}; {SystemInfo.graphicsDeviceType}.");
         }
         return UnityEngine.Object.Instantiate(_template);
     }

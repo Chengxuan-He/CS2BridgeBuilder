@@ -1,3 +1,4 @@
+#if DEBUG
 using System;
 using System.IO;
 using System.Text;
@@ -20,25 +21,46 @@ public partial class BridgeGenerationSystem
         public string prefab = "";
     }
     private DateTime _sourceColorRequestWrite;
+    private SourceColorRequest? _sourceColorRequest;
 
-    // Explicit one-shot observation, reached only through the existing 15-second
-    // diagnostic pump. Never changes native colors, assets or selection state.
-    private void CaptureRequestedSourceColors()
+    // A request notification can produce a single artifact without camera access.
+    private void ReadSourceColorRequest()
     {
         try
         {
             var folder = Path.Combine(Application.persistentDataPath, "ModsData", "BridgeBuilder", "RenderDiagnostics");
             var path = Path.Combine(folder, "source-colors.json");
-            if (!File.Exists(path)) return;
+            if (!File.Exists(path))
+            {
+                _sourceColorRequest = null;
+                _sourceColorRequestWrite = default;
+                return;
+            }
             var written = File.GetLastWriteTimeUtc(path);
             if (written == _sourceColorRequestWrite) return;
             _sourceColorRequestWrite = written;
             var request = JsonUtility.FromJson<SourceColorRequest>(File.ReadAllText(path));
             if (request == null || !Guid.TryParse(request.requestId, out var id) || string.IsNullOrWhiteSpace(request.prefab) || request.prefab.Length > 200)
                 throw new InvalidDataException("Source color capture requires a UUID requestId and exact prefab name (1..200 characters).");
-            var output = Path.Combine(folder, id.ToString("D") + "-source-colors.txt");
+            request.requestId = id.ToString("D");
+            _sourceColorRequest = request;
+        }
+        catch (Exception error)
+        {
+            _sourceColorRequest = null;
+            BridgeRenderReadbacks.Warn(error, "Unable to read source color request.");
+        }
+    }
+
+    private void CaptureRequestedSourceColors()
+    {
+        if (_sourceColorRequest is not { } request) return;
+        _sourceColorRequest = null;
+        try
+        {
+            var folder = Path.Combine(Application.persistentDataPath, "ModsData", "BridgeBuilder", "RenderDiagnostics");
+            var output = Path.Combine(folder, request.requestId + "-source-colors.txt");
             if (File.Exists(output)) return;
-            Dependency.Complete();
             var text = new StringBuilder();
             text.AppendLine("UTC=" + DateTime.UtcNow.ToString("O") + "; exact source=" + request.prefab);
             using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Game.Objects.Object>(), ComponentType.ReadOnly<PrefabRef>());
@@ -63,7 +85,6 @@ public partial class BridgeGenerationSystem
             text.AppendLine("Matching captured objects=" + count + "; no color or asset writes performed.");
             Directory.CreateDirectory(folder);
             File.WriteAllText(output, text.ToString());
-            Mod.Log.Info("Source color observation written: " + output + "; objects=" + count);
 
             void EntityColors(Entity entity)
             {
@@ -114,6 +135,10 @@ public partial class BridgeGenerationSystem
                 text.AppendLine();
             }
         }
-        catch (Exception error) { BridgeRenderReadbacks.Warn(error, "Unable to capture requested source colors."); }
+        catch (Exception error)
+        {
+            BridgeRenderReadbacks.Warn(error, $"Unable to capture source colors request={request.requestId}; prefab={request.prefab}.");
+        }
     }
 }
+#endif

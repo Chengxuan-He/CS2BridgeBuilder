@@ -21,15 +21,16 @@ internal sealed class BridgePreviewRenderer : IDisposable
     private Action<string, string>? _completion;
     private bool _disposed;
     private string _diagnosticId = string.Empty;
+    private string _selectionKey = string.Empty;
     private int _startedFrame;
     private int _renderedFrame = -1;
     private int _sampleIndex;
     private Color[]? _accumulated;
     private Texture2D? _readbackPixels;
     private Texture2D? _readbackCoverage;
+#if DEBUG
     private BridgePreviewMaterialCapture? _materialCapture;
-    private readonly System.Diagnostics.Stopwatch _timer = new();
-    private double _readbackMs, _accumulateMs, _resolveMs, _encodeMs;
+#endif
     private const int TextureWarmupFrames = 8;
     private const int PreviewVolumeLayer = BridgePreviewStage.Layer;
     private const float StudioEV100 = 11f;
@@ -59,7 +60,8 @@ internal sealed class BridgePreviewRenderer : IDisposable
     internal async System.Threading.Tasks.Task InitializeAsync(string prefix, BridgePreviewDrawList draws)
     {
         _camera = new BridgePreviewCamera(prefix, ImageWidth * SampleScale, ImageHeight * SampleScale);
-        _diagnosticId = prefix + "/camera=" + _camera.Camera.GetInstanceID();
+        _diagnosticId = prefix;
+        _selectionKey = BridgePreviewState.Key;
         _stage = new BridgePreviewStage();
         await _stage.InitializeAsync(prefix, _camera.Camera, draws);
         await GenerationWork.Next("preview camera configuration");
@@ -104,8 +106,9 @@ internal sealed class BridgePreviewRenderer : IDisposable
         ConfigureFrame(additional, FrameSettingsField.SSAO, false);
         additional.antialiasing = HDAdditionalCameraData.AntialiasingMode.None;
         _camera.Frame(draws.ViewBounds, _stage.Origin);
-        _volumeObject = new GameObject(prefix + "_renderpass")
-        { hideFlags = HideFlags.HideAndDontSave, layer = PreviewVolumeLayer };
+        _volumeObject = new GameObject(prefix + "_renderpass");
+        _volumeObject.hideFlags = HideFlags.HideAndDontSave;
+        _volumeObject.layer = PreviewVolumeLayer;
         _stage.MoveToScene(_volumeObject);
         // Use a LOCAL volume around the far-away preview camera. Layer isolation
         // alone is insufficient: another camera may have an Everything mask.
@@ -136,12 +139,14 @@ internal sealed class BridgePreviewRenderer : IDisposable
         // A separate geometry coverage target supplies alpha: HDRP's opaque
         // camera background is not a usable transparent silhouette.
         _capture = new RenderTexture(ImageWidth * SampleScale, ImageHeight * SampleScale, 24,
-            RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear)
-        { name = prefix + "_coverage", hideFlags = HideFlags.HideAndDontSave };
+            RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+        _capture.name = prefix + "_coverage";
+        _capture.hideFlags = HideFlags.HideAndDontSave;
         _capture.Create();
         _shadedCapture = new RenderTexture(ImageWidth * SampleScale, ImageHeight * SampleScale, 0,
-            RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear)
-        { name = prefix + "_native_hdr", hideFlags = HideFlags.HideAndDontSave };
+            RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear);
+        _shadedCapture.name = prefix + "_native_hdr";
+        _shadedCapture.hideFlags = HideFlags.HideAndDontSave;
         _shadedCapture.Create();
         _shadedHandle = RTHandles.Alloc(_shadedCapture);
         var volume = _volumeObject.AddComponent<CustomPassVolume>();
@@ -151,7 +156,9 @@ internal sealed class BridgePreviewRenderer : IDisposable
         _pass = new PreviewPass { PreviewCamera = _camera.Camera, Draws = draws,
             Target = _capture, ShadedTarget = _shadedHandle };
         volume.customPasses.Add(_pass);
+#if DEBUG
         _materialCapture = BridgePreviewMaterialCapture.Begin(prefix, draws);
+#endif
     }
 
     private static void ConfigureFrame(HDAdditionalCameraData camera, FrameSettingsField field, bool enabled)
@@ -166,13 +173,8 @@ internal sealed class BridgePreviewRenderer : IDisposable
         _completion = completion;
         _stage.SetVisible(true);
         _startedFrame = Time.frameCount;
-        _timer.Restart();
-        _readbackMs = _accumulateMs = _resolveMs = _encodeMs = 0;
         _sampleIndex = 0;
         _accumulated = new Color[ImageWidth * ImageHeight];
-        Mod.Log.Info($"Preview render start: {_diagnosticId}; frame={_startedFrame}; "
-            + $"output={ImageWidth}x{ImageHeight}; raster={ImageWidth * SampleScale}x{ImageHeight * SampleScale}; lights=8 shadowless Directional (front/top key); cityEnvironment=off; samples={SubpixelSamples}; "
-            + $"HDRP={typeof(HDAdditionalLightData).Module.ModuleVersionId}");
         BeginSample();
     }
 
@@ -205,7 +207,7 @@ internal sealed class BridgePreviewRenderer : IDisposable
     {
         if (_disposed || camera != _camera.Camera || _pass.RenderCount == 0) return;
         // Allow the explicitly requested VT tiles to stream before publishing.
-        if (_pass.Error.Length == 0 && _pass.RenderCount < TextureWarmupFrames) return;
+        if (_pass.Failure == null && _pass.RenderCount < TextureWarmupFrames) return;
         _renderedFrame = Time.frameCount;
         _camera.Camera.enabled = false;
         RenderPipelineManager.endCameraRendering -= OnRendered;
@@ -213,16 +215,15 @@ internal sealed class BridgePreviewRenderer : IDisposable
 
     private void ReadCompletedFrame()
     {
-        if (_pass.Error.Length != 0)
+        if (_pass.Failure is { } failure)
         {
-            Finish(string.Empty, _pass.Error);
+            Finish(string.Empty, "RenderFailed", failure);
             return;
         }
         var previous = RenderTexture.active;
         try
         {
             var target = _shadedCapture;
-            var phase = _timer.Elapsed.TotalMilliseconds;
             RenderTexture.active = target;
             var pixels = _readbackPixels ??= new Texture2D(target.width, target.height, TextureFormat.RGBAFloat, false, true)
             { hideFlags = HideFlags.HideAndDontSave };
@@ -233,11 +234,10 @@ internal sealed class BridgePreviewRenderer : IDisposable
             { hideFlags = HideFlags.HideAndDontSave };
             coverage.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0, false);
             var mask = coverage.GetPixels32();
-            _materialCapture?.Write(_pass.Draws, _camera.Camera, _stage.Origin, pixels, coverage);
-            _readbackMs += _timer.Elapsed.TotalMilliseconds - phase;
-            phase = _timer.Elapsed.TotalMilliseconds;
+#if DEBUG
+            _materialCapture?.Write(_pass.Draws, _camera.Camera, _stage.Origin, pixels, coverage, ImageWidth, ImageHeight);
+#endif
             BridgePreviewPixels.Accumulate(linear, mask, _accumulated!, ImageWidth, ImageHeight, SampleScale);
-            _accumulateMs += _timer.Elapsed.TotalMilliseconds - phase;
             if (++_sampleIndex < SubpixelSamples)
             {
                 // The next sample is another submitted camera frame, not a second
@@ -246,26 +246,20 @@ internal sealed class BridgePreviewRenderer : IDisposable
                 BeginSample();
                 return;
             }
-            phase = _timer.Elapsed.TotalMilliseconds;
             var output = ResolveCoverage();
-            _resolveMs += _timer.Elapsed.TotalMilliseconds - phase;
-            phase = _timer.Elapsed.TotalMilliseconds;
             var png = new Texture2D(ImageWidth, ImageHeight, TextureFormat.RGBA32, false);
             try
             {
                 png.SetPixels32(output);
                 png.Apply(false, false);
                 var image = "data:image/png;base64," + Convert.ToBase64String(ImageConversion.EncodeToPNG(png));
-                _encodeMs += _timer.Elapsed.TotalMilliseconds - phase;
                 Finish(image, string.Empty);
             }
-            finally { UnityEngine.Object.DestroyImmediate(png); }
+            finally { BridgePreviewCleanup.Destroy(png); }
         }
-        catch (Exception exception)
+        catch (Exception exception) when (_completion != null)
         {
-            Mod.Log.Warn($"Preview readback failed: {_diagnosticId}; "
-                + $"{exception.GetType().Name}: {exception.Message}");
-            Finish(string.Empty, "RenderReadFailed");
+            Finish(string.Empty, "RenderReadFailed", exception);
         }
         finally
         {
@@ -304,7 +298,7 @@ internal sealed class BridgePreviewRenderer : IDisposable
             Mathf.LinearToGammaSpace(linear.b * shoulder), linear.a);
     }
 
-    private void Finish(string image, string error)
+    private void Finish(string image, string error, Exception? cause = null)
     {
         _camera.Camera.enabled = false;
         _stage.SetVisible(false);
@@ -312,12 +306,19 @@ internal sealed class BridgePreviewRenderer : IDisposable
         var completion = _completion;
         _completion = null;
         _accumulated = null;
-        var message = $"Preview render finish: {_diagnosticId}; frame={Time.frameCount}; "
-            + $"elapsedFrames={Time.frameCount - _startedFrame}; samples={_sampleIndex}/{SubpixelSamples}; "
-            + $"readbackMs={_readbackMs:F2}; accumulateMs={_accumulateMs:F2}; resolveMs={_resolveMs:F2}; encodeMs={_encodeMs:F2}; totalMs={_timer.Elapsed.TotalMilliseconds:F2}; "
-            + $"result={(error.Length == 0 ? "OK" : error)}";
-        if (error.Length == 0) Mod.Log.Info(message);
-        else Mod.Log.Warn(message);
+        if (error.Length != 0)
+        {
+            var message = $"Preview render failed: stage={error}; request={_diagnosticId}; "
+                + $"selection={_selectionKey.Replace('\n', '/')}; "
+                + $"frames={Time.frameCount - _startedFrame}; completedSamples={_sampleIndex}/{SubpixelSamples}; "
+                + $"output={ImageWidth}x{ImageHeight}; raster={ImageWidth * SampleScale}x{ImageHeight * SampleScale}.";
+            if (cause != null) BridgePreviewCleanup.Warn(cause, message);
+            else
+            {
+                try { Mod.Log.Warn(message); }
+                catch (Exception) { /* A missing warning sink must not suppress the completion. */ }
+            }
+        }
         completion?.Invoke(image, error);
     }
 
@@ -325,32 +326,30 @@ internal sealed class BridgePreviewRenderer : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        if (_completion != null)
-            Mod.Log.Info($"Preview render cancelled: {_diagnosticId}; frame={Time.frameCount}; "
-                + $"samples={_sampleIndex}/{SubpixelSamples}");
         _completion = null;
         _accumulated = null;
-        RenderPipelineManager.endCameraRendering -= OnRendered;
-        if (_camera != null) _camera.Camera.enabled = false;
+        BridgePreviewCleanup.Run(() => RenderPipelineManager.endCameraRendering -= OnRendered,
+            "Could not unsubscribe the preview camera.");
+        if (_camera != null)
+            BridgePreviewCleanup.Run(() => _camera.Camera.enabled = false, "Could not disable the preview camera.");
         // Destroy the pass before its camera and before the caller releases meshes.
-        UnityEngine.Object.DestroyImmediate(_volumeObject);
-        if (_lightingProfile != null)
+        BridgePreviewCleanup.Destroy(_volumeObject);
+        BridgePreviewCleanup.Run(() =>
         {
+            if (_lightingProfile == null) return;
             foreach (var component in _lightingProfile.components)
-                UnityEngine.Object.DestroyImmediate(component);
-            UnityEngine.Object.DestroyImmediate(_lightingProfile);
-        }
-        if (_capture != null) _capture.Release();
-        UnityEngine.Object.DestroyImmediate(_capture);
-        _shadedHandle?.Release();
-        if (_readbackPixels != null) UnityEngine.Object.DestroyImmediate(_readbackPixels);
-        if (_readbackCoverage != null) UnityEngine.Object.DestroyImmediate(_readbackCoverage);
+                BridgePreviewCleanup.Destroy(component);
+        }, "Could not release preview lighting components.");
+        BridgePreviewCleanup.Destroy(_lightingProfile);
+        BridgePreviewCleanup.Release(_capture);
+        BridgePreviewCleanup.Run(() => _shadedHandle?.Release(), "Could not release the preview HDR handle.");
+        BridgePreviewCleanup.Destroy(_readbackPixels);
+        BridgePreviewCleanup.Destroy(_readbackCoverage);
         _readbackPixels = null;
         _readbackCoverage = null;
-        if (_shadedCapture != null) _shadedCapture.Release();
-        UnityEngine.Object.DestroyImmediate(_shadedCapture);
-        _camera?.Dispose();
-        _stage?.Dispose();
+        BridgePreviewCleanup.Release(_shadedCapture);
+        BridgePreviewCleanup.Dispose(_camera);
+        BridgePreviewCleanup.Dispose(_stage);
     }
 
     [Serializable]
@@ -365,11 +364,11 @@ internal sealed class BridgePreviewRenderer : IDisposable
         internal RTHandle ShadedTarget = null!;
         internal BridgePreviewDrawList Draws = null!;
         internal int RenderCount;
-        internal string Error = string.Empty;
+        internal Exception? Failure;
 
         protected override void Execute(CustomPassContext ctx)
         {
-            if (ctx.hdCamera.camera != PreviewCamera || Error.Length != 0) return;
+            if (ctx.hdCamera.camera != PreviewCamera || Failure != null) return;
             RenderCount++;
             var infoview = Shader.GetGlobalInt("colossal_InfoviewOn");
             var infoviewKeyword = Shader.IsKeywordEnabled("INFOVIEW_ON");
@@ -403,9 +402,9 @@ internal sealed class BridgePreviewRenderer : IDisposable
                 };
                 CoreUtils.DrawRendererList(ctx.renderContext, ctx.cmd, ctx.renderContext.CreateRendererList(desc));
             }
-            catch (Exception)
+            catch (Exception error)
             {
-                Error = "RenderFailed";
+                Failure = error;
             }
             finally
             {

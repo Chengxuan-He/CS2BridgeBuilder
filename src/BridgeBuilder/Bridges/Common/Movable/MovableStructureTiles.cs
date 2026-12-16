@@ -37,7 +37,7 @@ internal sealed class MovableStructureTiles
             {error="Measured native network surface changed: "+cid;return false;}
             preserve=true;return true;
         }
-        catch(System.Exception exception){error="Native network preservation: "+exception.Message;return false;}
+        catch(System.Exception exception){BridgeCreationDiagnostics.Capture(exception); error="Native network preservation: "+exception.Message;return false;}
     }
 
     internal bool NativeNetworkIdentity(string render,int mesh,string cid)
@@ -82,7 +82,7 @@ internal sealed class MovableStructureTiles
         }
         return true;
         }
-        catch(System.Exception exception){result=null!;error="Native structural material: "+exception;return false;}
+        catch(System.Exception exception){BridgeCreationDiagnostics.Capture(exception); result=null!;error="Native structural material: "+exception;return false;}
     }
 
 }

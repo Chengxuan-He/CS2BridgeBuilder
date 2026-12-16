@@ -33,15 +33,19 @@ internal sealed class MovableRoadMaterial : IDisposable
     private readonly List<SurfaceAsset> _authored = new();
 
     internal string? Failure { get; private set; }
-    internal bool Fail(string stage, string? cause)
+    private bool _channelFailure;
+    internal bool Fail(string stage, string? cause, Exception? error = null)
     {
-        if (Failure == null)
+        if (stage == "atlas-channel-cleanup")
         {
-            Failure = $"Material failure: owner={_owner}; style={StyleId}; stage={stage}; {cause}";
-            Mod.Log.Error(Failure);
+            if (_channelFailure) return false;
+            _channelFailure = true;
         }
-        else if(stage=="atlas-channel-cleanup")
-        {Failure+="; cleanup: "+cause;Mod.Log.Error(Failure);}
+        else if (Failure != null && stage != "surface-release" && stage != "owned-resource-cleanup") return false;
+        string message = $"Material failure: owner={_owner}; style={StyleId}; stage={stage}; {cause}";
+        Failure ??= error == null ? message : message + error.Message;
+        if (error == null) Mod.Log.Warn(message);
+        else Mod.Log.Warn(error, message);
         return false;
     }
 
@@ -58,13 +62,11 @@ internal sealed class MovableRoadMaterial : IDisposable
         // are identical without the second, lossless file-compression pass.
         // Persisted bridges retain the native compressed representation.
         asset.Save(compress: _preview == null);
-        if (channel == 0)
-            Mod.Log.Info($"Appearance intermediate textures: {_name}; page={page}; losslessFileCompression={_preview == null}; BC7=true; resultCache=false.");
         asset.Unload();
         result = asset; return true;
 
         }
-        catch (Exception exception) { return Fail("SaveTexture", exception.ToString()); }
+        catch (Exception exception) {BridgeCreationDiagnostics.Capture(exception);  return Fail("SaveTexture", null, exception); }
     }
 
     internal bool TrySaveRepeat(Dictionary<string, TextureAsset> textures, int page, bool grating, out SurfaceAsset result)
@@ -89,7 +91,7 @@ internal sealed class MovableRoadMaterial : IDisposable
         result = asset; return true;
 
         }
-        catch (Exception exception) { return Fail("SaveRepeat", exception.ToString()); }
+        catch (Exception exception) {BridgeCreationDiagnostics.Capture(exception);  return Fail("SaveRepeat", null, exception); }
     }
 
     internal bool TrySaveComposite(Dictionary<string, TextureAsset> textures, int page, out SurfaceAsset result)
@@ -97,7 +99,6 @@ internal sealed class MovableRoadMaterial : IDisposable
         result = null!;
         try
         {
-        var timer = System.Diagnostics.Stopwatch.StartNew();
         using var data = new Surface(_name + " Composite " + page, "DefaultCutoutDoubleSided");
         var asset = Database.AddAsset(AssetDataPath.Create("BridgeBuilder", data.name, EscapeStrategy.None), data);
         _authored.Add(asset);
@@ -118,7 +119,6 @@ internal sealed class MovableRoadMaterial : IDisposable
         // Unique owner-local layers are packed into VTSurface, with native tile borders/mips.
         // Keep the native importer setting (11 in the installed game). Never override
         // the global configuration for a generated surface or its shared texture layers.
-        var compressionLevel = VirtualTexturingConfig.zStdCompressionLevel;
         try
         {
             if (!asset.Save(mipBias: 0, force: true, saveTextures: false, vt: true,
@@ -131,14 +131,13 @@ internal sealed class MovableRoadMaterial : IDisposable
             if (asset.hasVTSurfaceAsset) _composed.Add(asset.vtSurfaceAsset);
             foreach (var texture in textures.Values) texture.Unload();
         }
-        Mod.Log.Info($"Composite native VT write: {asset.name}; ms={timer.ElapsedMilliseconds}; ZSTD={compressionLevel}.");
         // Reloading serialized CIDs through the global database cannot resolve private
         // preview textures. Retain the authored references for the renderer's lifetime.
         _preview?.RetainSurfaceProperties(asset);
         result = asset; return true;
 
         }
-        catch (Exception exception) { return Fail("SaveComposite", exception.ToString()); }
+        catch (Exception exception) {BridgeCreationDiagnostics.Capture(exception);  return Fail("SaveComposite", null, exception); }
     }
 
     // Native AssetImportPipeline.BuildMidMipsCache writes the missing 256/128/64
@@ -191,7 +190,6 @@ internal sealed class MovableRoadMaterial : IDisposable
             streaming.RefreshVT(Database);
             foreach (var surface in surfaces)
                 surface.LoadVTAsync(streaming, streaming.mipBias, streaming.tileSize, RequestedMidMipLevels);
-            Mod.Log.Info($"Composite native mid-mip cache saved: {cache.path}; surfaces={surfaces.Count}; levels={RequestedMidMipLevels}.");
         }
         finally
         {
@@ -201,7 +199,7 @@ internal sealed class MovableRoadMaterial : IDisposable
 
         return true;
         }
-        catch (Exception exception) { return Fail("complete-composites", exception.ToString()); }
+        catch (Exception exception) {BridgeCreationDiagnostics.Capture(exception);  return Fail("complete-composites", null, exception); }
     }
 
     private MovableRoadMaterial(string owner, string styleId, PreviewGeometry? preview)
@@ -223,8 +221,8 @@ internal sealed class MovableRoadMaterial : IDisposable
                 material = candidate; return true;
             }
         }
-        catch (Exception exception) { error = exception.ToString(); }
-        candidate.Fail("road-setup", error);
+        catch (Exception exception) {BridgeCreationDiagnostics.Capture(exception);  candidate.Fail("road-setup", null, exception); }
+        if (candidate.Failure == null) candidate.Fail("road-setup", error);
         error = candidate.Failure;
         candidate.Dispose(); return false;
     }
@@ -248,7 +246,7 @@ internal sealed class MovableRoadMaterial : IDisposable
 
         return true;
         }
-        catch (Exception exception) { return Fail("ownership-transfer", exception.ToString()); }
+        catch (Exception exception) {BridgeCreationDiagnostics.Capture(exception);  return Fail("ownership-transfer", null, exception); }
     }
     private bool TryMoveResource(AssetData asset)
     {
@@ -260,19 +258,34 @@ internal sealed class MovableRoadMaterial : IDisposable
 
     private bool ReleaseAuthored()
     {
-        var released = true;
+        Exception? first = null;
+        int failures = 0;
         foreach (var surface in _authored)
             try { BridgeSurfaceLease.ReleaseProperties(surface); }
-            catch (Exception error) { released = Fail("surface-release", error.ToString()); }
+            catch (Exception error)
+            {
+                BridgeCreationDiagnostics.Capture(error);
+                first ??= error;
+                failures++;
+            }
         _authored.Clear();
-        return released;
+        return first == null || Fail("surface-release", $"failures={failures}", first);
     }
 
     public void Dispose()
     {
         ReleaseAuthored();
-        if (!_keep) for (var i = _composed.Count - 1; i >= 0; i--)
+        if (_keep) return;
+        Exception? first = null;
+        int failures = 0;
+        for (var i = _composed.Count - 1; i >= 0; i--)
             try { _composed[i].database.DeleteAsset(_composed[i]); }
-            catch (Exception exception) { Fail("owned-resource-cleanup", exception.ToString()); }
+            catch (Exception exception)
+            {
+                BridgeCreationDiagnostics.Capture(exception);
+                first ??= exception;
+                failures++;
+            }
+        if (first != null) Fail("owned-resource-cleanup", $"failures={failures}", first);
     }
 }

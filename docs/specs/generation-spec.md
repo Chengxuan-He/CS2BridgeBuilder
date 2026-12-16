@@ -6,6 +6,25 @@ This document is normative within its stated scope. Responsibility-based placeme
 change requirement strength, existing specialist exceptions or explicit user authorizations.
 Specifications are equally normative; this separation introduces no new precedence hierarchy.
 
+## Creation warnings and defaults
+
+Treat each derived tower, its authored mesh slots and its declared replacements as one result.
+Keep attachment indices stable. When a required part fails, discard the incomplete group and
+stop publication. Preview and creation must reach the same decision, regardless of when they
+register temporary objects for disposal. Preserve the original file failure for the creation warning.
+
+This policy takes precedence over earlier failure reporting rules for interactive generation, including movable sampling, cloning, persistence and native publication. Apply it to every style and both decks. Keep offline diagnostics and test assertions strict.
+
+- Only an actual file or directory I/O failure (including access denial) may interrupt the player with a warning dialog. Catch it at the operation boundary, retain its cause through asynchronous completion and show one localized warning per creation. A dependency resolution or conversion failure must never be recast as an I/O exception.
+- Classify the original cause across wrappers and aggregate failures. An incomplete in-memory record, an assembly load failure, a general security exception, an invalid UUID, a storage ownership conflict or a stale state snapshot is a silent warning. Retain the actual file cause beneath a data or conversion exception. Preserve OS error details and explicit filesystem permission denials. Never infer file access from message text.
+- Stop a write that violates ownership without touching the destination. Keep the winning state snapshot when a concurrent writer has changed it. Leave an already committed bridge available.
+- Decide movable render-graph success after model release. If release triggers rollback, return no prefabs and report failure. Preserve any earlier failure. Count release failures and capture their first cause in the release loop.
+- Keep the [creation failure context](logging-spec.md#failure-context-and-slow-creation) through asynchronous continuations. Slow phases do not cancel a bridge or open a dialog.
+- During cancellation and preview replacement, release independent resources even if one disposer fails. Clear retired references and report cleanup problems to the log. Never surface errors from superseded work in the next request.
+- For unsupported optional content log a warning without a dialog. Use the native default effect placement and colour for unsupported lamp settings, a compatible road surface for unsupported shader slots, and fit oversized structural units to the native texture page. Keep supported inputs unchanged. Preserve pre-existing mechanism lighting conditions. Borrow the style's read-only `Road/NativeAsphalt.Surface` for unsupported road materials. Reduce only oversize BC7 page axes, retaining the full UV domain and all faces. Keep authored attributes where a degenerate UV frame cannot define a new direction.
+- Normalize sets whose members would collapse on native reload to native default equality on the private output only. Preserve source objects, references and ownership. Never mutate the selected road or another bridge.
+- If required geometry, dependencies or registration cannot safely be produced even with defaults, cancel quietly, release the busy state and retain failed-creation cleanup. Never publish a partial bridge or report success before native registration. A failed automatic tool activation leaves the bridge available in management. Preserve native unlock notices and manual build behavior.
+
 ## Generation workflow
 
 The [request lifecycle contract](../contracts/generation-contract.md#request-lifecycle-ownership)
@@ -74,9 +93,9 @@ flowchart TD
     Error["Actual unavailable source, invalid data or failed native operation: report failure"]
     Fit --> Attach{"Coordinated auxiliary generator"}
     Moving --> Attach
-    Attach -->|Yes| Verify["Verify the already attached private auxiliary clone"]
+    Attach -->|Yes| Reuse["Use the same private auxiliary clone supplied for sampling"]
     Attach -->|No| Second["Attach second deck if requested using archetype arrangement"]
-    Verify --> Graph["Collect cloned and factory-created nodes; normalize private identities"]
+    Reuse --> Graph["Collect cloned and factory-created nodes and normalize private identities"]
     Second --> Graph
     Graph --> Exit["Return preview result OR prepare owned graph for persistence"]
     Graph -.-> Error
@@ -87,6 +106,13 @@ selected network owns the bridge. The fixed generator subsequently measures and 
 style generation; this is prototype selection using the same elevated source context, not a second
 road-level selection. A coordinated generator receives both private clones before sampling.
 Other generators attach the second deck after style generation. Single-deck requests skip auxiliary work.
+Resolve the requested decks at the entry point and choose their roles before cloning. When preparing a separate auxiliary
+deck, copy compatible seam behavior once and remove auxiliary pillars in the same operation.
+Use that operation's result for reporting. Check the donor when selecting bridge behavior
+and keep the private clone separate from the source throughout both paths.
+Follow [trusted internal execution](../constitution.md#repository-trusted-internal-execution)
+for composed arrays and copied fields. Keep mandatory native reference handling before
+the preview and permanent handoffs, including separately serialized private children.
 Fixed icon application, ownership checks and permanent-only unlock preparation occur before the
 owned-node result is handed to preview or persistence. Style overrides may specialize the fixed
 operations; the router must not substitute another family.
@@ -1757,14 +1783,14 @@ existing double-precision seam construction and float-rounding boundaries unless
 reported experiment proves the required output equivalence. Do not report a single-precision
 approximation or unrelated structural arithmetic benchmark as an equivalent road pipeline.
 
-A diagnostic capture is explicitly armed for one matching generation request, bounded and
+Only in Debug, a diagnostic capture is explicitly armed for one matching generation request, bounded and
 consumed once. It does not create bridges or start the game, and normal requests perform no
 geometry dump. Record full source vertices, partitions, pose, material-slot mapping and output
 checksums for replay. Missing actual inputs leave the representative benchmark pending; synthetic
 correctness fixtures must be labelled separately. GPU experiments do not authorize changing
 persisted rendering protocols, shader behavior or runtime synchronization.
 
-Movable render-graph diagnostics must report exclusive per-LOD stage timings and a
+Only in a Debug build with BRIDGE_PROFILING, movable render-graph diagnostics report exclusive per-LOD stage timings and a
 reconcilable graph total, including validation/setup, road and lane material cache
 lookup/conversion (through cleanup), mapping/copy, frame transforms, partition binding,
 model encoding, structural read/build/retile/release, supplements, grouping, native
@@ -1773,10 +1799,11 @@ hits/misses. Instrument stage boundaries, never individual vertices or triangles
 Report otherwise unclassified work as overhead; nested model encoding is a subset of
 its parent mesh-building time and must not be added again. Emit bounded summaries on
 success and failure without changing geometry, scheduling or error propagation.
-Thread allocation deltas, when supported, exclude native/GPU allocations and other
-threads. GC collection deltas are process-wide observations, not proof that the measured
-stage caused a collection. Instrumentation overhead remains part of observed elapsed
-time. These logs diagnose generation; they are not a replacement for visual acceptance.
+Update each row in the functional LOD loop and emit it at the existing stage transition.
+Keep scalar subtotals for the final summary. Exclude the time spent submitting completed
+rows. Do not discover allocation counters by reflection or scan the finished graph.
+GC collection deltas are process-wide observations. Visual acceptance requires separate
+evidence. Follow the [logging cost rules](logging-spec.md#cost-and-diagnostic-value).
 
 Use CPU or vendor-compatible GPU APIs as appropriate. Prefer GPU execution for large pixel workloads
 and parallelize independent work when beneficial. A correct bounded CPU path is permitted; GPU
@@ -1958,10 +1985,43 @@ flowchart TD
     Result -->|Create| Save["Save owned prefab graph; persist native dependencies"]
     Save --> Register["Register prefabs; await scheduled native initialization"]
     Register --> Ready{"Native initialization ready"}
-    Ready -->|Yes| Commit["Commit asset metadata and record export"]
+    Ready -->|Yes| Verify{"Original network identities, bytes and pending metadata match?"}
+    Verify -->|No| Failed
+    Verify -->|Yes| Commit["Publish complete locales, commit metadata and record export"]
     Commit --> UI["Refresh catalogue; optionally activate placement tool"]
-    Ready -->|No| Failed["Report failure; defer owner recovery to restart"]
+    Ready -->|No| Failed["Hide incomplete creation and preserve disputed files"]
 ```
+
+### Offline creation regression loop
+
+Run one pass from the repository root in PowerShell with the local .NET package
+cache, game installation and existing React 18 / jsdom test fixture. The pass writes
+a new results directory with individual logs and a CSV summary. It does not launch
+the game, deploy files, change player assets or rewrite source code.
+
+```powershell
+pwsh -NoProfile -File tools/CheckBridgeCreation.ps1 -GameDir $gameDir -UiPackage $uiFixturePackageJson
+```
+
+```mermaid
+flowchart TD
+    A[Reproduce on a copy with a healthy control] --> B[Add the failing case and repair its cause]
+    B --> C[Repeat targeted tests and the offline pass]
+    C --> D{Any failing check or new reproducible issue?}
+    D -->|Yes| A
+    D -->|No| E[Build Release and record evidence and remaining live acceptance]
+```
+
+Exercise source-read counts, UV projection, palette byte preservation, queue completion,
+failed material preparation, duplicate clicks, rapid color
+changes and preview cancellation. Cover both deck orientations, repeated dynamic
+roads, valid external references, missing LOD slots, empty lamp descendants and
+texture fallback. Inject lost locks, changed CIDs, payload replacements, interrupted
+language registration and restored owner fragments only in isolated fixtures.
+Assert that a fresh session sees only committed assets, a failed write preserves
+the originals, and genuine file failures retain their cause. Inspect new failures
+independently of the test exit code. Live rendering, native registration across a
+game restart and city save/load still require manual acceptance.
 
 ## Style contribution workflow
 

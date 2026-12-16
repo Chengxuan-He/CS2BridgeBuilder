@@ -85,7 +85,6 @@ internal abstract partial class BridgeGeneratorBase
         var fixedSegments = target.GetComponent<Bridge>()?.m_FixedSegments?.Length ?? 0;
         var usable = new List<NetSubObjectInfo>();
         var dropped = 0;
-        var markers = 0;
         foreach (var info in source.m_SubObjects)
         {
             if (info?.m_Object == null) continue;
@@ -95,7 +94,6 @@ internal abstract partial class BridgeGeneratorBase
             // and the donor's - where the archetype has one.
             if (info.m_Object is MarkerObjectPrefab)
             {
-                markers++;
                 continue;
             }
 
@@ -117,16 +115,6 @@ internal abstract partial class BridgeGeneratorBase
                 target.name, dropped, source.m_SubObjects.Length));
         }
 
-        if (markers > 0)
-        {
-            // Not a shortfall, so not a warning. The road brought its own, and two would be one too
-            // many - which is what the generated bridge had until these were left behind.
-            _report.Note(string.Format(
-                CultureInfo.InvariantCulture,
-                "{0}: left the donor's {1} marker(s) behind; the road has its own.",
-                target.name, markers));
-        }
-
         var existing = target.GetComponent<NetSubObjects>()?.m_SubObjects ?? Array.Empty<NetSubObjectInfo>();
 
         // The road's own elevated props are its default pillars - the plain columns any road grows
@@ -135,11 +123,6 @@ internal abstract partial class BridgeGeneratorBase
         // not gated on being elevated belong to the road at ground level and are left alone.
         var kept = existing.Where(info => info == null || !info.m_RequireElevated).ToArray();
         var replaced = existing.Length - kept.Length;
-        if (replaced > 0)
-        {
-            _report.Note(
-                $"{target.name}: replaced {replaced} default elevated prop(s) with the style's own.");
-        }
 
         if (usable.Count == 0)
         {

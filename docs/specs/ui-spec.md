@@ -151,7 +151,7 @@ the spinner without displaying inline error text.
 - The creation lists sort by localized display name and use the stable ID to break ties. Bridge-style search matches the name or ID within the selected deck mode. The family filter offers only families represented in those results and returns to All if its selection disappears. Low-tower cable-stayed styles belong to the cable-stayed family. Management combines name, UUID or style search with deck count, style and availability.
 - All filter menus follow [Dropdown dimensions and interaction](#dropdown-dimensions-and-interaction).
 - Keep creation selections and edited names across search and filter changes. A filter alone cannot generate or delete assets. Reset only that list's scroll. Keep upper and lower picker state independent. Follow [List layout and refresh](#list-layout-and-refresh) for selection after a catalogue change.
-- The preview frame contains no text in idle, loading, success or failure states. A CSS spinner uses an explicit backend loading flag rather than comparing localized strings. Decode errors or failed assembly stop it; existing error dialogs and logging are retained. The create/manage panel error footer and its preview-error callback are permanently removed; do not restore inline error text below the action buttons. Image alt text is empty to prevent a broken-image text fallback; the frame retains an accessibility label.
+- The preview frame contains no text in idle, loading, success or failure states. A CSS spinner uses an explicit backend loading flag rather than comparing localized strings. Decode errors or failed assembly stop it; [creation warning rules](generation-spec.md#creation-warnings-and-defaults) apply to the current generation request. The create/manage panel error footer and its preview-error callback are permanently removed; do not restore inline error text below the action buttons. Image alt text is empty to prevent a broken-image text fallback; the frame retains an accessibility label.
 - Search/filter labels, options and empty results use the same 12-language dictionary and stable, nonlocalized filter IDs.
 
 ## Panel content and navigation
@@ -472,11 +472,25 @@ the UUID and the submitted draft still match.
 
 ## Creation and placement actions
 
+Reset the local color draft and every displayed channel to the selected principal's
+base palette immediately. Copy, the next channel edit and either creation action use
+that palette even before the next binding update. On reselecting an existing bridge,
+adopt its latest queued palette and commit revision. A failed write may roll back only
+that revision while it remains the active draft.
+
+Ignore repeat clicks on either creation button. While a request is queued or active,
+coalesce only duplicates with the same action, name, style, decks, direction and palette.
+Preserve the order of distinct requests. Release the active request on completion,
+cancellation, setup failure or world change. An old callback cannot release a newer
+request. A completed recipe can be submitted again.
+
 ```mermaid
 flowchart TD
-A[Submit current selections and name] --> S{Export history absent or readable and valid?}
-S -->|No| X[Report localized state failure without starting creation]
-S -->|Yes| B{Requested action}
+A[Submit current selections, name and latest color draft] --> S{Export history readable or absent?}
+S -->|Invalid history| U[Use untracked history and preserve the unreadable file]
+U --> B{Requested action}
+S -->|File I/O failure| X[Warn once and end the request]
+S -->|Yes| B
 B -->|Create only| C[Create and register formal bridge; retain panel and tool]
 B -->|Create and build| D[Carry BuildAfterCreate intent through queue]
 D --> E[Complete native initialization and display-name registration]
@@ -484,11 +498,11 @@ E --> F[Activate formal construction prefab]
 G[Manage Build existing UUID] --> F
 F --> H{Activation succeeds?}
 H -->|Yes| I[Close panel idempotently and clear preview]
-H -->|No| J[Report failure and retain UI]
+H -->|No| J[Keep the bridge available in management and retain the UI]
 ```
 
-- Both creation actions use the localized [export state failure](persistence-spec.md#operational-configuration)
-  in every supported language. Keep catalogue refresh independent of this failure.
+- Both creation actions follow the [history policy](persistence-spec.md#operational-configuration)
+  and localize actual file warnings in every supported language. Keep catalogue refresh independent of this failure.
 - Use prefab UUIDs as opaque selection and action keys. Keep them out of the detail
   panel and player-facing success messages.
 - `CreateBridge` creates and registers the formal bridge only; the panel and current tool remain unchanged. `CreateAndBuildBridge` carries explicit `BuildAfterCreate` intent through the queue and native publication callback. Both use the same selected networks, style and custom display name.

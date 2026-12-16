@@ -27,7 +27,7 @@ foreach (var (id, name, road, width) in new[] {
     Check(variant.Name == name && variant.RoadWidth == width, "Measured identity and width");
     Check(variant.Overhead == null && variant.SubObjects == null && variant.LowerDeck == null && !variant.IsDoubleDeck,
         "No fabricated native components");
-    Check(!variant.CarriesTower("Absent prototype") && variant.DescribeTowers().Contains(name), "Diagnostics without donor");
+    Check(!variant.CarriesTower("Absent prototype"), "Recorded tower selection without donor");
     Check(ReferenceEquals(style.Select(width, road).Variant, variant), "Selection without original network");
     Check(style.Select(width, road, doubleDeck: true).Variant == null, "No invented second deck");
     Check(style.Select(width, road, allow: _ => false).Variant == null, "Caller restriction retained");

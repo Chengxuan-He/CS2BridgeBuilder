@@ -1,90 +1,18 @@
+#if DEBUG
 using System;
 using System.Collections.Generic;
 using System.Text;
-using BridgeBuilder.Runtime;
 using Game.Common;
 using Game.Net;
-using Game.Notifications;
 using Game.Prefabs;
 using Game.Tools;
-using Unity.Collections;
 using Unity.Entities;
 
 namespace BridgeBuilder.Systems;
 
 public partial class BridgeGenerationSystem
 {
-    private float _nextCollisionInspection;
-    private readonly Dictionary<string, (HashSet<string> Values, float NextRead)> _collisionSnapshots = new();
-
-    // Observe the native validation icon's owner/target pair after publication.
-    // This does not rerun validation, patch native jobs or alter collision/ownership.
-    private void InspectBridgeCollision()
-    {
-        if (_settling ||
-            UnityEngine.Time.realtimeSinceStartup < _nextCollisionInspection) return;
-        _nextCollisionInspection = UnityEngine.Time.realtimeSinceStartup + 1f;
-        CaptureRequestedPlacement();
-        try
-        {
-            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Icon>(),
-                ComponentType.ReadOnly<Owner>(), ComponentType.ReadOnly<Target>(), ComponentType.ReadOnly<PrefabRef>());
-            if (query.IsEmptyIgnoreFilter) return;
-            EntityManager.CompleteAllTrackedJobs();
-            using var icons = query.ToEntityArray(Allocator.Temp);
-            foreach (var icon in icons)
-            {
-                var pr = EntityManager.GetComponentData<PrefabRef>(icon);
-                if (!EntityManager.HasComponent<ToolErrorData>(pr.m_Prefab)) continue;
-                var error = EntityManager.GetComponentData<ToolErrorData>(pr.m_Prefab).m_Error;
-                if (error != ErrorType.OverlapExisting && error != ErrorType.InvalidShape) continue;
-                var owner = EntityManager.GetComponentData<Owner>(icon).m_Owner;
-                var target = EntityManager.GetComponentData<Target>(icon).m_Target;
-                if (!CollisionBridgeSubject(owner) && !CollisionBridgeSubject(target)) continue;
-                string Name(Entity entity) => EntityManager.HasComponent<PrefabRef>(entity) &&
-                    _prefabSystem.TryGetPrefab<PrefabBase>(EntityManager.GetComponentData<PrefabRef>(entity), out var prefab)
-                    ? prefab?.name ?? "" : entity.ToString();
-                var subject = error + ":" + Name(owner) + ":" + Name(target);
-                if (!_collisionSnapshots.TryGetValue(subject, out var state)) state = (new HashSet<string>(), 0f);
-                if (state.Values.Count >= 4 || UnityEngine.Time.realtimeSinceStartup < state.NextRead) continue;
-                _collisionSnapshots[subject] = (state.Values, UnityEngine.Time.realtimeSinceStartup + 5f);
-                var text = new StringBuilder("nativeIconError=" + error + "; owner=" + owner + "; target=" + target + ";");
-                var visited = new HashSet<Entity>();
-                CaptureCollisionEntity(text, owner, visited, 0);
-                CaptureCollisionEntity(text, target, visited, 0);
-                var snapshot = text.ToString();
-                if (state.Values.Add(snapshot)) Mod.Log.Info("Bridge collision observation: " + snapshot);
-            }
-        }
-        catch (Exception e) { Mod.Log.Info("Bridge collision observation unavailable: " + e.Message); }
-    }
-
-    private bool CollisionBridgeSubject(Entity entity)
-    {
-        if (CollisionBridgeOwner(entity)) return true;
-        // Native shape errors can belong to an ordinary-road junction node. Inspect
-        // only its incident edges, not the rest of the network or unrelated errors.
-        if (!EntityManager.HasBuffer<ConnectedEdge>(entity)) return false;
-        var edges = EntityManager.GetBuffer<ConnectedEdge>(entity, true);
-        for (var i = 0; i < edges.Length; i++)
-            if (CollisionBridgeOwner(edges[i].m_Edge)) return true;
-        return false;
-    }
-
-    private bool CollisionBridgeOwner(Entity entity)
-    {
-        var visited = new HashSet<Entity>();
-        for (var i = 0; i < 16 && EntityManager.Exists(entity) && visited.Add(entity); i++)
-        {
-            if (EntityManager.HasComponent<PrefabRef>(entity) &&
-                _prefabSystem.TryGetPrefab<PrefabBase>(EntityManager.GetComponentData<PrefabRef>(entity), out var prefab) &&
-                BridgeAssetInfo.TryFileOwner(prefab?.name, out _)) return true;
-            if (!EntityManager.HasComponent<Owner>(entity)) break;
-            entity = EntityManager.GetComponentData<Owner>(entity).m_Owner;
-        }
-        return false;
-    }
-
+    // Only the explicit, one-shot placement request serializes the connected network.
     private void CaptureCollisionEntity(StringBuilder text, Entity entity, HashSet<Entity> visited, int depth)
     {
         if (entity == Entity.Null || visited.Contains(entity)) return;
@@ -175,3 +103,4 @@ public partial class BridgeGenerationSystem
         return result.Append('}').ToString();
     }
 }
+#endif

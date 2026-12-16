@@ -31,13 +31,53 @@ public partial class BridgeGenerationSystem
     private int _renderedAppearanceRevision = -1;
     private int _publishedAppearanceRevision = -1;
 
+    private bool YieldPreviewToCreation()
+    {
+        if ((_previewWork is not { IsComplete: false } && !_materialPreviewRevision.HasValue)
+            || !CurrentPreview(_previewRevision) || !BridgeRuntimeRequests.HasQueuedCreation) return false;
+
+        // Unwind only the private preview. Outstanding GPU callbacks retain their
+        // own leases. Keep the selection and draft so an open panel can resume
+        // after the normal FIFO queue and native publication have finished.
+        ClearPreview();
+        _previewRevision = -1;
+        return true;
+    }
+
+    private bool _clearingPreview;
+
+    private bool CurrentPreview(int revision) => !_previewReleasePending && !_clearingPreview
+        && revision == BridgePreviewState.Revision && BridgePreviewState.Selection != null;
+
+    private void PreviewFailure(int revision, Exception error, string message)
+    {
+        BridgePreviewCleanup.Warn(error, $"{message} request={revision}");
+        if (!CurrentPreview(revision)) return;
+        try
+        {
+            if (ExportReport.FileFailure(error) is { } file) ShowFileWarning(file);
+        }
+        catch (Exception notification) { BridgePreviewCleanup.Warn(notification, "Preview file warning failed."); }
+        FailPreview(revision, "PreviewFailed");
+    }
+
     private bool UpdatePreviewWork()
     {
         var work = _previewWork;
         if (work == null) return false;
-        if (_previewRevision != BridgePreviewState.Revision || BridgePreviewState.Selection == null)
-            work.Cancel();
-        else work.Tick();
+        if (!CurrentPreview(_previewRevision))
+        {
+            ClearPreview();
+            return true;
+        }
+        try { work.Tick(); }
+        catch (OperationCanceledException) { ClearPreview(); return true; }
+        catch (Exception error)
+        {
+            PreviewFailure(_previewRevision, error, "Bridge preview continuation failed.");
+            ClearPreview();
+            return true;
+        }
         if (work.IsComplete)
         {
             _previewWork = null;
@@ -45,11 +85,9 @@ public partial class BridgeGenerationSystem
             catch (OperationCanceledException) { _previewReleasePending = true; }
             catch (Exception exception)
             {
-                Mod.Log.Error(exception, "Bridge preview continuation failed.");
-                FailPreview(_previewRevision, "PreviewFailed");
+                PreviewFailure(_previewRevision, exception, "Bridge preview continuation failed.");
             }
-            work.Report();
-            if (_previewReleasePending) ClearPreview();
+            if (!CurrentPreview(_previewRevision)) ClearPreview();
         }
         // Do not admit another request into the same update as an old continuation.
         return true;
@@ -57,27 +95,39 @@ public partial class BridgeGenerationSystem
 
     private void ClearPreview()
     {
-        if (_materialPreviewRevision.HasValue) CancelMaterialPreparation();
-        var work = _previewWork;
-        if (work != null)
+        if (_clearingPreview) return;
+        _clearingPreview = true;
+        _previewReleasePending = true;
+        try
         {
-            work.Cancel();
-            if (!work.IsComplete) { _previewReleasePending = true; return; }
-            _previewWork = null;
-            try { work.Completion?.GetAwaiter().GetResult(); }
-            catch (OperationCanceledException) { }
-            catch (Exception exception) { Mod.Log.Error(exception, "Cancelled preview cleanup failed."); }
-            work.Report();
+            if (_materialPreviewRevision.HasValue)
+                BridgePreviewCleanup.Run(CancelMaterialPreparation, "Could not cancel preview material preparation.");
+            var work = _previewWork;
+            if (work != null)
+            {
+                if (!work.IsComplete) BridgePreviewCleanup.Run(work.Cancel, "Could not cancel preview generation.");
+                // A suspended request still owns its graph. A later update must
+                // finish unwinding it before releasing or starting a replacement.
+                if (!work.IsComplete) return;
+                _previewWork = null;
+                try { work.Completion?.GetAwaiter().GetResult(); }
+                catch (OperationCanceledException) { }
+                catch (Exception exception) { BridgePreviewCleanup.Warn(exception, "Cancelled preview cleanup failed."); }
+            }
+            var renderer = _previewRenderer;
+            var draws = _previewDraws;
+            var session = _previewSession;
+            _previewRenderer = null;
+            _previewDraws = null;
+            _previewSession = null;
+            _previewAppearance = null;
+            _publishedAppearanceRevision = -1;
+            _previewReleasePending = false;
+            BridgePreviewCleanup.Dispose(renderer);
+            BridgePreviewCleanup.Dispose(draws);
+            BridgePreviewCleanup.Dispose(session);
         }
-        _previewReleasePending = false;
-        _previewRenderer?.Dispose();
-        _previewRenderer = null;
-        _previewDraws?.Dispose();
-        _previewDraws = null;
-        _previewSession?.Dispose();
-        _previewSession = null;
-        _previewAppearance = null;
-        _publishedAppearanceRevision = -1;
+        finally { _clearingPreview = false; }
     }
 
     private void BuildPreview(BridgeRuntimeRequest request, int revision)
@@ -97,8 +147,7 @@ public partial class BridgeGenerationSystem
             {
                 PrepareMaterialFiles(request.StyleId, () => BuildPreview(request, revision), exception =>
                 {
-                    Mod.Log.Error(exception, "Bridge preview material preparation failed.");
-                    FailPreview(revision, "PreviewFailed");
+                    PreviewFailure(revision, exception, "Bridge preview material preparation failed.");
                 }, revision);
                 return;
             }
@@ -109,8 +158,7 @@ public partial class BridgeGenerationSystem
         }
         catch (Exception exception)
         {
-            Mod.Log.Error(exception, "Bridge preview setup failed.");
-            FailPreview(revision, "PreviewFailed");
+            PreviewFailure(revision, exception, "Bridge preview setup failed.");
         }
     }
 
@@ -154,9 +202,20 @@ public partial class BridgeGenerationSystem
                 {
                     DoubleDeck = doubleDeck, LowerDeckId = lower?.Id, LowerDeckOpposite = request.LowerDeckOpposite
                 };
+                var report = new ExportReport(logIssues: false);
+                using var diagnostics = new BridgeCreationDiagnostics(ExportReport.FileFailure);
                 if (!await BuildBridgeCoreAsync(upper, lower, style, _previewSession.Name, options, false,
-                        new ExportReport(), _previewSession))
+                        report, _previewSession))
                 {
+                    if (diagnostics.FileError is { } file) report.Observe(file);
+                    if (CurrentPreview(revision))
+                    {
+                        var context = $"Preview build failed for {request.StyleId}, request={revision}.";
+                        if ((report.FileError ?? report.FailureCause) is { } error)
+                            Mod.Log.Warn(error, $"{context} {report.FailureDetails}");
+                        else Mod.Log.Warn($"{context} {report.FailureDetails}");
+                        WarnCreationIO(report);
+                    }
                     FailPreview(revision, "PreviewBuildFailed");
                     _previewReleasePending = true;
                     return;
@@ -176,6 +235,8 @@ public partial class BridgeGenerationSystem
             _previewDraws = new BridgePreviewDrawList(_previewSession, _previewAppearance);
             if (!await BridgePreviewScene.BuildAsync(_previewSession, _previewDraws))
             {
+                if (CurrentPreview(revision))
+                    Mod.Log.Warn($"Preview assembly produced no scene for {request.StyleId}, request={revision}.");
                 FailPreview(revision, "PreviewAssemblyFailed");
                 _previewReleasePending = true;
                 return;
@@ -185,8 +246,7 @@ public partial class BridgeGenerationSystem
         catch (OperationCanceledException) { throw; }
         catch (Exception exception)
         {
-            Mod.Log.Error(exception, "Bridge preview failed.");
-            FailPreview(revision, "PreviewFailed");
+            PreviewFailure(revision, exception, "Bridge preview failed.");
             _previewReleasePending = true;
         }
     }
@@ -208,7 +268,9 @@ public partial class BridgeGenerationSystem
             // Own the renderer before native allocation starts, so ClearPreview
             // also releases a partially initialized scene/camera after an error.
             await GenerationWork.Next("preview renderer initialization");
-            _previewRenderer?.Dispose();
+            var previous = _previewRenderer;
+            _previewRenderer = null;
+            BridgePreviewCleanup.Dispose(previous);
             var renderer = new BridgePreviewRenderer(BridgePreviewState.ViewportWidth);
             _previewRenderer = renderer;
             ApplyPreviewPalette();
@@ -237,13 +299,12 @@ public partial class BridgeGenerationSystem
 
     private void StartPreviewRender(int revision, BridgePreviewRenderer renderer)
     {
-            if (renderer != _previewRenderer || revision != BridgePreviewState.Revision ||
-                BridgePreviewState.Selection == null) return;
+            if (renderer != _previewRenderer || !CurrentPreview(revision)) return;
             int renderWidth = renderer.OutputWidth;
             int appearance = _renderedAppearanceRevision;
             renderer.Start((image, error) =>
             {
-                if (renderer != _previewRenderer || revision != BridgePreviewState.Revision || BridgePreviewState.Selection == null || renderWidth != BridgePreviewState.ViewportWidth ||
+                if (renderer != _previewRenderer || !CurrentPreview(revision) || renderWidth != BridgePreviewState.ViewportWidth ||
                     appearance < _publishedAppearanceRevision) return;
                 if (error.Length != 0)
                     FailPreview(revision, error);
@@ -261,14 +322,14 @@ public partial class BridgeGenerationSystem
     private void FailPreview(int revision, string stage)
     {
         // A cancelled/superseded selection is not a model generation failure.
-        // Publish each failed request once; the panel publisher records ERROR.
-        if (revision != BridgePreviewState.Revision || BridgePreviewState.Selection == null ||
-            _previewFailedRevision == revision) return;
+        // Publish each failed request once. The failing stage records its cause.
+        if (!CurrentPreview(revision) || _previewFailedRevision == revision) return;
         _previewFailedRevision = revision;
         // Never destroy a camera inside its rendering callback. Release the
         // isolated preview on the next update; no city/saved assets are touched.
         _previewReleasePending = true;
-        BridgePreviewState.Publish(revision, string.Empty, stage);
+        try { BridgePreviewState.Publish(revision, string.Empty, stage); }
+        catch (Exception error) { BridgePreviewCleanup.Warn(error, "Preview status publication failed."); }
     }
 
 }

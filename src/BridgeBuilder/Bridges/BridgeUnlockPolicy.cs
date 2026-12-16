@@ -37,7 +37,7 @@ internal static class BridgeUnlockPolicy
 
     // A retained registration can still be selected from cached toolbar rows.
     // Check deletion independently of progression, even on an unlocked network.
-    internal static bool PlacementBlocked(NetGeometryPrefab bridge)
+    internal static bool PlacementBlocked(NetGeometryPrefab bridge, bool reportFailure = true)
     {
         if (bridge == null) return true;
         var name = bridge.name;
@@ -46,23 +46,23 @@ internal static class BridgeUnlockPolicy
         try { return BridgeDeferredRemoval.ExcludedPrefab(bridge); }
         catch (Exception exception)
         {
-            Mod.Log.Warn(exception, "Could not verify bridge placement eligibility: " + bridge.name);
+            if (reportFailure) Mod.Log.Warn(exception, "Could not verify bridge placement eligibility: " + name);
             return true;
         }
     }
 
     internal static bool ToolbarLocked(NetGeometryPrefab bridge, PrefabSystem prefabs, EntityManager manager,
-        bool nativeLocked, bool overrideAvailable)
+        bool nativeLocked, bool overrideAvailable, bool activation = false)
     {
-        if (PlacementBlocked(bridge)) return true;
+        if (PlacementBlocked(bridge, activation)) return true;
         if (!nativeLocked || !overrideAvailable || Mod.Setting?.RemoveDevelopmentRestrictions != true) return nativeLocked;
-        return !TryPrepareBuild(bridge, prefabs, manager, out var locked) || locked;
+        return !TryPrepareBuild(bridge, prefabs, manager, out var locked, activation) || locked;
     }
 
     // Locked is serialized by the game. Only the native UnlockSystem may advance progression.
     // A temporary exception affects this placement decision, never the root or auxiliary entities.
     internal static bool TryPrepareBuild(NetGeometryPrefab bridge, PrefabSystem prefabs,
-        EntityManager manager, out bool locked)
+        EntityManager manager, out bool locked, bool reportFailure = true)
     {
         locked = true;
         if (bridge == null) return false;
@@ -91,7 +91,7 @@ internal static class BridgeUnlockPolicy
                     return true;
                 }
                 if (!manager.HasComponent<Locked>(entity) || !manager.IsComponentEnabled<Locked>(entity)) return true;
-                return BridgeNativeUnlock.Evaluate(network, prefabs, manager);
+                return BridgeNativeUnlock.Evaluate(network, prefabs, manager, reportFailure);
             }
 
             var available = Available(bridge);
@@ -107,7 +107,7 @@ internal static class BridgeUnlockPolicy
         }
         catch (Exception exception)
         {
-            Mod.Log.Warn($"Bridge unlock evaluation deferred for '{bridge.name}': {exception.Message}");
+            if (reportFailure) Mod.Log.Warn(exception, $"Bridge unlock evaluation deferred for '{bridge.name}'.");
             return false;
         }
     }

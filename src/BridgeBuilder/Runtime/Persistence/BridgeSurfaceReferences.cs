@@ -11,7 +11,8 @@ internal static class BridgeSurfaceReferences
     // Layout from game 1.6.2f1 SurfaceAsset, SurfaceAssetVTHeader, PerStackData and the
     // Colossal binary reader extensions. Hash128 prints least-significant nibbles first;
     // neither Guid.ToString nor ordinary byte hexadecimal produces its CID representation.
-    internal static bool TryRead(byte[] bytes, Func<int, string, bool> inVirtualStack, out string[] references, out string? error)
+    internal static bool TryRead(byte[] bytes, Func<int, string, bool> inVirtualStack, out string[] references,
+        out string? error, Action<string, int>? vectorOffset = null)
     {
         references=Array.Empty<string>();error=null;
         string? failure=null;
@@ -45,7 +46,7 @@ internal static class BridgeSurfaceReferences
         {
             Dictionary(4); // Floats.
             Dictionary(4); // Ints.
-            Dictionary(16); // Vectors.
+            Dictionary(16, vectorOffset); // Vectors.
             Dictionary(16); // Colors.
             if (Present(reader))
                 for (var n = Count(reader); n > 0; n--)
@@ -108,10 +109,16 @@ internal static class BridgeSurfaceReferences
             // Non-stack textures are still ordinary dependencies even on a VT surface.
             if (!virtualTextures || !inVirtualStack(template, property)) Add(cid);
         }
-        void Dictionary(int size)
+        void Dictionary(int size, Action<string, int>? visit = null)
         {
             if (!Present(reader)) return;
-            for (var n = Count(reader); n > 0; n--) { reader.ReadString(); Skip(reader, size); }
+            for (var n = Count(reader); n > 0; n--)
+            {
+                var name = reader.ReadString();
+                var offset = (int)stream.Position;
+                Skip(reader, size);
+                if (failure == null) visit?.Invoke(name, offset);
+            }
         }
         void Strings()
         {

@@ -61,6 +61,8 @@ internal readonly struct MovableUvFrame
             double ux=(double)uv[1].x-uv[0].x,uy=(double)uv[1].y-uv[0].y;
             double vx=(double)uv[2].x-uv[0].x,vy=(double)uv[2].y-uv[0].y;
             determinant=ux*vy-uy*vx;
+            if(determinant==0)
+            { failure="Degenerate UV tangent basis.";return default; }
             return (Vector3)(((D3)p[1]-p[0])*(vy/determinant)-((D3)p[2]-p[0])*(uy/determinant));
         }
         var oldDirection=frame.Rotate(Derivative(source,sourceUv,out var oldDet));
@@ -68,10 +70,13 @@ internal readonly struct MovableUvFrame
         if(failure!=null){error=failure;return false;}
         oldDirection=(oldDirection-normal*Vector3.Dot(normal,oldDirection)).normalized;
         newDirection=(newDirection-normal*Vector3.Dot(normal,newDirection)).normalized;
+        if (!(oldDirection.sqrMagnitude > 0) || !(newDirection.sqrMagnitude > 0))
+        { error="Collapsed UV tangent direction.";return false; }
         float cosine=Vector3.Dot(oldDirection,newDirection);
         float sine=Vector3.Dot(normal,Vector3.Cross(oldDirection,newDirection));
         var result=(tangent*cosine+Vector3.Cross(normal,tangent)*sine+
             normal*Vector3.Dot(normal,tangent)*(1-cosine)).normalized;
+        if (!(result.sqrMagnitude > 0)) { error="Collapsed UV tangent.";return false; }
         output=new Vector4(result.x,result.y,result.z,oldDet*newDet<0?-handedness:handedness);return true;
     }
 
@@ -102,6 +107,9 @@ internal readonly struct MovableUvFrame
         double targetLength,double targetX,double targetY,out double cosine,out double sine,out string? error)
     {
         cosine=sine=0;error=null;
+        // A collinear fragment has no oriented second axis for the polar basis.
+        if (!(sourceLength > 0 && sourceY > 0 && targetLength > 0 && targetY > 0))
+        { error="Degenerate UV frame scale.";return false; }
         double xx=targetLength/sourceLength,xy=(targetX-xx*sourceX)/sourceY,yy=targetY/sourceY;
         double real=xx+yy,imaginary=-xy;
         double magnitude=Math.Sqrt(real*real+imaginary*imaginary);
@@ -127,6 +135,8 @@ internal readonly struct MovableUvFrame
         length = edge.Length;
         var normal = D3.Cross(edge, other);
         var area = normal.Length;
+        if (length == 0 || area == 0)
+        { error = "UV frame requires a nondegenerate physical triangle."; return false; }
         xAxis = edge / length;
         yAxis = D3.Cross(normal / area, xAxis);
         x = D3.Dot(other, xAxis);

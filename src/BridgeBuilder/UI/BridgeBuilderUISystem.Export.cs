@@ -54,7 +54,7 @@ public partial class BridgeBuilderUISystem
         if (_exportTask != null || _exportSelection != null) return;
         try
         {
-            var selection = Selection(owner);
+            var selection = Selection(owner, forExport: true);
             if (!batch && selection.Length != 1) throw new IOException("Invalid selection.");
             var directory = Mod.Setting?.DefaultExportDirectory ?? BridgeZipExport.DefaultDirectory;
             string filename = batch ? "Bridges-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture)
@@ -141,8 +141,12 @@ public partial class BridgeBuilderUISystem
             var selection = _exportSelection;
             _exportSelection = null;
             _exportPath.Update("");
-            if (!SameSelection(selection))
-                throw new IOException(RuntimeUiText.Get("ExportSourceChanged"));
+            if (!SameSelection(selection, out var changedOwner))
+            {
+                var error = new IOException(RuntimeUiText.Get("ExportSourceChanged"));
+                BridgeZipExport.Describe(error, "confirm", selection.Length, changedOwner);
+                throw error;
+            }
             var sources = selection.Select(item => Path.Combine(BridgeAssetCatalog.Root, item.PrefabName)).ToArray();
             _exportBusy.Update(true);
             var export = _batchExport ? new BridgeZipExport.Export(sources) : new BridgeZipExport.Export(sources[0]);
@@ -189,7 +193,7 @@ public partial class BridgeBuilderUISystem
         }
         catch (Exception exception)
         {
-            Mod.Log.Warn("Could not open export directory: " + exception.Message);
+            Mod.Log.Warn(exception, "Could not open the bridge export directory.");
             Mod.ShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get("OpenExportDirectoryFailed"));
         }
     }
@@ -200,11 +204,12 @@ public partial class BridgeBuilderUISystem
         PathTooLongException => RuntimeUiText.Get("ExportPathTooLong"),
         BridgeZipExport.InvalidRootCidException => RuntimeUiText.Get("ExportRootCidInvalid"),
         _ => exception.Message
-    });
+    }, exception);
 
-    private static void ExportFailure(string message)
+    private static void ExportFailure(string message, Exception? exception = null)
     {
-        Mod.Log.Warn("Bridge ZIP export failed: " + message);
+        if (exception == null) Mod.Log.Warn("Bridge ZIP export failed: " + message);
+        else Mod.Log.Warn(exception, $"Bridge ZIP export failed: {BridgeZipExport.FailureContext(exception)}. {message}");
         Mod.ShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get("ExportFailed", message));
     }
 }

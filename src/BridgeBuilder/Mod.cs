@@ -26,7 +26,8 @@ public sealed class Mod : IMod
 {
     public const string Id = nameof(BridgeBuilder);
 
-    internal static ILog Log { get; } = LogManager.GetLogger(Id).SetShowsErrorsInUI(true);
+    internal static QueuedLog Log { get; } = new(Id, true, ShowLoggedError);
+    internal static ILog? NativeLog => Log.Native;
 
     internal static BridgeSetting? Setting { get; private set; }
 
@@ -40,8 +41,11 @@ public sealed class Mod : IMod
 
     public void OnLoad(UpdateSystem updateSystem)
     {
+        QueuedLog.Start(Runtime.BridgeLogRotation.Start(UnityEngine.Application.persistentDataPath));
         Runtime.BridgeLoggingFallback.Start();
+#if DEBUG
         Runtime.BridgeRenderDiagnosticSession.Start();
+#endif
         Runtime.BridgeInspectionPermissions.Start();
         if (!Runtime.BridgeInspectionPermissions.Ready) return;
         // Keep failed mappings blocked through the terminal quit callback.
@@ -59,9 +63,8 @@ public sealed class Mod : IMod
         BridgeUnlockSystem.Start();
 
         Log.Info($"{Id} loaded (build {BuildStamp()})");
-        if (!Runtime.BridgeCustomShaderRestoration.TryRestore(out var materialPrograms, out var programError))
+        if (!Runtime.BridgeCustomShaderRestoration.TryRestore(out _, out var programError))
             Log.Error("Generated material program registration: " + programError);
-        else if (materialPrograms != 0) Log.Info("Mod material templates registered: " + materialPrograms);
         try
         {
             RoadBuilderIconExporter.RegisterHost();
@@ -96,7 +99,6 @@ public sealed class Mod : IMod
         // Native PostTool and prefab consumers must see Deleted before same-frame entity cleanup.
         updateSystem.UpdateBefore<BridgeOwnerCleanupSystem, Game.Prefabs.PrefabSystem>(SystemUpdatePhase.MainLoop);
         updateSystem.UpdateAt<BridgeStartupAssetSystem>(SystemUpdatePhase.UIUpdate);
-        updateSystem.UpdateAt<BridgeRailSeamAuditSystem>(SystemUpdatePhase.UIUpdate);
         World.DefaultGameObjectInjectionWorld.GetOrCreateSystemManaged<BridgeStartupAssetSystem>().ScheduleInspectionAfterLoad();
     }
 
@@ -139,7 +141,7 @@ public sealed class Mod : IMod
         }
 
         BridgeBuilder.Bridges.MovableRoadGpu.RetryCleanup(wait: true);
-        Log.Info($"{Id} disposed");
+        QueuedLog.Stop();
         Runtime.BridgeLoggingFallback.Stop();
     }
 
@@ -194,11 +196,23 @@ public sealed class Mod : IMod
         }
     }
 
-    internal static bool ShowRecoveryMessage(string message, bool requiresRestart)
+    private static void ShowLoggedError(string message, string details)
     {
+        GameManager.instance?.userInterface?.appBindings?.ShowErrorDialog(new Game.UI.ErrorDialog
+        {
+            severity = Game.UI.ErrorDialog.Severity.Error,
+            localizedTitle = LocalizedString.Value(UiStringCatalog.Current.Title),
+            localizedMessage = LocalizedString.Value(message),
+            errorDetails = details
+        });
+    }
+
+    internal static bool ShowRecoveryMessage(string message, bool requiresRestart, out Exception? failure)
+    {
+        failure = null;
         try
         {
-            if (!requiresRestart) return TryShowMessage("Bridge Builder", message);
+            if (!requiresRestart) return TryShowMessage("Bridge Builder", message, out failure);
             var bindings = GameManager.instance?.userInterface?.appBindings;
             if (bindings == null) return false;
             var dialog = new ConfirmationDialog(
@@ -210,7 +224,7 @@ public sealed class Mod : IMod
         }
         catch (Exception exception) when (exception is not Runtime.BridgeRequiredFilePermissionException)
         {
-            Runtime.BridgeInspectionLog.Error("Could not show bridge recovery dialog: " + exception);
+            failure = exception;
             return false;
         }
     }
@@ -219,6 +233,14 @@ public sealed class Mod : IMod
 
     internal static bool TryShowMessage(string title, string message)
     {
+        var shown = TryShowMessage(title, message, out var failure);
+        if (failure != null) Log.Warn(failure, "Could not show the result dialog");
+        return shown;
+    }
+
+    private static bool TryShowMessage(string title, string message, out Exception? failure)
+    {
+        failure = null;
         try
         {
             var dialog = new MessageDialog(
@@ -232,7 +254,7 @@ public sealed class Mod : IMod
         }
         catch (Exception exception)
         {
-            Log.Warn(exception, "Could not show the result dialog");
+            failure = exception;
             return false;
         }
     }

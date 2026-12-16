@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
-using System.Linq;
 using Game.Common;
 using Game.Net;
 using HarmonyLib;
@@ -17,15 +16,12 @@ namespace BridgeBuilder.Bridges;
 internal sealed class MovableFixedNodeOffsets : IDisposable
 {
     [ThreadStatic] private static Dictionary<(Entity Edge, Entity Node), bool>? _current;
-    [ThreadStatic] private static int _hits;
     private static bool _installed;
     private readonly Dictionary<(Entity Edge, Entity Node), bool>? _previous;
-    private readonly int _previousHits;
 
     internal MovableFixedNodeOffsets(EntityManager manager)
     {
         _previous = _current;
-        _previousHits = _hits;
         var correspondence = new Dictionary<(Entity Edge, Entity Node), bool>();
         using var query = manager.CreateEntityQuery(ComponentType.ReadOnly<Edge>(), ComponentType.ReadOnly<Owner>());
         using var edges = query.ToEntityArray(Allocator.Temp);
@@ -50,7 +46,6 @@ internal sealed class MovableFixedNodeOffsets : IDisposable
         }
         if (correspondence.Count != 0) Install();
         _current = correspondence;
-        _hits = 0;
     }
 
     private static void Install()
@@ -70,26 +65,11 @@ internal sealed class MovableFixedNodeOffsets : IDisposable
         if (_current != null && _current.TryGetValue((edge, node), out var parentStart))
         {
             isStart = parentStart;
-            _hits++;
-        }
-    }
-
-    internal void Report(EntityManager manager)
-    {
-        if (_current == null || _current.Count == 0) return;
-        foreach (var edge in _current.Keys.Select(key => key.Edge).Distinct())
-        {
-            var endpoints = manager.GetComponentData<Edge>(edge);
-            var start = manager.GetComponentData<StartNodeGeometry>(edge).m_Geometry.m_Bounds;
-            var end = manager.GetComponentData<EndNodeGeometry>(edge).m_Geometry.m_Bounds;
-            Mod.Log.Info($"Private movable fixed offsets: edge={edge}; endpoints={endpoints.m_Start}/{endpoints.m_End}; "
-                + $"correctedQueries={_hits}; startBounds={start.min}/{start.max}; endBounds={end.min}/{end.max}.");
         }
     }
 
     public void Dispose()
     {
         _current = _previous;
-        _hits = _previousHits;
     }
 }

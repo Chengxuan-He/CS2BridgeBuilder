@@ -37,6 +37,7 @@ internal sealed class MovableSurfaceReader : IDisposable
         }
         catch (Exception exception)
         {
+            BridgeCreationDiagnostics.Capture(exception);
             error = "Source material read failed: " + exception.GetType().Name + ": " + exception.Message;
             if(!candidate.TryDispose(out var cleanup))error += "; cleanup="+cleanup; return false;
         }
@@ -121,7 +122,7 @@ internal sealed class MovableSurfaceReader : IDisposable
                 }
             }
         }
-        catch (Exception exception) { error = exception.GetType().Name + ": " + exception.Message; return false; }
+        catch (Exception exception) {BridgeCreationDiagnostics.Capture(exception);  error = exception.GetType().Name + ": " + exception.Message; return false; }
         return true;
     }
 
@@ -131,13 +132,13 @@ internal sealed class MovableSurfaceReader : IDisposable
         void Destroy(UnityEngine.Object value)
         {
             try{if(value!=null)UnityEngine.Object.Destroy(value);}
-            catch(Exception exception){failure=(failure==null?"":failure+"; ")+exception;}
+            catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); failure=(failure==null?"":failure+"; ")+exception;}
         }
         Destroy(Material);Material=null!;
         foreach(var texture in _textures)Destroy(texture);
         _textures.Clear();_textureProperties.Clear();error=failure;return error==null;
     }
-    public void Dispose(){if(!TryDispose(out var error))Mod.Log.Error("Material reader cleanup: "+error);}
+    public void Dispose(){if(!TryDispose(out var error))Mod.Log.Warn("Material reader cleanup: "+error);}
 
     private static bool TryDecompress(byte[] bytes,out byte[] result,out string? error)
     {
@@ -149,6 +150,6 @@ internal sealed class MovableSurfaceReader : IDisposable
             if(length!=output.Length){error="Invalid native decompressed texture length.";return false;}
             result=output.ToArray();return true;
         }
-        catch(Exception exception){error="Native texture decompression: "+exception;return false;}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); error="Native texture decompression: "+exception;return false;}
     }
 }

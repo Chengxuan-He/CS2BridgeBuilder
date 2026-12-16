@@ -7,4 +7,7 @@
   <Compile Include="../../src/BridgeBuilder/Runtime/Preview/BridgePreviewSkinBounds.cs" Link="BridgePreviewSkinBounds.cs" />
   <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableBones.cs" Link="MovableBones.cs" />
  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/BridgeBuilder/Runtime/Infrastructure/BridgeCreationDiagnostics.cs" />
+  </ItemGroup>
 </Project>

@@ -238,10 +238,13 @@ internal static class SelfCheckForwardCheck
         request=Scope().Dependencies(owner,Array.Empty<BridgeInspectionAssets.Entry>());
         Check(!BridgeDependencyPersistence.Save(owner,new[]{cid},request,out _,out _,out writes) && writes == 0 && request.Unconfirmed,
             "blocked virtual texture header with no alternate remains retryable");
+        var shortHeader = new AssetData(texture, () => new MemoryStream(Header(3)[..5]));
+        shortHeader.Metadata.extension = ".VTTexture";
+        AssetDatabase.global.Assets.Add(shortHeader);
         AssetDatabase.global.Assets.Add(available);
         request=Scope().Dependencies(owner,Array.Empty<BridgeInspectionAssets.Entry>());
         Check(BridgeDependencyPersistence.Save(owner,new[]{cid},request,out count,out error,out writes) && count==2 && writes==1 && !request.Unconfirmed,
-            "virtual texture header and payload both try the readable same-CID stream: "+error);
+            "an invalid VT header cannot hide the readable zero-mip alternative: "+error);
         AssetDatabase.global.Assets.Clear();
         Save(texture,".VTTexture",Header(3));
         var missing=Scope();Check(missing.PrepareCaches(out _),"missing-cache preparation completed");
@@ -312,6 +315,12 @@ internal static class SelfCheckForwardCheck
         request=ready.Dependencies(owner,Array.Empty<BridgeInspectionAssets.Entry>());
         Check(BridgeDependencyPersistence.Save(owner,new[]{cid,second},request,out count,out error,out writes)&&count==4&&writes==0,"owner-only primary/duplicate Surface identities share one cache without native handles: "+error);
         Check(before.SequenceEqual(Directory.GetFiles(Path.GetDirectoryName(folder)!,"*",SearchOption.AllDirectories).OrderBy(x=>x)),"self-check adds no owner files or duplicate caches");
+        File.WriteAllText(cachePath+".cid", texture);
+        request=ready.Dependencies(owner,Array.Empty<BridgeInspectionAssets.Entry>());
+        Check(!BridgeDependencyPersistence.Save(owner,new[]{cid},request,out _,out error,out writes)
+            && writes == 0 && request.Unconfirmed && File.ReadAllText(cachePath+".cid") == texture,
+            "a new resolution reads changed MidMips identity even with the same inventory");
+        File.WriteAllText(cachePath+".cid", cache);
         // A pre-relocation generated cache lived under its Surface CID. Its
         // sidecar, not this directory name, identifies the cache.
         var historical = Path.Combine(Path.GetDirectoryName(folder)!, "Appearance", "MidMips", cid, Path.GetFileName(cachePath));

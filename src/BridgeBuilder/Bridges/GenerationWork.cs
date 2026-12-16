@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,23 +10,17 @@ internal sealed class GenerationWork
 {
     [ThreadStatic] private static bool _background;
     internal static bool IsBackground => _background;
-    private int _lastWorkerThread;
     private static readonly AsyncLocal<GenerationWork?> Active = new();
     internal static GenerationWork? Current => Active.Value;
     private readonly int _thread = Thread.CurrentThread.ManagedThreadId;
     private readonly Func<bool> _valid;
     private readonly string _identity;
-    private readonly long _started = Stopwatch.GetTimestamp();
     private readonly System.Collections.Generic.Queue<Action> _pending = new();
     private readonly PumpContext _context;
     private readonly SynchronizationContext? _hostContext;
     private int _dispatchPosted;
     private bool _draining;
     private readonly System.Collections.Generic.Queue<Action> _nextFrame = new();
-    private long _maximumFrameTicks, _workerTicks;
-    private int _frames, _workerJobs;
-    private long _workerQueueTicks, _readyQueueTicks, _frameQueueTicks;
-    private readonly System.Collections.Generic.Dictionary<string,(int Jobs,long Ticks,long QueueTicks)> _workerStages=new();
     private readonly System.Collections.Generic.HashSet<Action> _workerWaits=new();
     // A cancelled request may release its native owner before a detached computation
     // returns. Share only the worker slot, never the request's arguments or results.
@@ -39,17 +32,14 @@ internal sealed class GenerationWork
         internal PumpContext(GenerationWork owner) { _owner = owner; }
         public override void Post(SendOrPostCallback callback, object? state)
         {
-            long queued=Stopwatch.GetTimestamp();
             lock (_owner._pending) _owner._pending.Enqueue(() =>
-            { _owner._readyQueueTicks+=Stopwatch.GetTimestamp()-queued;callback(state); });
+                callback(state));
             _owner.WakeNativeDispatcher();
         }
         public override SynchronizationContext CreateCopy() => this;
     }
-    private string _stage="start", _maximumStage="start";
-    private bool _cancelled, _reported;
-    private long _activeTicks, _maximumTicks;
-    private int _steps;
+    private string _stage="start";
+    private bool _cancelled;
     internal Task? Completion {get;private set;}
     internal bool IsComplete=>Completion?.IsCompleted??true;
     internal GenerationWork(string identity,Func<bool> valid)
@@ -78,7 +68,7 @@ internal sealed class GenerationWork
     }
     internal void Tick()
     {
-        CheckThread(); _frames++;
+        CheckThread();
         lock (_pending) while (_nextFrame.Count != 0) _pending.Enqueue(_nextFrame.Dequeue());
         DrainReady();
     }
@@ -87,7 +77,6 @@ internal sealed class GenerationWork
         CheckThread();
         if(_draining)return;
         _draining=true;
-        long dispatchStarted=Stopwatch.GetTimestamp();
         try
         {
             while(!IsComplete)
@@ -100,14 +89,24 @@ internal sealed class GenerationWork
         finally
         {
             _draining=false;
-            _maximumFrameTicks=Math.Max(_maximumFrameTicks,Stopwatch.GetTimestamp()-dispatchStarted);
         }
     }
     internal void Cancel()
     {
         CheckThread();_cancelled=true;
-        _workers.Cancel();
-        foreach(var cancel in new System.Collections.Generic.List<Action>(_workerWaits))cancel();
+        // A provider's cancellation callback can throw even though the token is
+        // already cancelled. Independent waiters still have to unwind on this thread.
+        void Notify(Action cancel)
+        {
+            try { cancel(); }
+            catch (Exception error)
+            {
+                try { Mod.Log.Warn(error, $"Preview cancellation callback failed: request={_identity}; stage={_stage}."); }
+                catch (Exception) { /* A failed log sink must not strand a waiting task. */ }
+            }
+        }
+        Notify(_workers.Cancel);
+        foreach (var cancel in new System.Collections.Generic.List<Action>(_workerWaits)) Notify(cancel);
         // Resume only the suspended state machine's cancellation/finally path, not native generation.
         // Only posted completion/finally continuations remain after cancellation;
         // each generation await observes the cancellation before doing native work.
@@ -119,14 +118,12 @@ internal sealed class GenerationWork
     }
     private void Invoke(Action action)
     {
-        CheckThread();var previous=Active.Value;Active.Value=this;long start=Stopwatch.GetTimestamp();var stage=_stage;
+        CheckThread();var previous=Active.Value;Active.Value=this;
         var previousContext = SynchronizationContext.Current;
         SynchronizationContext.SetSynchronizationContext(_context);
         try{action();}
         finally
         {
-            long elapsed=Stopwatch.GetTimestamp()-start;_activeTicks+=elapsed;_steps++;
-            if(elapsed>_maximumTicks){_maximumTicks=elapsed;_maximumStage=stage;}
             SynchronizationContext.SetSynchronizationContext(previousContext);
             Active.Value=previous;
         }
@@ -151,13 +148,7 @@ internal sealed class GenerationWork
             var work=_work??throw new InvalidOperationException("Completed generation step cannot be queued.");
             work.CheckThread();
             work._stage=_stage;
-            long queued=Stopwatch.GetTimestamp();bool nextFrame=_nextFrame;
-            lock (work._pending) (_nextFrame ? work._nextFrame : work._pending).Enqueue(()=>
-            {
-                long waited=Stopwatch.GetTimestamp()-queued;
-                if(nextFrame)work._frameQueueTicks+=waited;else work._readyQueueTicks+=waited;
-                continuation();
-            });
+            lock (work._pending) (_nextFrame ? work._nextFrame : work._pending).Enqueue(continuation);
         }
     }
     private static async Task<T> RunDetached<T>(Func<T> calculate, CancellationToken token)
@@ -183,27 +174,17 @@ internal sealed class GenerationWork
         // Acquire before scheduling: cancellation may dispose the parent scope immediately.
         var retained=GenerationParameters.Attach(parameters);
         Task<T> task;
-        long queued=Stopwatch.GetTimestamp();
         try
         {
             using(ExecutionContext.SuppressFlow())
                 task=RunDetached(() =>
                 {
-                    long started=Stopwatch.GetTimestamp();
-                    Interlocked.Add(ref work._workerQueueTicks,started-queued);
                     _background=true;
-                    Interlocked.Exchange(ref work._lastWorkerThread,Thread.CurrentThread.ManagedThreadId);
                     using var attached=GenerationParameters.Attach(parameters);
                     try { return calculate(token); }
                     finally
                     {
-                        _background=false;long elapsed=Stopwatch.GetTimestamp()-started;
-                        Interlocked.Add(ref work._workerTicks,elapsed);Interlocked.Increment(ref work._workerJobs);
-                        lock(work._workerStages)
-                        {
-                            work._workerStages.TryGetValue(stage,out var measured);
-                            work._workerStages[stage]=(measured.Jobs+1,measured.Ticks+elapsed,measured.QueueTicks+started-queued);
-                        }
+                        _background=false;
                     }
                 }, token);
         }
@@ -251,7 +232,7 @@ internal sealed class GenerationWork
                 _=task.ContinueWith(completed =>
                 {
                     _=completed.Exception;
-                    if(owner!=null)lock(owner.Values){if(--owner.Leases==0){owner.Values.Clear();owner.Closed=true;}}
+                    if(owner!=null)lock(owner.Values){if(--owner.Leases==0){owner.Values.Clear();owner.OmittedProperties=null;owner.Closed=true;}}
                 },CancellationToken.None,TaskContinuationOptions.ExecuteSynchronously,TaskScheduler.Default);
             }
         }
@@ -261,14 +242,5 @@ internal sealed class GenerationWork
         var previous=Active.Value;Active.Value=null;
         try{var task=action();if(!task.IsCompleted)throw new InvalidOperationException("Synchronous generation attempted deferred work.");return task.GetAwaiter().GetResult();}
         finally{Active.Value=previous;}
-    }
-    internal void Report()
-    {
-        if(_reported)return;_reported=true;
-        double Ms(long value)=>value*1000.0/Stopwatch.Frequency;
-        Mod.Log.Info($"Preview generation scheduling: request={_identity}; dispatcher={_hostContext?.GetType().FullName ?? "update-fallback"}; steps={_steps}; cancelled={_cancelled}; elapsedMs={Ms(Stopwatch.GetTimestamp()-_started):F3}; activeMainThreadMs={Ms(_activeTicks):F3}; maxMainThreadStepMs={Ms(_maximumTicks):F3}; maxStage={_maximumStage}; frames={_frames}; maxPumpMs={Ms(_maximumFrameTicks):F3}; workerJobs={_workerJobs}; mainThread={_thread}; lastWorkerThread={_lastWorkerThread}; workerMs={Ms(Interlocked.Read(ref _workerTicks)):F3}; workerQueueMs={Ms(Interlocked.Read(ref _workerQueueTicks)):F3}; readyQueueAggregateMs={Ms(_readyQueueTicks):F3}; explicitFrameQueueAggregateMs={Ms(_frameQueueTicks):F3}.");
-        lock(_workerStages)
-            foreach(var stage in _workerStages)
-                Mod.Log.Info($"Preview worker stage: request={_identity}; stage={stage.Key}; jobs={stage.Value.Jobs}; workerMs={Ms(stage.Value.Ticks):F3}; workerQueueMs={Ms(stage.Value.QueueTicks):F3}.");
     }
 }

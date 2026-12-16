@@ -309,11 +309,18 @@ silent retirement through the existing tombstone lifecycle. Do not create an emp
 an external deletion record when no output directory exists. Do not delete or unregister directly
 from the failure handler.
 
+Session hiding must survive a failed marker write. When the saved root is known, recheck the
+original root bytes, CIDs and pending metadata for all generated decks before retrying
+a busy file. A conflict or missing proof preserves the output without granting cleanup or map authority. A failure before the writer
+returns its root identity cannot be retried by UUID alone. Leave unresolved cases for inspection.
+
 After [owner directory recovery](../specs/self-check-spec.md#owner-directory-mappings),
 enumerate eligible UUID directories independently of cached PrefabAssets. An unresolved
-mapping cannot qualify as an empty owner. A directory containing no Prefab files after
-a complete inventory is an incomplete creation, including geometry/material-only
-outputs. Silently mark it and resume the common tombstone queue. Existing Prefab-bearing owners
+mapping cannot qualify as an empty owner. A complete inventory includes the
+[same-UUID historical locations](../specs/self-check-spec.md#failed-creation-discovery)
+when the standard directory contains no Prefab. Count a restored main, carried or historical
+root sidecar as evidence even if its payload has yet to arrive. Without current or historical Prefab
+evidence, a geometry-only or material-only remnant is an incomplete creation. Silently mark it and resume the common tombstone queue. Existing Prefab-bearing owners
 retain ordinary repair/migration rules; absence from a runtime catalog alone is not failure evidence.
 Actual IO failures remain diagnostics. Marking alone is not completed removal and does not request
 a recovery dialog or restart. Common retirement hides the owner and releases tool selection

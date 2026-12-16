@@ -45,7 +45,7 @@ var stale = ExportStateStore.Load();
 pending.Remove("Bridge");
 pending.Save();
 stale.Record("Stale", "fp3");
-Expect<IOException>(stale.Save, "a stale request cannot reverse a later removal");
+Expect<InvalidOperationException>(stale.Save, "a stale request cannot reverse a later removal");
 Check(ExportStateStore.Load().ExportNames().SequenceEqual(new[] { "Another" }), "same-store retry and removal persisted");
 File.Delete(ExportPaths.StateFile);
 var initial = ExportStateStore.Load();

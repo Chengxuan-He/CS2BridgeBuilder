@@ -35,7 +35,7 @@ internal sealed class MovableSidewalkFaces
         {
             if(families[t.Occurrence]!=Role.Walk&&!special[t.Material]||sources[t.Material].HasValue)continue;
             if(!MovableRoadRoute.TryRead(materials[t.Material],out var read,out var error))
-            {Mod.Log.Error(error);return new MovableSidewalkFaces{Error=error};}
+                return new MovableSidewalkFaces { Error = error };
             sources[t.Material]=read;
         }
         return await GenerationWork.Background("road sidewalk receiver roles",()=>

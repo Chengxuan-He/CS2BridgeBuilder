@@ -31,9 +31,10 @@ internal static class MovableMaterialConversion
         if (preview == null && BridgeAssetInfo.TryFileOwner(owner, out var permanent)) ownership = permanent;
         else if (preview != null && owner.StartsWith("tmp", StringComparison.Ordinal) && owner.Length >= 39) ownership = owner.Substring(0, 39);
             identity = source.id.ToString();
-            source.LoadHeader();
 
-            if (!MovableSurfaceAssets.TryReadSource(source, out _, out error)) return false;
+            var evaluatedRoadStyle = geometry.UnchangedNetworkInputs || geometry.Projected ? null : styleId;
+            if (!MovableSurfaceAssets.TryReadSource(source, out var resolved, out error, evaluatedRoadStyle)) return false;
+            if (!ReferenceEquals(resolved, source)) { material = resolved; return true; }
             var library = AssetDatabase.global.resources.materialLibrary;
             if (geometry.UnchangedNetworkInputs) { material = source; return true; }
             if (MovableSurfaceAssets.IsObjectSurface(source))
@@ -49,8 +50,6 @@ internal static class MovableMaterialConversion
             int target = -1;
             var networkTemplate = library.GetMaterial(16);
             var layeredTemplate = library.GetMaterial(17);
-            if (sourceTemplate == null || sourceTemplate.shader == null)
-            { error = "Native lane material or shader is unavailable."; return false; }
             if (networkTemplate != null && sourceTemplate.shader == networkTemplate.shader)
             {
                 using (new BridgeSurfaceLease(source))
@@ -75,10 +74,11 @@ internal static class MovableMaterialConversion
             stage = "template-capabilities";
             if (!TryValidatePair(sourceTemplate, library.GetMaterial(target), out var pairDifference))
             { var reason=pairDifference!; return MovableMaterialCompatibility.TryCreate(source,owner,styleId,preview,assets,reason??"Source protocol difference",out material,out mapping,out error,geometry.Projected); }
-            var from = library.GetMaterialDescription(source.materialTemplateHash);
-            var to = library.GetMaterialDescription(target);
-            if (from.m_Stacks.Length != to.m_Stacks.Length ||
-                from.m_Stacks.Where((stack, i) => !stack.m_PropertyNames.SequenceEqual(to.m_Stacks[i].m_PropertyNames)).Any())
+            // Non-VT templates may omit the stack array entirely.
+            var from = library.GetMaterialDescription(source.materialTemplateHash)?.m_Stacks ?? Array.Empty<MaterialStackProperties>();
+            var to = library.GetMaterialDescription(target)?.m_Stacks ?? Array.Empty<MaterialStackProperties>();
+            if (from.Length != to.Length || from.Where((stack, i) => stack?.m_PropertyNames == null ||
+                to[i]?.m_PropertyNames == null || !stack.m_PropertyNames.SequenceEqual(to[i].m_PropertyNames)).Any())
             {
                 var reason="Native lane/object texture stacks differ; selected source channels are materialized independently.";
                 return MovableMaterialCompatibility.TryCreate(source,owner,styleId,preview,assets,reason??"Source protocol difference",out material,out mapping,out error,geometry.Projected);
@@ -104,7 +104,7 @@ internal static class MovableMaterialConversion
             assets.Add(result);
             // Copy the full native descriptor, not CopyFrom: CopyFrom omits the VT
             // header and VTSurface reference and would silently lose atlas bindings.
-            if (!TryWriteDescriptor(descriptor, target, result, out error)) return false;
+            if (!TryWriteVersionOne(descriptor, target, result, out error)) return false;
             bool propertiesHeld=false;
             stage = "descriptor-properties";
             try
@@ -140,6 +140,7 @@ internal static class MovableMaterialConversion
         }
         catch (Exception exception)
         {
+            BridgeCreationDiagnostics.Capture(exception);
             material = null!;
             error = $"Material operation failed: stage={stage}; owner={owner}; style={styleId}; source={identity}; " +
                 exception.GetType().Name + ": " + exception.Message;
@@ -158,7 +159,7 @@ internal static class MovableMaterialConversion
                         { error += " Conversion rollback refused an unowned resource: " + asset.path; continue; }
                         asset.database.DeleteAsset(asset); assets.RemoveAt(i);
                     }
-                    catch (Exception cleanup) { error += " Conversion rollback failed: " + cleanup.Message; }
+                    catch (Exception cleanup) {BridgeCreationDiagnostics.Capture(cleanup);  error += " Conversion rollback failed: " + cleanup.Message; }
                 }
             if (error != null) { material = null!; error = $"Material result: stage={stage}; owner={owner}; style={styleId}; source={identity}; {error}"; }
         }
@@ -166,26 +167,25 @@ internal static class MovableMaterialConversion
 
     internal static bool TryWriteDescriptor(byte[] descriptor, int target, SurfaceAsset result, out string? error)
     {
+        if (descriptor == null || descriptor.Length < 6 || BitConverter.ToUInt16(descriptor, 0) != 1)
+        { error = "Native Surface descriptor version is unavailable."; return false; }
+        return TryWriteVersionOne(descriptor, target, result, out error);
+    }
+
+    // Only the template ID changes. The source reader has already accepted this v1 header.
+    private static bool TryWriteVersionOne(byte[] descriptor, int target, SurfaceAsset result, out string? error)
+    {
         error = null;
         try
         {
-            if (descriptor == null || descriptor.Length < 6 || BitConverter.ToUInt16(descriptor, 0) != 1)
-            { error = "Native Surface descriptor version is unavailable."; return false; }
-            using (var input = new MemoryStream(descriptor, writable: false))
-            using (var reader = new BinaryReader(input))
-            using (var output = result.GetWriteStream())
-            using (var writer = new BinaryWriter(output))
-            {
-                var version = reader.ReadUInt16();
-                reader.ReadInt32();
-                writer.Write(version);
-                writer.Write(target);
-                writer.Flush();
-                input.CopyTo(output);
-            }
+            using var output = result.GetWriteStream();
+            using var writer = new BinaryWriter(output);
+            writer.Write((ushort)1);
+            writer.Write(target);
+            writer.Write(descriptor, 6, descriptor.Length - 6);
             return true;
         }
-        catch (Exception exception) { error = "Native Surface descriptor write failed: " + exception.Message; return false; }
+        catch (Exception exception) {BridgeCreationDiagnostics.Capture(exception);  error = "Native Surface descriptor write failed: " + exception.Message; return false; }
     }
 
     internal readonly struct GeometryInput
@@ -205,6 +205,8 @@ internal static class MovableMaterialConversion
     private static bool TryValidatePair(UnityEngine.Material from, UnityEngine.Material to, out string? error)
     {
         error = null;
+        if (to == null || to.shader == null || !to.shader.isSupported)
+        { error = "Native object target template or shader is unavailable."; return false; }
         if (from.renderQueue != to.renderQueue || from.doubleSidedGI != to.doubleSidedGI)
         { error = "Material representation incomplete: source render queue or sidedness cannot be persisted by the native object template."; return false; }
         for (int i = 0; i < from.passCount; i++)

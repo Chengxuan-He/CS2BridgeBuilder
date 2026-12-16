@@ -13,7 +13,12 @@ internal static class BridgeCardIcon
 {
     private static readonly Dictionary<string, float> Ratios = new(StringComparer.Ordinal);
 
-    internal static float Ratio(string uri)
+    // Many cards can share an icon. Retry normally, but report each failure once
+    // per catalogue refresh without keeping inline images in diagnostic state.
+    private static HashSet<(string, Type, int)>? _reported;
+    internal static void BeginRefresh() => _reported = null;
+
+    internal static float Ratio(string uri, string card)
     {
         if (string.IsNullOrWhiteSpace(uri)) return 0;
         if (Ratios.TryGetValue(uri, out var cached)) return cached;
@@ -24,7 +29,13 @@ internal static class BridgeCardIcon
             { Ratios.Add(uri, ratio); return ratio; }
         }
         catch (Exception exception)
-        { Mod.Log.Warn($"Could not read card icon dimensions for '{uri}': {exception.Message}"); }
+        {
+            var owner = string.IsNullOrEmpty(card) ? "<unknown>" : card.Length <= 128 ? card : card.Substring(0, 128);
+            var key = uri.Length <= 160 && !uri.StartsWith("data:", StringComparison.OrdinalIgnoreCase)
+                ? uri : owner;
+            if ((_reported ??= new()).Add((key, exception.GetType(), exception.HResult)))
+                Mod.Log.Warn(exception, $"Could not read icon dimensions for card '{owner}' ({uri.Length} characters). Using fallback.");
+        }
         // Unresolved metadata is not cached: a later catalogue refresh can resolve a loaded source.
         return 0;
     }

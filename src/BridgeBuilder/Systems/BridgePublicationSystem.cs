@@ -94,7 +94,6 @@ public partial class BridgePublicationSystem : GameSystemBase
         _completed = completed;
         _awaitedReplacementPass = false;
         Enabled = true;
-        report.Note($"Registered {targets.Length} prefabs; waiting for the scheduled native prefab pipeline.");
         return true;
     }
 
@@ -134,10 +133,12 @@ public partial class BridgePublicationSystem : GameSystemBase
         catch (Exception exception)
         {
             report.Failed("Bridge publication completion", exception);
-            BridgeBuilder.Runtime.BridgeRuntimeRequests.Complete("CreateFailed");
+            BridgeBuilder.Runtime.BridgeRuntimeRequests.Complete(string.Empty);
+            BridgeGenerationSystem.WarnCreationIO(report);
+            Mod.Log.Warn(exception, "Could not finish bridge publication.");
             return;
         }
-        if (ready) RefreshMenus(report);
+        if (ready && report.FailedRoads == 0) RefreshMenus(report);
     }
 
     private bool RegistrationAvailable(ExportReport report)

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System;
 using System.Linq;
 using System.Reflection;
+using System.IO;
 using System.Threading.Tasks;
 using Game.SceneFlow;
 using HarmonyLib;
@@ -20,7 +21,7 @@ internal static class BridgeDeferredRemoval
     internal static (string Name,int Count) Result(string owner) => Results.TryGetValue(owner,out var info)?info:(owner,0);
     internal static readonly System.Collections.Generic.HashSet<string> Verified = new(StringComparer.Ordinal);
     private static readonly HashSet<string> Silent = new(StringComparer.Ordinal);
-    internal static readonly Colossal.Logging.ILog SilentLog = Colossal.Logging.LogManager.GetLogger("BridgeBuilder.Deletion").SetShowsErrorsInUI(false);
+    internal static readonly CS2Mods.Shared.Infrastructure.QueuedLog SilentLog = new("BridgeBuilder.Deletion", false);
     // Consent to retire an asset is durable. Consent to edit a map belongs only
     // to the world where the player confirmed it and is never serialized.
     private static readonly HashSet<string> MapConsent = new(StringComparer.Ordinal);
@@ -48,19 +49,21 @@ internal static class BridgeDeferredRemoval
     internal static string FailureStatus(string owner, string fallback)
     {
         try { return Excluded(owner) ? "DeletePending" : fallback; }
-        catch (Exception e) { SilentLog.Error("Cannot verify rollback for " + owner + ": " + e); return "DeletePending"; }
+        catch (Exception e) { SilentLog.Error(e, "Cannot verify rollback for " + owner); return "DeletePending"; }
     }
     internal static bool IsSilent(string owner) => Silent.Contains(owner);
     internal static bool CanEditMap(string owner) => MapConsent.Contains(owner);
     internal static bool CanContinue(string owner) => !Failed.Contains(owner);
-    internal static void RevokeMapAuthority()
+    internal static void RevokeMapAuthority(Action<string,long>? revoking = null)
     {
         // No callback in the incoming world may revoke old durable intent or
         // revive an outgoing single request's permission to edit the map.
-        foreach (var attempt in Attempts.Values)
+        foreach (var pair in Attempts)
         {
+            var attempt = pair.Value;
             attempt.Receipt = null;
             attempt.Previous = null;
+            revoking?.Invoke(pair.Key, attempt.Batch);
         }
         MapConsent.Clear();
     }
@@ -69,11 +72,12 @@ internal static class BridgeDeferredRemoval
         RevokeMapAuthority();
         Silent.Clear();
         PendingMenuHides.Clear();
+        PendingMenuHides.UnionWith(HiddenCreations);
         ReadyOwners.Clear();
         Verified.Clear();
         Results.Clear();
     }
-    internal static bool Excluded(string owner) => BridgeDeletionIntent.Unavailable(owner)
+    internal static bool Excluded(string owner) => HiddenCreations.Contains(owner) || BridgeDeletionIntent.Unavailable(owner)
         || BridgeDeletionIntent.Contains(UnityEngine.Application.persistentDataPath, owner);
     internal static bool ExcludedPrefab(Game.Prefabs.PrefabBase prefab)
     {
@@ -136,7 +140,7 @@ internal static class BridgeDeferredRemoval
         }
         catch (Exception error)
         {
-            SilentLog.Error("Save task observation unavailable; waiting for paired native notifications: " + error);
+            SilentLog.Error(error, "Save task observation unavailable; waiting for paired native notifications.");
         }
     }
     internal static void MappingsReady()
@@ -147,7 +151,10 @@ internal static class BridgeDeferredRemoval
     }
     internal static void Resume()
     {
-        if (BridgeDeletionIntent.AwaitingMappings || BridgeRenderDiagnosticSession.ReadOnlyAssets) return;
+        if (BridgeDeletionIntent.AwaitingMappings) return;
+#if DEBUG
+        if (BridgeRenderDiagnosticSession.ReadOnlyAssets) return;
+#endif
         try
         {
             foreach(var owner in BridgeDeletionIntent.Owners(UnityEngine.Application.persistentDataPath))
@@ -159,7 +166,7 @@ internal static class BridgeDeferredRemoval
                 ReadyOwners.Add(owner);
             }
         }
-        catch(Exception e) { SilentLog.Error("Tombstone discovery failed; pending files retained: "+e); }
+        catch(Exception e) { SilentLog.Error(e, "Tombstone discovery failed; pending files retained."); }
     }
     // The start notification is synchronous, before Save's first await. Bound
     // the search to this invocation: an inline end may already have removed
@@ -202,10 +209,12 @@ internal static class BridgeDeferredRemoval
         if (_saveMethod != null)
         {
             try { new Harmony(SaveObserver).Unpatch(_saveMethod, HarmonyPatchType.All, SaveObserver); }
-            catch (Exception error) { SilentLog.Error("Could not detach the save observer: " + error); }
+            catch (Exception error) { SilentLog.Error(error, "Could not detach the save observer."); }
             _saveMethod = null;
         }
         lock (Saves) Saves.Clear();
+        HiddenCreations.Clear();
+        RetirementRetries.Clear();
         ReadyOwners.Clear();
         PendingMenuHides.Clear();
     }
@@ -235,7 +244,7 @@ internal static class BridgeDeferredRemoval
                 catch (Exception e)
                 {
                     attempt.Previous = null;
-                    SilentLog.Error("Deletion cancellation pending for " + owner + ": " + e);
+                    SilentLog.Error(e, "Deletion cancellation pending for " + owner);
                 }
                 if (attempt.Previous != null)
                 {
@@ -262,13 +271,118 @@ internal static class BridgeDeferredRemoval
         BridgeRuntimeRequests.Touch();
     }
     internal static bool Pending(string owner)=>ReadyOwners.Contains(owner);
-    internal static void MarkFailedCreation(string owner)
+    // Session visibility is independent of permission to delete. Neither of these
+    // collections authorizes a map edit, file removal, or removal of a new root.
+    private static readonly HashSet<string> HiddenCreations = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, (BridgeAssetInfo Pending, BridgeSavedDeck Main, BridgeSavedDeck? Carried)> RetirementRetries = new(StringComparer.Ordinal);
+    private static DateTime _nextRetirementRetry;
+
+    internal static void RetireCreation(BridgeAssetInfo pending, BridgeSavedDeck? main, BridgeSavedDeck? carried = null)
+    {
+        var owner = pending.PrefabName;
+        HiddenCreations.Add(owner);
+        PendingMenuHides.Add(owner);
+        try
+        {
+            if (main == null)
+            {
+                // Creation stopped before the native writer returned the root identity.
+                // Only this immediate call owns the reservation. Never retry it by name.
+                MarkUnsavedCreation(pending);
+            }
+            else MarkSavedCreation(pending, main, carried);
+            if (Pending(owner)) HiddenCreations.Remove(owner);
+        }
+        catch (IOException) when (main != null)
+        {
+            RetirementRetries[owner] = (pending, main, carried);
+            _nextRetirementRetry = DateTime.UtcNow.AddSeconds(2);
+            throw;
+        }
+    }
+
+    private static void MarkSavedCreation(BridgeAssetInfo pending, BridgeSavedDeck main, BridgeSavedDeck? carried)
+    {
+        var owner = pending.PrefabName;
+        if (BridgeDeletionIntent.Unavailable(owner) || !CanContinue(owner) || CanEditMap(owner)
+            || Pending(owner) || Verified.Contains(owner)) return;
+        if (pending.IsDoubleDeck != (carried != null))
+            throw new InvalidDataException("Incomplete bridge creation identity: " + owner);
+        using var identity = main.PinCid();
+        using var deckIdentity = carried?.PinCid();
+        using var deck = carried?.PinPayload();
+        using var root = main.PinPayload();
+        using var reader = new StreamReader(root);
+        if (!BridgeAssetMetadata.TryRead(reader.ReadToEnd(), out var actual)
+            || !actual.Pending || BridgeAssetMetadata.Encode(actual) != BridgeAssetMetadata.Encode(pending))
+            throw new InvalidDataException("Refusing to retire a changed bridge root: " + owner);
+        MarkFailedCreation(owner);
+    }
+
+    internal static void RetryFailedCreations(DateTime now)
+    {
+        if (RetirementRetries.Count == 0 || now < _nextRetirementRetry
+            || BridgeDeletionIntent.AwaitingMappings || Saving) return;
+        _nextRetirementRetry = now.AddSeconds(5);
+        foreach (var item in RetirementRetries.ToArray())
+        {
+            try
+            {
+                MarkSavedCreation(item.Value.Pending, item.Value.Main, item.Value.Carried);
+                if (Pending(item.Key)) HiddenCreations.Remove(item.Key);
+            }
+            catch (IOException error) when (error is not FileNotFoundException and not DirectoryNotFoundException)
+            { continue; } // Still busy. The initiating operation already reported the error.
+            catch (Exception error)
+            {
+                SilentLog.Error(error, "Failed creation retained without deletion authority: " + item.Key);
+            }
+            RetirementRetries.Remove(item.Key);
+        }
+    }
+
+    private static void MarkUnsavedCreation(BridgeAssetInfo pending)
+    {
+        var owner = pending.PrefabName;
+        if (BridgeDeletionIntent.Unavailable(owner) || !CanContinue(owner) || CanEditMap(owner)
+            || Pending(owner) || Verified.Contains(owner)) return;
+        var root = UnityEngine.Application.persistentDataPath;
+        var directory = BridgeRemovalFiles.Match(root, owner);
+        if (!BridgeFileAccess.Exists(directory)) return;
+        var path = Path.Combine(directory, "Prefabs", "Bridge.Prefab");
+        // Keep a present root pinned until the marker and its evidence have
+        // been written. A missing CID must never downgrade a completed root
+        // or another creation to anonymous, abandoned output.
+        using var stream = BridgeFileAccess.Exists(path) ? BridgeFileAccess.OpenRead(path) : null;
+        if (stream != null)
+        {
+            using var reader = new StreamReader(stream, System.Text.Encoding.UTF8, true, 1024, leaveOpen: true);
+            var text = reader.ReadToEnd();
+            if (BridgeAssetMetadata.TryRead(text, out var actual))
+            {
+                if (!actual.Pending || BridgeAssetMetadata.Encode(actual) != BridgeAssetMetadata.Encode(pending))
+                    throw new InvalidDataException("Refusing to retire a changed bridge root: " + owner);
+                MarkFailedCreation(owner);
+                return;
+            }
+            // A failed native text write may have left only its prefix.
+            // Do not infer ownership from a complete or unknown document.
+            if (!string.IsNullOrWhiteSpace(text) && (!text.TrimStart().StartsWith("{", StringComparison.Ordinal)
+                || text.TrimEnd().EndsWith("}", StringComparison.Ordinal)))
+                throw new InvalidDataException("Unverified bridge creation output: " + owner);
+        }
+        if (BridgeDeletionIntent.HasRestoredRoot(root, owner, directory, stream == null ? null : path))
+            throw new InvalidDataException("Unverified additional bridge root: " + owner);
+        MarkFailedCreation(owner, requireMissingRoot: stream == null);
+    }
+
+    internal static void MarkFailedCreation(string owner, bool requireMissingRoot = false)
     {
         if (BridgeDeletionIntent.Unavailable(owner)) return;
         var root = UnityEngine.Application.persistentDataPath;
         var directory = BridgeRemovalFiles.Match(root, owner);
         if (!BridgeFileAccess.Exists(directory)) return;
-        Prepare(owner, allowMap: false, batch: 0, reconfirm: false);
+        Prepare(owner, allowMap: false, batch: 0, reconfirm: false, requireMissingRoot: requireMissingRoot);
         BeginMutation(owner); // Failed creation already wrote an incomplete owner.
         Silent.Add(owner);
         Verified.Remove(owner);
@@ -286,21 +400,24 @@ internal static class BridgeDeferredRemoval
                 if (BridgeDeletionIntent.Unavailable(owner) || BridgeAssetCatalog.CreatingOrRetiring(owner)
                     || !CanContinue(owner)) continue;
                 var directory = BridgeRemovalFiles.Match(root, owner);
-                if (!BridgeFileAccess.EnumerateFiles(directory)
-                    .Any(path => path.EndsWith(".Prefab", StringComparison.OrdinalIgnoreCase)))
-                    MarkFailedCreation(owner);
+                if (!BridgeFileAccess.EnumerateFiles(directory).Any(BridgeDeletionIntent.IsPrefabEvidence)
+                    && !BridgeDeletionIntent.HasLegacyPrefab(root, owner))
+                    MarkFailedCreation(owner, requireMissingRoot: true);
             }
             catch (Exception error) when (error is not UnauthorizedAccessException)
-            { SilentLog.Error("Incomplete creation discovery failed: " + owner + ": " + error); }
+            { SilentLog.Error(error, "Incomplete creation discovery failed: " + owner); }
         }
     }
-    internal static void Prepare(string owner, bool allowMap = true, long batch = 0, bool reconfirm = true)
+    internal static void Prepare(string owner, bool allowMap = true, long batch = 0, bool reconfirm = true,
+        bool requireMissingRoot = false)
     {
+#if DEBUG
         if (BridgeRenderDiagnosticSession.ReadOnlyAssets)
             throw new InvalidOperationException("Asset deletion is disabled in a diagnostic session.");
+#endif
         BridgeRemovalFiles.Match(UnityEngine.Application.persistentDataPath, owner);
         BridgeZipExport.Invalidate(owner);
-        var created = BridgeDeletionIntent.Accept(UnityEngine.Application.persistentDataPath, owner, reconfirm);
+        var created = BridgeDeletionIntent.Accept(UnityEngine.Application.persistentDataPath, owner, reconfirm, requireMissingRoot);
         // A canceled request can leave a queued visibility check. Its successor
         // must finish its own preflight before it may change the native menu.
         if (created.HasValue) PendingMenuHides.Remove(owner);

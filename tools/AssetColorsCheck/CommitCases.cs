@@ -50,6 +50,10 @@ internal static class CommitCases
             }
 
             var request = Queue();
+            BridgeAppearanceState.Clear();
+            BridgeAppearanceState.Initialize(id, 1, id, 7, original, original);
+            check(BridgeAppearanceState.Palette!.Value.Equals(selected),
+                "reselection uses the pending edit before its native commit");
             section.m_SubSections = null!;
             system.Run(request);
             check(BridgeRuntimeRequests.Status == "" && BridgePrefabPersistence.Writes == 2 &&
@@ -58,6 +62,26 @@ internal static class CommitCases
             BridgeAssetPalette.Set(main, original);
             int count = BridgePrefabPersistence.Writes;
             request = Queue();
+            BridgeAppearanceState.Clear();
+            BridgeAppearanceState.Initialize(id, 1, id, 7, original, original);
+            BridgeAppearanceState.RestoreFailedCommit(request.AppearanceRevision, original);
+            check(BridgeAppearanceState.Palette!.Value.Equals(original),
+                "rollback follows a reselected pending edit");
+            request = Queue();
+            BridgeAppearanceState.Clear();
+            BridgeAppearanceState.Initialize(id, 1, id, 7, original, original);
+            var newer = BridgeAppearanceState.To(BridgeAppearanceState.Palette!.Value);
+            newer[1] = original.m_Channel1;
+            JsonUtility.Input = new BridgeAppearanceState.Edit { key = id, selection = 1, sequence = 1,
+                colors = newer, commit = false };
+            BridgeAppearanceState.Apply("fixture");
+            BridgeAppearanceState.RestoreFailedCommit(request.AppearanceRevision, original);
+            check(BridgeAppearanceState.Palette!.Value.m_Channel0.Equals(selected.m_Channel0)
+                && BridgeAppearanceState.Palette!.Value.m_Channel1.Equals(original.m_Channel1),
+                "a newer secondary edit preserves the pending primary through a delayed failure");
+            request = Queue();
+            BridgeAppearanceState.Clear();
+            BridgeAppearanceState.Initialize(id, 1, id, 7, original, original);
             rootColors.m_ColorVariations[1].m_Colors = [Color.white];
             system.Run(request);
             check(BridgeRuntimeRequests.Status == "AppearanceFailed" && BridgeAppearanceState.Channels == 0 &&

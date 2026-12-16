@@ -26,8 +26,6 @@ internal static class TrussArch02Geometry
     internal static float PrototypeSectionInnerLeft => Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.F32[1];
     internal static float PrototypeSectionInnerRight => Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.F32[2];
     internal static float PrototypeSectionInnerWidth => Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.F32[3];
-    internal static float PrototypePillarInnerWidth => Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.F32[4];
-    internal static float PrototypePillarOuterWidth => Numeric_Types_TrussArch02_TrussArch02Geometry_cs.Values.F32[5];
 
     private static IReadOnlyDictionary<string, TransformMap> Maps => GenerationParameters.Get<IReadOnlyDictionary<string, TransformMap>>("BridgeBuilder.Bridges.TrussArch02Geometry.Maps", () => TrussArch02GeometryData.Maps);
     internal static bool IsRecorded(string? styleId, string? meshName) => string.Equals(styleId, "TrussArch02", StringComparison.Ordinal) && !string.IsNullOrEmpty(meshName) && Maps.ContainsKey(meshName);

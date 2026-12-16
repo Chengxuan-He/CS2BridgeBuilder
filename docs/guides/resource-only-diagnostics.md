@@ -1,5 +1,9 @@
 # Resource-only bridge diagnostics
 
+Use a Debug build for this procedure. Release builds ignore capture requests,
+including the read-only asset switch. An existing request file does not protect assets
+in Release. Remove stale requests before switching back to Debug.
+
 Use this explicit observation mode for an intermittent missing-resource or default-material
 report. It does not change resource readiness or repair an asset. A capture from a healthy
 session provides a baseline. Diagnose a reported failure from the affected session.
@@ -36,10 +40,11 @@ unfinished request cancels it. Supply a fresh UUID and the saved bridge's exact 
 ```
 
 Replace both example identifiers. The [request reader](../../src/BridgeBuilder/Systems/BridgeGenerationSystem.MaterialDiagnostics.cs)
-accepts 1–8 observations and intervals of 5–120 seconds. It checks for a changed file
-timestamp at most once every 15 seconds while the system is running. Preview work
-can delay a poll. Confirm `Render capture request accepted` in the log. The reader
-normalizes the request UUID to the hyphenated form and skips a repeated request ID
+accepts 1–8 observations and intervals of 5–120 seconds. Save the request before
+loading the city or open Bridge Builder after saving it. If the panel is already
+open, close and reopen it. Loading and explicit refreshes check for a changed
+timestamp once. No background poll occurs. Check the output directory for evidence.
+The reader normalizes the request UUID to the hyphenated form and skips a repeated request ID
 or a folder with a completion or failure marker. No camera positioning is required.
 
 ## Verify the output
@@ -74,9 +79,9 @@ reads `readOnlyAssets` when the mod loads. If enabled with valid identifiers, it
 bridge self-check migration, recovery and deferred deletion until the next mod load
 without that request. A live resource observation does not need this setting.
 
-After collecting the evidence, remove only your request file. The
-current session retains the completed resource-only selection until a different explicit request
-or system reload, and does not resume property inspection merely because the file disappeared.
+After collecting the evidence, remove only your request file. To cancel an active
+request, remove it and reopen the panel to trigger a refresh. A separate source-color
+request can continue independently. Use a new request UUID for the next capture.
 
 Do not leave repeating capture jobs armed. Compare the recorded identities before
 identifying a native template named `Default` as the fallback material. Interpret active

@@ -13,30 +13,37 @@ internal sealed class BridgePreviewCamera : IDisposable
 
     internal BridgePreviewCamera(string prefix, int width, int height)
     {
-        _object = new GameObject(prefix + "_camera") { hideFlags = HideFlags.HideAndDontSave };
-        Camera = _object.AddComponent<Camera>();
-        // Rendering must be requested explicitly; this camera never joins the main view.
-        Camera.enabled = false;
-        // HDRP gathers camera culling requests before executing render requests.
-        // Cull this isolated preview after the ordinary city/UI cameras.
-        Camera.depth = float.MaxValue;
-        Camera.orthographic = true;
-        Camera.clearFlags = CameraClearFlags.SolidColor;
-        Camera.backgroundColor = Color.clear;
-        // Keep scene radiance in HDR until the preview's own exposure and
-        // tonemapping have run; the final PNG target remains ordinary SDR.
-        Camera.allowHDR = true;
-        Camera.allowMSAA = false;
-        Camera.useOcclusionCulling = false;
-        Camera.aspect = (float)width / height;
-        Target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32)
+        _object = new GameObject(prefix + "_camera");
+        try
         {
-            name = prefix + "_color",
-            hideFlags = HideFlags.HideAndDontSave,
-            antiAliasing = 1,
-        };
-        Target.Create();
-        Camera.targetTexture = Target;
+            _object.hideFlags = HideFlags.HideAndDontSave;
+            Camera = _object.AddComponent<Camera>();
+            // Rendering must be requested explicitly. Cull this isolated preview
+            // after the ordinary city/UI cameras.
+            Camera.enabled = false;
+            Camera.depth = float.MaxValue;
+            Camera.orthographic = true;
+            Camera.clearFlags = CameraClearFlags.SolidColor;
+            Camera.backgroundColor = Color.clear;
+            // Keep scene radiance in HDR until the preview's own exposure and
+            // tonemapping have run. The final PNG target remains ordinary SDR.
+            Camera.allowHDR = true;
+            Camera.allowMSAA = false;
+            Camera.useOcclusionCulling = false;
+            Camera.aspect = (float)width / height;
+            Target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
+            Target.name = prefix + "_color";
+            Target.hideFlags = HideFlags.HideAndDontSave;
+            Target.antiAliasing = 1;
+            Target.Create();
+            Camera.targetTexture = Target;
+        }
+        catch
+        {
+            // The renderer cannot own a constructor that never returned.
+            Dispose();
+            throw;
+        }
     }
 
     internal static Quaternion ViewRotation => Quaternion.Euler(
@@ -71,9 +78,11 @@ internal sealed class BridgePreviewCamera : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        Camera.targetTexture = null;
-        Target.Release();
-        UnityEngine.Object.DestroyImmediate(Target);
-        UnityEngine.Object.DestroyImmediate(_object);
+        BridgePreviewCleanup.Run(() =>
+        {
+            if (Camera != null) Camera.targetTexture = null;
+        }, "Could not detach the preview target.");
+        BridgePreviewCleanup.Release(Target);
+        BridgePreviewCleanup.Destroy(_object);
     }
 }

@@ -41,6 +41,6 @@ public sealed class GenerationGpuCheck
    for(int i=0;i<_output.Length;i++)if(_output[i]!=(i^0x12345))throw new Exception("Readback mismatch");
   }
   else for(int i=0;i<_output.Length;i++)if(_output[i]!=0)throw new Exception("Cancelled GPU published data");
-  _work.Report();Console.WriteLine("PASS GPU lease cancel="+_cancel+" ticks="+_ticks+" bytes="+_output.Length*4);return true;
+  Console.WriteLine("PASS GPU lease cancel="+_cancel+" ticks="+_ticks+" bytes="+_output.Length*4);return true;
  }
 }

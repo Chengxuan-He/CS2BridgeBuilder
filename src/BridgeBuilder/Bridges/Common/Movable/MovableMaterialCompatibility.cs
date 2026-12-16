@@ -57,16 +57,30 @@ internal static class MovableMaterialCompatibility
             if(source.isVTMaterial)
                 foreach(var stack in AssetDatabase.global.resources.materialLibrary.GetMaterialDescription(source.materialTemplateHash).m_Stacks)
                     foreach(var property in stack.m_PropertyNames)properties.Add(property);
-            string? Select(params string[] names)
+            // A VT stack declares optional slots. Resolve actual bindings before choosing
+            // aliases, projection and defaults, while decoding at most once per source.
+            string? readError = null;
+            bool HasTexture(string property)
             {
-                foreach(var name in names)
-                    if(properties.Contains(name) && (source.isVTMaterial || source.textures.TryGetValue(name,out var value)&&value!=null))return name;
-                return null;
+                if (readError != null || !properties.Contains(property)) return false;
+                if (source.textures.TryGetValue(property, out var texture) && texture != null)
+                {
+                    if (!texture.isDummy) return true;
+                    if (!source.isVTMaterial) readError = "Missing required source texture: " + property;
+                }
+                if (!source.isVTMaterial) return false;
+                if (decoded == null && !MovableSurfaceReader.TryRead(source, out decoded, out readError))
+                {
+                    readError ??= "Could not read native VT source: " + property;
+                    return false;
+                }
+                return decoded.HasAuthoredTexture(property);
             }
+            string? Select(params string[] names) => names.FirstOrDefault(HasTexture);
             var albedo=Select("_BaseColorMap","_BaseMap","_MainTex","_AlbedoMap","_DiffuseMap","_WorldspaceAlbedo");
             albedo ??= properties.OrderBy(p=>p,StringComparer.Ordinal).FirstOrDefault(p=>
                 (p.IndexOf("albedo",StringComparison.OrdinalIgnoreCase)>=0 || p.IndexOf("diffuse",StringComparison.OrdinalIgnoreCase)>=0 || p.IndexOf("basecolor",StringComparison.OrdinalIgnoreCase)>=0)
-                && (source.isVTMaterial || source.textures.TryGetValue(p,out var value)&&value!=null));
+                && HasTexture(p));
             bool planar=albedo=="_WorldspaceAlbedo";
             float scale=planar?Scalar("_WorldspaceUVScale",1):1;
             var selected=new Dictionary<string,string>();
@@ -75,6 +89,14 @@ internal static class MovableMaterialCompatibility
             if(planar){Channel("_NormalMap","_WorldspaceNormalMap");Channel("_MaskMap","_WorldspaceMaskMap");}
             else {Channel("_NormalMap","_NormalMap","_BumpMap");Channel("_MaskMap","_MaskMap","_MetallicGlossMap");}
             Channel("_ControlMask","_ControlMask");Channel("_EmissiveColorMap","_EmissiveColorMap","_EmissionMap");
+            if (readError != null) { error = readError; return false; }
+            // Unknown procedural shaders can expose no usable appearance data.
+            // Avoid generating a blank white descriptor for those road slots.
+            if (!projected && selected.Count == 0 &&
+                !new[] { "_BaseColor", "_Color", "_EmissiveColor", "_EmissionColor" }
+                    .Any(name => source.colors.ContainsKey(name) || template.HasProperty(name)))
+                return MovableSurfaceAssets.TryDefaultRoad(source, styleId,
+                    "no compatible texture or colour channels", out result, out error);
             var database=preview?.NativeAssets??AssetDatabase.user;
             var textures=new Dictionary<string,TextureAsset>();
             var extracted=new Dictionary<string,TextureAsset>();
@@ -82,12 +104,9 @@ internal static class MovableMaterialCompatibility
             {
                 if(source.textures.TryGetValue(pair.Value,out var existing)&&existing!=null&&!existing.isDummy)
                 {textures.Add(pair.Key,existing);continue;}
-                if(!source.isVTMaterial){error="Missing required source texture: "+pair.Value;return false;}
-                if(decoded==null && !MovableSurfaceReader.TryRead(source,out decoded,out error))return false;
-                if(!decoded.HasAuthoredTexture(pair.Value))continue; // Unpopulated native optional layer.
                 if(!extracted.TryGetValue(pair.Value,out var extractedTexture))
                 {
-                    if(decoded.Material.GetTexture(pair.Value) is not Texture2D pixels)
+                    if(decoded == null || decoded.Material.GetTexture(pair.Value) is not Texture2D pixels)
                     {error="Native source layer is not readable texture data: "+pair.Value;return false;}
                     extractedTexture=database.AddAsset<TextureAsset>(BridgePrefabPersistence.ResourcePath(owner+" Compatible Texture "+source.id+" "+pair.Key,"Appearance"));
                     assets.Add(extractedTexture);extractedTexture.SetData(pixels);extractedTexture.Save(compress:preview==null);extractedTexture.Unload();
@@ -128,11 +147,11 @@ internal static class MovableMaterialCompatibility
             Mod.Log.Warn($"Processed material compatibility: owner={owner}; style={styleId}; source={source.id}; template={source.materialTemplateHash}; output={result.id}; textures={textures.Count}; extracted={extracted.Count}; {differences}");
             return true;
         }
-        catch(Exception exception){result=null!;error="Compatibility material realization: "+exception;return false;}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception);result=null!;error="Compatibility material realization: "+exception;return false;}
         finally
         {
             if (held) try { BridgeSurfaceLease.ReleaseProperties(source); }
-            catch(Exception exception){result=null!;error=(error??"")+"; source lease cleanup: "+exception;}
+            catch(Exception exception){BridgeCreationDiagnostics.Capture(exception);result=null!;error=(error??"")+"; source lease cleanup: "+exception;}
             if(decoded!=null&&!decoded.TryDispose(out var cleanup)){result=null!;error=(error??"")+"; decoded cleanup: "+cleanup;}
         }
     }

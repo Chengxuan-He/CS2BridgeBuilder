@@ -6,8 +6,7 @@ using System.Text;
 
 namespace BridgeBuilder.Runtime;
 
-// Observes the actual serialized save graph. No prepared-directory estimates or
-// additional source reads; physical owner files are checked only after save succeeds.
+// Offline only. Measure the observed material closure and its actual owner files after saving.
 internal sealed class BridgeMaterialFootprint
 {
     private sealed class Node

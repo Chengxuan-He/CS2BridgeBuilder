@@ -21,7 +21,7 @@ internal static partial class MovableRepeatUnits
             :this(bindingKey,minU,minV,maxU,maxV,minU,minV,maxU,maxV) { }
         internal Region(string bindingKey,double minU,double minV,double maxU,double maxV,MovableUvChart coverage,bool repeatU=true,bool repeatV=true)
             :this(bindingKey,minU,minV,maxU,maxV,minU,minV,maxU,maxV,repeatU,repeatV)
-        { _coverageChart=coverage??throw new ArgumentNullException(nameof(coverage)); }
+        { _coverageChart=coverage; }
         // Coverage identifies the original authored material domain; the smaller
         // measured period supplies its sampling unit. Neither depends on receivers.
         internal Region(string bindingKey,double minU,double minV,double maxU,double maxV,
@@ -72,7 +72,7 @@ internal static partial class MovableRepeatUnits
 
         internal static RegionMapping? Create(Region region,MovableStructurePacking.Unit unit)
         {
-            if(!region.ContainsDomain(unit)||unit.Points.Count==0||unit.Points.Count%3!=0||
+            if(!region.ContainsDomain(unit)||unit.Points.Count==0||
                (unit.RepeatOnly&&unit.ExactCoordinates==null))return null;
             var exact=unit.Points.Select(p=>region.MapExact(unit,p)).ToArray();
             // Nonperiodic axes retain their authored profile. A repeated base
@@ -101,11 +101,7 @@ internal static partial class MovableRepeatUnits
                 if(a00*a00+a01*a01+a10*a10+a11*a11>1e-8)return null;
             }
             var mapping=new Dictionary<Vector2,Vector2>();
-            for(int i=0;i<points.Length;i++)
-            {
-                if(mapping.TryGetValue(unit.Points[i],out var prior)&&!prior.Equals(points[i]))return null;
-                mapping[unit.Points[i]]=points[i];
-            }
+            for(int i=0;i<points.Length;i++)mapping[unit.Points[i]]=points[i];
             return new RegionMapping(region,mapping);
         }
     }

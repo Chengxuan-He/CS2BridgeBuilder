@@ -12,6 +12,34 @@ internal sealed class MovableTextureFootprint
     internal Vector2 Density => Vector2.Max(Vector2.one, _density);
     internal Vector2 NativeDensity => _density;
 
+    // Clamp before integer conversion. A very small band can request more than
+    // Int32 pixels even though its full normalized domain fits on one BC7 page.
+    internal static Vector2Int FitPage(float width, float height, int limit,
+        Action<string> warn, int horizontalBorder = 0)
+    {
+        var size = FitPage(width, height, limit, out bool fitted, horizontalBorder);
+        if (fitted)
+            warn($"Fitted oversized texture unit to native page: requested={width:R}x{height:R}; border={horizontalBorder}; limit={limit}; output={size.x}x{size.y}.");
+        return size;
+    }
+
+    internal static Vector2Int FitPage(float width, float height, int limit, out bool fitted, int horizontalBorder = 0)
+    {
+        int capacity = limit / 4 * 4;
+        int Fit(float pixels, int available)
+        {
+            if ((double)pixels > available) return available;
+            return Math.Max(4, 4 * (int)Math.Ceiling(pixels / 4d));
+        }
+        var size = new Vector2Int(horizontalBorder + Fit(width, capacity - horizontalBorder), Fit(height, capacity));
+        fitted = (double)width > capacity - horizontalBorder || (double)height > capacity;
+        return size;
+    }
+
+    // Reserve at least one texel for every remaining strip after fitting a unit.
+    internal static int BandEnd(float end, int start, int remaining, int size)
+        => Math.Max(start + 1, Math.Min(size - remaining, Mathf.RoundToInt(end * size)));
+
     internal void Include(Vector2 u, Vector2 v)
     {
         float x=u.magnitude,y=v.magnitude;

@@ -85,11 +85,15 @@ internal static class BridgePreviewState
     internal static void Publish(int revision, string image, string statusKey)
     {
         if (revision != Revision || Selection == null) return;
-        if (statusKey.Length != 0 && statusKey is not ("PreviewReady" or "PreviewBuilding" or "PreviewDisplaying")
-            && (statusKey != _statusKey || image != Image))
-            Mod.Log.Error($"Bridge preview panel error: stage='{statusKey}'; selection='{Key}'. {RuntimeUiText.Get(statusKey)}");
+        // Build and renderer failures are already reported with their original cause.
+        var warn = (statusKey is "PreviewInvalid" or "PreviewImageFailed") && statusKey != _statusKey;
         Image = image;
         _statusKey = statusKey;
         ResultRevision++;
+        if (warn)
+        {
+            try { Mod.Log.Warn($"Bridge preview: stage={statusKey}; revision={revision}; selection={Key.Replace('\n', '/')}. {RuntimeUiText.Get(statusKey)}"); }
+            catch (System.Exception) { /* Diagnostics must not prevent UI status publication. */ }
+        }
     }
 }

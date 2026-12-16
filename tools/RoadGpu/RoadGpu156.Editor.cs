@@ -17,7 +17,7 @@ public static class RoadGpu156 {
  }
  public static async void Run(){string report="";try{
  var args=Environment.GetCommandLineArgs();string Arg(string k)=>args[Array.IndexOf(args,k)+1];var managed=Arg("-gameManaged");var file=Arg("-replay");var output=Arg("-report");
- AppDomain.CurrentDomain.AssemblyResolve+=(_,e)=>{var p=System.IO.Path.Combine(managed,new AssemblyName(e.Name).Name+".dll");return File.Exists(p)?Assembly.LoadFrom(p):null;};var mod=Assembly.LoadFrom(Arg("-modAssembly"));var log=mod.GetType("BridgeBuilder.Mod",true).GetProperty("Log",F).GetValue(null);var ilog=log.GetType().GetInterfaces().First(t=>t.Name=="ILog");var level=ilog.GetProperty("effectivenessLevel");level.SetValue(log,level.PropertyType.GetField("Info").GetValue(null));ilog.GetProperty("redirectToDefault").SetValue(log,true);
+ AppDomain.CurrentDomain.AssemblyResolve+=(_,e)=>{var p=System.IO.Path.Combine(managed,new AssemblyName(e.Name).Name+".dll");return File.Exists(p)?Assembly.LoadFrom(p):null;};var mod=Assembly.LoadFrom(Arg("-modAssembly"));var log=mod.GetType("BridgeBuilder.Mod",true).GetProperty("NativeLog",F).GetValue(null);var ilog=log.GetType().GetInterfaces().First(t=>t.Name=="ILog");var level=ilog.GetProperty("effectivenessLevel");level.SetValue(log,level.PropertyType.GetField("Info").GetValue(null));ilog.GetProperty("redirectToDefault").SetValue(log,true);
  var snapshotType=mod.GetType("BridgeBuilder.Runtime.BridgeMaterialFileSnapshot",true);
  var fixtureRoot=System.IO.Path.Combine(System.IO.Path.GetDirectoryName(output),"snapshot-fixture");Directory.CreateDirectory(System.IO.Path.Combine(fixtureRoot,"Probe"));
  var fixtureFile=System.IO.Path.Combine(fixtureRoot,"Probe","Fixture.Surface");File.WriteAllBytes(fixtureFile,new byte[]{1,2,3,4});

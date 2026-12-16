@@ -7,5 +7,9 @@
     <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeMidMipReferences.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeSurfaceReferences.cs" />
     <Compile Include="../../src/BridgeBuilder/Systems/BridgeGenerationSystem.MaterialPreparation.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Preview/BridgePreviewCleanup.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/BridgeBuilder/Runtime/Infrastructure/BridgeCreationDiagnostics.cs" />
   </ItemGroup>
 </Project>

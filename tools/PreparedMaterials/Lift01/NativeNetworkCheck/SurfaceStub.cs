@@ -13,5 +13,6 @@ internal sealed class SurfaceAsset
     internal bool isBuiltin = false;
     internal int materialTemplateHash = 0;
     internal bool isVTMaterial = false;
-    internal void LoadHeader() { }
+    internal Action? ReadHeader;
+    internal void LoadHeader() => ReadHeader?.Invoke();
 }

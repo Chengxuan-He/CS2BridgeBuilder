@@ -21,7 +21,12 @@ internal static class MovableLaneMidMips
             if(!NativeSurfaceCaches.TryFindIdentity(cid,streaming,out var found,out error))return false;
             caches=found;return true;
         }
-        catch(Exception exception){error="Native cache identity lookup: "+exception.Message;return false;}
+        catch (Exception exception)
+        {
+            BridgeCreationDiagnostics.Capture(exception);
+            error = "Native cache identity lookup: " + exception.Message;
+            return false;
+        }
     }
     internal static bool TryCompletePrepared(SurfaceAsset source, SurfaceAsset target, out string? error)
     {
@@ -38,7 +43,12 @@ internal static class MovableLaneMidMips
 
         return true;
         }
-        catch (Exception exception) { error = "Native mip completion: " + exception.ToString(); return false; }
+        catch (Exception exception)
+        {
+            BridgeCreationDiagnostics.Capture(exception);
+            error = "Native mip completion: " + exception;
+            return false;
+        }
     }
 
     private static void InitializeZeroMid(SurfaceAsset target, TextureStreamingSystem streaming)
@@ -84,7 +94,6 @@ internal static class MovableLaneMidMips
             // The descriptor has already been written by MovableLaneSurface.
             InitializeZeroMid(target, streaming);
             if(BridgeRoadGeneration.CurrentDependencies is {} dependencies && !dependencies.Material(target,Array.Empty<AssetData>())){error=dependencies.ResolutionError;return false;}
-            Mod.Log.Info($"Native lane VT initialized: source={source.id}; target={target.id}; levels=0.");
             return true;
         }
         int tile = streaming.tileSize;
@@ -114,11 +123,15 @@ internal static class MovableLaneMidMips
         if(BridgeRoadGeneration.CurrentDependencies is {} populated && !populated.Material(target,new[]{result})){error=populated.ResolutionError;return false;}
         streaming.MarkVTAssetsDirty();
         streaming.RefreshVT(database);
-        Mod.Log.Info($"Native lane MidMips retained: source={source.id}; target={target.id}; levels={levels}; bytes={payload.Length}.");
 
         return true;
         }
-        catch (Exception exception) { error = "Native mip completion: " + exception.ToString(); return false; }
+        catch (Exception exception)
+        {
+            BridgeCreationDiagnostics.Capture(exception);
+            error = "Native mip completion: " + exception;
+            return false;
+        }
     }
 
     internal static bool TryRequiredCaches(AssetData asset, out IEnumerable<AssetData> caches, out string? error)
@@ -138,7 +151,12 @@ internal static class MovableLaneMidMips
             if (!NativeSurfaceCaches.TryFind(surface, streaming, levels, out var found, out error, owner)) return false;
             caches = found; return true;
         }
-        catch (Exception exception) { error = "Native material cache requirements: " + exception.ToString(); return false; }
+        catch (Exception exception)
+        {
+            BridgeCreationDiagnostics.Capture(exception);
+            error = "Native material cache requirements: " + exception;
+            return false;
+        }
     }
 
     internal static bool TryOwnedCachePath(AssetData asset,string owner,out string? pathResult,out string? error)
@@ -168,7 +186,12 @@ internal static class MovableLaneMidMips
         }
         return true;
         }
-        catch(Exception exception){error=$"Historical cache lookup: owner={owner}; {exception}";return false;}
+        catch (Exception exception)
+        {
+            BridgeCreationDiagnostics.Capture(exception);
+            error = $"Historical cache lookup: owner={owner}; {exception}";
+            return false;
+        }
     }
 
     private static bool TryRequiredLevels(SurfaceAsset source,string owner,out int result,out string? error)
@@ -220,7 +243,11 @@ internal static class MovableLaneMidMips
         }
         result=required??0;return true;
         }
-        catch(Exception exception){return Fail("Native lane mip requirements: "+exception);}
+        catch (Exception exception)
+        {
+            BridgeCreationDiagnostics.Capture(exception);
+            return Fail("Native lane mip requirements: " + exception);
+        }
         finally{error=failure;if(error!=null)result=0;}
     }
 
@@ -235,7 +262,12 @@ internal static class MovableLaneMidMips
                 if(database.TryGetAsset(cid,out AssetData candidate) && !NativeSurfaceCaches.Blocked(candidate)){result=candidate;return true;}
             error="Missing original native lane texture dependency: "+cid;return false;
         }
-        catch(Exception exception){error="Native lane dependency lookup: "+cid+"; "+exception;return false;}
+        catch (Exception exception)
+        {
+            BridgeCreationDiagnostics.Capture(exception);
+            error = "Native lane dependency lookup: " + cid + "; " + exception;
+            return false;
+        }
     }
 
 }

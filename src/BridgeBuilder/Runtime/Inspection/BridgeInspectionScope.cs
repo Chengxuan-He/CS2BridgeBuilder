@@ -38,7 +38,7 @@ internal sealed class BridgeInspectionScope
                     catch (Exception error) when (error is not UnauthorizedAccessException)
                     {
                         UnreadableOwners.Add(owner);
-                        BridgeInspectionLog.Error("Incomplete owner inventory, preserving for retry: " + path + ": " + error);
+                        BridgeInspectionLog.Error(error, "Incomplete owner inventory, preserving for retry: " + path);
                     }
                 }
             }
@@ -48,7 +48,7 @@ internal sealed class BridgeInspectionScope
             {
                 // Cached Prefab paths cannot establish a complete inventory for this storage root.
                 Complete = false;
-                BridgeInspectionLog.Error("Inspection root inventory unavailable, preserving owners: " + folder + ": " + error);
+                BridgeInspectionLog.Error(error, "Inspection root inventory unavailable, preserving owners: " + folder);
                 return;
             }
         }

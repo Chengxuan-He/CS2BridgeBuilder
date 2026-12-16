@@ -11,8 +11,15 @@ namespace BridgeBuilder.Runtime;
 /// <summary>Asset-derived catalogue. Reads metadata directly from each prefab.</summary>
 internal static class BridgeAssetCatalog
 {
-    private static readonly ConcurrentDictionary<string, BridgeAssetInfo> Creating = new(StringComparer.Ordinal);
-    private static readonly ConcurrentDictionary<string, PrefabBase> CreatingPrefabs = new(StringComparer.Ordinal);
+    private sealed class Creation
+    {
+        internal readonly BridgeAssetInfo Pending;
+        internal PrefabBase? Prefab;
+        internal BridgeSavedDeck? Main;
+        internal BridgeSavedDeck? Carried;
+        internal Creation(BridgeAssetInfo pending) => Pending = pending;
+    }
+    private static readonly ConcurrentDictionary<string, Creation> Creating = new(StringComparer.Ordinal);
     internal static string Root => Path.Combine(UnityEngine.Application.persistentDataPath, "ImportedData");
     private static string PathFor(string owner) => Path.Combine(Root, owner, "Prefabs", "Bridge.Prefab");
 
@@ -28,10 +35,7 @@ internal static class BridgeAssetCatalog
                 return result;
             foreach (var directory in Directory.GetDirectories(BridgeFileAccess.Native(Root)))
             {
-                var owner = Path.GetFileName(directory);
-                if (!BridgeAssetInfo.IsPrefabName(owner) || BridgeFileAccess.BlockedOwner(owner)
-                    || BridgeStartupRecovery.Retired.Contains(owner) || BridgeDeferredRemoval.Excluded(owner)) continue;
-                var entry = Read(owner);
+                var entry = Read(Path.GetFileName(directory));
                 if (entry != null) result.Add(entry);
             }
         }
@@ -41,7 +45,8 @@ internal static class BridgeAssetCatalog
 
     private static BridgeAssetInfo? Read(string owner)
     {
-        if (!BridgeAssetInfo.IsPrefabName(owner)) return null;
+        if (!BridgeAssetInfo.IsPrefabName(owner) || BridgeFileAccess.BlockedOwner(owner)
+            || BridgeStartupRecovery.Retired.Contains(owner) || BridgeDeferredRemoval.Excluded(owner)) return null;
         try
         {
             var path = PathFor(owner);
@@ -52,34 +57,57 @@ internal static class BridgeAssetCatalog
         catch (Exception exception) { Mod.Log.Warn(exception, "Could not read bridge metadata: " + owner); return null; }
     }
 
-    internal static BridgeAssetInfo? Find(string? owner) => owner == null || BridgeFileAccess.BlockedOwner(owner)
-        || BridgeStartupRecovery.Retired.Contains(owner) || BridgeDeferredRemoval.Excluded(owner)
-        ? null : Read(owner) is { Pending: false } entry ? entry : null;
+    internal static BridgeAssetInfo? Find(string? owner) =>
+        owner != null && Read(owner) is { Pending: false } entry ? entry : null;
 
     internal static bool CreatingOrRetiring(string owner) => BridgeFileAccess.BlockedOwner(owner) || Creating.ContainsKey(owner)
         || BridgeStartupRecovery.Retired.Contains(owner) || BridgeDeferredRemoval.Pending(owner)
         || BridgeDeferredRemoval.Verified.Contains(owner) || BridgeDeferredRemoval.Excluded(owner);
 
     internal static bool Begin(BridgeAssetInfo entry) => !BridgeFileAccess.BlockedOwner(entry.PrefabName)
-        && Creating.TryAdd(entry.PrefabName, entry);
+        && Creating.TryAdd(entry.PrefabName, new Creation(entry));
 
     internal static void Attach(PrefabBase prefab, BridgeAssetInfo fallback)
     {
-        var entry = Creating.TryGetValue(prefab.name, out var pending) ? pending : fallback;
+        Creating.TryGetValue(prefab.name, out var creation);
+        var entry = creation?.Pending ?? fallback;
         var data = prefab.AddOrGetComponent<UIObject>();
         data.name = BridgeAssetMetadata.Encode(entry);
-        if (Creating.ContainsKey(prefab.name)) CreatingPrefabs[prefab.name] = prefab;
+        if (creation != null) creation.Prefab = prefab;
+    }
+
+    // Capture the saved identity before the native update, independently of later registration changes.
+    internal static void SavedRoot(string owner, string cid, string? carriedName, string? carriedCid)
+    {
+        if (!Creating.TryGetValue(owner, out var creation)) return;
+        creation.Main = new BridgeSavedDeck(PathFor(owner), cid);
+        creation.Main.Capture();
+        if (!creation.Pending.IsDoubleDeck && carriedName == null) return;
+        if (!creation.Pending.IsDoubleDeck || carriedName == null || string.IsNullOrEmpty(carriedCid)
+            || !BridgeAssetInfo.IsCarriedDeckName(owner, carriedName))
+            throw new InvalidDataException("The saved deck does not match this bridge.");
+        var path = Path.Combine(Root, owner, "Prefabs", BridgeAssetInfo.FileStem(carriedName, owner) + ".Prefab");
+        creation.Carried = new BridgeSavedDeck(path, carriedCid!);
+        creation.Carried.Capture();
     }
 
     internal static bool Commit(string owner)
     {
-        if (!Creating.TryGetValue(owner, out var pending)) return false;
+        if (!Creating.TryGetValue(owner, out var creation) || creation.Main == null) return false;
+        var pending = creation.Pending;
         var entry = new BridgeAssetInfo(owner, pending.DisplayName, pending.UpperDeckId,
             pending.LowerDeckId, pending.StyleId, pending.CreatedUtc);
-        if (!Persist(entry)) return false;
-        if (CreatingPrefabs.TryGetValue(owner, out var prefab)
-            && prefab.GetComponent<UIObject>() is { } data) data.name = BridgeAssetMetadata.Encode(entry);
-        EndCreation(owner);
+        using (creation.Main.PinCid())
+        using (creation.Carried?.PinCid())
+        using (creation.Carried?.PinPayload())
+            if (!Persist(entry, expected: pending, saved: creation.Main)) return false;
+        // Persistent metadata is now authoritative. An optional UI refresh cannot retire it.
+        try
+        {
+            if (creation.Prefab != null && creation.Prefab.GetComponent<UIObject>() is { } data) data.name = BridgeAssetMetadata.Encode(entry);
+        }
+        catch (Exception error) { Mod.Log.Warn(error, "Could not refresh committed bridge metadata: " + owner); }
+        finally { Creating.TryRemove(owner, out _); }
         return true;
     }
 
@@ -92,8 +120,10 @@ internal static class BridgeAssetCatalog
         return Persist(entry, previousName);
     }
 
-    private static bool Persist(BridgeAssetInfo entry, string? previousName = null)
+    private static bool Persist(BridgeAssetInfo entry, string? previousName = null,
+        BridgeAssetInfo? expected = null, BridgeSavedDeck? saved = null)
     {
+        bool propagate = expected != null;
         var owner = entry.PrefabName;
         if (BridgeFileAccess.BlockedOwner(owner)) return false;
         BridgeZipExport.Invalidate(owner);
@@ -102,16 +132,20 @@ internal static class BridgeAssetCatalog
         try
         {
             if (BridgeNativePresentation.Save(entry, out var error,
-                () => BridgeAssetMetadata.Write(PathFor(owner), entry), previousName)) return true;
+                () => BridgeAssetMetadata.Write(PathFor(owner), entry, propagate, expected, saved), previousName, propagate)) return true;
             Mod.Log.Warn("Could not persist native bridge names for " + owner + ": " + error);
         }
-        catch (Exception error) { Mod.Log.Warn(error, "Could not persist native bridge names for " + owner); }
+        catch (Exception error) when (!propagate) { Mod.Log.Warn(error, "Could not persist native bridge names for " + owner); }
         return false;
     }
-    internal static bool EndCreation(string owner)
+
+    internal static BridgeAssetInfo? EndFailedCreation(string owner, out BridgeSavedDeck? main, out BridgeSavedDeck? carried)
     {
-        CreatingPrefabs.TryRemove(owner, out _);
-        return Creating.TryRemove(owner, out _);
+        Creating.TryRemove(owner, out var creation);
+        main = creation?.Main;
+        carried = creation?.Carried;
+        return creation?.Pending;
     }
-    internal static void ResetSession() { Creating.Clear(); CreatingPrefabs.Clear(); }
+
+    internal static void ResetSession() => Creating.Clear();
 }

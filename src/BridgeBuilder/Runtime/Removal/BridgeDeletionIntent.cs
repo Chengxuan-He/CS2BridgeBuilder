@@ -164,21 +164,110 @@ internal static class BridgeDeletionIntent
         finally { if (File.Exists(staged)) File.Delete(staged); }
     }
 
+    internal static bool IsPrefabEvidence(string path) =>
+        path.EndsWith(".Prefab", StringComparison.OrdinalIgnoreCase)
+        || path.EndsWith(".Prefab.cid", StringComparison.OrdinalIgnoreCase);
+
+    // A partially migrated bridge can already own Geometry and Locales in its
+    // current folder while the Prefabs still live in UUID-bearing legacy entries.
+    // Probe only those siblings, without following any link inside an entry.
+    internal static bool HasLegacyPrefab(string root, string owner)
+    {
+        var imported = Path.Combine(root, "ImportedData");
+        var pending = new Stack<string>();
+        foreach (var folder in new[] { imported, Path.Combine(root, "BridgeBuilder"),
+            Path.Combine(root, "StreamingData~", "VT") })
+        {
+            if (!BridgeFileAccess.Exists(folder)) continue;
+            foreach (string entry in Directory.EnumerateFileSystemEntries(BridgeFileAccess.Native(folder)))
+            {
+                var name = Path.GetFileName(entry);
+                if (!BridgeAssetInfo.MatchesOwner(name, owner)
+                    || (folder == imported && name.Equals(owner, BridgeFileAccess.PathComparison))) continue;
+                pending.Push(entry);
+            }
+            while (pending.Count != 0)
+            {
+                var path = pending.Pop();
+                var attributes = File.GetAttributes(path);
+                if ((attributes & FileAttributes.ReparsePoint) != 0)
+                    throw new BridgePathConflictException("Unconfirmed legacy bridge mapping: " + path);
+                if ((attributes & FileAttributes.Directory) != 0)
+                {
+                    foreach (var child in Directory.EnumerateFileSystemEntries(path)) pending.Push(child);
+                }
+                else if (IsPrefabEvidence(path)) return true;
+            }
+        }
+        return false;
+    }
+
+    // An interrupted restore can supply either half of a root pair first.
+    // The current carried-deck filenames are Lower/Upper after UUID removal.
+    private static IEnumerable<(string? Payload, string? Sidecar)> LocalRoots(string directory, string owner)
+    {
+        var pairs = new SortedDictionary<string, (string? Payload, string? Sidecar)>(BridgeFileAccess.PathComparer);
+        foreach (var path in BridgeFileAccess.EnumerateFiles(directory))
+        {
+            if (!IsPrefabEvidence(path) || BridgeAssetInfo.IsDependencyPath(path, owner)) continue;
+            bool sidecar = path.EndsWith(".cid", StringComparison.OrdinalIgnoreCase);
+            var payload = sidecar ? path.Substring(0, path.Length - 4) : path;
+            var name = Path.GetFileNameWithoutExtension(payload);
+            if (!name.Equals("Bridge", StringComparison.OrdinalIgnoreCase)
+                && !name.Equals("Lower", StringComparison.OrdinalIgnoreCase)
+                && !name.Equals("Upper", StringComparison.OrdinalIgnoreCase)
+                && !BridgeAssetInfo.MatchesOwner(name, owner)) continue;
+            pairs.TryGetValue(payload, out var pair);
+            if (sidecar) pair.Sidecar = path; else pair.Payload = path;
+            pairs[payload] = pair;
+        }
+        return pairs.Values;
+    }
+
+    internal static bool HasRestoredRoot(string root, string owner, string directory, string? partialRoot) =>
+        LocalRoots(directory, owner).Any(pair => partialRoot == null
+            || !string.Equals(pair.Payload, partialRoot, BridgeFileAccess.PathComparison))
+        || HasLegacyPrefab(root, owner);
+
+    private static string LegacyScope(string root, string owner, string directory, string[] evidence,
+        bool interruptedWithRoot = false)
+    {
+        if (evidence[3].Length != 0) return ""; // Ordinary root has its own signature.
+        string scope = HasLegacyPrefab(root, owner) ? "\nconfirmed-legacy-sibling" : "";
+        // Recovery can also put the old root back under the UUID directory
+        // before its filename and location have been normalized. Confirmation
+        // for the sibling alone cannot authorize deleting that restored file.
+        var originalCid = Path.Combine(directory, "Prefabs", "Bridge.Prefab.cid");
+        foreach (var pair in LocalRoots(directory, owner))
+        {
+            // A previously confirmed full root may already have been unlinked.
+            // Its original CID remains separately bound by the third digest.
+            bool canonical = string.Equals(pair.Sidecar, originalCid, BridgeFileAccess.PathComparison);
+            if (interruptedWithRoot && canonical) continue;
+            scope += "\nconfirmed-legacy-root\n" + (pair.Payload == null ? "" : Signature(pair.Payload))
+                + "\n" + (canonical ? evidence[4] : pair.Sidecar == null ? "" : Signature(pair.Sidecar));
+        }
+        return scope;
+    }
+
     // Bind the original physical directory and marker, root prefab and CID
     // separately. A copy over an existing file can preserve its creation time
     // and move its write time backwards, even when all contents have changed.
-    private static byte[] Fingerprint(string[] evidence)
+    private static byte[] Fingerprint(string[] evidence, string legacyScope)
     {
         using var sha = SHA256.Create();
         byte[] Hash(string text) => sha.ComputeHash(Encoding.UTF8.GetBytes(text));
-        return Encoding.ASCII.GetBytes("BBI1").Concat(Hash(string.Join("\n", evidence.Take(3))))
+        // An old automatic marker (even one with an orphan CID) must not
+        // authorize cleanup of the standard half of a live legacy bridge.
+        var binding = string.Join("\n", evidence.Take(3)) + legacyScope;
+        return Encoding.ASCII.GetBytes("BBI1").Concat(Hash(binding))
             .Concat(Hash(evidence[3])).Concat(Hash(evidence[4])).ToArray();
     }
 
-    private static bool SameIdentity(byte[]? prior, string[] evidence, bool interrupted)
+    private static bool SameIdentity(byte[]? prior, string[] evidence, bool interrupted, string legacyScope)
     {
-        if (prior == null) return evidence[3].Length == 0 && evidence[4].Length == 0;
-        var current = Fingerprint(evidence);
+        if (prior == null) return legacyScope.Length == 0 && evidence[3].Length == 0 && evidence[4].Length == 0;
+        var current = Fingerprint(evidence, legacyScope);
         // An interrupted recursive deletion may already have removed one of
         // the files. Never waive a comparison on a surviving or restored file.
         if (interrupted)
@@ -189,7 +278,7 @@ internal static class BridgeDeletionIntent
         return prior.SequenceEqual(current);
     }
 
-    internal static Receipt? Accept(string root, string owner, bool reconfirm = false)
+    internal static Receipt? Accept(string root, string owner, bool reconfirm = false, bool requireMissingRoot = false)
     {
         string directory = BridgeRemovalFiles.Match(root, owner);
         RequireAvailable(owner);
@@ -210,10 +299,16 @@ internal static class BridgeDeletionIntent
             {
                 if (!receipt.HasValue && !reconfirm) return null;
                 var evidence = Evidence(directory, marker);
+                // Discovery saw no canonical pair. Never let a restoration
+                // between enumeration and this write acquire automatic consent.
+                if (requireMissingRoot && (evidence[3].Length != 0 || evidence[4].Length != 0))
+                    throw new InvalidDataException("Bridge root restored before retirement: " + owner);
+                // Only a player confirmation can authorize this narrower scope.
+                string legacyScope = reconfirm ? LegacyScope(root, owner, directory, evidence) : "";
                 DateTime? previous = null;
                 if (!receipt.HasValue)
                 {
-                    if (SameIdentity(prior, evidence, interrupted: false) &&
+                    if (SameIdentity(prior, evidence, interrupted: false, legacyScope) &&
                         (ClockSkew.TryGetValue(marker, out var current)
                             ? current.SequenceEqual(evidence) : !Restored(directory, marker))) return null;
                     var native = BridgeFileAccess.Native(marker);
@@ -224,9 +319,9 @@ internal static class BridgeDeletionIntent
                     evidence = Evidence(directory, marker);
                 }
                 VerifyRecord(marker);
-                if (prior != null || evidence[3].Length != 0 || evidence[4].Length != 0)
+                if (legacyScope.Length != 0 || prior != null || evidence[3].Length != 0 || evidence[4].Length != 0)
                 {
-                    var fingerprint = Fingerprint(evidence);
+                    var fingerprint = Fingerprint(evidence, legacyScope);
                     WriteIdentity(identity, fingerprint, prior);
                     var change = new IdentityChange(identity, prior, fingerprint);
                     receipt = new Receipt(marker, owner, previous, change);
@@ -242,6 +337,7 @@ internal static class BridgeDeletionIntent
                 throw;
             }
         }
+        if (requireMissingRoot) throw new DirectoryNotFoundException("Incomplete bridge directory disappeared: " + owner);
         return CommitLedger(root, owner); // Map-only intent must not manufacture a bridge folder.
     }
 
@@ -265,7 +361,10 @@ internal static class BridgeDeletionIntent
         if (marked)
         {
             var evidence = Evidence(directory, marker);
-            if (!SameIdentity(identity, evidence, recorded)
+            bool interruptedWithRoot = recorded && identity != null && evidence[3].Length == 0 &&
+                !identity.Skip(36).Take(32).SequenceEqual(EmptyRootHash);
+            if (!SameIdentity(identity, evidence, recorded,
+                    LegacyScope(root, owner, directory, evidence, interruptedWithRoot))
                 || (ClockSkew.TryGetValue(marker, out var current)
                     ? !current.SequenceEqual(evidence) : Restored(directory, marker)))
                 throw new IOException("Bridge owner changed after deletion was confirmed: " + owner);
@@ -276,11 +375,16 @@ internal static class BridgeDeletionIntent
         // unpaired CID can be the first file restored from a bridge backup.
         var committed = File.GetLastWriteTimeUtc(BridgeFileAccess.Native(record));
         if (Directory.GetCreationTimeUtc(BridgeFileAccess.Native(directory)) > committed
-            || BridgeFileAccess.EnumerateFiles(directory).Any(path =>
-                path.EndsWith(".Prefab", StringComparison.OrdinalIgnoreCase)
-                || path.EndsWith(".Prefab.cid", StringComparison.OrdinalIgnoreCase)
-                || Newer(path, committed)))
+            || HasLegacyPrefab(root, owner)
+            || BridgeFileAccess.EnumerateFiles(directory).Any(path => IsPrefabEvidence(path) || Newer(path, committed)))
             throw new IOException("Unmarked bridge files conflict with an earlier deletion record: " + owner);
+    }
+
+    private static readonly byte[] EmptyRootHash = EmptySignature();
+    private static byte[] EmptySignature()
+    {
+        using var sha = SHA256.Create();
+        return sha.ComputeHash(Array.Empty<byte>());
     }
 
     private static bool Restored(string directory, string marker)
@@ -295,17 +399,17 @@ internal static class BridgeDeletionIntent
     // Authorize only these exact files for this session and fail closed after restart.
     private static readonly Dictionary<string, string[]> ClockSkew = new(BridgeFileAccess.PathComparer);
     internal static void ResetConfirmations() => ClockSkew.Clear();
+    private static string Signature(string path)
+    {
+        if (!BridgeFileAccess.Exists(path)) return "";
+        var native = BridgeFileAccess.Native(path);
+        using var input = BridgeFileAccess.OpenRead(path);
+        using var sha = SHA256.Create();
+        return BridgeFileAccess.Physical(path) + "|" + File.GetCreationTimeUtc(native).Ticks + "|"
+            + File.GetLastWriteTimeUtc(native).Ticks + "|" + Convert.ToBase64String(sha.ComputeHash(input));
+    }
     private static string[] Evidence(string directory, string marker)
     {
-        string Signature(string path)
-        {
-            if (!BridgeFileAccess.Exists(path)) return "";
-            var native = BridgeFileAccess.Native(path);
-            using var input = BridgeFileAccess.OpenRead(path);
-            using var sha = System.Security.Cryptography.SHA256.Create();
-            return BridgeFileAccess.Physical(path) + "|" + File.GetCreationTimeUtc(native).Ticks + "|"
-                + File.GetLastWriteTimeUtc(native).Ticks + "|" + Convert.ToBase64String(sha.ComputeHash(input));
-        }
         var prefab = Path.Combine(directory, "Prefabs", "Bridge.Prefab");
         return new[] { BridgeFileAccess.Physical(directory), Directory.GetCreationTimeUtc(BridgeFileAccess.Native(directory)).Ticks.ToString(),
             Signature(marker), Signature(prefab), Signature(prefab + ".cid") };

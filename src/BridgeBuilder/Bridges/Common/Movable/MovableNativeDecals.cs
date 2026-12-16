@@ -65,7 +65,6 @@ internal static class MovableNativeDecals
     // Prototype WheelTrack road composition already owns any permitted wear.
     internal static bool IsSelectedRoadWear(MovableLaneVisuals.Batch batch)
     {
-        if (!batch.Decal || batch.Surfaces.Length != 1) return false;
         var source = batch.Surfaces[0];
         source.LoadHeader();
         var library = AssetDatabase.global.resources.materialLibrary;
@@ -78,7 +77,6 @@ internal static class MovableNativeDecals
 
     internal static bool IsLaneColor(MovableLaneVisuals.Batch batch)
     {
-        if (!batch.Decal || batch.Surfaces.Length != 1) return false;
         var source=batch.Surfaces[0];
         using (new BridgeSurfaceLease(source))
         {
@@ -92,8 +90,6 @@ internal static class MovableNativeDecals
     internal static List<Region> Regions(MovableLaneVisuals.Batch batch, Pose roadToObject, float texelsPerMeter)
     {
         var result = new List<Region>();
-        if (!batch.Decal || batch.Surfaces.Length != 1 || !(texelsPerMeter > 0f))
-            throw new InvalidOperationException("Native marking conversion requires one decal surface and positive density.");
         var source = batch.Surfaces[0];
         source.LoadHeader();
         bool bounded = false;
@@ -101,7 +97,15 @@ internal static class MovableNativeDecals
         var segments = new List<(Vector4 A, Vector4 D)>();
         Split(curve.GetColumn(0), curve.GetColumn(1), curve.GetColumn(2), curve.GetColumn(3), 0);
         var original = batch.Source.GetComponent<DecalProperties>();
-        if(bounded)Mod.Log.Warn("Projected source color uses bounded curve sampling (at most 256 segments); local texture resolution retained.");
+        if (bounded)
+        {
+            var request = GenerationParameters.Capture();
+            if (request?.ReportedCurveLimit != true)
+            {
+                if (request != null) request.ReportedCurveLimit = true;
+                Mod.Log.Warn("Projected source color uses bounded curve sampling (at most 256 segments); local texture resolution retained.");
+            }
+        }
         // Every native decal uses its own complete source texture interval. Pixel
         // coverage is alpha, not a name-dependent white/yellow geometry mask.
         var strokes = segments.Select(s => (A:s.A,D:s.D));

@@ -12,7 +12,7 @@ namespace CS2Mods.Shared.Infrastructure
 }
 namespace BridgeBuilder
 {
-    internal static class Mod { internal static readonly Logger Log = new(); internal sealed class Logger { internal void Error(Exception error,string message)=>Console.WriteLine(message+": "+error.Message); internal void Info(string text) => Console.WriteLine(text); } }
+    internal static class Mod { internal static readonly Logger Log = new(); internal sealed class Logger { internal void Warn(Exception error,string message)=>Console.WriteLine(message+": "+error.Message); internal void Info(string text) => Console.WriteLine(text); } }
 }
 namespace BridgeBuilder.Systems
 {
@@ -23,8 +23,9 @@ namespace BridgeBuilder.Systems
         internal void Begin(string style, Action ready, Action<Exception> failed, int? revision = null) => PrepareMaterialFiles(style, ready, failed, revision);
         internal bool Tick() => UpdateMaterialPreparation();
         internal void Stop() => CancelMaterialPreparation();
-        internal void Inject(Task<BridgeMaterialFileSnapshot> task)
-        { _materialRead = task; _materialCancellation = new(); _materialReady = () => { }; _materialFailed = _ => { }; }
+        internal void OnCancellation(Action action) => _materialCancellation!.Token.Register(action);
+        internal void Inject(Task<BridgeMaterialFileSnapshot> task, Action? cancelled = null)
+        { _materialRead = task; _materialCancellation = new(); _materialCancelled = cancelled; _materialReady = () => { }; _materialFailed = _ => { }; }
         private void Finish(CS2Mods.Shared.Infrastructure.ExportReport report, CS2Mods.Shared.Infrastructure.ExportStateStore? state, string operation, bool showMessage) { }
     }
 }

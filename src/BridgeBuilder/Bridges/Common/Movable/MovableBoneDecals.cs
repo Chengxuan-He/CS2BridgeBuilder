@@ -33,10 +33,12 @@ internal static class MovableBoneDecals
             foreach (var batch in deck.Batches.OrderBy(batch => batch.Source.GetComponent<DecalProperties>()?.m_RendererPriority ?? 0))
             {
                 await GenerationWork.Checkpoint("current-bone decal source");
+                // A native projected decal supplies one Surface for its entire volume.
+                if (!batch.Decal || batch.Surfaces.Length != 1)
+                { result.Error = "A decal volume needs one native decal Surface."; return result; }
                 var properties = batch.Source.GetComponent<DecalProperties>();
                 if (MovableNativeDecals.IsLaneColor(batch) || MovableNativeDecals.IsSelectedRoadWear(batch))
                 {
-                    Mod.Log.Info($"Selected-road decal omitted by mechanism appearance policy: owner={owner}; source={batch.Surfaces[0].id}; ordinary asphalt and prototype-owned wear.");
                     continue;
                 }
                 var regions = MovableNativeDecals.Regions(batch, deck.RoadToObject, 32f).ToArray();
@@ -59,7 +61,7 @@ internal static class MovableBoneDecals
                 group.AddRange(parts);
             }
             var models = new List<ModelImporter.Model>(); var surfaces = new List<SurfaceAsset>();
-            bool haveBounds = false; int volumeCount = 0;
+            bool haveBounds = false;
             foreach (var group in groups.OrderBy(group => group.Key.Priority))
             {
                 await GenerationWork.Checkpoint("current-bone decal native model");
@@ -69,7 +71,7 @@ internal static class MovableBoneDecals
                 { result.Error = error; return result; }
                 if (!MovableBoneDecalModel.TryBuild(owner + " Bone Decal " + models.Count, group.Value, boneCount, out var model, out error, closedSkinInverse))
                 { result.Error = error; return result; }
-                owned.Add(model!); models.Add(model!); surfaces.Add(surface); volumeCount += group.Value.Count;
+                owned.Add(model!); models.Add(model!); surfaces.Add(surface);
                 foreach (var part in group.Value)
                 foreach (var triangle in part.Triangles)
                 {
@@ -83,7 +85,6 @@ internal static class MovableBoneDecals
                 }
             }
             result.Models = models.ToArray(); result.Surfaces = surfaces.ToArray(); result.Success = true;
-            Mod.Log.Info($"Current-bone decals: owner={owner}; surfaces={models.Count}; projectionVolumes={volumeCount}; shared mechanism models; source art/alpha; no relative children.");
             return result;
         }
         catch (OperationCanceledException) { throw; }

@@ -16,6 +16,7 @@ internal static class BridgeAppearanceState
         public int sequence;
         public int channels;
         public Color[] colors = Array.Empty<Color>();
+        public Color[] principal = Array.Empty<Color>();
         public bool overridden;
     }
 
@@ -38,18 +39,24 @@ internal static class BridgeAppearanceState
     private static ColorSet _principal;
     private static string _owner = string.Empty;
     private static int _sequence;
+    private static int? _pendingRevision;
 
     internal static void Clear()
     {
-        _snapshot = new Snapshot(); _owner = string.Empty; _sequence = 0; Revision++;
+        _snapshot = new Snapshot(); _owner = string.Empty; _sequence = 0; _pendingRevision = null; Revision++;
     }
 
     internal static void Initialize(string key, int selection, string owner, int channels,
         ColorSet principal, ColorSet current)
     {
         _principal = principal; _owner = owner; _sequence = 0;
+        // A user can reselect this owner before the prior edit reaches disk.
+        // Adopt the most recent submitted palette and its rollback identity.
+        var pending = owner.Length == 0 ? null : BridgeRuntimeRequests.PendingAppearance(owner);
+        _pendingRevision = pending?.AppearanceRevision;
+        current = pending?.Palette ?? current;
         _snapshot = new Snapshot { key = key, selection = selection,
-            channels = channels, colors = To(current), overridden = !Same(principal, current) };
+            channels = channels, colors = To(current), principal = To(principal), overridden = !Same(principal, current) };
         Revision++;
     }
 
@@ -60,6 +67,7 @@ internal static class BridgeAppearanceState
             edit.selection != _snapshot.selection || edit.selection != BridgePreviewState.Revision ||
             edit.sequence <= _sequence || !Complete(edit.colors)) return;
         _sequence = edit.sequence;
+        _pendingRevision = null;
         _snapshot.sequence = edit.sequence;
         var colors = edit.reset ? To(_principal) : edit.colors;
         var originals = To(_principal);
@@ -80,7 +88,8 @@ internal static class BridgeAppearanceState
 
     internal static void RestoreFailedCommit(int revision, ColorSet? committed)
     {
-        if (revision != Revision) return;
+        if (revision != Revision && revision != _pendingRevision) return;
+        _pendingRevision = null;
         if (committed == null) { Clear(); return; }
         _snapshot.colors = To(committed.Value);
         _snapshot.overridden = !Same(_principal, committed.Value);

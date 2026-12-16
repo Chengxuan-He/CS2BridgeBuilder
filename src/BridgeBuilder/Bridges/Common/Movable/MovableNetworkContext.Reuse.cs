@@ -12,14 +12,15 @@ internal sealed partial class MovableNetworkContext
     private readonly GenerationStageCache _stages=new();
     private readonly MovableLaneGeometry.Cache _laneCompilation=new();
     private readonly Dictionary<Entity,(BridgePreviewComposition.Piece[] Pieces,NetCompositionData Data)> _pieceSnapshots=new();
-    private readonly Dictionary<(int,int),RenderPrefab> _resolvedLods=new();
+    private readonly Dictionary<(int?,int),RenderPrefab> _resolvedLods=new();
     private readonly Dictionary<string,MovableLaneVisuals.Batch[]> _laneSnapshots=new();
 
     private RenderPrefab ResolveRoadLod(RenderPrefab source,int lod)
     {
-        var key=(BridgeLodSources.RequireRoot(source).GetInstanceID(),lod);
+        // A missing source must reach SelectNative for the native LOD diagnostic.
+        var key=(source?.GetInstanceID(),lod);
         if(_resolvedLods.TryGetValue(key,out var found))return found;
-        var render=BridgeLodSources.SelectNative(source,lod);
+        var render=BridgeLodSources.SelectNative(source!,lod);
         _resolvedLods.Add(key,render);return render;
     }
     private static string LaneSnapshotKey(IReadOnlyList<OwnerIndex> owners,float3 origin)

@@ -117,12 +117,6 @@ internal static class NetWidth
 
     private static float SourceRoadWidth(NetGeometryPrefab road, ICollection<string>? breakdown)
     {
-        var selected = BridgeRoadGeneration.Find(road);
-        if (selected != null)
-        {
-            breakdown?.Add("Resolved elevated source width=" + selected.Width.ToString("R", CultureInfo.InvariantCulture));
-            return selected.Width;
-        }
         try
         {
             // Select the game's default road variants and read initialized NetPieceData.

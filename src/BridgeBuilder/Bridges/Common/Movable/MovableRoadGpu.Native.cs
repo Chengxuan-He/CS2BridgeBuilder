@@ -84,7 +84,6 @@ internal static partial class MovableRoadGpu
         Pose? pose=null,MovableMaterialCompatibility.Mapping[]? mappings=null, Matrix4x4[]? closedSkinInverse=null)
     {
         if (source.Count == 0) return new NativeResult { Success = true, Prepared = new Prepared() };
-        long start = Stopwatch.GetTimestamp();
         try
         {
             if (closedSkinInverse == null)
@@ -95,14 +94,13 @@ internal static partial class MovableRoadGpu
                     await ExecuteAsync(source, partition, bones, surfaces.Length, occurrencePartitions,
                         trianglePartitions, execution, surfaces, capture, pose, mappings);
                     var gpu = execution.Prepared ?? new Prepared();
-                    Mod.Log.Info($"Moving road GPU native streams: input={source.Count}; output={gpu.TriangleCount}; capture={capture}; doubleClip=true; totalMs={(Stopwatch.GetTimestamp()-start)*1000.0/Stopwatch.Frequency:F3}.");
                     return new NativeResult { Success = true, Prepared = gpu, Bound = execution.Bound };
                 }
                 catch (Exception exception) when (exception is not OperationCanceledException && exception is not OutOfMemoryException)
                 {
                     // ExecuteAsync has already released its GPU lease. A supported-device
                     // failure may retry on CPU, but host exhaustion cannot fund another pass.
-                    Mod.Log.Warn($"Moving road GPU native streams: complete CPU fallback; reason={exception.GetType().Name}: {exception.Message}");
+                    ReportFallback(exception);
                 }
             }
 
@@ -122,7 +120,6 @@ internal static partial class MovableRoadGpu
                     aliases, pose.HasValue ? Transform : null, closedSkinInverse, capture, cancellation, out var bound);
                 return new NativeResult { Success = true, Prepared = prepared, Bound = bound };
             });
-            Mod.Log.Info($"Moving road CPU native streams: input={source.Count}; output={cpu.Prepared!.TriangleCount}; bytes={cpu.Prepared.Bytes.Length}; closedSkin={closedSkinInverse != null}; capture={capture}; totalMs={(Stopwatch.GetTimestamp()-start)*1000.0/Stopwatch.Frequency:F3}.");
             return cpu;
         }
         catch (OperationCanceledException) { throw; }
@@ -135,7 +132,6 @@ internal static partial class MovableRoadGpu
     private static async System.Threading.Tasks.Task<Prepared> PrepareNativeAsync(MovableRoadGeometry.Triangle[] source,uint[] counts,uint[] offsets,int total,
         int bones,SurfaceAsset[] surfaces,ComputeBuffer bound,ComputeShader shader,GenerationGpuLease lease)
     {
-        long start=Stopwatch.GetTimestamp();
         var owned=lease.Buffers;
         await GenerationWork.Next("GPU material stream planning");
         var canonical=MovableMaterialSlots.Canonical(surfaces,Enumerable.Range(0,source.Length).Where(i=>counts[i]!=0).Select(i=>source[i].Material));
@@ -165,7 +161,7 @@ internal static partial class MovableRoadGpu
             if(layouts!=null)shader.SetBuffer(k,"Layouts",layouts);if(data!=null)shader.SetBuffer(k,"NativeData",data);
             for(int first=0;first<total*3;first+=65536){shader.SetInt("VertexStart",first);shader.Dispatch(k,(Math.Min(65536,total*3-first)+63)/64,1,1);}
         }
-        long preparedAt=Stopwatch.GetTimestamp();Run("Summarize");await lease.Read(stats,summary);long summaryAt=Stopwatch.GetTimestamp();
+        Run("Summarize");await lease.Read(stats,summary);
         var result=new Prepared {Slots=slots,Counts=groupCounts,WordOffsets=new int[slots.Length],UvDimensions=new int[slots.Length],Bounds=new Bounds[slots.Length],TriangleCount=total};
         var layouts=new uint[slots.Length*4];int words=0;
         float Decode(uint x)=>BitConverter.Int32BitsToSingle(unchecked((int)((x&0x80000000)!=0?x^0x80000000:~x)));
@@ -181,8 +177,7 @@ internal static partial class MovableRoadGpu
         }
         var layout=New(slots.Length,16);layout.SetData(layouts);var output=New(words,4,ComputeBufferType.Raw);
         Run("EncodeNative",layout,output);
-        result.Bytes=new byte[(words*4)];await lease.Read(output,result.Bytes);long end=Stopwatch.GetTimestamp();
-        Mod.Log.Info($"Moving road GPU stream detail: groups={slots.Length}; groupingUploadMs={(preparedAt-start)*1000.0/Stopwatch.Frequency:F3}; summaryDispatchWaitReadMs={(summaryAt-preparedAt)*1000.0/Stopwatch.Frequency:F3}; layoutEncodeWaitReadMs={(end-summaryAt)*1000.0/Stopwatch.Frequency:F3}; extraUploadBytes={scatter.Length*4+summary.Length*4+layouts.Length*4}; streamReadBytes={result.Bytes.Length}; metadataReadBytes={summary.Length*4}; streamReadCalls=1; metadataReadCalls=1; boundReadBytes=0.");
+        result.Bytes=new byte[(words*4)];await lease.Read(output,result.Bytes);
         return result;
     }
 }

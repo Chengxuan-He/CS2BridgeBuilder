@@ -21,6 +21,9 @@ internal sealed class ExportStateStore
     private byte[]? _original;
     private bool _changed;
 
+    private bool _untracked;
+    internal static ExportStateStore Untracked() => new() { _untracked = true };
+
     internal static ExportStateStore Load()
     {
         ExportPaths.EnsureDataDirectory();
@@ -69,6 +72,7 @@ internal sealed class ExportStateStore
 
     internal void Save()
     {
+        if (_untracked) return;
         if (!_changed) return;
         var lines = new List<string> { Header };
         lines.AddRange(_states.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair =>
@@ -93,7 +97,7 @@ internal sealed class ExportStateStore
                 else
                 {
                     if (!_original.SequenceEqual(File.ReadAllBytes(destination)))
-                        throw new IOException("Export state changed during the operation: " + destination);
+                        throw new InvalidOperationException("Export state changed during the operation: " + destination);
                     File.Replace(temporary, destination, null);
                 }
                 _original = bytes;

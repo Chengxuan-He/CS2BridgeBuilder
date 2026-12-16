@@ -46,7 +46,8 @@ namespace BridgeBuilder.Bridges
 namespace BridgeBuilder.Runtime {
  internal static class BridgeNativePresentation {
    internal static bool Fail;
-   internal static bool Save(BridgeAssetInfo entry, out string error, Func<bool> commit, string? previousName = null)
-   { error = Fail ? "simulated locale failure" : ""; return !Fail && commit(); }
+   internal static Action? BeforeCommit;
+   internal static bool Save(BridgeAssetInfo entry, out string error, Func<bool> commit, string? previousName = null, bool propagate = false)
+   { BeforeCommit?.Invoke(); error = Fail ? "simulated locale failure" : ""; return !Fail && commit(); }
  }
 }

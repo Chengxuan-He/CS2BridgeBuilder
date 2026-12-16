@@ -19,10 +19,9 @@ internal abstract partial class BridgeGeneratorBase
     /// established before its clone is composed. For a double deck whose auxiliary hangs above, that
     /// root is the chosen lower road/track; for an auxiliary below it is the converted upper road.
     /// </summary>
-    internal static float WidthOf(
-        NetGeometryPrefab prefab, float fallback, List<string>? breakdown = null)
+    internal static float WidthOf(NetGeometryPrefab prefab, float fallback)
     {
-        var width = NetWidth.RoadSurfaceOf(prefab, breakdown);
+        var width = NetWidth.RoadSurfaceOf(prefab);
         // A selectable source network must use its initialized composition, never
         // an old catalog value when that composition is temporarily unavailable.
         if (prefab is RoadPrefab or TrackPrefab or PathwayPrefab
@@ -162,7 +161,6 @@ internal abstract partial class BridgeGeneratorBase
         var sections = target.m_Sections;
         if (sections == null) return;
 
-        var removed = new List<string>();
         foreach (var info in sections)
         {
             if (info == null || info.m_Section == null) continue;
@@ -172,23 +170,12 @@ internal abstract partial class BridgeGeneratorBase
             var without = _towers.WithoutDeckPieces(
                 section,
                 BridgeNaming.SectionName(target.name, section.name),
-                DeckSurface,
-                out var taken);
+                DeckSurface);
 
             if (without == null) continue;
 
             info.m_Section = without;
-            removed.AddRange(taken);
         }
-
-        if (removed.Count == 0) return;
-
-        _report.Note(string.Format(
-            CultureInfo.InvariantCulture,
-            "{0}: the road's own white railing now draws only at nodes and dead ends - {1}. The "
-            + "measured archetype for style '{2}' has no ordinary road railing along its span; joins "
-            + "and turnarounds retain the road railing so their open ends remain protected.",
-            target.name, string.Join(", ", removed.Distinct()), styleId ?? "<unknown>"));
     }
 
     /// <summary>

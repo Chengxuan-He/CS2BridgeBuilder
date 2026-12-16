@@ -33,7 +33,7 @@ public partial class BridgeGenerationSystem
         {
             BridgeAppearanceState.RestoreFailedCommit(request.AppearanceRevision, previous);
             Mod.Log.Error(exception, "Could not commit bridge appearance: " + request.PrefabName);
-            BridgeRuntimeRequests.Complete("AppearanceFailed");
+            BridgeRuntimeRequests.CompleteReportedFailure("AppearanceFailed");
         }
     }
 }

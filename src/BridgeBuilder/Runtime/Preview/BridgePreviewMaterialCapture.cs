@@ -1,3 +1,4 @@
+#if DEBUG
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -18,36 +19,38 @@ internal sealed class BridgePreviewMaterialCapture
 
     internal static BridgePreviewMaterialCapture? Begin(string prefix, BridgePreviewDrawList draws)
     {
-        var root = Path.Combine(Application.persistentDataPath, "ModsData", "BridgeBuilder");
-        var request = Path.Combine(root, "PreviewMaterialCapture.request");
         try
         {
+            var root = Path.Combine(Application.persistentDataPath, "ModsData", "BridgeBuilder");
+            var request = Path.Combine(root, "PreviewMaterialCapture.request");
             if (!File.Exists(request)) return null;
             // A source-name filter can target native fixed geometry. Empty requests retain
             // the historical generated-material filter; unrelated catalogue previews do not consume it.
             var match = File.ReadAllText(request).Trim();
             bool generated = false;
             foreach (var draw in draws.Draws)
-                generated |= match.Length != 0
+            {
+                generated = match.Length != 0
                     ? draw.Source.IndexOf(match, StringComparison.OrdinalIgnoreCase) >= 0
                     : draw.Material.shader.name.StartsWith("BridgeBuilder/", StringComparison.Ordinal);
+                if (generated) break;
+            }
             if (!generated) return null;
             var folder = Path.Combine(root, "PreviewMaterialCaptures", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
             File.Move(request, Path.Combine(folder, "request.txt"));
             File.WriteAllText(Path.Combine(folder, "request-identity.txt"), prefix);
-            Mod.Log.Info("Preview material capture armed: " + folder);
             return new BridgePreviewMaterialCapture(folder);
         }
         catch (Exception exception)
         {
-            Mod.Log.Warn("Preview material capture arm failed: " + exception.Message);
+            BridgePreviewCleanup.Warn(exception, $"Unable to arm preview material capture for '{prefix}'.");
             return null;
         }
     }
 
     internal void Write(BridgePreviewDrawList draws, Camera camera, Vector3 origin,
-        Texture2D shaded, Texture2D coverage)
+        Texture2D shaded, Texture2D coverage, int outputWidth, int outputHeight)
     {
         if (_written) return;
         _written = true;
@@ -58,6 +61,7 @@ internal sealed class BridgePreviewMaterialCapture
             File.WriteAllBytes(Path.Combine(_folder, "coverage.png"), coverage.EncodeToPNG());
             using var text = new StreamWriter(Path.Combine(_folder, "bindings.txt"), false, Encoding.UTF8);
             text.WriteLine("Native preview capture; values are invariant-culture floats; shaded.exr is linear HDR.");
+            text.WriteLine($"output={outputWidth}x{outputHeight} raster={shaded.width}x{shaded.height}");
             text.WriteLine("frame=" + Time.frameCount + " origin=" + Vector(origin));
             Matrix(text, "cameraLocalToWorld", camera.transform.localToWorldMatrix);
             Matrix(text, "worldToCamera", camera.worldToCameraMatrix);
@@ -108,11 +112,10 @@ internal sealed class BridgePreviewMaterialCapture
                 text.WriteLine("pose=" + pose.Key.name + " count=" + pose.Value.Skin.Length);
                 for (int i = 0; i < pose.Value.Skin.Length; i++) Matrix(text, "skin[" + i + "]", pose.Value.Skin[i]);
             }
-            Mod.Log.Info($"Preview material capture complete: {_folder}; draws={drawIndex}; meshes={meshes.Count}; materials={materials.Count}.");
         }
         catch (Exception exception)
         {
-            Mod.Log.Warn("Preview material capture failed (preview remains unchanged): " + exception);
+            BridgePreviewCleanup.Warn(exception, $"Unable to write preview material capture to '{_folder}'.");
         }
     }
 
@@ -176,3 +179,4 @@ internal sealed class BridgePreviewMaterialCapture
         text.WriteLine();
     }
 }
+#endif

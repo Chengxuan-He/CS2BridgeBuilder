@@ -6,11 +6,18 @@ namespace Game.Prefabs
 {
     internal class PrefabBase
     {
+        internal string name = "render";
+        internal bool ShareProfile;
         internal readonly List<object> components = new();
-        internal T? GetComponent<T>() where T : class => components.OfType<T>().FirstOrDefault();
+        internal int ProfileReads;
+        internal T? GetComponent<T>() where T : class
+        {
+            if (typeof(T) == typeof(LodProperties)) ProfileReads++;
+            return components.OfType<T>().FirstOrDefault();
+        }
         internal bool Has<T>() => components.OfType<T>().Any();
         internal void AddComponentFrom(object component) =>
-            components.Add(component is LodProperties lods ? lods with { } : component);
+            components.Add(!ShareProfile && component is LodProperties lods ? lods with { } : component);
     }
 
     internal sealed record LodProperties(float Bias, float ShadowBias)
@@ -31,8 +38,8 @@ namespace Game.Prefabs
 
     internal sealed class RenderPrefab : PrefabBase
     {
-        internal string name = "render";
         internal bool Destroyed;
+        internal Exception? Failure;
         public static bool operator ==(RenderPrefab? a, RenderPrefab? b) =>
             ReferenceEquals(a,b) || a is null && b is { Destroyed: true } || b is null && a is { Destroyed: true };
         public static bool operator !=(RenderPrefab? a, RenderPrefab? b) => !(a == b);
@@ -67,7 +74,8 @@ namespace BridgeBuilder.Bridges
             Check(isLod && _calls.Count < 8, "Unexpected recursive LOD derivation");
             Check(profile == _profile && railings && !preserveGeometry, "Lost root profile or railing plan");
             _calls.Add((source, name, extra));
-            CopyLevelComponents(source, target, name, extra, profile, railings, preserveGeometry, isLod);
+            if (source.Failure != null) throw source.Failure;
+            CopyLevelComponents(source, target, name, extra, profile, railings, preserveGeometry, declared: null);
             return target;
         }
     }

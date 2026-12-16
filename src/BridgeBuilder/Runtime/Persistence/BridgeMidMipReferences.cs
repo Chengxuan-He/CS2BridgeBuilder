@@ -51,7 +51,7 @@ internal static class BridgeMidMipReferences
         }
         return true;
         }
-        catch(Exception exception){return Fail("Native mip header read: "+exception);}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); return Fail("Native mip header read: "+exception);}
         finally{error=failure;if(error!=null)result=0;}
     }
 
@@ -59,7 +59,7 @@ internal static class BridgeMidMipReferences
     {
         result=Array.Empty<string>();error=null;
         try{using var stream=new MemoryStream(bytes,false);return TryRead(stream,out result,out error);}
-        catch(Exception exception){error="Native MidMips input: "+exception;return false;}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); error="Native MidMips input: "+exception;return false;}
     }
 
     // Native tiled cache pixels follow the header. Membership checks need only
@@ -127,7 +127,7 @@ internal static class BridgeMidMipReferences
             return Fail("Incomplete native MidMips payload.");
         result=identities.OrderBy(x => x, StringComparer.Ordinal).ToArray();return true;
         }
-        catch(Exception exception){return Fail("Native MidMips membership read: "+exception);}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); return Fail("Native MidMips membership read: "+exception);}
         finally{error=failure;if(error!=null)result=Array.Empty<string>();}
     }
 }

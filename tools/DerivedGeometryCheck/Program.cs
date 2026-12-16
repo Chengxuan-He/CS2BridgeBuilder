@@ -58,8 +58,8 @@ internal sealed partial class TowerFactory
         second.components.Add(new LodProperties(0, 0) { m_LodMeshes = new[] { first, shared } });
         var a = new RenderPrefab();
         var b = new RenderPrefab();
-        CopyLevelComponents(first, a, "a", 3, _profile, true, false, false);
-        CopyLevelComponents(second, b, "b", 8, _profile, true, false, false);
+        CopyLevelComponents(first, a, "a", 3, _profile, true, false, BridgeLodSources.Declared(first));
+        CopyLevelComponents(second, b, "b", 8, _profile, true, false, BridgeLodSources.Declared(second));
         var root = a.GetComponent<LodProperties>()!;
         var levels = root.m_LodMeshes;
         var other = b.GetComponent<LodProperties>()!.m_LodMeshes;
@@ -76,12 +76,78 @@ internal sealed partial class TowerFactory
             !all.Intersect(authored.m_LodMeshes).Any(), "Source LOD references changed or escaped");
     }
 
+    private void CheckDeclaredSlots()
+    {
+        var root = new RenderPrefab { name = "Authored tower" };
+        var first = new RenderPrefab();
+        var last = new RenderPrefab();
+        var profile = new LodProperties(0.5f, -0.25f);
+        var declared = new[] { first, root, last };
+        RenderPrefab Copy(bool share = false)
+        {
+            var target = new RenderPrefab { ShareProfile = share };
+            int reads = root.ProfileReads;
+            var levels = BridgeLodSources.Declared(root);
+            CopyLevelComponents(root, target, "tower", 3f, _profile, true, false, levels);
+            Check(root.ProfileReads == reads + 1, "Source LOD declaration scanned more than once");
+            return target;
+        }
+
+        Check(!Copy().Has<LodProperties>(), "Root-only mesh acquired a synthetic descriptor");
+        root.components.Add(profile);
+        foreach (var optional in new[] { null, Array.Empty<RenderPrefab>() })
+        {
+            profile.m_LodMeshes = optional!;
+            var copy = Copy().GetComponent<LodProperties>()!;
+            Check(!ReferenceEquals(copy, profile) && copy.Bias == profile.Bias &&
+                copy.ShadowBias == profile.ShadowBias && (copy.m_LodMeshes?.Length ?? 0) == 0,
+                "Optional empty source lost its private metadata");
+        }
+        int rejected = 0;
+        foreach (var broken in new[] { null, new RenderPrefab { Destroyed = true } })
+        for (int i = 0; i < declared.Length; i++)
+        {
+            var slots = profile.m_LodMeshes = declared.ToArray();
+            slots[i] = broken!;
+            try { Copy(); }
+            catch (InvalidOperationException error) when (error.Message.Contains(root.name) &&
+                error.Message.Contains($"LOD{i + 1}") && error.Message.Contains($"m_LodMeshes[{i}]"))
+            { rejected++; }
+            Check(ReferenceEquals(slots, profile.m_LodMeshes) && ReferenceEquals(slots[i], broken)
+                && _calls.Count == 0, "A failed slot changed the prototype or started a partial chain");
+        }
+        Check(rejected == 6, "Missing or destroyed slot silently dropped");
+
+        profile.m_LodMeshes = declared;
+        try { Copy(share: true); }
+        catch (InvalidOperationException error) when (error.Message.Contains("LodProperties"))
+        { rejected++; }
+        Check(rejected == 7 && _calls.Count == 0 && ReferenceEquals(profile.m_LodMeshes, declared),
+            "An aliased descriptor could write into the prototype");
+
+        var failure = new IOException("Synthetic child write failure");
+        last.Failure = failure;
+        var failed = new RenderPrefab();
+        try { CopyLevelComponents(root, failed, "tower", 3f, _profile, true, false, BridgeLodSources.Declared(root)); }
+        catch (IOException error) when (ReferenceEquals(error, failure)) { rejected++; }
+        Check(rejected == 8 && ReferenceEquals(failed.GetComponent<LodProperties>()!.m_LodMeshes, declared)
+            && declared.SequenceEqual(new[] { first, root, last }), "A child failure lost its cause or bound a partial chain");
+        last.Failure = null;
+        // The child's own list is irrelevant to its role in this chain.
+        first.components.Add(new LodProperties(0, 0) { m_LodMeshes = new RenderPrefab[] { null! } });
+        var retry = Copy().GetComponent<LodProperties>()!;
+        Check(retry.m_LodMeshes.Length == 3 && !retry.m_LodMeshes.Intersect(declared).Any()
+            && retry.m_LodMeshes.All(x => !x.Has<LodProperties>()), "A private retry traversed a child root");
+        Console.WriteLine("PASS single source scan, whole-chain slot validation, isolated descriptors, optional roots, failure and retry");
+    }
+
     private static void Main()
     {
         CheckGeometry(false, 3);
         CheckGeometry(false, 5);
         CheckGeometry(true, 5);
         new TowerFactory().CheckLevels();
+        new TowerFactory().CheckDeclaredSlots();
         CheckSourceLevels();
         CheckMergeLevels();
         Console.WriteLine("PASS native model statistics and managed LOD ownership fixtures");
@@ -135,13 +201,32 @@ internal sealed partial class TowerFactory
             new RenderPrefab(), new RenderPrefab() };
         output[3].name = root.name;
         var mapping = new Dictionary<RenderPrefab, int> { [root] = 0, [first] = 1 };
+        Missing(() => BridgeLodSources.BindOwned(root, mapping, output, 3), "source");
         Missing(() => BridgeLodSources.BindOwned(output[3], mapping, output, 3), "LOD2");
         Check(new BridgeLodSources(output[3])[0] == first, "Failed binding published part of the graph");
         mapping[second] = 2;
+        output[5].Destroyed = true;
+        Missing(() => BridgeLodSources.BindOwned(output[3], mapping, output, 3), "LOD2");
+        output[5].Destroyed = false;
+        var savedLevel = output[5];
+        output[5] = second;
+        Missing(() => BridgeLodSources.BindOwned(output[3], mapping, output, 3), "LOD2");
+        output[5] = first;
+        Missing(() => BridgeLodSources.BindOwned(output[3], mapping, output, 3), "LOD2");
+        output[5] = savedLevel;
+        Check(new BridgeLodSources(output[3])[0] == first, "Rejected private levels changed an earlier slot");
         BridgeLodSources.BindOwned(output[3], mapping, output, 3);
         Check(BridgeLodSources.Levels(output[3]).SequenceEqual(new[] { output[3], output[4], output[5], output[4] })
             && recorded[1] == second, "Owned groups or source references crossed");
         var copies = new Dictionary<RenderPrefab, RenderPrefab>();
+        Missing(() => BridgeLodSources.CopyGraph(root, new(), source => source), "private sampling");
+        Missing(() => BridgeLodSources.CopyGraph(root, new(), source =>
+        {
+            var copy = new RenderPrefab { ShareProfile = true, name = source.name };
+            foreach (var item in source.components) copy.AddComponentFrom(item);
+            return copy;
+        }), "LodProperties");
+        Check(recorded[0] == first && recorded[1] == second, "Sampling wrote into the authored LOD list");
         static RenderPrefab Clone(RenderPrefab source)
         {
             var copy = new RenderPrefab();

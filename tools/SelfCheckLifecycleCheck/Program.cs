@@ -18,6 +18,10 @@ static Probe Fresh()
     BridgeDiskAudit.Calls = 0; BridgeDiskAudit.Incomplete = false; BridgeDiskAudit.Raise = false; BridgeDiskAudit.BackupFailed = false; BridgeDiskAudit.DeleteFailed = false; BridgeDiskAudit.Retirement = null;
     Colossal.IO.AssetDatabase.PrefabAsset.Reads = 0;
     BridgeStartupRecovery.Retired.Clear(); BridgeBuilder.Mod.Messages.Clear(); BridgeBuilder.Mod.Restarts.Clear();
+    BridgeInspectionLog.Events.Clear();
+    BridgeCatalogCapture.Requests = 0;
+    BridgeBuilder.Mod.RejectNotice = BridgeBuilder.Mod.ThrowNotice = false;
+    BridgeBuilder.Mod.Attempts = 0;
     Game.Prefabs.PrefabSystem.Loaded = new() { new Game.Prefabs.NetGeometryPrefab { name = "bridge", asset = new() } };
     Colossal.IO.AssetDatabase.AssetDatabase.user.Assets = new() { new() {
         path = Path.Combine(BridgeAssetCatalog.Root,"bridge","bridge.Prefab"), Instance = Game.Prefabs.PrefabSystem.Loaded[0] } };
@@ -202,6 +206,13 @@ foreach (var mask in Enumerable.Range(0, 16))
     Check(report.Message().Contains("BridgeSelfCheckUnfinishedWarning") == ((mask & 8) != 0), "Only actual unfinished outcomes receive the warning");
     Check(report.Message().Split("BridgeSelfCheckRestart").Length - 1 == (mask == 0 ? 0 : 1), "One shared restart reminder");
     for (var i = 0; i < 4; i++) Check(report.Count((BridgeSelfCheckReport.Outcome)i) == ((mask >> i) & 1), "Only selected nonzero outcomes");
+    for (var i = 0; i < 4; i++)
+    {
+        report.Healthy("owner" + i);
+        report.Healthy("owner" + i);
+        Check(report.Count((BridgeSelfCheckReport.Outcome)i) == 0, "Healthy owners leave no stale count");
+    }
+    Check(report.Total == 0 && report.HasNotice == (mask != 0), "Clearing all owner results preserves recorded file changes");
 }
 var interruptedOnly = new BridgeSelfCheckReport();
 Check(!interruptedOnly.HasNotice, "Unknown failure invents no changed owner");
@@ -322,6 +333,36 @@ Check(p.Enabled && BridgeBuilder.Mod.Messages.Count == 0, "Migration result rema
 GameManager.instance.userInterface.appBindings = new(); p.Tick();
 Check(BridgeBuilder.Mod.Messages.Count == 1 && !p.Enabled, "Ready UI receives pending migration exactly once");
 p.Tick(); Check(BridgeBuilder.Mod.Messages.Count == 1, "Delivered result is not repeated");
+p = Fresh(); BridgeDependencyPersistence.MigrationChanged = true;
+BridgeBuilder.Mod.RejectNotice = true;
+p.ScheduleInspectionAfterLoad(); Menu(p);
+for (var i = 0; i < 64; i++) p.Tick();
+Check(p.Enabled && BridgeBuilder.Mod.Attempts == 65 && BridgeBuilder.Mod.Messages.Count == 0 &&
+    BridgeInspectionLog.Events.Count(s => s.Contains("fixture dialog failed")) == 1,
+    "A rejected notice keeps retrying without repeated failure logs");
+BridgeBuilder.Mod.ThrowNotice = true;
+for (var i = 0; i < 64; i++) p.Tick();
+Check(BridgeCatalogCapture.Requests == 1, "Retrying a notice never polls capture files");
+Check(BridgeInspectionLog.Events.Count(s => s.Contains("fixture dialog threw")) == 1,
+    "A distinct presentation failure is reported once");
+p.RequestManualCheck();
+p.Tick();
+Check(BridgeBuilder.Mod.Messages.Count == 0 && BridgeInspectionLog.Events.Count(s => s.StartsWith("Bridge self-check result:")) == 1,
+    "A pending notice survives a new request");
+BridgeBuilder.Mod.ThrowNotice = BridgeBuilder.Mod.RejectNotice = false;
+p.Tick();
+Check(BridgeBuilder.Mod.Messages.Count == 1 && p.Enabled, "The original notice is delivered before queued work");
+p.Tick();
+Check(!p.Enabled && BridgeBuilder.Mod.Messages.Count == 1 && BridgeCatalogCapture.Requests == 2,
+    "Queued work handles capture once without repeating the notice");
+var deliveredEvents = BridgeInspectionLog.Events.Count;
+for (var i = 0; i < 64; i++) p.Tick();
+Check(BridgeInspectionLog.Events.Count == deliveredEvents, "No idle inspection logs after delivery");
+p = Fresh(); BridgeDependencyPersistence.MigrationFail = true; p.ScheduleInspectionAfterLoad(); Menu(p);
+Check(BridgeInspectionLog.Events.Count(s => s.Contains("dependency copy IO failure")) == 1 &&
+    BridgeInspectionLog.Events.Any(s => s.Contains("UUID=bridge") && s.Contains("dependency copy IO failure") && s.Contains("backupComplete=true")),
+    "Retirement reports the owner, cause and backup outcome together");
+Console.WriteLine("PASS notice retry, failure deduplication, retirement evidence and idle silence");
 var noRestart = new BridgeSelfCheckReport(); noRestart.Set("current", BridgeSelfCheckReport.Outcome.Migrated);
 Check(noRestart.HasNotice && !noRestart.RequiresRestart && noRestart.Message()=="BridgeSelfCheckMigrated(1)", "Actual migration without restart retains visible outcome text");
 noRestart.Changed();

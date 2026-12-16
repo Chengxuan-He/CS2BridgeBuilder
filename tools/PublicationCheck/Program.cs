@@ -86,6 +86,18 @@ Check(!publisher.Publish(new[] { Node(rejected) }, new ExportReport(), _ => reje
 publisher.Update();
 Check(!rejectedCallback && !publisher.IsPending, "rejected publication has no success callback");
 
+var commitFailure = new ExportReport();
+var refreshes = toolbar.AssetRefreshes;
+Check(publisher.Publish(new[] { Node(Road("uncommitted")) }, commitFailure, ready =>
+{
+    Check(ready, "native registration completed before commit failure");
+    commitFailure.Failed("metadata", new IOException("busy"));
+}), "queue commit failure");
+prefabs.NativePass();
+publisher.Update();
+Check(commitFailure.FailedRoads == 1 && !publisher.IsPending && toolbar.AssetRefreshes == refreshes,
+    "failed metadata commit must not refresh the success menu");
+
 var staleCallbacks = 0;
 var oldWorld = Road("publication pending at preload");
 Check(publisher.Publish(new[] { Node(oldWorld) }, new ExportReport(), _ => staleCallbacks++), "queue before preload");
@@ -113,7 +125,7 @@ var dependencySave = composition.IndexOf("if (!BridgeDependencyPersistence.Save(
 var publication = composition.IndexOf("return World.GetOrCreateSystemManaged<BridgePublicationSystem>().Publish(", StringComparison.Ordinal);
 Check(dependencySave >= 0 && publication > dependencySave, "persistence completes before publication");
 var saveGate = composition.Substring(dependencySave, publication - dependencySave);
-Check(saveGate.Contains("report.Failed(exportName, new IOException(") && saveGate.Contains("return false;"),
+Check(saveGate.Contains("throwOnFileError: true") && saveGate.Contains("report.Failed(exportName, new InvalidOperationException(") && saveGate.Contains("return false;"),
     "failed dependency save cannot reach publication");
 Check(composition.IndexOf("preview.SetResult(", StringComparison.Ordinal) < dependencySave &&
     composition.Substring(composition.IndexOf("preview.SetResult(", StringComparison.Ordinal),

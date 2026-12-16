@@ -319,8 +319,6 @@ internal static partial class TowerWidening
                     var a = indices[corner];
                     var b = indices[corner + 1];
                     var c = indices[corner + 2];
-                    if (a < 0 || b < 0 || c < 0) continue;
-                    if (a >= vertices.Length || b >= vertices.Length || c >= vertices.Length) continue;
 
                     // A triangle, not three separate edges. A horizontal slab cuts a triangle in a
                     // segment bounded by its edges, so the three of them together say how far the

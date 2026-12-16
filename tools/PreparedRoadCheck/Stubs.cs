@@ -11,6 +11,7 @@ namespace Colossal.IO.AssetDatabase
     internal sealed class TextureAsset { internal string id = ""; internal bool isDummy; }
     internal sealed class SurfaceAsset : AssetData
     {
+        internal readonly string id = Guid.NewGuid().ToString("N");
         internal string name = "Native Road";
         internal static string Fault = "";
         internal int materialTemplateHash = 17, Leases, Saves;
@@ -19,7 +20,8 @@ namespace Colossal.IO.AssetDatabase
         internal HashSet<string> keywords = new();
         internal object vectors = new(), ints = new(), colors = new();
         internal int[]? VTAtlassingInfos => null;
-        internal bool isVTMaterial => false;
+        internal bool isVTMaterial;
+        internal int stackCount => isVTMaterial ? 1 : 0;
         internal int Reads;
         internal void PreRegisterToVT(int[] ignored) => throw new InvalidOperationException();
         internal void LoadHeader() { }
@@ -45,12 +47,33 @@ namespace Colossal.IO.AssetDatabase
     internal static class AssetDatabase { internal static Database user = new(); internal static Global global = new(); }
     internal sealed class Global { internal Resources resources = new(); }
     internal sealed class Resources { internal Library materialLibrary = new(); }
-    internal sealed class Library { internal Template GetMaterial(int id) => new(); }
+    internal sealed class Library
+    {
+        internal readonly Dictionary<int, Template> Materials = new()
+        { [0] = new(), [11] = new(), [16] = new(), [17] = new() };
+        internal Template? GetMaterial(int id) => Materials.GetValueOrDefault(id);
+        internal Description? GetMaterialDescription(int id) => GetMaterial(id)?.Description;
+    }
+    internal sealed class Description { internal StackProperties[]? m_Stacks = null; }
+    internal sealed class StackProperties { internal string[] m_PropertyNames = new[] { "_BaseColorMap" }; }
+    internal sealed class Shader { internal bool isSupported = true; }
     internal sealed class Template
     {
-        internal object shader = new();
+        internal readonly Description Description = new();
+        internal Shader? shader = new();
         internal bool IsKeywordEnabled(string keyword) => false;
         internal float GetFloat(string property) => .125f;
+    }
+}
+namespace BridgeBuilder
+{
+    internal static class Mod
+    {
+        internal static class Log
+        {
+            internal static readonly List<string> Warnings = new();
+            internal static void Warn(string message) => Warnings.Add(message);
+        }
     }
 }
 namespace BridgeBuilder.Runtime

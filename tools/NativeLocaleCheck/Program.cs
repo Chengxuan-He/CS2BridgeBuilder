@@ -24,12 +24,13 @@ var bridge = new Game.Prefabs.NetGeometryPrefab();
 foreach (var unavailable in new Game.Prefabs.PrefabBase[] { null!, bridge })
 {
     try { BridgeNativePresentation.Validate(id,[unavailable],out _,inputs); throw new Exception("Unconfirmed root accepted"); }
-    catch (IOException) { }
+    catch (BridgePathConflictException) { }
 }
 var icon = new Game.Prefabs.UIObject { m_Icon = "Media/Game/Icons/FourLaneSuspension.svg" };
 bridge.components.Add(icon);
 BridgeNativePresentation.Prepare(bridge);
 Check(icon.m_Icon == "Media/Game/Icons/FourLaneSuspension.svg", "Native prototype icon was erased");
+AtomicLocaleCheck.Run();
 var cancelled = "b" + Guid.NewGuid();
 var orphan = BridgePrefabPersistence.ResourcePath(cancelled + "-en-US", "Locales").Path + ".cid";
 Directory.CreateDirectory(Path.GetDirectoryName(orphan)!);

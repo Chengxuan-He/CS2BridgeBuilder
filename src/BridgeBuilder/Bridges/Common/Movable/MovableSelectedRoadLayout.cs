@@ -37,7 +37,6 @@ internal sealed class MovableSelectedRoadLayout
         var stations = new System.Collections.Generic.SortedSet<float>();
         foreach(var lane in Lanes) { stations.Add(lane.StartZ); stations.Add(lane.EndZ); }
         LaneStations = new float[stations.Count]; stations.CopyTo(LaneStations);
-        if (prototype == "Draw02") ReportNativeLanes(road, roadToObject);
         var carCenters = new System.Collections.Generic.List<float>();
         foreach(var center in road.CarLaneCenters)
         {
@@ -70,21 +69,8 @@ internal sealed class MovableSelectedRoadLayout
         }
         LeftSidewalk = left.y > left.x ? left : Vector2.zero;
         RightSidewalk = right.y > right.x ? right : Vector2.zero;
-
-
     }
 
     private static void Extend(ref Vector2 target, Vector2 span)
     { target.x = Mathf.Min(target.x, span.x); target.y = Mathf.Max(target.y, span.y); }
-
-    private void ReportNativeLanes(MovableClosedRoad.Result road, Pose pose)
-    {
-        static string V(Vector3 v) => FormattableString.Invariant($"({v.x:R},{v.y:R},{v.z:R})");
-        Mod.Log.Info(FormattableString.Invariant($"Native lane snapshot: style={Prototype}; {road.LaneContext}; source=evaluated elevated context; lanes={road.RoadLanes.Length}; poseP={V(pose.position)}; poseQ=({pose.rotation.x:R},{pose.rotation.y:R},{pose.rotation.z:R},{pose.rotation.w:R}); stations={string.Join(",",Array.ConvertAll(LaneStations,z=>z.ToString("R",System.Globalization.CultureInfo.InvariantCulture)))}."));
-        for(var i=0;i<road.RoadLanes.Length;i++)
-        {
-            var lane=road.RoadLanes[i];
-            Mod.Log.Info(FormattableString.Invariant($"Native lane snapshot item: {road.LaneContext}; index={i}; prefab={lane.Prefab}; flags={(uint)lane.Flags}; kind={lane.Type}; width={lane.Width:R}; startWidth={lane.StartWidth:R}; endWidth={lane.EndWidth:R}; a={V(lane.Start)}; b={V(lane.Control1)}; c={V(lane.Control2)}; d={V(lane.End)}."));
-        }
-    }
 }

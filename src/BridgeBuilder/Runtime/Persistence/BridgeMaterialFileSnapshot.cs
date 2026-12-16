@@ -21,6 +21,7 @@ internal sealed class BridgeMaterialFileSnapshot : IDisposable
         { Lease = lease; Digest = digest; Bytes = bytes; }
     }
     private readonly Dictionary<string, Entry> _files = new(StringComparer.OrdinalIgnoreCase);
+    internal Exception? ReadFailure { get; private set; }
     internal string? Error { get; private set; }
     internal bool Cancelled { get; private set; }
     internal long BytesHashed { get; private set; }
@@ -86,41 +87,46 @@ internal sealed class BridgeMaterialFileSnapshot : IDisposable
                 try
                 {
                     using var sha = SHA256.Create();
-                    int count;
-                    while ((count = lease.Read(buffer, 0, buffer.Length)) != 0)
+                    // The retained descriptor and its fingerprint must come from
+                    // the same read. Textures only need the streaming fingerprint.
+                    long remaining = lease.Length;
+                    var bytes = Path.GetExtension(path) == ".Texture" ? null : new byte[checked((int)remaining)];
+                    var target = bytes ?? buffer;
+                    while (remaining > 0)
                     {
                         cancellation.ThrowIfCancellationRequested();
-                        sha.TransformBlock(buffer, 0, count, buffer, 0);
+                        int offset = bytes == null ? 0 : bytes.Length - (int)remaining;
+                        int read = lease.Read(target, offset, (int)Math.Min(buffer.Length, remaining));
+                        if (read == 0) { result.Error = "Truncated prepared material snapshot: " + path; return result; }
+                        sha.TransformBlock(target, offset, read, target, offset);
+                        remaining -= read;
                     }
                     sha.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
-                    byte[]? bytes = null;
-                    if (Path.GetExtension(path) != ".Texture")
-                    {
-                        lease.Position = 0;
-                        bytes = new byte[checked((int)lease.Length)];
-                        int offset = 0;
-                        while (offset < bytes.Length)
-                        {
-                            cancellation.ThrowIfCancellationRequested();
-                            int read = lease.Read(bytes, offset, bytes.Length - offset);
-                            if(read==0){result.Error="Truncated prepared material snapshot: "+path;return result;}
-                            offset += read;
-                        }
-                    }
                     result._files.Add(Path.GetFullPath(path), new Entry(lease, BitConverter.ToString(sha.Hash!), bytes));
                     retained=true;
-                    result.BytesHashed += lease.Length;
+                    result.BytesHashed += lease.Position;
                 }
                 finally {if(!retained)lease.Dispose();}
             }
             cancellation.ThrowIfCancellationRequested();
-            if(result.Error!=null){result.Dispose();return result;}
+            if (result.Error != null) return result;
             result.ElapsedMilliseconds = clock.ElapsedMilliseconds;
             return result;
         }
-        catch(OperationCanceledException){result.Cancelled=true;result.Error="Prepared material snapshot cancelled.";result.Dispose();return result;}
-        catch(Exception exception){result.Error="Prepared material snapshot read: "+exception.Message;return result;}
-        finally{if(result.Error!=null)result.Dispose();}
+        catch(OperationCanceledException){result.Cancelled=true;result.Error="Prepared material snapshot cancelled.";return result;}
+        catch(Exception exception){result.ReadFailure=exception;result.Error="Prepared material snapshot read: "+exception.Message;return result;}
+        finally
+        {
+            if (result.Error != null)
+            {
+                try { result.Dispose(); }
+                catch (Exception release)
+                {
+                    result.ReadFailure = result.ReadFailure == null ? release
+                        : new AggregateException(result.ReadFailure, release);
+                }
+            }
+        }
     }
 
     private int _references=1, _rootDisposed;
@@ -137,7 +143,18 @@ internal sealed class BridgeMaterialFileSnapshot : IDisposable
     }
     private void Release()
     {
-        lock(_files){if(--_references!=0)return;foreach(var file in _files.Values)file.Lease.Dispose();_files.Clear();}
+        List<Exception>? failures = null;
+        lock (_files)
+        {
+            if (--_references != 0) return;
+            foreach (var file in _files.Values)
+            {
+                try { file.Lease.Dispose(); }
+                catch (Exception error) { (failures ??= new List<Exception>()).Add(error); }
+            }
+            _files.Clear();
+        }
+        if (failures != null) throw new AggregateException("Could not close prepared material files.", failures);
     }
     public void Dispose(){if(Interlocked.Exchange(ref _rootDisposed,1)==0)Release();}
 }

@@ -50,7 +50,7 @@ internal sealed class BridgeAssetEdits
         });
     }
 
-    internal static void Replace(string path, byte[] bytes, bool durable = false)
+    internal static void Replace(string path, byte[] bytes, bool durable = false, bool createOnly = false)
     {
         var target = BridgeFileAccess.Native(path);
         var temporary = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -63,7 +63,7 @@ internal sealed class BridgeAssetEdits
                 output.Write(bytes, 0, bytes.Length);
                 if (durable) output.Flush(true);
             }
-            if (BridgeFileAccess.Exists(path)) File.Replace(temporary, target, null);
+            if (!createOnly && BridgeFileAccess.Exists(path)) File.Replace(temporary, target, null);
             else File.Move(temporary, target);
             created = false;
         }

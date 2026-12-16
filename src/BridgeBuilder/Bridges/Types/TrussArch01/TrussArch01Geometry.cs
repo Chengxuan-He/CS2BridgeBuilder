@@ -20,7 +20,6 @@ internal static class TrussArch01Geometry
     // by the geometry metaprogram, not rediscovered from a generated mesh while the game is running.
     internal static float PrototypeSectionWidth => Numeric_Types_TrussArch01_TrussArch01Geometry_cs.Values.F32[0];
     internal static float PrototypePierWidth => Numeric_Types_TrussArch01_TrussArch01Geometry_cs.Values.F32[1];
-    internal static float PrototypeBaseWidth => Numeric_Types_TrussArch01_TrussArch01Geometry_cs.Values.F32[2];
 
     private static IReadOnlyDictionary<string, PortalMap> SectionMaps => GenerationParameters.Get<IReadOnlyDictionary<string, PortalMap>>("BridgeBuilder.Bridges.TrussArch01Geometry.SectionMaps", () => TrussArch01SectionData.Maps);
     private static IReadOnlyDictionary<string, PortalMap> PierMaps => GenerationParameters.Get<IReadOnlyDictionary<string, PortalMap>>("BridgeBuilder.Bridges.TrussArch01Geometry.PierMaps", () => TrussArch01PierData.Maps);

@@ -12,12 +12,12 @@ G.Vertex Prepared(G.Vertex vertex,MovableExistingRoadSurface.Patch patch)
 
 // Regression: preparing a non-object receiver used to erase its evaluated native
 // UV and color before the material path could choose original-source retention.
-G.Vertex Vertex(float x) => new(new Vector3(x, 2, 3), Vector3.up,
+G.Vertex TestVertex(float x) => new(new Vector3(x, 2, 3), Vector3.up,
     new Vector4(1, 0, 0, -1), new Vector4(x, -.25f, 7, 9), new Color(.1f, .2f, .3f, .4f));
 var faces = new[]
 {
-    new G.BoundTriangle(new G.Triangle(Vertex(1), Vertex(2), Vertex(3), 0, 13, 27), 4),
-    new G.BoundTriangle(new G.Triangle(Vertex(-2), Vertex(0), Vertex(4), 1, 14, 29), 5)
+    new G.BoundTriangle(new G.Triangle(TestVertex(1), TestVertex(2), TestVertex(3), 0, 13, 27), 4),
+    new G.BoundTriangle(new G.Triangle(TestVertex(-2), TestVertex(0), TestVertex(4), 1, 14, 29), 5)
 };
 foreach (var flags in new[] { new[] { true, false }, new[] { false, true }, new[] { true, true } })
 {
@@ -26,6 +26,36 @@ foreach (var flags in new[] { new[] { true, false }, new[] { false, true }, new[
     for (var i = 0; i < output.Length; i++)
         if (!output[i].Equals(faces[i].Geometry))
             throw new Exception("Preparing the receiver erased source attributes or provenance.");
+}
+
+// Lift03 routes the two decks by receiver type. A sidewalk can consume the
+// last face of another material without changing any surviving slot number.
+{
+    G.Vertex Point(float x, float z) => new(new Vector3(x,0,z), Vector3.up, Vector4.one, Vector4.zero, Color.white);
+    var baseFace = new G.Triangle(Point(0,0),Point(0,1),Point(1,0),0,0,0);
+    var walkFace = new G.Triangle(Point(0,0),Point(0,2),Point(2,0),1,1,0);
+    var visible = MovableRoadCoverage.ResolveFaces(new[] { baseFace, walkFace }, face => face.Occurrence == 1, _ => false);
+    var covered = new SurfaceAsset { FailRead = true };
+    var walk = new SurfaceAsset();
+    var source = new[] { covered, walk };
+    var cache = new Dictionary<SurfaceAsset, MovableRoadRoute.Source>();
+    if (!visible.Single().Equals(walkFace) ||
+        !MovableRoadRoute.TryReadUsed(visible, source, cache, out var identities, out _) ||
+        identities[visible[0].Material].Surface != walk.id.guid || covered.Reads != 0 || walk.Reads != 1)
+        throw new Exception("Covered material was read or visible receiver identity was lost.");
+    if (!MovableRoadRoute.TryReadUsed(visible, new[] { walk, walk }, cache, out _, out _) || walk.Reads != 1 ||
+        MovableRoadRoute.TryReadUsed(visible, new[] { walk }, cache, out _, out _) ||
+        MovableRoadRoute.TryReadUsed(visible, new[] { walk, null! }, cache, out _, out _))
+        throw new Exception("Repeated LOD identity or used material slot validation failed.");
+    using var diagnostics = new BridgeBuilder.BridgeCreationDiagnostics(error => error as IOException);
+    if (MovableRoadRoute.TryReadUsed(new[] { baseFace }, source, cache, out _, out _) ||
+        diagnostics.FileError is not IOException || cache.ContainsKey(covered))
+        throw new Exception("A failed visible material read was hidden or cached.");
+    covered.FailRead = false;
+    if (!MovableRoadRoute.TryReadUsed(new[] { baseFace }, source, cache, out identities, out _) ||
+        identities[0].Surface != covered.id.guid || covered.Reads != 2)
+        throw new Exception("A later LOD could not retry a visible material.");
+    Console.WriteLine("PASS Lift03 coverage, sparse material slots, shared LODs, missing bindings and read retries.");
 }
 
 // Distinct finite far-LOD projection and domain support are carried together.
@@ -85,7 +115,7 @@ if (MovableRoadLayerIdentity.WholeReceiver("a3522ead5e61e02569f0884fb4607eec",tr
 var unit = new MovableExistingRoadSurface.Patch(Vector2.zero,Vector2.one,new Vector4(1,0,0,0),
     new Vector4(0,0,.1f,.25f),far,preparedUnit:true,repeatU:true);
 if (!unit.PreparedUnit || !unit.RepeatU || unit.RepeatV) throw new Exception("Offline unit axes lost.");
-var preparedVertex=Vertex(8);
+var preparedVertex=TestVertex(8);
 var preparedMapped=Prepared(preparedVertex,unit);
 if(preparedMapped.Position!=preparedVertex.Position || preparedMapped.Normal!=preparedVertex.Normal ||
    preparedMapped.Color!=preparedVertex.Color || preparedMapped.Tangent!=preparedVertex.Tangent ||
@@ -94,6 +124,14 @@ if(preparedMapped.Position!=preparedVertex.Position || preparedMapped.Normal!=pr
 var preparedProjected=new MovableExistingRoadSurface.Patch(Vector2.zero,Vector2.one,
     new(1,0,0,0),new(0,0,.1f,.25f),far,preparedUnit:true,repeatU:true,projectTangent:true);
 var projectedUnit=Prepared(preparedVertex,preparedProjected);
+foreach (var axis in new[] { 0f, float.NaN, float.PositiveInfinity, float.Epsilon })
+{
+    var degenerate = new Vector4(axis,0,0,0);
+    if(!MovableRoadProjection.TryTangent(Vector3.up,degenerate,preparedProjected.V,out var tangent,out _,preparedVertex.Tangent) ||
+        tangent != preparedVertex.Tangent ||
+        MovableRoadProjection.TryTangent(Vector3.up,degenerate,preparedProjected.V,out _,out _))
+        throw new Exception("A collapsed projected tangent must use the authored frame or report failure.");
+}
 if(projectedUnit.Tangent!=new Vector4(1,0,0,-1) || projectedUnit.Normal!=preparedVertex.Normal)
     throw new Exception("Prepared projected tangent failed.");
 var beyond = new G.Vertex(new Vector3(0,0,20),Vector3.up,Vector4.one,Vector4.zero,Color.white);
@@ -229,7 +267,7 @@ if(args.Length>2)AtlasWrapReproChecks.Run(args[2],near);
 var contentOnly=new MovableExistingRoadSurface.Patch(new(.25f,0),new(.75f,1),
     new(0,0,0,.2499992f),new(0,0,1,0),far,preparedUnit:true,repeatV:true);
 var declaredGuard=contentOnly.WithFiniteSampling(new(.125f,0),new(.875f,1));
-var guardPoint=Vertex(0);
+var guardPoint=TestVertex(0);
 var inGuard=Prepared(guardPoint,declaredGuard);
 if(inGuard.UV.x!=.2499992f||inGuard.Color!=guardPoint.Color||inGuard.UV.z!=guardPoint.UV.z)
     throw new Exception("Explicit finite guard altered the original coordinate or attributes.");

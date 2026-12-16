@@ -168,10 +168,8 @@ internal sealed partial class MovableNodeSignNeeds : SystemBase
             	m_AndCarLaneFlags = carLaneFlags,
             	m_SpeedLimit = carLane.m_DefaultSpeedLimit
             };
-            if (!_targets.TryAdd(key, item))
-            {
-            	UnityEngine.Debug.Log($"SecondaryObjectSystem: Duplicate node for lane {subLane.Index}");
-            }
+            // Preserve the first owner of a shared lane endpoint.
+            _targets.TryAdd(key, item);
         }
     }
 

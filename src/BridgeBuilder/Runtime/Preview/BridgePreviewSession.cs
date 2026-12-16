@@ -82,9 +82,8 @@ internal sealed class BridgePreviewSession : IDisposable
         Variant = null;
         _objectCandidates = null;
         _roadContexts.Clear();
-        Geometry.Dispose();
-        foreach (var prefab in _owned)
-            if (prefab != null) UnityEngine.Object.DestroyImmediate(prefab);
+        BridgePreviewCleanup.Dispose(Geometry);
+        foreach (var prefab in _owned) BridgePreviewCleanup.Destroy(prefab);
         _owned.Clear();
     }
 }

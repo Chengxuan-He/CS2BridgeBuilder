@@ -11,6 +11,10 @@ internal static class GenerationParameters
     internal sealed class Session
     {
         internal readonly Dictionary<object, object> Values = new();
+        // Native material conversion runs on the owning thread. Detached workers never use this set.
+        internal HashSet<(string From, string To, string Property)>? OmittedProperties;
+        internal bool ReportedCurveLimit { get; set; }
+        internal (Type Type, string Message)? LastGpuFailure { get; set; }
         internal int Leases;
         internal bool Closed;
     }
@@ -34,7 +38,7 @@ internal static class GenerationParameters
             _current=_previous;_session=null;
             lock(session.Values)
             {
-                if(--session.Leases==0){session.Values.Clear();session.Closed=true;}
+                if(--session.Leases==0){session.Values.Clear();session.OmittedProperties=null;session.Closed=true;}
             }
         }
     }

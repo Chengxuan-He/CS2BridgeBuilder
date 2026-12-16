@@ -38,10 +38,11 @@ internal static class MaterialSnapshotCheck
         var external = new BridgeCreationDependencies(asset => ReferenceEquals(asset, material)
             ? Array.Empty<AssetData>() : throw new Exception("Unexpected native source"));
         int scans = AssetDatabase.global.Scans;
+        BridgeBuilder.Mod.Log.LastSave = "";
         Check(FixturePersistence.Save(owner,new[]{external.Record(root)},external,out count,out error,out written)
             && count==2 && written==0 && scans==AssetDatabase.global.Scans,
             "unprepared external material follows its own forward texture and builtin CIDs: "+error);
-        TimingCheck.CheckSummary(true, resolves:4, globalBuilds:0, mipBuilds:0, preflight:2, verify:0, payloadBytes:0);
+        Check(BridgeBuilder.Mod.Log.LastSave.Length == 0, "unchanged external snapshots have no save log");
         var stamp = File.GetLastWriteTimeUtc(materialPath);
         Check(FixturePersistence.Save(owner, new[] { rootCid }, out count, out error, out written)
             && count == 2 && written == 0 && File.GetLastWriteTimeUtc(materialPath) == stamp,

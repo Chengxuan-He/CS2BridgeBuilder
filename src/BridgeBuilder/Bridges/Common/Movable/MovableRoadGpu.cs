@@ -30,12 +30,10 @@ internal static partial class MovableRoadGpu
     {
         result = Array.Empty<MovableRoadGeometry.BoundTriangle>(); encoded = null; error = null;
         if (source.Count == 0) { encoded = Array.Empty<uint>(); return true; }
-        var started = Stopwatch.GetTimestamp();
         try
         {
             Execute(source, partition, boneCount, materialCount, occurrencePartitions, trianglePartitions,
                 out result, out encoded, null, false, out _);
-            Mod.Log.Info($"Moving road GPU construction: input={source.Count}; output={result.Length}; doubleClip=true; connectedEncode=true; totalMs={(Stopwatch.GetTimestamp()-started)*1000.0/Stopwatch.Frequency:F3}.");
             return true;
         }
         catch (OperationCanceledException) { throw; }
@@ -48,7 +46,7 @@ internal static partial class MovableRoadGpu
         catch (Exception exception)
         {
             result = Array.Empty<MovableRoadGeometry.BoundTriangle>(); encoded = null;
-            Mod.Log.Warn($"Moving road GPU construction: complete CPU fallback; reason={exception.GetType().Name}: {exception.Message}");
+            ReportFallback(exception);
             try
             {
                 return MovableRoadGeometry.TryBind(source, partition, boneCount, materialCount, out result,
@@ -57,6 +55,18 @@ internal static partial class MovableRoadGpu
             catch (OperationCanceledException) { throw; }
             catch (Exception failure) { error = "Road reconstruction failed: " + failure.Message; return false; }
         }
+    }
+
+    private static void ReportFallback(Exception error)
+    {
+        var request = GenerationParameters.Capture();
+        if (request != null)
+        {
+            var failure = (error.GetType(), error.Message);
+            if (request.LastGpuFailure == failure) return;
+            request.LastGpuFailure = failure;
+        }
+        Mod.Log.Warn(error, "Moving road GPU construction failed. Retrying on CPU.");
     }
 
     private static void LoadPrograms()
@@ -106,8 +116,6 @@ internal static partial class MovableRoadGpu
         try
         {
         await GenerationWork.Next("GPU input planning");
-        long phaseStart=Stopwatch.GetTimestamp(), preparedAt=0, uploadedAt=0, countedAt=0, prefixAt=0, emittedAt=0;
-        long uploadBytes=0, readBytes=0; int readCalls=0;
         if (!SystemInfo.supportsComputeShaders || SystemInfo.graphicsShaderLevel < 50 ||
             SystemInfo.graphicsDeviceType != GraphicsDeviceType.Direct3D11)
             throw new NotSupportedException("Validated double compute backend requires Direct3D 11 SM5.");
@@ -166,12 +174,14 @@ internal static partial class MovableRoadGpu
             ComputeBuffer Buffer(int n,int stride,ComputeBufferType type=ComputeBufferType.Default)
             { var b=new ComputeBuffer(Math.Max(1,n),stride,type);owned.Add(b);return b; }
             ComputeBuffer Upload(Array a,int stride)
-            { var b=Buffer(a.Length,stride);if(a.Length!=0)b.SetData(a);return b; }
+            {
+                var b = Buffer(a.Length, stride);
+                if (a.Length != 0) { b.SetData(a); }
+                return b;
+            }
             var sourceArray=source as MovableRoadGeometry.Triangle[] ?? source.ToArray();
-            preparedAt=Stopwatch.GetTimestamp();
             var input=Buffer((source.Count*57),4,ComputeBufferType.Raw);
             input.SetData(sourceArray);
-            long coordinateUploadBytes=0;
             if(pose.HasValue)
             {
                 var q=pose.Value.rotation;var offset=pose.Value.position;
@@ -179,7 +189,7 @@ internal static partial class MovableRoadGpu
                 encode.SetVector("Rotation0",new Vector4(xx,yy,zz,xy));
                 encode.SetVector("Rotation1",new Vector4(xz,yz,wx,wy));
                 encode.SetVector("Rotation2",new Vector4(wz,0,0,0));encode.SetVector("FrameOffset",offset);
-                var mapValues=mappings.Select(m=>new Vector2(m.Planar?1:0,m.Scale)).ToArray();var map=Upload(mapValues,8);coordinateUploadBytes=mapValues.Length*8;
+                var mapValues=mappings.Select(m=>new Vector2(m.Planar?1:0,m.Scale)).ToArray();var map=Upload(mapValues,8);
                 var transformed=Buffer((source.Count*57),4,ComputeBufferType.Raw);int transform=encode.FindKernel("TransformInput");
                 encode.SetBuffer(transform,"SourceInput",input);encode.SetBuffer(transform,"Transformed",transformed);encode.SetBuffer(transform,"Mappings",map);encode.SetInt("VertexCount",source.Count*3);
                 for(int first=0;first<source.Count*3;first+=65536){encode.SetInt("VertexStart",first);encode.Dispatch(transform,(Math.Min(65536,source.Count*3-first)+63)/64,1,1);}
@@ -188,7 +198,6 @@ internal static partial class MovableRoadGpu
             var rb=Upload(roots,8);var pb=Upload(paths.ToArray(),12);var sb=Upload(steps.ToArray(),20);
             var counts=Upload(Enumerable.Repeat(uint.MaxValue,source.Count).ToArray(),4);var offsets=Buffer(source.Count,4);
             var dummy=Buffer(1,4,ComputeBufferType.Raw);
-            uploadBytes=coordinateUploadBytes+(long)source.Count*(228+8+4)+(long)paths.Count*12+(long)steps.Count*20; uploadedAt=Stopwatch.GetTimestamp();
             void Dispatch(int kernel,ComputeBuffer destination)
             {
                 clip.SetInt("TriangleCount",source.Count);clip.SetBuffer(kernel,"Input",input);clip.SetBuffer(kernel,"Roots",rb);
@@ -197,15 +206,14 @@ internal static partial class MovableRoadGpu
                 for(int first=0;first<source.Count;first+=DispatchRows)
                 {clip.SetInt("RowStart",first);clip.Dispatch(kernel,(Math.Min(DispatchRows,source.Count-first)+31)/32,1,1);}
             }
-            Dispatch(clip.FindKernel("Count"),dummy);var cc=new uint[source.Count];await lease.Read(counts,cc);readCalls++;readBytes+=(long)cc.Length*4;countedAt=Stopwatch.GetTimestamp();
+            Dispatch(clip.FindKernel("Count"),dummy);var cc=new uint[source.Count];await lease.Read(counts,cc);
             var oo=new uint[source.Count];long total=0;
             for(int i=0;i<oo.Length;i++){oo[i]=(uint)total;total+=cc[i];}
             RequireGpuCapacity(total);
             int sum=(int)total;
             if(sum==0){result=Array.Empty<MovableRoadGeometry.BoundTriangle>();encoded=Array.Empty<uint>();return;}
             offsets.SetData(oo);var bound=Buffer(((int)sum*58),4,ComputeBufferType.Raw);
-            uploadBytes+=(long)oo.Length*4;prefixAt=Stopwatch.GetTimestamp();
-            Dispatch(clip.FindKernel("Emit"),bound);emittedAt=Stopwatch.GetTimestamp();
+            Dispatch(clip.FindKernel("Emit"),bound);
             if(surfaces!=null)
             {
                 prepared=await PrepareNativeAsync(sourceArray,cc,oo,(int)sum,boneCount,surfaces,bound,encode,lease);
@@ -214,9 +222,8 @@ internal static partial class MovableRoadGpu
                 if(capture)
                 {
                     result=new MovableRoadGeometry.BoundTriangle[sum];
-                    await lease.Read(bound,result);readCalls++;readBytes+=(long)sum*232;
+                    await lease.Read(bound,result);
                 }
-                Mod.Log.Info($"Moving road GPU pipeline detail: prepareMs={(preparedAt-phaseStart)*1000.0/Stopwatch.Frequency:F3}; uploadMs={(uploadedAt-preparedAt)*1000.0/Stopwatch.Frequency:F3}; countDispatchWaitReadMs={(countedAt-uploadedAt)*1000.0/Stopwatch.Frequency:F3}; prefixAllocateUploadMs={(prefixAt-countedAt)*1000.0/Stopwatch.Frequency:F3}; emitDispatchWaitReadMs={(emittedAt-prefixAt)*1000.0/Stopwatch.Frequency:F3}; inputUploadBytes={uploadBytes}; clippingReadBytes={readBytes}; clippingReadCalls={readCalls}; capture={capture}. Blocking read timings include preceding GPU work; native stream detail is separate.");
                 return;
             }
             var packed=Buffer(((int)sum*33),4,ComputeBufferType.Raw);

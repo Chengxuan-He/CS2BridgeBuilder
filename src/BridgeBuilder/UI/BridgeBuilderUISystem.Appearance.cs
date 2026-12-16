@@ -22,7 +22,7 @@ public partial class BridgeBuilderUISystem
         public Color color;
     }
     private ValueBinding<string> _appearancePresets = null!;
-    private bool _presetReadFailed;
+    private (Type, int)? _presetReadFailure;
 
     private void SelectAppearance(BridgeRuntimeRequest request)
     {
@@ -57,8 +57,8 @@ public partial class BridgeBuilderUISystem
         try { edit(); }
         catch (Exception error)
         {
-            Mod.Log.Warn(error, "Could not apply the bridge color edit.");
-            BridgeRuntimeRequests.Complete("AppearanceFailed");
+            Mod.Log.Error(error, "Could not apply the bridge color edit for " + BridgePreviewState.Key);
+            BridgeRuntimeRequests.CompleteReportedFailure("AppearanceFailed");
         }
     }
 
@@ -93,11 +93,12 @@ public partial class BridgeBuilderUISystem
 
     private void RefreshAppearancePresets()
     {
-        try { ReadPresets(); _presetReadFailed = false; }
+        try { ReadPresets(); _presetReadFailure = null; }
         catch (Exception error)
         {
-            if (!_presetReadFailed) Mod.Log.Warn(error, "Native color presets are unavailable.");
-            _presetReadFailed = true;
+            var failure = (error.GetType(), error.HResult);
+            if (_presetReadFailure != failure) Mod.Log.Warn(error, "Native color presets are unavailable.");
+            _presetReadFailure = failure;
         }
     }
 

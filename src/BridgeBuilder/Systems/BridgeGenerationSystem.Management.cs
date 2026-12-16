@@ -26,18 +26,32 @@ namespace BridgeBuilder.Systems;
 
 public partial class BridgeGenerationSystem
 {
-    private void CreateRuntimeBridge(BridgeRuntimeRequest request, BridgeOptions? exportOptions = null)
+    private void CreateRuntimeBridge(BridgeRuntimeRequest request, BridgeOptions? exportOptions = null,
+        ExportReport? pending = null)
     {
+        var report = pending ?? new ExportReport(logIssues: false);
+        if (pending == null)
+            report.BeginCreation(request.StyleId, request.UpperDeckId, request.LowerDeckId,
+                request.LowerDeckOpposite, request.BuildAfterCreate);
+        bool deferred = false;
+        try { deferred = StartCreation(request, exportOptions, report); }
+        catch (Exception error) { FailCreation(report, "(bridge creation setup)", error); }
+        finally { if (!deferred) BridgeRuntimeRequests.EndCreation(request); }
+    }
+
+    // A deferred request stays active until its material or publication callback.
+    private bool StartCreation(BridgeRuntimeRequest request, BridgeOptions? exportOptions, ExportReport report)
+    {
+        report.Stage("load-state");
         ExportStateStore state;
         try { state = ExportStateStore.Load(); }
-        catch (Exception error)
+        catch (Exception error) when (error is System.IO.InvalidDataException or System.Text.DecoderFallbackException)
         {
-            // No UUID, material work or native publication has been started.
-            Mod.Log.Error(error, "Could not read the bridge export state before creation.");
-            BridgeRuntimeRequests.Complete("ExportStateUnavailable");
-            return;
+            // The catalogue is authoritative. Never overwrite unreadable advisory history.
+            Mod.Log.Warn(error, "Using loaded assets and reserved directories for creation.");
+            state = ExportStateStore.Untracked();
         }
-        var report = new ExportReport(logIssues: false);
+        report.Stage("select-networks");
         var upper = DeckCatalog.Find(request.UpperDeckId);
         var lower = string.IsNullOrEmpty(request.LowerDeckId)
             ? null
@@ -49,8 +63,8 @@ public partial class BridgeGenerationSystem
             report.Failed("(runtime bridge)", new InvalidOperationException(
                 "The selected upper network is no longer registered."));
             Finish(report, state, "Create runtime bridge", showMessage: false);
-            BridgeRuntimeRequests.Complete("UpperUnavailable");
-            return;
+            BridgeRuntimeRequests.Complete(string.Empty);
+            return false;
         }
 
         if (style == null || !style.IsInstalled)
@@ -58,8 +72,8 @@ public partial class BridgeGenerationSystem
             report.Failed("(runtime bridge)", new InvalidOperationException(
                 "The selected bridge prototype is no longer installed."));
             Finish(report, state, "Create runtime bridge", showMessage: false);
-            BridgeRuntimeRequests.Complete("StyleUnavailable");
-            return;
+            BridgeRuntimeRequests.Complete(string.Empty);
+            return false;
         }
 
         // Fixed generators use their selected source directly. Only the current movable
@@ -67,8 +81,14 @@ public partial class BridgeGenerationSystem
         // This source check also runs again when asynchronous preparation resumes.
         if (BridgeStyleDefinitions.IsMovable(style.Id) && BridgePreparedMaterials.RequestFiles == null)
         {
-            PrepareMaterialFiles(style.Id, () => CreateRuntimeBridge(request, exportOptions), FailMaterialCreation);
-            return;
+            void Release() => BridgeRuntimeRequests.EndCreation(request);
+            report.Stage("material-preparation");
+            PrepareMaterialFiles(style.Id, () => CreateRuntimeBridge(request, exportOptions, report), error =>
+            {
+                try { FailCreation(report, "(prepared bridge materials)", error); }
+                finally { Release(); }
+            }, cancelled: Release);
+            return true;
         }
 
         var doubleDeck = !string.IsNullOrEmpty(request.LowerDeckId);
@@ -77,8 +97,8 @@ public partial class BridgeGenerationSystem
             report.Failed("(runtime bridge)", new InvalidOperationException(
                 "The selected lower network is no longer registered."));
             Finish(report, state, "Create runtime bridge", showMessage: false);
-            BridgeRuntimeRequests.Complete("LowerUnavailable");
-            return;
+            BridgeRuntimeRequests.Complete(string.Empty);
+            return false;
         }
 
         if (!style.Variants.Any(variant => variant.IsDoubleDeck == doubleDeck))
@@ -88,10 +108,8 @@ public partial class BridgeGenerationSystem
                     ? "The selected bridge style has no double-deck prototype."
                     : "The selected bridge style has no single-deck prototype."));
             Finish(report, state, "Create runtime bridge", showMessage: false);
-            BridgeRuntimeRequests.Complete(doubleDeck
-                ? "NoDoublePrototype"
-                : "NoSinglePrototype");
-            return;
+            BridgeRuntimeRequests.Complete(string.Empty);
+            return false;
         }
 
         string DefaultLabel()
@@ -109,6 +127,7 @@ public partial class BridgeGenerationSystem
             LowerDeckOpposite = request.LowerDeckOpposite,
         };
 
+        report.Stage("reserve-uuid");
         string prefabName;
         try
         {
@@ -122,10 +141,11 @@ public partial class BridgeGenerationSystem
         {
             report.Failed("(runtime bridge)", e);
             Finish(report, state, "Create runtime bridge", showMessage: false);
-            BridgeRuntimeRequests.Complete("UuidFailed");
-            return;
+            BridgeRuntimeRequests.Complete(string.Empty);
+            return false;
         }
 
+        report.Stage("reserve-metadata", prefabName);
         // Keep pending metadata until publication or failure. The claimed directory fences concurrent writers.
         if (!BridgeAssetCatalog.Begin(new BridgeAssetInfo(prefabName,
             displayName,
@@ -133,30 +153,43 @@ public partial class BridgeGenerationSystem
         {
             report.Failed(prefabName, new InvalidOperationException("Could not reserve the bridge UUID for creation."));
             Finish(report, state, "Create runtime bridge", showMessage: false);
-            BridgeRuntimeRequests.Complete("AssetMetadataFailed", displayName);
-            return;
+            BridgeRuntimeRequests.Complete(string.Empty);
+            return false;
         }
 
         bool queued;
         try
         {
+            report.Stage("generation-setup");
             queued = TryBuildBridge(
                 upper, lower, style, prefabName, options, overwrite: false, report,
                 onPublished: ready =>
                 {
-                    var committed = false;
+                    // Publication is terminal. Release even if notification or
+                    // catalogue refresh fails after the durable commit.
                     try
                     {
-                        if (ready)
-                            committed = CompleteRuntimeBridge(upper, lower, style, prefabName, displayName, state, report,
-                                request.BuildAfterCreate);
+                        if (ready) report.Stage("commit");
+                        var committed = false;
+                        try
+                        {
+                            if (ready)
+                                committed = CompleteRuntimeBridge(upper, lower, style, prefabName, displayName, state, report,
+                                    request.BuildAfterCreate);
+                        }
+                        catch (Exception exception) { report.Failed(prefabName, exception); }
+                        if (!committed) DeferFailedCreation(prefabName, report);
+                        Finish(report, state, "Create runtime bridge", showMessage: false);
+                        // Refresh only after publication and export-state persistence, so the
+                        // new bridge cannot re-enter the selectable source-road catalogue.
+                        if (committed)
+                        {
+                            if (!request.BuildAfterCreate && report.FileError == null)
+                                Mod.ShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get("CreatedManage", displayName));
+                            Refresh();
+                        }
                     }
-                    catch (Exception exception) { report.Failed(prefabName, exception); }
-                    if (!committed) DeferFailedCreation(prefabName, report);
-                    Finish(report, state, "Create runtime bridge", showMessage: false);
-                    // Refresh only after publication and export-state persistence, so the
-                    // new bridge cannot re-enter the selectable source-road catalogue.
-                    if (committed) Refresh();
+                    finally { BridgeRuntimeRequests.EndCreation(request); }
                 }, palette: request.Palette);
         }
         catch (Exception e)
@@ -169,6 +202,7 @@ public partial class BridgeGenerationSystem
             DeferFailedCreation(prefabName, report);
             Finish(report, state, "Create runtime bridge", showMessage: false);
         }
+        return queued;
     }
 
     private bool CompleteRuntimeBridge(
@@ -181,33 +215,33 @@ public partial class BridgeGenerationSystem
         {
             try
             {
+                report.Exported(prefabName);
                 state.Record(prefabName, RuntimeFingerprint(upper, lower, style));
                 Mod.ReloadActiveLocale();
-                var activated = buildAfterCreate && ActivatePrefab(prefabName);
+                report.Stage("activate");
+                var activated = buildAfterCreate && ActivatePrefab(prefabName, report);
+                if (buildAfterCreate && !activated && !_activationLocked)
+                    report.Warning($"Bridge saved, leaving it in management: {_activationFailure}.");
                 BridgeRuntimeRequests.Complete(activated
                     ? "CreatedActive"
                     : !buildAfterCreate ? "CreatedManage"
-                    : _activationLocked ? "CreatedLocked" : _activationFailure,
+                    : _activationLocked ? "CreatedLocked" : "CreatedManage",
                     displayName, prefabName);
-                // Create-only confirms successful publication/assetInfo without entering the tool.
-                // Create-and-build keeps its existing activation and locked-bridge dialog behavior.
-                if (!buildAfterCreate)
-                    Mod.ShowMessage(UiStringCatalog.Current.Title,
-                        RuntimeUiText.Get("CreatedManage", displayName));
             }
             catch (Exception exception)
             {
                 // The asset metadata is the commit point. UI/cache failures cannot undo it.
-                report.Warning("Bridge committed, but its UI/cache refresh failed: " + exception.Message);
+                report.Observe(exception);
+                report.Warning("Bridge committed, but its UI/cache refresh failed: " + ExportReport.Reason(exception));
                 BridgeRuntimeRequests.Complete("CreatedManage", displayName, prefabName);
             }
             return true;
         }
         else
         {
-            report.Failed(prefabName, new IOException(
+            report.Failed(prefabName, new InvalidOperationException(
                 "The prefab was created, but its completion metadata could not be saved."));
-            BridgeRuntimeRequests.Complete("AssetMetadataFailed", displayName);
+            BridgeRuntimeRequests.Complete(string.Empty);
             return false;
         }
     }
@@ -216,14 +250,21 @@ public partial class BridgeGenerationSystem
     {
         if (report.FailedRoads == 0)
             report.Failed(prefabName, new InvalidOperationException("Bridge creation stopped before publication completed."));
-        if (!BridgeAssetCatalog.EndCreation(prefabName)) return;
-        BridgeDeferredRemoval.MarkFailedCreation(prefabName);
-        // Keep live native indices and geometry allocated; retire audited disk files at boot.
-        foreach (var prefab in PrefabCatalog.GetAll(_prefabSystem).OfType<NetGeometryPrefab>())
-            if (BridgeRemovalNetwork.Owns(prefabName, prefab))
-                HideRemovedBridge(prefab);
-        report.Warning($"Creation '{prefabName}' did not commit; existing output is queued for tombstone retirement.");
-        BridgeRuntimeRequests.Complete("CreateFailed");
+        report.Stage("rollback");
+        BridgeRuntimeRequests.Complete(string.Empty);
+        var pending = BridgeAssetCatalog.EndFailedCreation(prefabName, out var savedRoot, out var carried);
+        if (pending == null) return;
+        // A busy metadata file must not prevent immediate menu exclusion or grant deletion
+        // authority over a replacement that appeared during the native registration pass.
+        try { BridgeDeferredRemoval.RetireCreation(pending, savedRoot, carried); }
+        catch (Exception error) { report.Failed(prefabName, error); }
+        try
+        {
+            foreach (var prefab in PrefabCatalog.GetAll(_prefabSystem).OfType<NetGeometryPrefab>())
+                if (BridgeRemovalNetwork.Owns(prefabName, prefab))
+                    HideRemovedBridge(prefab);
+        }
+        catch (Exception error) { report.Failed(prefabName, error); }
     }
 
     private static string RuntimeFingerprint(Deck upper, Deck? lower, BridgeStyle style)
@@ -247,12 +288,20 @@ public partial class BridgeGenerationSystem
             return;
         }
 
-        BridgeRuntimeRequests.Complete(ActivatePrefab(prefabName)
+        var active = ActivatePrefab(prefabName);
+        if (!active && !_activationLocked && _activationFailure == "ActivateFailed")
+        {
+            BridgeRuntimeRequests.CompleteReportedFailure(_activationFailure);
+            return;
+        }
+        BridgeRuntimeRequests.Complete(active
             ? "Activated"
             : _activationLocked ? "ActivateLocked" : _activationFailure, prefabName);
     }
 
-    private bool ActivatePrefab(string prefabName)
+    private bool ActivatePrefab(string prefabName) => ActivatePrefab(prefabName, null);
+
+    private bool ActivatePrefab(string prefabName, ExportReport? creation)
     {
         _activationLocked = false;
         _activationFailure = "ActivateFailed";
@@ -285,6 +334,12 @@ public partial class BridgeGenerationSystem
         }
         catch (Exception exception)
         {
+            if (creation != null)
+            {
+                creation.Observe(exception);
+                creation.Warning("Could not activate the new bridge: " + ExportReport.Reason(exception));
+                return false;
+            }
             Mod.Log.Error(exception, $"Could not activate runtime bridge '{prefabName}'");
             return false;
         }
@@ -322,8 +377,6 @@ public partial class BridgeGenerationSystem
         // catalogues. Keep the persistent UUID and the live network graph untouched.
         Mod.ReloadActiveLocale();
         BridgeBuilderUISystem.RequestRefresh();
-        World.GetExistingSystemManaged<BridgeRailSeamAuditSystem>()?.Restart("bridge renamed: " + prefabName);
-        Mod.Log.Info($"Bridge renamed: prefab={prefabName}; display name persisted; network identity unchanged.");
         BridgeRuntimeRequests.Complete(
             "Renamed", displayName.Trim(), prefabName);
     }
@@ -401,7 +454,6 @@ public partial class BridgeGenerationSystem
         if (removed.Contains(prefabName))
         {
             BridgeDeferredRemoval.Remember(prefabName,assetInfo.DisplayName,placed);
-            Mod.Log.Info("Waiting for verified logical deletion: "+prefabName);
         }
         else
         {
@@ -426,7 +478,7 @@ public partial class BridgeGenerationSystem
         _pendingRemoval = null;
         _removingAsset = null;
         BridgeDeferredRemoval.Complete(prefabName, false);
-        BridgeRuntimeRequests.Complete(BridgeDeferredRemoval.FailureStatus(prefabName, stage));
+        BridgeRuntimeRequests.CompleteReportedFailure(BridgeDeferredRemoval.FailureStatus(prefabName, stage));
         BridgeBulkRemoval.Completed(prefabName, false);
     }
 

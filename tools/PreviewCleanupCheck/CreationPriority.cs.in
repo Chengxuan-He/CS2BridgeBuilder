@@ -1,0 +1,147 @@
+using BridgeBuilder.Bridges;
+using BridgeBuilder.Runtime;
+using UnityEngine;
+using UnityEngine.Rendering;
+using static Trace;
+
+namespace UnityEngine
+{
+    class ComputeBuffer : IDisposable
+    {
+        internal int Releases;
+        public void GetData<T>(T[] values) => throw new Exception("unexpected blocking read");
+        public void Dispose() => Releases++;
+    }
+}
+namespace UnityEngine.Rendering
+{
+    class AsyncGPUReadback
+    {
+        internal static Action<AsyncGPUReadback>? Callback;
+        internal static void Request(ComputeBuffer buffer, Action<AsyncGPUReadback> callback) => Callback = callback;
+        public bool hasError => false;
+        public AsyncGPUReadback GetData<T>() => this;
+        public void CopyTo<T>(T[] destination) => throw new Exception("cancelled data used");
+    }
+}
+namespace Game.Rendering { readonly record struct ColorSet(int Value); }
+namespace BridgeBuilder.Settings
+{
+    record RuntimeUiMessage(string Text, params object[] Arguments);
+    static class RuntimeUiText { public static string Get(string key) => key; }
+}
+namespace BridgeBuilder.Runtime
+{
+    static class BridgeAppearanceState
+    {
+        internal static int Draft;
+        public static void Clear() => Draft = 0;
+    }
+}
+
+class CreationPriority
+{
+    static class ExportReport { public static Exception FileFailure(Exception error) => error; }
+    void ShowFileWarning(Exception error) => throw new Exception("stale file warning");
+    void FailPreview(int revision, string stage) => throw new Exception("stale preview failure");
+    void CancelMaterialPreparation() { _materialPreviewRevision = null; Hit("cancel preview files"); }
+    GenerationWork? _previewWork;
+    int _previewRevision = BridgePreviewState.Revision, _publishedAppearanceRevision;
+    int? _materialPreviewRevision;
+    bool _previewReleasePending;
+    IDisposable? _previewRenderer, _previewDraws, _previewSession;
+    object? _previewAppearance;
+    readonly List<BridgeRuntimeRequest> _admitted = new();
+    /*priority*/
+    /*operation*/
+    void Update()
+    {
+        /*dispatch*/
+        if (BridgeRuntimeRequests.TryTake(out var request)) _admitted.Add(request!);
+    }
+
+    internal static void Run()
+    {
+        foreach (var build in new[] {false, true})
+        {
+            Calls.Clear();
+            BridgePreviewState.Select("road", "", "style");
+            BridgeAppearanceState.Draft = 37;
+            var selection = BridgePreviewState.Selection;
+            var revision = BridgePreviewState.Revision;
+            var system = new CreationPriority();
+            var buffer = new ComputeBuffer();
+            int shaderReleases = 0;
+            var work = system._previewWork = new GenerationWork("held GPU read", () => true);
+            work.Start(async () =>
+            {
+                using var lease = new GenerationGpuLease { ReleaseShaders = () => shaderReleases++ };
+                lease.Buffers.Add(buffer);
+                await lease.Read(buffer, new int[1]);
+                throw new Exception("cancelled preview continued");
+            });
+            var refresh = new BridgeRuntimeRequest { Action = BridgeRuntimeAction.Refresh };
+            var create = new BridgeRuntimeRequest { Action = BridgeRuntimeAction.Create, BuildAfterCreate = build,
+                Palette = new Game.Rendering.ColorSet(BridgeAppearanceState.Draft) };
+            BridgeRuntimeRequests.Enqueue(refresh, "Scanning");
+            system.Update();
+            Check(!work.IsComplete && system._admitted.Count == 0, "refresh interrupted a preview");
+            BridgeRuntimeRequests.Enqueue(create, "Creating");
+            BridgeRuntimeRequest Copy(int color = 37) => new() { Action = BridgeRuntimeAction.Create,
+                BuildAfterCreate = build, Palette = new Game.Rendering.ColorSet(color) };
+            BridgeRuntimeRequests.Enqueue(Copy(), "Creating");
+            system.Update();
+            Check(work.Completion!.IsCanceled && system._previewWork == null && system._admitted.Count == 0,
+                "creation did not unwind the pending GPU read before admission");
+            for (int i=0;i<3;i++) system.Update();
+            Check(system._admitted.SequenceEqual(new[] {refresh,create}) && create.Palette!.Value.Value == 37,
+                "queue order, palette or one-shot delivery changed");
+            BridgeRuntimeRequests.Enqueue(Copy(), "Creating");
+            Check(!BridgeRuntimeRequests.HasQueuedCreation, "duplicate remained while queued or publishing");
+            Check(BridgePreviewState.Selection == selection && BridgePreviewState.Revision == revision &&
+                BridgeAppearanceState.Draft == 37 && system._previewRevision != revision &&
+                !system._previewReleasePending && system._publishedAppearanceRevision == -1 &&
+                system._previewAppearance == null, "lost current draft or failed to schedule preview resumption");
+            Check(buffer.Releases == 0 && shaderReleases == 0, "destroyed in-flight GPU resources");
+            AsyncGPUReadback.Callback!(new());
+            system.Update();
+            Check(buffer.Releases == 1 && shaderReleases == 1 && system._admitted.Count == 2,
+                "late GPU callback leaked or duplicated work");
+            var changed = Copy(42);
+            var next = Copy();
+            next.BuildAfterCreate = !build;
+            BridgeRuntimeRequests.Enqueue(changed, "Creating");
+            BridgeRuntimeRequests.Enqueue(next, "Creating");
+            BridgeRuntimeRequests.Complete(string.Empty);
+            Check(!BridgeRuntimeRequests.TryTake(out _), "unrelated completion released an active request");
+            BridgeRuntimeRequests.EndCreation(create);
+            var retry = Copy();
+            BridgeRuntimeRequests.Enqueue(retry, "Creating");
+            foreach (var expected in new[] { changed, next, retry })
+            {
+                Check(BridgeRuntimeRequests.TryTake(out var actual) && ReferenceEquals(expected,actual),
+                    "changed palette, placement intent or retry lost FIFO order");
+                BridgeRuntimeRequests.EndCreation(expected);
+            }
+        }
+        var files = new CreationPriority { _materialPreviewRevision = BridgePreviewState.Revision };
+        BridgeRuntimeRequests.Enqueue(new() { Action = BridgeRuntimeAction.Create }, "Creating");
+        Check(files.YieldPreviewToCreation() && files._materialPreviewRevision == null,
+            "queued creation waited for preview files");
+        var formal = new CreationPriority();
+        Check(!formal.YieldPreviewToCreation(), "creation interrupted non-preview work");
+        Check(BridgeRuntimeRequests.TryTake(out var outgoing), "creation missing before world change");
+        BridgeRuntimeRequests.WorldChanging();
+        Check(!BridgeRuntimeRequests.HasQueuedCreation, "stale creation priority crossed worlds");
+        BridgeRuntimeRequests.BeginCatalogLoad(worldLoaded: true);
+        var fresh = new BridgeRuntimeRequest {Action = BridgeRuntimeAction.Create};
+        BridgeRuntimeRequests.Enqueue(fresh, "Creating");
+        Check(BridgeRuntimeRequests.TryTake(out var admitted) && admitted == fresh,
+            "a prior world's creation blocked the same recipe in the new world");
+        BridgeRuntimeRequests.EndCreation(outgoing!);
+        BridgeRuntimeRequests.Enqueue(new() { Action = BridgeRuntimeAction.Create }, "Creating");
+        Check(!BridgeRuntimeRequests.HasQueuedCreation, "late old callback released a new request");
+        BridgeRuntimeRequests.EndCreation(fresh);
+        Console.WriteLine("PASS: both creation actions, FIFO, retained draft, pending file cancellation and late GPU release.");
+    }
+}

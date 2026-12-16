@@ -1,3 +1,4 @@
+#if DEBUG
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -22,36 +23,61 @@ public partial class BridgeGenerationSystem
         public string otherOwner = "";
     }
 
-    private string _placementCaptureId = "";
-    private float _placementCaptureSince;
+    private PlacementCaptureRequest? _placementRequest;
+    private DateTime? _placementRequestWrite;
+    private float _placementCaptureSince = -1f;
+    private float _nextPlacementInspection;
 
-    // Explicit one-shot evidence request. No validation job interception, native
-    // validation execution or world mutation. The existing observation serializer
-    // retains actual ECS geometry rather than reconstructing a guessed donor.
-    private void CaptureRequestedPlacement()
+    private void CancelPlacementDiagnostics()
     {
+        _placementRequest = null;
+        _placementRequestWrite = null;
+        _placementCaptureSince = -1f;
+        _nextPlacementInspection = 0f;
+    }
+
+    private void ReadPlacementRequest()
+    {
+        var folder = Path.Combine(Application.persistentDataPath, "ModsData", "BridgeBuilder", "PlacementDiagnostics");
+        var path = Path.Combine(folder, "request.json");
+        if (!File.Exists(path)) { CancelPlacementDiagnostics(); return; }
+        var written = File.GetLastWriteTimeUtc(path);
+        if (_placementRequestWrite == written) return;
+        _placementRequestWrite = written;
+        var previous = _placementRequest;
+        _placementRequest = null;
+        var request = JsonUtility.FromJson<PlacementCaptureRequest>(File.ReadAllText(path));
+        if (request == null || !Guid.TryParse(request.requestId, out var id) ||
+            !BridgeAssetInfo.IsPrefabName(request.owner) || !BridgeAssetInfo.IsPrefabName(request.otherOwner) ||
+            string.Equals(request.owner, request.otherOwner, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Placement capture requires a request UUID and two distinct bUUID owners.");
+        request.requestId = id.ToString("D");
+        if (previous != null && previous.requestId == request.requestId &&
+            previous.owner == request.owner && previous.otherOwner == request.otherOwner)
+        {
+            _placementRequest = previous;
+            return;
+        }
+        _placementCaptureSince = -1f;
+        _nextPlacementInspection = 0f;
+        _placementRequest = File.Exists(Path.Combine(folder, request.requestId, "complete.json")) ? null : request;
+    }
+
+    // Only an explicit request may wait for the requested pair to remain
+    // connected for five seconds. Never complete unrelated world jobs.
+    private void CaptureRequestedPlacement(bool requested)
+    {
+        if (!requested && _placementRequest == null) return;
         try
         {
-            var folder = Path.Combine(Application.persistentDataPath, "ModsData", "BridgeBuilder", "PlacementDiagnostics");
-            var path = Path.Combine(folder, "request.json");
-            if (!File.Exists(path)) return;
-            var request = JsonUtility.FromJson<PlacementCaptureRequest>(File.ReadAllText(path));
-            bool OwnerId(string value) => value != null && value.Length == 37 && value[0] == 'b' && Guid.TryParse(value.Substring(1), out _);
-            if (request == null || !Guid.TryParse(request.requestId, out var id) ||
-                !OwnerId(request.owner) || !OwnerId(request.otherOwner) || request.owner == request.otherOwner)
-                throw new InvalidDataException("Placement capture requires a request UUID and two distinct bUUID owners.");
-            var output = Path.Combine(folder, id.ToString("D"));
-            if (File.Exists(Path.Combine(output, "complete.json"))) return;
-            if (_placementCaptureId != request.requestId)
-            {
-                _placementCaptureId = request.requestId;
-                _placementCaptureSince = 0f;
-                Mod.Log.Info("Placement capture armed: " + request.requestId);
-            }
+            if (requested) ReadPlacementRequest();
+            if (_placementRequest is not { } request) return;
+            var now = UnityEngine.Time.realtimeSinceStartup;
+            if (now < _nextPlacementInspection) return;
+            _nextPlacementInspection = now + 1f;
             using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Temp>(),
                 ComponentType.ReadOnly<Edge>(), ComponentType.ReadOnly<PrefabRef>());
-            if (query.IsEmptyIgnoreFilter) { _placementCaptureSince = 0f; return; }
-            EntityManager.CompleteAllTrackedJobs();
+            if (query.IsEmptyIgnoreFilter) { _placementCaptureSince = -1f; return; }
             using var entities = query.ToEntityArray(Allocator.Temp);
             string Name(Entity entity) => EntityManager.HasComponent<PrefabRef>(entity) &&
                 _prefabSystem.TryGetPrefab<PrefabBase>(EntityManager.GetComponentData<PrefabRef>(entity), out var prefab)
@@ -79,9 +105,9 @@ public partial class BridgeGenerationSystem
                 var edge = EntityManager.GetComponentData<Edge>(entity);
                 if (Connects(edge.m_Start, other) || Connects(edge.m_End, other)) matches.Add(entity);
             }
-            if (matches.Count == 0) { _placementCaptureSince = 0f; return; }
-            if (_placementCaptureSince == 0f) { _placementCaptureSince = UnityEngine.Time.realtimeSinceStartup; return; }
-            if (UnityEngine.Time.realtimeSinceStartup - _placementCaptureSince < 5f) return;
+            if (matches.Count == 0) { _placementCaptureSince = -1f; return; }
+            if (_placementCaptureSince < 0f) { _placementCaptureSince = now; return; }
+            if (now - _placementCaptureSince < 5f) return;
             var text = new StringBuilder("utc=" + DateTime.UtcNow.ToString("O") + "; request=" + request.requestId + ";\n");
             foreach (var entity in matches)
             {
@@ -89,11 +115,19 @@ public partial class BridgeGenerationSystem
                 CaptureCollisionEntity(text, entity, new HashSet<Entity>(), 0);
                 text.AppendLine();
             }
+            var output = Path.Combine(Application.persistentDataPath, "ModsData", "BridgeBuilder", "PlacementDiagnostics", request.requestId);
             Directory.CreateDirectory(output);
             File.WriteAllText(Path.Combine(output, "placement.txt"), text.ToString());
-            if (BridgeRenderReadbacks.TryWriteMarker(output, "complete.json", JsonUtility.ToJson(request, true)))
-                Mod.Log.Info("Placement capture completed: " + output);
+            BridgeRenderReadbacks.TryWriteMarker(output, "complete.json", JsonUtility.ToJson(request, true));
+            _placementRequest = null;
         }
-        catch (Exception error) { BridgeRenderReadbacks.Warn(error, "Unable to capture requested native placement."); }
+        catch (Exception error)
+        {
+            var request = _placementRequest;
+            _placementRequest = null;
+            BridgeRenderReadbacks.Warn(error, request == null ? "Unable to read native placement request." :
+                $"Unable to capture placement request={request.requestId}; owners={request.owner},{request.otherOwner}.");
+        }
     }
 }
+#endif

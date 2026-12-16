@@ -78,47 +78,19 @@ internal sealed partial class TowerFactory
     private List<KerbPlan>? PlanKerbRailings(
         string name,
         float3[] source,
-        float3[] moved,
-        IReadOnlyList<int>? outline,
-        float extra)
+        float3[] moved)
     {
         if (source.Length == 0) return null;
         if (!BridgeTowers.BringsItsOwnRailings(_styleId)) return null;
         if (!_roadEdges.HasValue) return null;
 
         var bands = GoldenBridgeRailings.BandsOf(source, -RailingFoot, RailingHead);
-
-        _report.Note(string.Format(
-            CultureInfo.InvariantCulture,
-            "{0}: material between {1:0.##} m and {2:0.##} m above the deck stands at {3}. "
-            + "Road width {4:0.##} m; outermost sidewalk widths read from the road prefab: left "
-            + "{5:0.##} m, right {6:0.##} m.",
-            name,
-            -RailingFoot,
-            RailingHead,
-            bands.Count == 0
-                ? "nothing"
-                : string.Join(", ", bands.Select(band => string.Format(
-                    CultureInfo.InvariantCulture, "{0:0.##}..{1:0.##}", band.From, band.To)))
-                + " m from the centre",
-            _roadEdges.Value.Left.OuterBoundary + _roadEdges.Value.Right.OuterBoundary,
-            _roadEdges.Value.Left.SidewalkWidth,
-            _roadEdges.Value.Right.SidewalkWidth));
-
-        if (bands.Count < 2)
-        {
-            _report.Note(string.Format(
-                CultureInfo.InvariantCulture,
-                "{0}: nothing stands at a kerb here - the deck carries {1} band(s) of railing.",
-                name, bands.Count));
-            return null;
-        }
+        if (bands.Count < 2) return null;
 
         var plans = new List<KerbPlan>();
         foreach (var side in new[] { -1f, 1f })
         {
             var edge = side < 0f ? _roadEdges.Value.Left : _roadEdges.Value.Right;
-            var footway = edge.SidewalkWidth;
             if (!GoldenBridgeRailings.TryPlan(
                     bands,
                     source,
@@ -159,11 +131,6 @@ internal sealed partial class TowerFactory
                 if (!found) continue;
 
                 plans.Add(new KerbPlan(side, kerb.From, kerb.To, 0f, remove: true, onto));
-                _report.Note(string.Format(
-                    CultureInfo.InvariantCulture,
-                    "{0}: no railing at the {1} kerb - that side of the road has no footway. Taking "
-                    + "away what stands at {2:0.##}..{3:0.##} m.",
-                    name, side < 0f ? "left" : "right", kerb.From, kerb.To));
                 continue;
             }
 
@@ -171,28 +138,6 @@ internal sealed partial class TowerFactory
             // inner railing's road-facing edge. Every caller uses the complete sidewalk width.
             var shift = railing.Shift;
             plans.Add(new KerbPlan(side, kerb.From, kerb.To, shift, remove: false, float3.zero));
-
-            _report.Note(string.Format(
-                CultureInfo.InvariantCulture,
-                "{0}: the {1} boundary-facing railing edges are {2:0.###} m apart: the road prefab's "
-                + "{3:0.###} m outermost sidewalk, with no fixed deduction. "
-                + "Road edge {4:0.###} m, outer railing edge {5:0.###} m; sidewalk inner edge "
-                + "{6:0.###} m, inner railing edge {7:0.###} -> {8:0.###} m. What stands at "
-                + "{9:0.##}..{10:0.##} m is carried {11:0.###} m, where the deck moved "
-                + "{12:0.###} m.",
-                name,
-                side < 0f ? "left" : "right",
-                railing.RailingGap,
-                railing.SidewalkWidth,
-                railing.RoadOuterBoundary,
-                railing.OuterEdgeAfter,
-                railing.SidewalkInnerBoundary,
-                railing.InnerEdgeBefore,
-                railing.InnerTarget,
-                kerb.From,
-                kerb.To,
-                shift,
-                extra * 0.5f));
         }
 
         return plans;

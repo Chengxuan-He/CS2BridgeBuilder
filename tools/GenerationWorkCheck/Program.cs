@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using BridgeBuilder.Bridges;
-namespace BridgeBuilder { internal static class Mod { internal static readonly LogStub Log = new(); } internal sealed class LogStub { internal readonly System.Collections.Generic.List<string> Messages=new(); internal void Warn(string text) { Console.WriteLine(text); } internal void Info(string text) { Messages.Add(text);Console.WriteLine(text); } } }
+namespace BridgeBuilder { internal static class Mod { internal static readonly LogStub Log = new(); } internal sealed class LogStub { internal readonly System.Collections.Generic.List<string> Messages=new(); internal Exception? LastWarning; internal void Warn(Exception cause, string text) { LastWarning = cause; Messages.Add(text); } internal void Info(string text) { Messages.Add(text);Console.WriteLine(text); } } }
 public static class GenerationWorkCheck
 {
     private static int _checks;
@@ -36,7 +36,7 @@ public static class GenerationWorkCheck
             work.Tick();Check(GenerationWork.Current==null&&GenerationParameters.Capture()==null,"pump leaked scope");
             Check(ReferenceEquals(SynchronizationContext.Current,outside),"pump leaked synchronization context");
         }
-        work.Completion!.GetAwaiter().GetResult();Check(progress==3&&disposed&&session!.Closed,"complete disposal");work.Report();
+        work.Completion!.GetAwaiter().GetResult();Check(progress==3&&disposed&&session!.Closed,"complete disposal");
         foreach(bool failure in new[]{false,true})
         {
             disposed=false;var cancelled=new GenerationWork("cancel",()=>true);
@@ -104,8 +104,9 @@ public static class GenerationWorkCheck
         successful.Start(async()=>{using var scope=GenerationParameters.Begin();workerResult=await GenerationWork.Background("sum",()=>42);
             Check(Thread.CurrentThread.ManagedThreadId==thread,"worker result published off main thread");});
         var until=DateTime.UtcNow.AddSeconds(5);while(!successful.IsComplete&&DateTime.UtcNow<until){successful.Tick();Thread.Sleep(1);}
-        successful.Completion!.GetAwaiter().GetResult();Check(workerResult==42,"worker result lost");successful.Report();
-        Check(BridgeBuilder.Mod.Log.Messages.Exists(s=>s.Contains("Preview worker stage: request=background success; stage=sum; jobs=1; workerMs=")),"completed stage timing absent");
+        successful.Completion!.GetAwaiter().GetResult();Check(workerResult==42,"worker result lost");
+        var logs = BridgeBuilder.Mod.Log.Messages;
+        Check(logs.Count == 0, "normal preview scheduling must be silent");
         // Batched dependent stages keep native publication out of the worker and retain stable order.
         int[]? batchOutput=null;int dispatches=0;var batched=new GenerationWork("batched snapshots",()=>true);
         var snapshots=new[]{new[]{3,1},new[]{9,2},new[]{4,7}};
@@ -188,7 +189,7 @@ public static class GenerationWorkCheck
         var third=stages.Get("decode",new object[]{immutableInput,7},Create);
         Check(ReferenceEquals(first,second)&&ReferenceEquals(second,third)&&executions==1,"three LODs duplicated in-flight stage");
         pending.SetResult(123);
-        Check(first.Result==123&&stages.Report().Contains("executions=1, hits=2"),"stage result/accounting missing");
+        Check(first.Result==123&&executions==1,"stage result/accounting missing");
         var distinct=stages.Get("decode",new object[]{new object(),7},()=>Task.FromResult(++executions));
         Check(distinct.Result==2,"distinct source incorrectly reused");
         var failed=stages.Get<int>("failure",new object[]{immutableInput},()=>throw new InvalidOperationException("injected stage"));
@@ -202,9 +203,15 @@ public static class GenerationWorkCheck
         using (var release = new ManualResetEventSlim())
         {
             int staleRuns = 0, latestRuns = 0;
+            bool notified = false;
             var old = new GenerationWork("previous selection", () => true);
             old.Start(async () => await GenerationWork.Background("hold", token =>
             {
+                using var callback = token.Register(() =>
+                {
+                    notified = true;
+                    throw new InvalidOperationException("Injected callback failure");
+                });
                 entered.Set();
                 release.Wait();
                 token.ThrowIfCancellationRequested();
@@ -212,7 +219,8 @@ public static class GenerationWorkCheck
             }));
             Check(entered.Wait(5000), "first worker not admitted");
             old.Cancel();
-            Check(old.IsComplete, "cancel joined running work");
+            Check(notified && old.IsComplete, "a throwing cancellation callback stranded a worker wait");
+            Check(BridgeBuilder.Mod.Log.LastWarning?.InnerException?.Message == "Injected callback failure" && logs[logs.Count-1].Contains("request=previous selection;"), "warning lost callback cause or request");
             var sessions = new System.Collections.Generic.List<GenerationParameters.Session>();
             var latest = new GenerationWork("current selection", () => true);
             try
@@ -273,8 +281,8 @@ public static class GenerationWorkCheck
             while(!batchWork.IsComplete&&DateTime.UtcNow<deadline){batchWork.Tick();Thread.Sleep(1);}
             Check(workerThread!=thread&&measured==(cancel?1:84),"framing batch ignored cancellation or lost detached input");
             if(cancel){batchWork.Tick();Check(!framingPublished,"obsolete framing result framingPublished");}
-            else{batchWork.Completion!.GetAwaiter().GetResult();Check(framingPublished,"framing result not framingPublished");batchWork.Report();
-                Check(BridgeBuilder.Mod.Log.Messages.Exists(s=>s.Contains("request=framing request batch; stage=preview visible framing batch; jobs=1;")),"framing dispatched more than one job");}
+            else{batchWork.Completion!.GetAwaiter().GetResult();Check(framingPublished,"framing result not framingPublished");
+                Check(!logs.Exists(line => line.Contains("scheduling:")), "unexpected preview scheduling log");}
         }
         return "PASS GenerationWork checks="+_checks+" runtime="+Environment.Version;
     }

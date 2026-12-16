@@ -5,21 +5,16 @@ namespace BridgeBuilder.Runtime;
 /// <summary>Nonrecursive diagnostic boundary for inspection, including failed log sinks.</summary>
 internal static class BridgeInspectionLog
 {
-    private static Colossal.Logging.ILog? _log;
-    private static Colossal.Logging.ILog Log => _log ??= Colossal.Logging.LogManager.GetLogger("BridgeBuilder.SelfCheck").SetShowsErrorsInUI(false);
-    internal static void Info(string message) { try { Log.Info(message); } catch (Exception) { } }
-    internal static void Warn(string message) { try { Log.Warn(message); } catch (Exception) { } }
-    internal static void Error(string message)
-    {
-        try { Log.Error(message); }
-        catch (Exception)
-        {
-            try { System.Diagnostics.Trace.WriteLine(message); } catch (Exception) { }
-        }
-    }
+    private static readonly CS2Mods.Shared.Infrastructure.QueuedLog Log = new("BridgeBuilder.SelfCheck", false);
+    internal static void Info(string message) => Log.Info(message);
+    internal static void Warn(string message) => Log.Warn(message);
+    internal static void Error(string message) => Log.Error(message);
+
+    internal static void Error(Exception cause, string message) => Log.Error(cause, message);
+
     internal static void Run(string stage, Action action)
     {
         try { action(); }
-        catch (Exception error) when (error is not UnauthorizedAccessException) { Error("Bridge inspection " + stage + ": " + error); }
+        catch (Exception error) when (error is not UnauthorizedAccessException) { Error(error, "Bridge inspection " + stage); }
     }
 }

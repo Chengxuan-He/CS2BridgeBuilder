@@ -1,3 +1,4 @@
+#if DEBUG
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -19,16 +20,26 @@ namespace BridgeBuilder.Runtime;
 // A request present at ready main menu, or after a world catalogue settles, is consumed once.
 internal static class BridgeCatalogCapture
 {
+    private static string? _pendingFolder;
+
     internal static void TryWrite(PrefabSystem prefabs, bool refresh)
     {
         string root = Path.Combine(Application.persistentDataPath, "ModsData", "BridgeBuilder");
         string request = Path.Combine(root, "CatalogCapture.request");
-        if (!File.Exists(request)) return;
-        string folder = Path.Combine(root, "CatalogCaptures", Guid.NewGuid().ToString("N"));
+        if (!File.Exists(request))
+        {
+            _pendingFolder = null;
+            return;
+        }
+        // A locked request is still pending. Reuse its empty destination until claimed.
+        string folder = _pendingFolder ?? Path.Combine(root, "CatalogCaptures", Guid.NewGuid().ToString("N"));
+        bool claimed = false;
         try
         {
             Directory.CreateDirectory(folder);
             File.Move(request, Path.Combine(folder, "request.txt"));
+            claimed = true;
+            _pendingFolder = null;
             using var errors = Writer(folder, "errors.tsv", "subject\terror");
             if (refresh)
             {
@@ -157,7 +168,14 @@ internal static class BridgeCatalogCapture
         }
         catch (Exception error)
         {
-            Mod.Log.Warn("Read-only catalogue capture failed: " + folder + ": " + error);
+            if (!claimed)
+            {
+                if (_pendingFolder == null)
+                    Mod.Log.Warn(error, "Unable to claim catalogue capture request. Retry at the next explicit refresh.");
+                _pendingFolder = folder;
+                return;
+            }
+            Mod.Log.Warn(error, "Read-only catalogue capture failed: " + folder);
             try { if (Directory.Exists(folder)) File.WriteAllText(Path.Combine(folder, "failure.txt"), error.ToString()); }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
@@ -171,3 +189,4 @@ internal static class BridgeCatalogCapture
     private static void Row(StreamWriter writer, params object?[] values) => writer.WriteLine(string.Join("\t", values.Select(value =>
         Convert.ToString(value, CultureInfo.InvariantCulture)?.Replace("\\", "\\\\").Replace("\t", "\\t").Replace("\r", "\\r").Replace("\n", "\\n") ?? "")));
 }
+#endif

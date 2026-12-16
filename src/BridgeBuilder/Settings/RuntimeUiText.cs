@@ -16,6 +16,21 @@ internal static class RuntimeUiText
 
     private static readonly Dictionary<string, string[]> Entries = new(StringComparer.Ordinal)
     {
+        ["CreationFileWarning"] = new[]
+        {
+            "A file could not be read or saved during bridge creation. Check disk space and permissions.\n{0}",
+            "创建桥梁时无法读取或保存文件。请检查磁盘空间和读写权限。\n{0}",
+            "建立橋梁時無法讀取或儲存檔案。請檢查磁碟空間和讀寫權限。\n{0}",
+            "Beim Erstellen der Brücke konnte eine Datei nicht gelesen oder gespeichert werden. Speicherplatz und Rechte prüfen.\n{0}",
+            "No se pudo leer o guardar un archivo al crear el puente. Comprueba el espacio y los permisos.\n{0}",
+            "Lecture ou écriture impossible lors de la création du pont. Vérifiez l’espace disque et les autorisations.\n{0}",
+            "Impossibile leggere o salvare un file durante la creazione del ponte. Controlla lo spazio e i permessi.\n{0}",
+            "橋の作成中にファイルを読み込むか保存することができませんでした。空き容量とアクセス権を確認してください。\n{0}",
+            "다리 생성 중 파일을 읽거나 저장할 수 없습니다. 디스크 공간과 권한을 확인하세요.\n{0}",
+            "Nie udało się odczytać lub zapisać pliku podczas tworzenia mostu. Sprawdź miejsce i uprawnienia.\n{0}",
+            "Falha ao ler ou salvar um arquivo ao criar a ponte. Verifique o espaço e as permissões.\n{0}",
+            "Не удалось прочитать или сохранить файл при создании моста. Проверьте место на диске и права доступа.\n{0}"
+        },
         ["BatchSelect"] = new[]
         {
             "Multi-select", "批量选择", "批次選取", "Mehrfachauswahl", "Selección múltiple", "Sélection multiple", "Selezione multipla", "複数選択", "다중 선택", "Wybór wielu", "Seleção múltipla", "Множественный выбор"

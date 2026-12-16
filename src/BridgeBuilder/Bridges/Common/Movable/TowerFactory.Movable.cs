@@ -44,8 +44,7 @@ internal sealed partial class TowerFactory
     }
     internal bool TryCreateMovableRoadMaterial(Colossal.IO.AssetDatabase.SurfaceAsset source, out MovableRoadMaterial material)
     {
-        if (MovableRoadMaterial.TryCreate(_bridgeName, _styleId ?? string.Empty, source, _previewGeometry, out material, out var error)) return true;
-        Mod.Log.Error(error); return false;
+        return MovableRoadMaterial.TryCreate(_bridgeName, _styleId ?? string.Empty, source, _previewGeometry, out material, out _);
     }
 
     // Lighting conversion writes native root-owned effects. Bind only AFTER the

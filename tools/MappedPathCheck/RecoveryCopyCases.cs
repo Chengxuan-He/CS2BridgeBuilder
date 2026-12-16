@@ -52,7 +52,16 @@ internal static class RecoveryCopyCases
 
 namespace CS2Mods.Shared.Infrastructure
 {
-    internal static class ModHost { internal const string Id = "BridgeBuilder"; }
+    internal static class ModHost
+    {
+        internal const string Id = "BridgeBuilder";
+        internal static class Log
+        {
+            internal static void Error(Exception error, string message) => throw new NotSupportedException();
+            internal static void Error(string message) => throw new NotSupportedException();
+            internal static void Warn(string message) => throw new NotSupportedException();
+        }
+    }
 }
 
 namespace BridgeBuilder.Settings

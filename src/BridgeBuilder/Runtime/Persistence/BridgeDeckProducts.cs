@@ -1,5 +1,6 @@
 using CS2Mods.Shared.Conversion;
 using CS2Mods.Shared.Infrastructure;
+using BridgeBuilder.Bridges;
 using Colossal.IO.AssetDatabase;
 using Game.Prefabs;
 using System;
@@ -16,25 +17,26 @@ namespace BridgeBuilder.Runtime;
 internal sealed class BridgeDeckProducts
 {
     internal readonly NetGeometryPrefab Main;
-    private readonly NetGeometryPrefab? _carried;
+    internal readonly NetGeometryPrefab? Carried;
 
     private BridgeDeckProducts(NetGeometryPrefab main, NetGeometryPrefab? carried)
     {
         Main = main;
-        _carried = carried;
+        Carried = carried;
     }
 
     internal static BridgeDeckProducts Create(List<PrefabCloneNode> nodes, string owner,
-        NetGeometryPrefab main, NetGeometryPrefab? carried)
+        NetGeometryPrefab main, NetGeometryPrefab? carried, BridgeDeckCloner? cloner = null)
     {
         if (!BridgeAssetInfo.IsPrefabName(owner) || main.name != owner ||
             (carried != null && !BridgeAssetInfo.IsCarriedDeckName(owner, carried.name)))
             throw new InvalidOperationException("Invalid bridge deck identity.");
 
-        var roots = nodes.Where(n => n.IsRoot).ToArray();
-        if (roots.Length != (carried == null ? 1 : 2) || roots.Count(n => n.Target == main) != 1 ||
-            (carried != null && (main == carried || roots.Count(n => n.Target == carried) != 1)))
-            throw new InvalidOperationException("Unexpected bridge deck roles.");
+        // Acquire only the selected working networks for transfer. A different
+        // root in the plan is never adopted or destroyed by this operation.
+        PrefabCloneNode Root(NetGeometryPrefab deck) =>
+            nodes.First(node => node.IsRoot && ReferenceEquals(node.Target, deck));
+        var roots = carried == null ? new[] { Root(main) } : new[] { Root(main), Root(carried) };
         foreach (var root in roots)
         {
             var deck = root.Target;
@@ -50,7 +52,8 @@ internal sealed class BridgeDeckProducts
             foreach (var root in roots)
             {
                 var work = root.Target;
-                var bridge = (NetGeometryPrefab)ScriptableObject.CreateInstance(work.GetType());
+                var bridge = cloner?.TakeReserved((NetGeometryPrefab)work)
+                    ?? (NetGeometryPrefab)ScriptableObject.CreateInstance(work.GetType());
                 products.Add(work, bridge);
                 foreach (var field in SerializedFields.Of(work.GetType()))
                     if (field.Name != nameof(PrefabBase.components) && field.Name != nameof(PrefabBase.isDirty))
@@ -68,11 +71,7 @@ internal sealed class BridgeDeckProducts
                     {
                         var link = links[i];
                         if (link?.m_Prefab == null || !products.TryGetValue(link.m_Prefab, out var other)) continue;
-                        var copy = new AuxiliaryNetInfo();
-                        foreach (var field in SerializedFields.Of(typeof(AuxiliaryNetInfo)))
-                            field.SetValue(copy, field.GetValue(link));
-                        copy.m_Prefab = other;
-                        links[i] = copy;
+                        links[i] = SerializedFields.CopyOccurrence(link, link.m_Prefab, other);
                     }
                     nets.m_AuxiliaryNets = links;
                 }
@@ -102,30 +101,29 @@ internal sealed class BridgeDeckProducts
     // Follow records by identity, stopping at every external prefab boundary.
     internal static void RequireBoundNetworks(IReadOnlyList<PrefabCloneNode> nodes, BridgeDeckProducts? products)
     {
-        var planned = new HashSet<PrefabBase>(nodes.Where(n => n.NeedsSave).Select(n => n.Target),
-            ReferenceEqualityComparer<PrefabBase>.Instance);
-        var roots = new HashSet<PrefabBase>(ReferenceEqualityComparer<PrefabBase>.Instance);
+        var planned = new HashSet<PrefabBase>(ReferenceEqualityComparer<PrefabBase>.Instance);
         var fields = new Dictionary<Type, FieldInfo[]>();
         var seen = new HashSet<object>(ReferenceEqualityComparer<object>.Instance);
         var pending = new Stack<object>();
         foreach (var node in nodes)
         {
             if (!node.NeedsSave) continue;
+            bool added = planned.Add(node.Target);
             if (node.Target is NetGeometryPrefab network)
             {
                 // New networks need proof from this composition. Existing owner
                 // edits use a separate clone bound to the original asset.
                 bool valid = products != null
                     ? node.IsRoot && node.ReplacementAsset == null && network.asset == null &&
-                      (ReferenceEquals(network, products.Main) || ReferenceEquals(network, products._carried))
+                      (ReferenceEquals(network, products.Main) || ReferenceEquals(network, products.Carried))
                     : node.Source != network && node.ReplacementAsset != null &&
                       node.Source.asset == node.ReplacementAsset && network.asset == node.ReplacementAsset;
-                if (!valid || !roots.Add(network))
+                if (!valid || !added)
                     throw new InvalidOperationException($"Unexpected network output '{network.name}'.");
             }
         }
-        if (products != null && (!roots.Contains(products.Main) ||
-            (products._carried != null && !roots.Contains(products._carried))))
+        if (products != null && (!planned.Contains(products.Main) ||
+            (products.Carried != null && !planned.Contains(products.Carried))))
             throw new InvalidOperationException("A bridge deck is missing from the save plan.");
         foreach (var owner in planned)
         {
@@ -154,8 +152,7 @@ internal sealed class BridgeDeckProducts
             if (item is PrefabBase prefab)
             {
                 if (prefab == null) throw new InvalidOperationException("A bridge references a discarded prefab.");
-                var allowed = prefab is NetGeometryPrefab ? roots : planned;
-                if (!allowed.Contains(prefab) && prefab.asset == null && !prefab.isBuiltin)
+                if (!planned.Contains(prefab) && prefab.asset == null && !prefab.isBuiltin)
                     throw new InvalidOperationException($"Unbound bridge dependency '{prefab.name}' escaped the save plan.");
                 return;
             }
@@ -167,11 +164,34 @@ internal sealed class BridgeDeckProducts
                     throw new InvalidOperationException("An external prefab has no persistent identity.");
                 return;
             }
-            if (item == null || (item is UnityEngine.Object && !(item is ComponentBase))) return;
+            if (item == null) return;
+            if (item is UnityEngine.Object value && !(item is IComponentBase))
+            {
+                // CanReference would assign a random, session-only key to a
+                // dynamic object. A previous save may already have assigned one.
+                // Never call TryGetGuidOrAdd while deciding if a link can survive.
+                var map = AssetDatabase.global.resources.unityObjectsMap;
+                if (value == null || !map.TryGetGuid(value, out var key) || !BridgeUnityObjectKeys.Stable(key)
+                    || !map.TryGetObject(key, out var mapped) || !ReferenceEquals(value, mapped)
+                    || UnityAssets.IsPersistent?.Invoke(value) != true)
+                    throw new InvalidOperationException("A Unity object has no persistent asset mapping.");
+                return;
+            }
             if (CanReference(item.GetType())) pending.Push(item);
         }
 
         static bool CanReference(Type type) => !type.IsPrimitive && !type.IsEnum && type != typeof(string) &&
             (!type.IsValueType || type.Assembly != typeof(int).Assembly || type.IsGenericType);
+    }
+
+    private static class UnityAssets
+    {
+        // The player exposes this binding internally. Only standalone Unity
+        // objects use it. Native Prefabs, components and CIDs use their own paths.
+        internal static readonly Func<UnityEngine.Object, bool>? IsPersistent =
+            typeof(UnityEngine.Object).GetMethod("IsPersistent",
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null,
+                new[] { typeof(UnityEngine.Object) }, null)
+            ?.CreateDelegate(typeof(Func<UnityEngine.Object, bool>)) as Func<UnityEngine.Object, bool>;
     }
 }

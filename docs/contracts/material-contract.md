@@ -161,12 +161,12 @@ Bridge Builder must remain installed and enabled to supply and register the pack
 
 Related requirements: [Material Spec](../specs/material-spec.md#material-5-per-bridge-material-directory-and-mod-packaging-part-2).
 
-Measure the informational generated-owner material footprint over the complete saved bridge's material dependency
+Measure the generated-owner footprint offline over the complete saved material dependency
 closure, including descriptors, non-built-in texture/VT payloads, required mip dependencies and
 their persistence metadata. Count each shared file once within that owner. Built-in dependencies
 that remain original references require no copied payload bytes; list these references separately.
 The prepared files for a style are a separate measurement, not a substitute for each generated bridge's
-complete informational material measurement. Include selected-road dependencies and permitted runtime
+complete material measurement. Include selected-road dependencies and permitted runtime
 outputs in the owner measurement. If a complete bridge graph has not been generated, report that
 measurement as unavailable rather than substituting the prepared-directory size.
 

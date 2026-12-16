@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using BridgeBuilder.Runtime;
 using Colossal.IO.AssetDatabase;
 using UnityEngine;
@@ -75,6 +77,28 @@ internal static class MovableRoadRoute
         return hasCorresponding ? Kind.Corresponding : Kind.Original;
     }
 
+    // Clipping or sidewalk coverage can consume an entire material slot. Keep
+    // the original slot numbers so carrier faces and their provenance still agree.
+    internal static bool TryReadUsed(MovableRoadGeometry.Triangle[] faces, SurfaceAsset[] surfaces,
+        Dictionary<SurfaceAsset, Source> cache, out Source[] identities, out string? error)
+    {
+        identities = new Source[surfaces.Length];
+        error = null;
+        foreach (int slot in faces.Select(face => face.Material).Distinct())
+        {
+            if ((uint)slot >= (uint)surfaces.Length || surfaces[slot] == null)
+            { error = $"Missing source road surface in material slot {slot}."; return false; }
+            var surface = surfaces[slot];
+            if (!cache.TryGetValue(surface, out var identity))
+            {
+                if (!TryRead(surface, out identity, out error)) return false;
+                cache.Add(surface, identity);
+            }
+            identities[slot] = identity;
+        }
+        return true;
+    }
+
     internal static bool TryRead(SurfaceAsset source,out Source result,out string? error)
     {
         result=default;error=null;
@@ -93,7 +117,7 @@ internal static class MovableRoadRoute
             return true;
         }
         }
-        catch(Exception exception){result=default;error="Material source classification: source="+source?.id+"; "+exception;return false;}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception);result=default;error="Material source classification: source="+source?.id+"; "+exception;return false;}
     }
 
 }

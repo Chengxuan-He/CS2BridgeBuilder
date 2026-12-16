@@ -87,8 +87,6 @@ internal static partial class TowerWidening
             var a = triangles[corner];
             var b = triangles[corner + 1];
             var c = triangles[corner + 2];
-            if (a < 0 || b < 0 || c < 0) continue;
-            if (a >= vertices.Length || b >= vertices.Length || c >= vertices.Length) continue;
 
             Join(a, b);
             Join(b, c);
@@ -230,8 +228,6 @@ internal static partial class TowerWidening
             var a = triangles[corner];
             var b = triangles[corner + 1];
             var c = triangles[corner + 2];
-            if (a < 0 || b < 0 || c < 0) continue;
-            if (a >= vertices.Length || b >= vertices.Length || c >= vertices.Length) continue;
 
             Join(a, b);
             Join(b, c);

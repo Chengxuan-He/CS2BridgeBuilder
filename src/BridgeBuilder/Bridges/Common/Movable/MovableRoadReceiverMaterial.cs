@@ -49,6 +49,6 @@ internal static class MovableRoadReceiverMaterial
             preview?.RetainSurfaceProperties(result);
             return true;
         }
-        catch (Exception exception) { result = null!; error = "Moving road receiver material: " + exception; return false; }
+        catch (Exception exception) {BridgeCreationDiagnostics.Capture(exception);  result = null!; error = "Moving road receiver material: " + exception; return false; }
     }
 }

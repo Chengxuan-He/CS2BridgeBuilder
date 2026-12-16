@@ -1,4 +1,4 @@
-using Colossal.Logging;
+using CS2Mods.Shared.Infrastructure;
 using System;
 
 namespace CS2Mods.Shared;
@@ -12,7 +12,7 @@ namespace CS2Mods.Shared;
 /// </summary>
 internal static class ModHost
 {
-    private static ILog? _log;
+    private static QueuedLog? _log;
 
     /// <summary>The hosting mod's id. Names its data directory and its report file.</summary>
     internal static string Id { get; private set; } = "CS2Mod";
@@ -24,7 +24,7 @@ internal static class ModHost
     /// Never null. Falls back to a logger of its own so that shared code called before
     /// <see cref="Initialize"/> - or from a unit test - still logs instead of throwing.
     /// </summary>
-    internal static ILog Log => _log ??= LogManager.GetLogger(Id);
+    internal static QueuedLog Log => _log ??= new QueuedLog(Id, false);
 
     /// <summary>Set by the host to <c>Mod.RebuildOptionsPage</c>. Null until the page exists.</summary>
     internal static Action? PageRebuilder { get; set; }
@@ -33,7 +33,7 @@ internal static class ModHost
     /// <summary>Prefix for the generated dependency assets. Keeps two mods' dependencies apart.</summary>
     internal static string DefaultNamePrefix { get; set; } = "RBExport";
 
-    internal static void Initialize(string id, string displayName, ILog log)
+    internal static void Initialize(string id, string displayName, QueuedLog log)
     {
         Id = id;
         DisplayName = displayName;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using Game;
 using BridgeBuilder.Settings;
 using BridgeBuilder.Systems;
@@ -39,7 +40,8 @@ internal static class BridgeBulkRemoval
         foreach (var owner in _targets) BridgeDeferredRemoval.BeginMutation(owner);
     }
     internal static bool MapWasClearedFor(string owner) => _running && _mapReady && _outstanding.Contains(owner);
-    private static bool _ask, _confirmed, _running, _mapReady, _hadFailure, _capturePlaced, _selection;
+    private static bool _ask, _confirmed, _running, _mapReady, _capturePlaced, _selection;
+    private static RemainingOwners _failed;
     internal static Func<bool>? NativeReady;
     private static bool Ready => NativeReady?.Invoke()==true && GameManager.instance != null
         && GameManager.instance.state == GameManager.State.WorldReady
@@ -52,9 +54,17 @@ internal static class BridgeBulkRemoval
 
     internal static void Stop()
     {
-        if(_batch!=0) LogFailure("session ended before verification");
         DisplacedSingles.Clear();
-        BridgeDeferredRemoval.RevokeMapAuthority();
+        if (_batch == 0) BridgeDeferredRemoval.RevokeMapAuthority();
+        else
+        {
+            // Never refresh UI bindings or inspect files from a teardown diagnostic.
+            BridgeDeferredRemoval.RevokeMapAuthority((owner, batch) =>
+            {
+                if (batch == _batch) _failed.Add(owner);
+            });
+            BridgeShutdownCleanup.ReportInterruptedBatch(FailureMessage("session ended before verification", _failed));
+        }
         Context++;
         _pending = null;
         _current = null;
@@ -62,7 +72,8 @@ internal static class BridgeBulkRemoval
         _targets = Array.Empty<string>();
         _batch = 0;
         _outstanding.Clear();
-        _ask = _confirmed = _running = _mapReady = _hadFailure = _capturePlaced = _selection = false;
+        _failed = default;
+        _ask = _confirmed = _running = _mapReady = _capturePlaced = _selection = false;
     }
 
     internal static void WorldChanging()
@@ -134,7 +145,7 @@ internal static class BridgeBulkRemoval
             {
                 _confirmed = _running = false;
                 _remaining.Clear();
-                Failed("map cleanup: "+e);
+                Failed("map cleanup", e);
                 return false;
             }
         }
@@ -212,9 +223,8 @@ internal static class BridgeBulkRemoval
                             .Distinct(StringComparer.Ordinal).OrderBy(owner=>owner,StringComparer.Ordinal).ToArray();
                         foreach (var owner in _targets) BridgeDeferredRemoval.Prepare(owner, allowMap, _batch);
                     }
-                    catch(Exception e){ Failed("target discovery: "+e); return; }
+                    catch(Exception e){ Failed("target discovery", e); return; }
                     _confirmed = true;
-                    Mod.Log.Info($"Confirmed bridge removal batch {_batch}, targets={_targets.Length}");
                 }
             });
         }
@@ -241,7 +251,7 @@ internal static class BridgeBulkRemoval
             foreach (var owner in _targets) _remaining.Enqueue(owner);
             Next();
         }
-        catch (Exception exception) { _mapReady = false; Failed(exception.ToString()); }
+        catch (Exception exception) { _mapReady = false; Failed("batch scheduling", exception); }
     }
 
     internal static void Completed(string owner, bool success, Action<IReadOnlyList<string>>? commit = null)
@@ -251,39 +261,54 @@ internal static class BridgeBulkRemoval
         if (_current==owner) _current=null;
         if (!success)
         {
-            _hadFailure = true;
+            _failed.Add(owner);
             BridgeDeferredRemoval.CompleteBatch(owner, _batch);
-            LogFailure("owner retirement "+owner);
         }
         if (_outstanding.Count!=0) return;
         try
         {
-            var remaining=Remaining();
-            if(_hadFailure || remaining.Length!=0) { Failed("final logical/index/management verification"); return; }
+            var remaining = VerifyTargets();
+            if (_failed.Count != 0 || remaining.Count != 0)
+            {
+                Failed("final logical/index/management verification", remaining: remaining.Count == 0 ? _failed : remaining);
+                return;
+            }
             // Per-owner visibility alone never authorizes shutdown cleanup.
             // The owning world rechecks the complete map snapshot before committing.
             commit?.Invoke(_targets);
             FinishBatch("RemoveAllBridgesDone");
         }
-        catch(Exception e){ Failed("terminal verification: "+e, terminalCheckFailed: true); }
+        catch(Exception e){ Failed("terminal verification", e, terminalCheckFailed: true); }
     }
 
-    private static string[] Remaining()
+    // Capture unresolved identities during verification, rollback or revocation.
+    // A normal successful operation needs no diagnostic buffer.
+    private struct RemainingOwners
     {
-        var visible=BridgeBuilder.UI.BridgeBuilderUISystem.SyncVerifiedRemoval(_targets);
-        return _targets.Where(owner=>!BridgeDeferredRemoval.Verified.Contains(owner) ||
-            !BridgeDeferredRemoval.Excluded(owner) || visible.Contains(owner)).ToArray();
+        private StringBuilder? _ids;
+        internal int Count { get; private set; }
+        internal void Add(string owner)
+        {
+            _ids ??= new StringBuilder();
+            if (Count++ != 0) _ids.Append(", ");
+            _ids.Append(owner);
+        }
+        public override string ToString() => _ids?.ToString() ?? string.Empty;
     }
 
-    private static void LogFailure(string stage)
+    private static RemainingOwners VerifyTargets()
     {
-        string[] remaining;
-        try { remaining=Remaining(); } catch(Exception e) { remaining=_targets; stage+="; verification failed: "+e.Message; }
-        // A failed final map check invalidates all provisional completions
-        // even when the management catalogue has already hidden every item.
-        if (remaining.Length == 0) remaining = _targets;
-        Mod.Log.Error($"Bridge removal batch {_batch} failed: stage={stage}; remainingCount={remaining.Length}; remainingUUIDs=[{string.Join(", ",remaining)}].");
+        var rows = BridgeBuilder.UI.BridgeBuilderUISystem.SyncVerifiedRemoval(_targets);
+        var visible = rows.Length == 0 ? null : new HashSet<string>(rows, StringComparer.Ordinal);
+        var remaining = new RemainingOwners();
+        foreach (var owner in _targets)
+            if (!BridgeDeferredRemoval.Verified.Contains(owner) || !BridgeDeferredRemoval.Excluded(owner)
+                || visible?.Contains(owner) == true) remaining.Add(owner);
+        return remaining;
     }
+
+    private static string FailureMessage(string stage, RemainingOwners remaining) =>
+        $"Bridge removal batch {_batch} failed: stage={stage}; remainingCount={remaining.Count}; remainingUUIDs=[{remaining}].";
 
     private static void Next()
     {
@@ -293,7 +318,11 @@ internal static class BridgeBulkRemoval
         if(GameManager.instance.gameMode==GameMode.MainMenu || BridgeDeferredRemoval.Pending(_current))
         {
             try { BridgeDeferredRemoval.Schedule(_current); }
-            catch(Exception e) { Mod.Log.Error("Could not schedule bridge removal: "+e); Completed(_current,false); }
+            catch(Exception e)
+            {
+                Mod.Log.Error(e, $"Could not schedule bridge removal: batch={_batch}, UUID={_current}.");
+                Completed(_current,false);
+            }
             return;
         }
         BridgeRuntimeRequests.Enqueue(new BridgeRuntimeRequest { Action = BridgeRuntimeAction.Delete,
@@ -303,10 +332,10 @@ internal static class BridgeBulkRemoval
     private static void FinishBatch(string key)
     {
         long batch = _batch;
-        int count = _targets.Length;
         bool quietSuccess = _selection && key == "RemoveAllBridgesDone";
         _batch = 0;
-        _confirmed = _running = _mapReady = _hadFailure = _capturePlaced = _selection = false;
+        _failed = default;
+        _confirmed = _running = _mapReady = _capturePlaced = _selection = false;
         _targets = Array.Empty<string>();
         _remaining.Clear();
         _outstanding.Clear();
@@ -317,18 +346,22 @@ internal static class BridgeBulkRemoval
                 BridgeRuntimeRequests.Enqueue(new BridgeRuntimeRequest { Action = BridgeRuntimeAction.Delete, PrefabName = owner }, "");
         DisplacedSingles.Clear();
         string messageKey = key == "RemoveAllBridgesEmpty" ? "RemoveAllBridgesDone" : key;
-        bool sent = !quietSuccess && Mod.TryShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get(messageKey));
-        Mod.Log.Info($"Bridge removal batch {batch} finished: targets={count}, result={key}, nativeDialogSent={sent}");
+        if (!quietSuccess) Mod.TryShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get(messageKey));
         // An unavailable UI cannot receive this event. Never replay a terminal result.
     }
 
-    private static void Failed(string error, bool terminalCheckFailed = false)
+    private static void Failed(string stage, Exception? cause = null, bool terminalCheckFailed = false,
+        RemainingOwners remaining = default)
     {
-        LogFailure(error);
+        bool verifiedList = remaining.Count != 0;
         bool pending = false;
         foreach (var owner in _targets)
         {
-            if (BridgeDeferredRemoval.Verified.Contains(owner))
+            bool verified = BridgeDeferredRemoval.Verified.Contains(owner);
+            // A failed map barrier invalidates all provisional completions. A
+            // timeout only names the outstanding work, not completed owners.
+            if (!verifiedList && (terminalCheckFailed || !_running || !verified)) remaining.Add(owner);
+            if (verified)
             {
                 // A provisional success in this batch still has live map
                 // observations. Only a fresh confirmation can retry it.
@@ -343,6 +376,9 @@ internal static class BridgeBulkRemoval
             BridgeDeferredRemoval.CompleteBatch(owner, _batch);
             pending |= BridgeDeferredRemoval.FailureStatus(owner, "") == "DeletePending";
         }
+        var message = FailureMessage(stage, remaining);
+        if (cause == null) Mod.Log.Error(message);
+        else Mod.Log.Error(cause, message);
         FinishBatch(pending ? "DeletePending" : "RemoveAllBridgesFailed");
     }
 }

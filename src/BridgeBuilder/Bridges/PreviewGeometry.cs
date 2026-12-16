@@ -48,8 +48,8 @@ internal sealed class PreviewGeometry : IDisposable
         {
             var mesh = models[index].ToUnityMesh();
             if (mesh == null) return false;
-            mesh.hideFlags = HideFlags.HideAndDontSave;
             _owned.Add(mesh);
+            mesh.hideFlags = HideFlags.HideAndDontSave;
             meshes[index] = mesh;
         }
         _meshes.Add(prefab, meshes);
@@ -74,22 +74,22 @@ internal sealed class PreviewGeometry : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        foreach (var mesh in _owned)
-            if (mesh != null) UnityEngine.Object.DestroyImmediate(mesh);
+        foreach (var mesh in _owned) BridgePreviewCleanup.Destroy(mesh);
         _owned.Clear();
         _meshes.Clear();
         _surfaces.Clear();
         foreach (var surface in _surfaceLeases)
         {
             try { BridgeSurfaceLease.ReleaseProperties(surface); }
-            catch (Exception error) { Mod.Log.Warn(error, "Could not release preview Surface properties."); }
+            catch (Exception error) { BridgePreviewCleanup.Warn(error, "Could not release preview Surface properties."); }
         }
         _surfaceLeases.Clear();
         if (_nativeAssets != null)
         {
-            _nativeAssets.MarkForDeletion();
-            _nativeAssets.Dispose();
+            var assets = _nativeAssets;
             _nativeAssets = null;
+            BridgePreviewCleanup.Run(() => assets.MarkForDeletion(), "Could not mark the transient preview database for deletion.");
+            BridgePreviewCleanup.Run(() => assets.Dispose(), "Could not dispose the transient preview database.");
         }
     }
 }

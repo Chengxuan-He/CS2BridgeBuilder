@@ -24,6 +24,7 @@ internal static class BridgeDependencyCopies
         internal bool RepairIdentity;
         internal string NativeFileName = "";
         internal byte[] Bytes = Array.Empty<byte>();
+        internal int MidMipLevels;
         internal string[]? SerializedReferences;
     }
 
@@ -146,7 +147,7 @@ internal static class BridgeDependencyCopies
                         if (!current.Equals(copy.Key, StringComparison.OrdinalIgnoreCase))
                         {
                             if (!payloadExists || !copy.Value.RepairIdentity || !IsPartialIdentity(current,copy.Key))
-                                throw new IOException("Dependency sidecar mismatch: " + copy.Key);
+                                throw new InvalidDataException("Dependency sidecar mismatch: " + copy.Key);
                             partial.Add(copy.Key, current);
                             continue;
                         }
@@ -172,7 +173,7 @@ internal static class BridgeDependencyCopies
                 }
                 if (partial.TryGetValue(copy.Key, out var prefix) || !BridgeFileAccess.Exists(path + ".cid"))
                 {
-                    if (!Matches(path,copy.Value.Bytes)) throw new IOException("Dependency changed during repair: " + copy.Key);
+                    if (!Matches(path,copy.Value.Bytes)) throw new InvalidDataException("Dependency changed during repair: " + copy.Key);
                     Publish(path + ".cid",Encoding.UTF8.GetBytes(copy.Key),prefix);
                     writtenFiles++;
                 }
@@ -181,7 +182,7 @@ internal static class BridgeDependencyCopies
                     if (timing != null) timing.PostWriteChecks++;
                     if (!BridgeFileAccess.ReadText(path + ".cid").Trim().Equals(copy.Key, StringComparison.OrdinalIgnoreCase)
                         || !Matches(path, copy.Value.Bytes))
-                        throw new IOException("Dependency copy verification failed: " + copy.Key);
+                        throw new InvalidDataException("Dependency copy verification failed: " + copy.Key);
                 }
                 count++;
             }
@@ -189,8 +190,8 @@ internal static class BridgeDependencyCopies
         }
         catch (Exception exception) when (exception is not UnauthorizedAccessException)
         {
-            error = $"Dependency persistence failed: owner={owner}; CID={activeCid}; phase={phase}; {exception.Message}";
-            failed?.Invoke(new IOException(error, exception));
+            error = $"Dependency persistence failed: owner={owner}; CID={activeCid}; phase={phase}; {exception.GetType().Name}: {exception.Message}";
+            failed?.Invoke(new InvalidOperationException(error, exception));
             return false;
         }
     }
@@ -214,7 +215,7 @@ internal static class BridgeDependencyCopies
             else
             {
                 if (!BridgeFileAccess.ReadText(path).Trim().Equals(prefix,StringComparison.Ordinal))
-                    throw new IOException("Dependency sidecar changed during repair: " + path);
+                    throw new InvalidDataException("Dependency sidecar changed during repair: " + path);
                 File.Replace(temporary,target,null);
             }
             created = false;
@@ -243,13 +244,15 @@ internal static class BridgeDependencyCopies
 // and exceptions. The hot path uses a value-type scope and never logs individual assets.
 internal sealed class DependencySaveTimings
 {
-    internal enum Stage { Other, Traversal, Resolve, SourceRead, GlobalIndex, MidMipIndex, Preflight, Write, Verify, Footprint }
-    private readonly long[] _ticks = new long[(int)Stage.Footprint + 1];
+    internal enum Stage { Other, Traversal, Resolve, SourceRead, GlobalIndex, MidMipIndex, Preflight, Write, Verify }
+    internal int ResolveCalls, PreflightCopies, PostWriteChecks;
+    internal long SourceBytesRead, PayloadBytesWritten;
+
+#if DEBUG && BRIDGE_PROFILING
+    private readonly long[] _ticks = new long[(int)Stage.Verify + 1];
     private readonly long _start = Stopwatch.GetTimestamp();
     private long _last;
     private Stage _current;
-    internal int ResolveCalls, PreflightCopies, PostWriteChecks;
-    internal long SourceBytesRead, PayloadBytesWritten;
     // Retained diagnostic fields for log consumers; dependency lookup no longer builds indices.
     internal const int GlobalIndexBuilds = 0, MidMipIndexBuilds = 0, MidMipCacheReads = 0;
     internal const long MidMipBytesRead = 0;
@@ -288,9 +291,13 @@ internal sealed class DependencySaveTimings
             .ToString("F3", CultureInfo.InvariantCulture);
         return $"traversalMs={Milliseconds(Stage.Traversal)}, resolveMs={Milliseconds(Stage.Resolve)}, sourceReadMs={Milliseconds(Stage.SourceRead)}, " +
             $"globalIndexMs={Milliseconds(Stage.GlobalIndex)}, midMipIndexMs={Milliseconds(Stage.MidMipIndex)}, preflightMs={Milliseconds(Stage.Preflight)}, " +
-            $"writeMs={Milliseconds(Stage.Write)}, verifyMs={Milliseconds(Stage.Verify)}, footprintMs={Milliseconds(Stage.Footprint)}, otherMs={Milliseconds(Stage.Other)}, " +
+            $"writeMs={Milliseconds(Stage.Write)}, verifyMs={Milliseconds(Stage.Verify)}, otherMs={Milliseconds(Stage.Other)}, " +
             $"resolveCalls={ResolveCalls}, globalIndexBuilds={GlobalIndexBuilds}, midMipIndexBuilds={MidMipIndexBuilds}, " +
             $"sourceBytesRead={SourceBytesRead}, midMipCacheReads={MidMipCacheReads}, midMipBytesRead={MidMipBytesRead}, " +
             $"preflightCopies={PreflightCopies}, postWriteChecks={PostWriteChecks}, payloadBytesWritten={PayloadBytesWritten}";
     }
+#else
+    internal readonly struct Scope : IDisposable { public void Dispose() { } }
+    internal Scope Measure(Stage stage) => default;
+#endif
 }

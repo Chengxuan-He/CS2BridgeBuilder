@@ -20,6 +20,7 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
     private static bool _modLoaded;
     private bool _manualRequested;
     private BridgeSelfCheckReport? _pendingNotice;
+    private (string? Stage, Type? Type, string? Message) _lastRetryFailure;
     private readonly HashSet<string> _copiedOwners = new(StringComparer.Ordinal);
 
     internal static bool IsStartupInspection { get; private set; }
@@ -35,7 +36,7 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
         Enabled = false;
 
         }
-        catch (Exception exception) when (exception is not UnauthorizedAccessException) { BridgeInspectionLog.Error("Inspection OnCreate: " + exception); }
+        catch (Exception exception) when (exception is not UnauthorizedAccessException) { BridgeInspectionLog.Error(exception, "Inspection OnCreate"); }
     }
 
     internal static bool CanCheck
@@ -46,8 +47,23 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
         && GameManager.instance.gameMode == GameMode.MainMenu
         && GameManager.instance.state == GameManager.State.WorldReady
         && !GameManager.instance.isGameLoading && !IsStartupInspection && BridgeAssetLoading.Ready; }
-            catch (Exception exception) when (exception is not UnauthorizedAccessException) { BridgeInspectionLog.Error("Inspection readiness: " + exception); return false; }
+            catch (Exception exception) when (exception is not UnauthorizedAccessException)
+            {
+                // Settings also query readiness when there is no outstanding inspection.
+                if (_active != null && (_active._startupPending || _active._manualRequested || _active._pendingNotice != null))
+                    _active.ReportRetry("readiness", exception);
+                return false;
+            }
         }
+    }
+
+    private void ReportRetry(string stage, Exception? failure)
+    {
+        var reason = (stage, failure?.GetType(), failure?.Message);
+        if (_lastRetryFailure == reason) return;
+        _lastRetryFailure = reason;
+        if (failure != null) BridgeInspectionLog.Error(failure, $"Bridge inspection {stage} pending retry.");
+        else BridgeInspectionLog.Error($"Bridge inspection {stage} pending retry: native dialog did not open");
     }
 
     internal void ScheduleInspectionAfterLoad()
@@ -60,10 +76,9 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
         _active = this;
         _startupPending = true;
         Enabled = true;
-        BridgeInspectionLog.Info("Bridge self-check waiting for mod initialization + native prefab loading + PDX asset batches.");
 
         }
-        catch (Exception exception) when (exception is not UnauthorizedAccessException) { BridgeInspectionLog.Error("Inspection ScheduleInspectionAfterLoad: " + exception); }
+        catch (Exception exception) when (exception is not UnauthorizedAccessException) { BridgeInspectionLog.Error(exception, "Inspection ScheduleInspectionAfterLoad"); }
     }
 
     internal static void StopInspection()
@@ -80,7 +95,7 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
         _modLoaded = false;
 
         }
-        catch (Exception exception) when (exception is not UnauthorizedAccessException) { BridgeInspectionLog.Error("Inspection StopInspection: " + exception); }
+        catch (Exception exception) when (exception is not UnauthorizedAccessException) { BridgeInspectionLog.Error(exception, "Inspection StopInspection"); }
     }
 
     internal void RequestManualCheck()
@@ -92,7 +107,7 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
         Enabled = true;
 
         }
-        catch (Exception exception) when (exception is not UnauthorizedAccessException) { BridgeInspectionLog.Error("Inspection RequestManualCheck: " + exception); }
+        catch (Exception exception) when (exception is not UnauthorizedAccessException) { BridgeInspectionLog.Error(exception, "Inspection RequestManualCheck"); }
     }
 
     protected override void OnGamePreload(Purpose purpose, GameMode mode)
@@ -104,7 +119,7 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
         Enabled = false;
 
         }
-        catch (Exception exception) when (exception is not UnauthorizedAccessException) { BridgeInspectionLog.Error("Inspection OnGamePreload: " + exception); }
+        catch (Exception exception) when (exception is not UnauthorizedAccessException) { BridgeInspectionLog.Error(exception, "Inspection OnGamePreload"); }
     }
 
     protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode)
@@ -121,7 +136,7 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
         Enabled = _modLoaded && mode == GameMode.MainMenu;
 
         }
-        catch (Exception exception) when (exception is not UnauthorizedAccessException) { BridgeInspectionLog.Error("Inspection OnGameLoadingComplete: " + exception); }
+        catch (Exception exception) when (exception is not UnauthorizedAccessException) { BridgeInspectionLog.Error(exception, "Inspection OnGameLoadingComplete"); }
     }
 
     protected override void OnUpdate()
@@ -129,15 +144,18 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
         try
         {
         if (!CanCheck) return;
-        BridgeCatalogCapture.TryWrite(World.GetOrCreateSystemManaged<PrefabSystem>(), refresh: true);
-        if (_startupPending || _manualRequested)
+        if (_pendingNotice == null && (_startupPending || _manualRequested))
         {
+#if DEBUG
+            BridgeCatalogCapture.TryWrite(World.GetOrCreateSystemManaged<PrefabSystem>(), refresh: true);
+#endif
+            _lastRetryFailure = default;
             var manual = _manualRequested;
             _manualRequested = false;
             _startupPending = false;
             RunInspection(manual);
         }
-        if (_pendingNotice == null) { Enabled = _startupPending; return; }
+        if (_pendingNotice == null) { _lastRetryFailure = default; Enabled = _startupPending; return; }
         if (GameManager.instance.userInterface?.appBindings == null)
         {
             Enabled = true;
@@ -146,31 +164,36 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
         var key = _pendingNotice;
         try
         {
-            if (Mod.ShowRecoveryMessage(key.Message(), key.RequiresRestart))
-            { _pendingNotice = null; Enabled = _startupPending; }
+            if (Mod.ShowRecoveryMessage(key.Message(), key.RequiresRestart, out var failure))
+            {
+                _lastRetryFailure = default;
+                _pendingNotice = null;
+                Enabled = _startupPending || _manualRequested;
+            }
+            else ReportRetry("result dialog", failure);
         }
         catch (Exception exception) when (exception is not UnauthorizedAccessException)
         {
-            BridgeInspectionLog.Error("Inspection result formatting: " + exception);
+            ReportRetry("result presentation", exception);
         }
 
         }
-        catch (Exception exception) when (exception is not UnauthorizedAccessException) { BridgeInspectionLog.Error("Inspection OnUpdate: " + exception); }
+        catch (Exception exception) when (exception is not UnauthorizedAccessException) { ReportRetry("update", exception); }
     }
 
     private void RunInspection(bool manual)
     {
+#if DEBUG
         if (BridgeRenderDiagnosticSession.ReadOnlyAssets)
         {
             BridgeInspectionLog.Info("Bridge self-check migration/recovery deferred for explicit read-only render diagnostics.");
             return;
         }
+#endif
         var timer = System.Diagnostics.Stopwatch.StartNew();
         IsStartupInspection = true;
         var report = new BridgeSelfCheckReport();
         var permissionFailed = false;
-        _pendingNotice = null;
-        BridgeInspectionLog.Info($"Bridge self-check started: {(manual ? "manual" : "mod initialized + all native asset batches complete")}");
         try
         {
             // Configuration migration is part of self-check; normal readers accept JSON only.
@@ -271,7 +294,6 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                         continue;
                     }
                     failures[owner] = "Dependency migration failed: " + migrationError;
-                    BridgeInspectionLog.Error($"Bridge dependency migration failed UUID={owner}; scheduling removal: {migrationError}");
                 }
                 else if (writtenFiles != 0)
                 {
@@ -300,7 +322,6 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                         break;
                     }
                     report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
-                    BridgeInspectionLog.Info($"Bridge dependency snapshots supplemented UUID={owner}; writtenFiles={writtenFiles}; external material dependencies included; live references unchanged.");
                 }
 
                 }
@@ -333,7 +354,6 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                     report.RequireRestart();
                     report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
                     failures[owner] = "Loaded bridge network failed registration: " + rejected.Path;
-                    BridgeInspectionLog.Warn($"Bridge self-check invalid UUID={owner}: {failures[owner]}");
                 }
                 catch (Exception exception) when (exception is not UnauthorizedAccessException)
                 { Preserve(owner, "Owner registration inspection unavailable: " + exception); }
@@ -342,7 +362,6 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
             stageStart = timer.ElapsedMilliseconds;
             var backup = Path.Combine(BridgeRecoveryLocation.Path,
                 DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fffffff", System.Globalization.CultureInfo.InvariantCulture));
-            foreach (var pair in dependencies) scope.Paths(pair.Key).UnionWith(pair.Value.Files);
             var pendingCreations = new Dictionary<string, string>(StringComparer.Ordinal);
             // Recovered disk references are still null in memory until restart; never serialize them back.
             foreach (var owner in owners.Where(o => !failures.ContainsKey(o) && !deferredOwners.Contains(o) && !_copiedOwners.Contains(o)))
@@ -381,7 +400,6 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                         continue;
                     }
                     failures[owner] = "Independent migration failed: " + conversionError;
-                    BridgeInspectionLog.Error($"Independent bridge migration failed UUID={owner}; scheduling removal after rollback: {conversionError}");
                     continue;
                 }
                 if (followUp == BridgePortableMigration.FollowUp.CommitPending)
@@ -427,7 +445,7 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                     migrationErrors++;
                     report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
                     if (migrationCandidates.Contains(owner)) _copiedOwners.Add(owner);
-                    BridgeInspectionLog.Error(receiverError);
+                    BridgeInspectionLog.Error($"Bridge retained for retry UUID={owner}: {receiverError}");
                     // This material correction has rolled back its own writes.
                     // Retain the bridge for retry; it is not an owner retirement reason.
                     continue;
@@ -453,7 +471,6 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                         continue;
                     }
                     failures[owner] = "Legacy component migration failed: " + renameError;
-                    BridgeInspectionLog.Error($"Legacy bridge component migration failed UUID={owner}; scheduling removal: {renameError}");
                     continue;
                 }
                 namesMs += timer.ElapsedMilliseconds - stageStart;
@@ -475,7 +492,6 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                     }
                     report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
                     failures[owner] = "Owner layout conflict: " + layoutError;
-                    BridgeInspectionLog.Error($"Confirmed file layout conflict UUID={owner}; scheduling recovery: {layoutError}");
                     continue;
                 }
                 if (relocated.Count != 0) report.Changed();
@@ -504,7 +520,7 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                         migrationErrors++;
                         report.Set(owner, BridgeSelfCheckReport.Outcome.Unfinished);
                         if (migrationCandidates.Contains(owner)) _copiedOwners.Add(owner);
-                        BridgeInspectionLog.Error($"Pending creation retained for retry UUID={owner}: {exception}");
+                        BridgeInspectionLog.Error(exception, $"Pending creation retained for retry UUID={owner}");
                         continue;
                     }
                 }
@@ -537,10 +553,9 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                     if (!audit.Complete)
                     {
                         removalErrors++;
-                        BridgeInspectionLog.Error($"Bridge removal failed UUID={failure.Key}: {audit.Error}");
+                        BridgeInspectionLog.Error($"Bridge removal audit failed UUID={failure.Key}; cause={failure.Value}; audit={audit.Error}");
                         continue;
                     }
-                    BridgeInspectionLog.Warn($"Bridge self-check retiring '{failure.Key}': {failure.Value}");
                     // Retirement may move/delete some files before reporting failure. Cached assets
                     // for this owner are unsafe to read again until restart, even when it is not retired.
                     _copiedOwners.Add(failure.Key);
@@ -549,26 +564,26 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                     if (!retired)
                     {
                         removalErrors++;
-                        BridgeInspectionLog.Error($"Bridge removal failed UUID={failure.Key}: {error}");
+                        BridgeInspectionLog.Error($"Bridge removal failed UUID={failure.Key}; cause={failure.Value}; removal={error}");
                         continue;
                     }
                     BridgeStartupRecovery.Retired.Add(failure.Key);
                     report.Set(failure.Key, error.Length == 0
                         ? BridgeSelfCheckReport.Outcome.RemovedBackedUp : BridgeSelfCheckReport.Outcome.RemovedWithoutBackup);
                     removed++;
-                    BridgeInspectionLog.Info($"Bridge retired UUID={failure.Key}; backup={backup}; backupComplete={error.Length == 0}");
-                    if (error.Length != 0) BridgeInspectionLog.Warn(error);
+                    BridgeInspectionLog.Warn($"Bridge retired UUID={failure.Key}; cause={failure.Value}; backup={backup}; " +
+                        (error.Length == 0 ? "backupComplete=true" : "backupComplete=false; " + error));
                 }
                 catch (Exception exception) when (exception is not UnauthorizedAccessException)
                 {
                     removalErrors++;
-                    BridgeInspectionLog.Error($"Bridge removal failed UUID={failure.Key}: {exception}");
+                    BridgeInspectionLog.Error(exception, $"Bridge removal failed UUID={failure.Key}; cause={failure.Value}");
                 }
             }
             var retirementMs = timer.ElapsedMilliseconds - stageStart;
             var elapsedMs = timer.ElapsedMilliseconds;
             var otherMs = elapsedMs - discoveryMs - dependencyMs - validationMs - portableMs - namesMs - layoutMs - retirementMs;
-            BridgeInspectionLog.Info($"Bridge self-check result: elapsedMs={elapsedMs}, validationMs={validationMs}, retirementMs={retirementMs}, discoveryMs={discoveryMs}, dependencyMs={dependencyMs}, portableMs={portableMs}, namesMs={namesMs}, layoutMs={layoutMs}, otherMs={otherMs}, owners={owners.Count}, cacheTraversals={scope.CacheTraversals}, cacheHeaders={scope.CacheHeaders}, removed={removed}, migrated={report.Count(BridgeSelfCheckReport.Outcome.Migrated)}, protectedChangedOwners={_copiedOwners.Count}, removalErrors={removalErrors}, migrationErrors={migrationErrors}; cached assets include registration failures; live-reference mutation disabled.");
+            BridgeInspectionLog.Info($"Bridge self-check result: elapsedMs={elapsedMs}, validationMs={validationMs}, retirementMs={retirementMs}, discoveryMs={discoveryMs}, dependencyMs={dependencyMs}, portableMs={portableMs}, namesMs={namesMs}, layoutMs={layoutMs}, otherMs={otherMs}, owners={owners.Count}, cacheTraversals={scope.CacheTraversals}, cacheHeaders={scope.CacheHeaders}, removed={removed}, migrated={report.Count(BridgeSelfCheckReport.Outcome.Migrated)}, protectedChangedOwners={_copiedOwners.Count}, removalErrors={removalErrors}, migrationErrors={migrationErrors}, manual={manual}, unfinished={report.Count(BridgeSelfCheckReport.Outcome.Unfinished)}, restartRequired={report.RequiresRestart}");
         }
         catch (UnauthorizedAccessException)
         {
@@ -577,7 +592,7 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
         }
         catch (Exception exception) when (exception is not UnauthorizedAccessException)
         {
-            BridgeInspectionLog.Error("Bridge inspection unavailable scope; retaining completed outcomes: " + exception);
+            BridgeInspectionLog.Error(exception, "Bridge inspection unavailable scope; retaining completed outcomes.");
         }
         finally
         {
@@ -587,10 +602,8 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
             {
                 _pendingNotice = report;
             }
-            // Finalize the normal outcome summary; never propagate to the game loop.
             IsStartupInspection = false;
             Enabled = _pendingNotice != null || _startupPending;
-            BridgeInspectionLog.Info($"Bridge self-check finished: results={report.Total}, restartRequired={report.RequiresRestart}");
         }
     }
 }

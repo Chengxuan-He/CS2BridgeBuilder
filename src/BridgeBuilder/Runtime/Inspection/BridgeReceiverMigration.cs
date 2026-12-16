@@ -60,7 +60,6 @@ internal static class BridgeReceiverMigration
                 File.WriteAllBytes(BridgeFileAccess.Native(pair.Key), pair.Value);
             }
             changed = replacements.Count != 0;
-            BridgeInspectionLog.Info($"Movable receiver inspection UUID={owner}; referencedSurfaces={cids.Count}; updatedSurfaces={replacements.Count}; current-format assets retained unchanged.");
             return true;
         }
         catch (Exception exception) when (exception is not UnauthorizedAccessException) { error = "Receiver material migration: " + exception.Message; return false; }

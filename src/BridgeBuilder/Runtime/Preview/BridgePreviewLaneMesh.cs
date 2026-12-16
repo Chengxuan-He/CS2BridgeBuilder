@@ -15,6 +15,7 @@ namespace BridgeBuilder.Runtime;
 internal sealed class BridgePreviewLaneMesh : IDisposable
 {
     private readonly List<Mesh> _owned = new();
+    private bool _disposed;
     private readonly struct Cut
     {
         internal readonly BridgePreviewLaneCut.Source Source;
@@ -164,13 +165,14 @@ internal sealed class BridgePreviewLaneMesh : IDisposable
         }
         for(int i=draws.Count-1;i>=firstDraw;i--)
             if(draws[i].Mesh.GetIndexCount(draws[i].SubMesh)==0)draws.RemoveAt(i);
-        Mod.Log.Info($"Preview lane batch: lanes={lanes.Length}; sourceSnapshots={sources.Count}; cutInstances={inputs.Length}; workerJobs=1; draws={draws.Count-firstDraw}.");
         return true;
     }
 
     public void Dispose()
     {
-        foreach (var mesh in _owned) if (mesh != null) UnityEngine.Object.DestroyImmediate(mesh);
+        if (_disposed) return;
+        _disposed = true;
+        foreach (var mesh in _owned) BridgePreviewCleanup.Destroy(mesh);
         _owned.Clear();
     }
 }

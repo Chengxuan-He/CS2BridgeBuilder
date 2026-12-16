@@ -11,10 +11,8 @@ internal sealed partial class MovableNetworkContext
         internal readonly Vector3 Start, Control1, Control2, End;
         internal readonly float Width, StartWidth, EndWidth;
         internal readonly LaneFlags Flags;
-        internal readonly string Prefab;
-        internal readonly bool Straight;
-        internal RoadLane(Vector3 start, Vector3 control1, Vector3 control2, Vector3 end, float width, float startWidth, float endWidth, LaneFlags flags, bool straight, string prefab)
-        { Start = start; Control1=control1; Control2=control2; End = end; Width = width; StartWidth = startWidth; EndWidth = endWidth; Flags = flags; Straight = straight; Prefab=prefab; }
+        internal RoadLane(Vector3 start, Vector3 control1, Vector3 control2, Vector3 end, float width, float startWidth, float endWidth, LaneFlags flags)
+        { Start = start; Control1=control1; Control2=control2; End = end; Width = width; StartWidth = startWidth; EndWidth = endWidth; Flags = flags; }
 
         internal MovableRoadLaneLayout.Kind Type
         {

@@ -38,7 +38,12 @@ for its authored biases without requiring an unused nested mesh list.
 
 The recorded moving mechanisms require LOD1 and LOD2 except for PedestrianDraw02,
 whose mechanism and footing require only LOD1. Its column still requires both lower
-levels. Keep all declared levels when assembling an entire chain. The Draw02 approach
+levels. Keep all declared levels when assembling an entire chain.
+For fixed towers and pieces, read each source LOD declaration once per assembly
+and pass it to the derivation step. Resolve each declared slot at its original index
+before assigning the completed array to private LodProperties. Reject null holes
+even when later slots are valid. Preserve legal absent and empty lists. Never
+attach a partially built chain or write through source-owned properties. The Draw02 approach
 includes a root-only intersection piece. Native roads, lanes and attachments may have
 no lower meshes. In that case use the root, and for a distance beyond a nonempty native
 list use its last mesh. An unresolved reference inside a selected slot cannot stand in

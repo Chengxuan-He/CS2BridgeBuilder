@@ -22,6 +22,9 @@ internal sealed class PrefabGraphCloner
     private readonly string? _dependencyOwner;
     private readonly bool _borrowRegisteredLanes;
     private readonly bool _editing;
+    private readonly bool _branch;
+    private Func<NetGeometryPrefab, NetGeometryPrefab?>? _selectedRoot;
+    private DeckRole? _role;
     internal bool PersistentDeck => _editing || (!_borrowRegisteredLanes && !string.IsNullOrEmpty(_dependencyOwner));
     private readonly Dictionary<object, object> _records = new(ReferenceEqualityComparer<object>.Instance);
     private Dictionary<ComponentBase, ComponentBase>? _components;
@@ -49,9 +52,10 @@ internal sealed class PrefabGraphCloner
 
     internal IReadOnlyList<PrefabCloneNode> Nodes => _nodes;
 
-    private PrefabGraphCloner()
+    private PrefabGraphCloner(bool branch)
     {
         _editing = true;
+        _branch = branch;
         _settings = new ExportSettings();
         _report = new ExportReport();
     }
@@ -59,21 +63,39 @@ internal sealed class PrefabGraphCloner
     // Native Clone uses Unity JSON. Retain it for native prefabs, but avoid
     // projecting provider components and section records through that format.
     // The caller binds the existing asset only after receiving a private copy.
-    internal static PrefabBase? CopyProviderForEdit(PrefabBase source)
+    internal static PrefabBase? CopyProviderForEdit(PrefabBase source) =>
+        CopyProvider(source, source.name, false);
+
+    // The composed graph already owns its dependencies. A new moving branch
+    // can reuse those nodes, including ones awaiting registration in this save.
+    internal static PrefabBase? CopyProviderForBranch(PrefabBase source, string name) =>
+        CopyProvider(source, name, true);
+
+    private static PrefabBase? CopyProvider(PrefabBase source, string name, bool branch)
     {
         var native = typeof(PrefabBase).Assembly;
         if (source.GetType().Assembly == native &&
             !source.components.Any(c => c != null && c.GetType().Assembly != native) &&
             !(source is NetGeometryPrefab net &&
               net.m_Sections?.Any(s => s != null && s.GetType().Assembly != native) == true)) return null;
-        if (source.asset == null) throw new InvalidOperationException("Editing requires an existing prefab asset.");
+        if (!branch && source.asset == null) throw new InvalidOperationException("Editing requires an existing prefab asset.");
         var target = (PrefabBase)ScriptableObject.CreateInstance(source.GetType());
         if (target == null || target == source || target.asset != null || ReferenceEquals(target.components, source.components))
             throw new InvalidOperationException("Could not isolate the provider prefab for editing.");
-        var cloner = new PrefabGraphCloner();
+        var cloner = new PrefabGraphCloner(branch);
         cloner._clones.Add(source, target);
-        cloner.CopyPrefab(source, target, source.name, true);
-        return target;
+        try
+        {
+            cloner.CopyPrefab(source, target, name, true);
+            return target;
+        }
+        catch
+        {
+            foreach (var component in target.components) Object.DestroyImmediate(component);
+            target.components.Clear();
+            Object.DestroyImmediate(target);
+            throw;
+        }
     }
 
     internal RoadPrefab CloneRoad(RoadPrefab source, string exportName, string registeredIcon)
@@ -94,9 +116,64 @@ internal sealed class PrefabGraphCloner
     /// original is a registered prefab shared with everything else built from it: taking the pillars
     /// off a lower deck must not take them off every other track in the world.
     /// </summary>
-    internal NetPrefab CloneNet(NetPrefab source, string exportName)
+    internal NetPrefab CloneNet(NetPrefab source, string exportName,
+        Func<NetGeometryPrefab, NetGeometryPrefab?>? selectedRoot = null,
+        NetGeometryPrefab? repeatedDeck = null)
     {
-        return (NetPrefab)CloneRuntimePrefab(source, exportName, true);
+        _selectedRoot = selectedRoot;
+        try
+        {
+            if (repeatedDeck != null) _role = new DeckRole(repeatedDeck);
+            var result = (NetPrefab)CloneRuntimePrefab(source, exportName, true);
+            _role?.Detach(_clones);
+            return result;
+        }
+        finally { _selectedRoot = null; _role = null; }
+    }
+
+    // A second use of the same road usually shares its private child prefabs.
+    // Track reverse links while copying the first role, including links inside
+    // records and containers. Only paths back to a deck-local object need new
+    // children for the second role. A visited set also handles cyclic paths.
+    private sealed class DeckRole
+    {
+        private readonly Dictionary<object, List<object>> _parents = new(ReferenceEqualityComparer<object>.Instance);
+        private readonly HashSet<object> _local = new(ReferenceEqualityComparer<object>.Instance);
+        private object _parent = new(); // The working root is distinct from a bound external source.
+
+        internal DeckRole(NetGeometryPrefab source)
+        {
+            if (!source.isBuiltin && source.asset == null) _local.Add(source);
+            _local.Add(source.components);
+            if (source.m_Sections == null) return;
+            _local.Add(source.m_Sections);
+            foreach (var occurrence in source.m_Sections)
+                if (occurrence != null) _local.Add(occurrence);
+        }
+
+        internal object? Copy(PrefabGraphCloner graph, object? value)
+        {
+            if (value == null || value is string || value.GetType().IsValueType) return graph.CloneField(value);
+            var parent = _parent;
+            if (!_parents.TryGetValue(value, out var list)) _parents.Add(value, list = new List<object>());
+            list.Add(parent);
+            _parent = value;
+            try { return graph.CloneField(value); }
+            finally { _parent = parent; }
+        }
+
+        internal void Detach(Dictionary<PrefabBase, PrefabBase> clones)
+        {
+            var pending = new Stack<object>(_local);
+            while (pending.Count != 0)
+            {
+                var item = pending.Pop();
+                if (item is PrefabBase prefab) clones.Remove(prefab);
+                if (_parents.TryGetValue(item, out var parents))
+                    foreach (var parent in parents)
+                        if (_local.Add(parent)) pending.Push(parent);
+            }
+        }
     }
 
     private PrefabBase CloneRuntimePrefab(PrefabBase source, string? forcedName = null, bool isRoot = false)
@@ -108,6 +185,10 @@ internal sealed class PrefabGraphCloner
         if (!isRoot && _borrowRegisteredLanes && source is NetLanePrefab
             && Registry.TryGetEntity(source, out _)) return source;
         if (!isRoot && (source.isBuiltin || source.asset != null)) return source;
+        // An unbound provider may store a serialized back-reference to the
+        // selected road. A working deck has a shorter lifetime than that link.
+        if (!isRoot && source is NetGeometryPrefab net && _selectedRoot?.Invoke(net) is { } final)
+            return final;
 
         // Roots deliberately skip the reuse lookup. A root is always asked for by name, so handing back
         // a root that was built under a different name would silently produce one asset where two were
@@ -165,9 +246,6 @@ internal sealed class PrefabGraphCloner
             ReferenceEquals(target.components, source.components)))
             throw new InvalidOperationException("Could not isolate road child " + targetName);
         CopyPrefab(source, target, targetName, isRoot);
-        if (privateChild && (target.asset != null || target.components.Any(component =>
-            component == null || component.prefab != target || source.components.Contains(component))))
-            throw new InvalidOperationException("Invalid road child ownership " + targetName);
         return target;
     }
 
@@ -220,8 +298,7 @@ internal sealed class PrefabGraphCloner
 
             try
             {
-                var value = field.GetValue(source);
-                field.SetValue(target, CloneValue(value));
+                field.SetValue(target, CloneValue(field.GetValue(source)));
             }
             catch (Exception exception)
             {
@@ -237,7 +314,7 @@ internal sealed class PrefabGraphCloner
     {
         if (_depth >= 256) throw new InvalidOperationException("Road dependency graph exceeds safe clone depth.");
         _depth++;
-        try { return CloneField(value); }
+        try { return _role == null ? CloneField(value) : _role.Copy(this, value); }
         finally { _depth--; }
     }
 
@@ -248,7 +325,7 @@ internal sealed class PrefabGraphCloner
         {
             if (!_editing) return CloneRuntimePrefab(prefab);
             if (_clones.TryGetValue(prefab, out var self)) return self;
-            if (prefab != null && (prefab.isBuiltin || prefab.asset != null)) return prefab;
+            if (prefab != null && (_branch || prefab.isBuiltin || prefab.asset != null)) return prefab;
             throw new InvalidOperationException("An edit cannot register a new prefab dependency.");
         }
         if (value is ComponentBase component)
@@ -265,9 +342,10 @@ internal sealed class PrefabGraphCloner
 
         if (PersistentDeck && _records.TryGetValue(value, out var prior)) return prior;
         if (value is IEnumerable sequence && SerializedContainers.TryCopy(sequence, CloneValue,
-            PersistentDeck ? _records : null, out var collection)) return collection;
+            PersistentDeck ? _records : null, out var collection,
+            PersistentDeck && !_editing ? _report.Warning : null)) return collection;
 
-        if (!ShouldDeepClone(runtimeType) && (!PersistentDeck ||
+        if (value is not NetSectionInfo && !ShouldDeepClone(runtimeType) && (!PersistentDeck ||
             (runtimeType.Assembly == typeof(object).Assembly && !SerializedFields.IsTuple(runtimeType)))) return value;
 
         object clone;
@@ -277,9 +355,10 @@ internal sealed class PrefabGraphCloner
                 ? Activator.CreateInstance(runtimeType)!
                 : FormatterServices.GetUninitializedObject(runtimeType);
         }
-        catch
+        // Preview may borrow read-only records. Section occurrences are edited
+        // during composition, so their allocation failure must also propagate.
+        catch when (!PersistentDeck && value is not NetSectionInfo)
         {
-            if (PersistentDeck) throw;
             return value;
         }
 

@@ -1,4 +1,5 @@
 using BridgeBuilder.Runtime;
+using CS2Mods.Shared.Infrastructure;
 using System.Diagnostics;
 if(!OperatingSystem.IsWindows()){Console.WriteLine("SKIP Windows junction fixtures");return;}
 var root=Path.GetFullPath(Path.Combine("work","mapped-check-"+Guid.NewGuid().ToString("N")));Directory.CreateDirectory(root);
@@ -6,16 +7,61 @@ Console.WriteLine("FIXTURE "+root);
 string Dir(string p){Directory.CreateDirectory(p);return p;}
 void Link(string p,string target){Dir(Path.GetDirectoryName(p)!);var start=new ProcessStartInfo("powershell.exe"){UseShellExecute=false,CreateNoWindow=true};foreach(var a in new[]{"-NoProfile","-NonInteractive","-EncodedCommand",Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes("$ErrorActionPreference='Stop'; New-Item -ItemType Junction -Path '"+p.Replace("'","''")+"' -Target '"+target.Replace("'","''")+"' | Out-Null"))})start.ArgumentList.Add(a);using var child=Process.Start(start)!;child.WaitForExit();if(child.ExitCode!=0)throw new Exception("junction creation");}
 void Check(bool yes,string message){if(!yes)throw new Exception(message);Console.WriteLine("PASS "+message);}
-void Reject(Action action,string message){try{action();}catch(IOException){Console.WriteLine("PASS "+message);return;}throw new Exception(message);}
+void Reject(Action action, string message)
+{
+    try { action(); }
+    catch (BridgePathConflictException error)
+    {
+        Check(ExportReport.FileFailure(error) == null &&
+            ExportReport.FileFailure(new InvalidOperationException("save", error)) == null, message);
+        return;
+    }
+    throw new Exception(message);
+}
+void ExpectIo(Action action, string message)
+{
+    try { action(); }
+    catch (IOException error)
+    {
+        Check(ReferenceEquals(ExportReport.FileFailure(error), error), message);
+        return;
+    }
+    throw new Exception(message);
+}
 var owner="b"+Guid.NewGuid();var other="b"+Guid.NewGuid();var game=Dir(Path.Combine(root,"game"));var imported=Dir(Path.Combine(game,"ImportedData"));
 var mixed=Dir(Path.Combine(imported,owner+"-"+other));
 var mixedFile=Path.Combine(mixed,"unchanged");
 File.WriteAllText(mixedFile,"original");
+Reject(() => BridgeFileAccess.RequireOwnerWrite(game, "invalid", new[]{mixedFile}), "invalid UUID is not a file failure");
+Reject(() => BridgeFileAccess.RequireOwnerWrite(game, owner, new[]{Path.Combine(game, "Saves", owner)}),
+    "forbidden namespace is not a file failure");
+Reject(() => BridgeFileAccess.RequirePackWrite(game, ".."), "invalid pack name is not a file failure");
+Reject(() => BridgeFileAccess.MovePayload(mixed, Path.Combine(mixed, "inside")),
+    "recursive move blocked before any write");
+Reject(() => BridgeFileAccess.MovePayload(mixedFile, mixed), "occupied destination blocked before any write");
+using (File.Open(mixedFile, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+    ExpectIo(() => BridgeFileAccess.ReadText(mixedFile), "native read lock retains original file failure");
+try
+{
+    BridgeFileAccess.ReadBytes(mixed);
+    throw new Exception("Directory opened as a regular file");
+}
+catch (BridgeRequiredFilePermissionException denied)
+{
+    Check(denied.InnerException is UnauthorizedAccessException && ExportReport.FileFailure(denied) is UnauthorizedAccessException,
+        "native file access denial preserves the original permission error");
+}
+var security = new System.Security.SecurityException("restricted");
+var fileDenial = new BridgeRequiredFilePermissionException("read", mixedFile, security);
+Check(ExportReport.FileFailure(security) == null && ReferenceEquals(ExportReport.FileFailure(fileDenial), fileDenial),
+    "only file-specific security denials trigger a file warning");
 Reject(()=>BridgeFileAccess.RequireOwnerWrite(game,owner,new[]{mixedFile}),"mixed legacy owner path cannot authorize a write");
 Reject(()=>BridgeFileAccess.RequireOwnerRemoval(game,other,new[]{mixed}),"second owner in a legacy name cannot authorize removal");
 Check(File.ReadAllText(mixedFile)=="original","conflicting owner tokens preserve the original payload");
 var a=Dir(Path.Combine(imported,owner));var payload=Dir(Path.Combine(root,"payload"));File.WriteAllText(Path.Combine(payload,"data"),"same");Link(Path.Combine(a,"Appearance"),payload);Link(Path.Combine(a,"second"),payload);
 Check(BridgeFileAccess.LogicalUnder(Path.Combine(payload,"data"),Path.Combine(a,"Appearance"))==Path.Combine(a,"Appearance","data"),"known logical scope resolves native physical path");
+Reject(() => BridgeFileAccess.LogicalUnder(Path.Combine(payload, "data"), imported),
+    "ambiguous reverse mapping is not a file failure");
 var backup=Path.Combine(root,"backup");
 Reject(()=>BridgeFileAccess.MovePayload(a,backup),"retirement refuses a late nested mapping");
 Reject(()=>BridgeFileAccess.DeletePayload(a),"physical deletion refuses a late nested mapping");
@@ -55,7 +101,11 @@ Directory.Delete(Path.Combine(a,"Appearance"));
 BridgeDeletionIntent.Accept(game,owner);BridgeDeletionIntent.Cleanup(game,owner);
 Check(Directory.Exists(mapped)&&!Directory.Exists(a)&&Directory.Exists(imported),"deletion preserves both former target and ancestor");
 BridgeRemovalFiles.Clear(game,owner);Check(Directory.Exists(b),"repeated deletion preserves unrelated owner");
-var lockSource=Dir(Path.Combine(root,"locked-source"));var lockPayload=Dir(Path.Combine(root,"locked-target"));var locked=Path.Combine(lockPayload,"locked");File.WriteAllText(locked,"keep");Link(Path.Combine(lockSource,"nested"),lockPayload);using(var stream=new FileStream(locked,FileMode.Open,FileAccess.ReadWrite,FileShare.None))Reject(()=>BridgeFileAccess.MovePayload(lockSource,Path.Combine(root,"partial-backup")),"copy failure preserves source before deletion");Check(File.Exists(locked)&&Directory.Exists(lockSource),"failed copy retains all source payload");
+var lockSource=Dir(Path.Combine(root,"locked-source"));var lockPayload=Dir(Path.Combine(root,"locked-target"));var locked=Path.Combine(lockPayload,"locked");File.WriteAllText(locked,"keep");Link(Path.Combine(lockSource,"nested"),lockPayload);
+using (var stream = new FileStream(locked, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+    ExpectIo(() => BridgeFileAccess.MovePayload(lockSource, Path.Combine(root,"partial-backup")),
+        "copy failure preserves source before deletion");
+Check(File.Exists(locked)&&Directory.Exists(lockSource),"failed copy retains all source payload");
 var retry=Dir(Path.Combine(imported,owner));var gone=Dir(Path.Combine(root,"gone"));Link(Path.Combine(retry,"dangling"),gone);Directory.Delete(gone);
 Reject(()=>BridgeRemovalFiles.Clear(game,owner),"dangling junction requires inspection");
 Directory.Delete(Path.Combine(retry,"dangling"));BridgeRemovalFiles.Clear(game,owner);

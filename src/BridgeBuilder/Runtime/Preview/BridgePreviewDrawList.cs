@@ -44,13 +44,16 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
     private readonly BridgePreviewNetMesh _network = new();
     private readonly BridgePreviewLaneMesh _lanes = new();
     private readonly Dictionary<RenderPrefab, BridgePreviewOpenPose> _openPoses = new();
+    private bool _disposed;
     private bool _hasBounds;
     internal Bounds Bounds { get; private set; }
     internal Bounds ViewBounds { get; private set; }
     private readonly List<BridgePreviewFraming.Contribution> _viewContributions = new();
     internal IReadOnlyList<Draw> Draws => _draws;
+#if DEBUG
     internal IEnumerable<KeyValuePair<RenderPrefab, BridgePreviewOpenPose>> DiagnosticPoses => _openPoses;
     internal void WriteDiagnosticSources(System.IO.TextWriter text) => _resources.WriteDiagnosticSources(text);
+#endif
 
     internal BridgePreviewDrawList(BridgePreviewSession session, BridgeAppearanceProfile? appearance = null)
         => _resources = new BridgePreviewRenderResources(session, appearance);
@@ -326,16 +329,18 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
 
     public void Dispose()
     {
+        if (_disposed) return;
+        _disposed = true;
         _draws.Clear();
         _viewContributions.Clear();
         _objectPath.Clear();
         _objectLayouts.Clear();
-        foreach (var pose in _openPoses.Values) pose.Dispose();
+        foreach (var pose in _openPoses.Values) BridgePreviewCleanup.Dispose(pose);
         _openPoses.Clear();
-        foreach (var cap in _beamCapMeshes) UnityEngine.Object.DestroyImmediate(cap);
+        foreach (var cap in _beamCapMeshes) BridgePreviewCleanup.Destroy(cap);
         _beamCapMeshes.Clear();
-        _network.Dispose();
-        _lanes.Dispose();
-        _resources.Dispose();
+        BridgePreviewCleanup.Dispose(_network);
+        BridgePreviewCleanup.Dispose(_lanes);
+        BridgePreviewCleanup.Dispose(_resources);
     }
 }

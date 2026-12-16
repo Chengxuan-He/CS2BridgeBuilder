@@ -132,11 +132,33 @@ internal sealed class BridgeDiskAudit
         catch (Exception e) { error = "Unsafe removal scope, sources retained: " + e.Message; return false; }
     }
 
+    // A damaged owner may have many files. Keep representative paths and the total
+    // as each operation fails, including the permission error that triggers fallback.
+    private struct FileFailures
+    {
+        private string? _first, _last;
+        internal int Count { get; private set; }
+        internal void Add(string reason)
+        {
+            _first ??= reason;
+            _last = reason;
+            Count++;
+        }
+
+        internal string Summary => Count switch
+        {
+            0 => "",
+            1 => _first!,
+            2 => _first + "; " + _last,
+            _ => $"{Count} file failures; first={_first}; last={_last}"
+        };
+    }
+
     // Shared by explicit deletion and the self-check fallback after backup/move failure.
     internal bool DeleteFiles(ISet<string> owners, out string error)
     {
         if (!CanRemove(owners, out error)) return false;
-        var errors = new List<string>();
+        var errors = new FileFailures();
         foreach (var pair in FileOwners.Where(p => owners.Contains(p.Value)))
         {
             var path = Path.GetFullPath(pair.Key);
@@ -153,7 +175,7 @@ internal sealed class BridgeDiskAudit
             catch (UnauthorizedAccessException exception) { throw new BridgeRequiredFilePermissionException("delete", path, exception); }
             catch (Exception exception) { errors.Add(path + ": " + exception.Message); }
         }
-        error = string.Join("; ", errors);
+        error = errors.Summary;
         return errors.Count == 0;
     }
 
@@ -187,7 +209,7 @@ internal sealed class BridgeDiskAudit
         catch (BridgeRequiredFilePermissionException) { throw; }
         catch (UnauthorizedAccessException e) { throw new BridgeRequiredFilePermissionException("inspect backup containment", backup, e); }
         catch (Exception e) { error = "Backup unavailable; sources retained: " + e.Message; return false; }
-        var errors = new List<string>();
+        var errors = new FileFailures();
         foreach (var pair in FileOwners.Where(p => owners.Contains(p.Value)))
         {
             var source = Path.GetFullPath(pair.Key);
@@ -203,7 +225,7 @@ internal sealed class BridgeDiskAudit
                 catch (UnauthorizedAccessException e)
                 {
                     errors.Add("Backup destination permission denied: " + e.Message);
-                    error = string.Join("; ", errors);
+                    error = errors.Summary;
                     return DeleteAfterBackupFailure(owners, ref error);
                 }
                 var destination = UniqueTarget(Path.Combine(destinationRoot, Path.GetFileName(source)));
@@ -214,7 +236,7 @@ internal sealed class BridgeDiskAudit
             catch (UnauthorizedAccessException e) { throw new BridgeRequiredFilePermissionException("move", source, e); }
             catch (Exception e) { errors.Add("Move failed: " + source + ": " + e.Message); }
         }
-        error = string.Join("; ", errors);
+        error = errors.Summary;
         return errors.Count == 0;
     }
 

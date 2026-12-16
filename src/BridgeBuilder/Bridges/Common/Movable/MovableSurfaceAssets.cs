@@ -21,15 +21,24 @@ internal static class MovableSurfaceAssets
     }
     // Descriptor availability is not receiver compatibility. Only the common
     // material conversion entry may authorize binding to evaluated objects.
-    internal static bool TryReadSource(SurfaceAsset source, out SurfaceAsset result, out string? error)
+    internal static bool TryReadSource(SurfaceAsset source, out SurfaceAsset result, out string? error,
+        string? evaluatedRoadStyle = null)
     {
         result=null!;error=null;
         if (source == null) { error = "Original Surface is unavailable."; return false; }
         try
         {
             source.LoadHeader();
-            var template=AssetDatabase.global.resources.materialLibrary.GetMaterial(source.materialTemplateHash);
-            if(template==null || template.shader==null)
+            var library=AssetDatabase.global.resources.materialLibrary;
+            var template=library.GetMaterial(source.materialTemplateHash);
+            bool unavailable=template==null || template.shader==null || !template.shader.isSupported;
+            if(!unavailable && source.isVTMaterial)
+            {
+                var stacks=library.GetMaterialDescription(source.materialTemplateHash)?.m_Stacks;
+                unavailable=stacks==null || stacks.Length==0 || stacks.Length<source.stackCount ||
+                    stacks.Any(stack=>stack?.m_PropertyNames==null || stack.m_PropertyNames.Length>4);
+            }
+            if(unavailable && evaluatedRoadStyle==null)
             {error="Original Surface template/shader is unavailable: "+source.materialTemplateHash;return false;}
             using (new BridgeSurfaceLease(source))
             {
@@ -42,10 +51,37 @@ internal static class MovableSurfaceAssets
                     if(pair.Value!=null && pair.Value.isDummy)
                     {error="Original Surface texture is unavailable: "+pair.Key;return false;}
             }
+            if(unavailable)
+                return TryDefaultRoad(source,evaluatedRoadStyle!,"unavailable template, shader or VT layout",out result,out error);
             result=source;return true;
         }
         catch(System.Exception exception)
-        {result=null!;error="Original Surface reuse failed: "+exception.GetType().Name+": "+exception.Message;return false;}
+        {BridgeCreationDiagnostics.Capture(exception); result=null!;error="Original Surface reuse failed: "+exception.GetType().Name+": "+exception.Message;return false;}
+    }
+
+    // Only evaluated road/lane slots may borrow this immutable object Surface.
+    // A missing descriptor, failed read or missing required texture stays a failure.
+    internal static bool TryDefaultRoad(SurfaceAsset source, string styleId, string reason,
+        out SurfaceAsset result, out string? error)
+    {
+        result = null!;
+        var road = BridgePreparedMaterials.Road(styleId);
+        var candidate = road.Value;
+        if (!road.Success || candidate == null)
+        { error = road.Error ?? "Prepared road surface is unavailable."; return false; }
+        if (!TryReadSource(candidate, out _, out error)) return false;
+        if (!IsObjectSurface(candidate))
+        { error = "Prepared road surface has no native object shader."; return false; }
+        if (!TryValidateObjectProtocol(candidate, out error)) return false;
+        using (new BridgeSurfaceLease(candidate))
+        {
+            foreach (var property in new[] { "_BaseColorMap", "_NormalMap", "_MaskMap", "_ControlMask" })
+                if (!candidate.TryGetTexture(property, out var texture) || texture == null || texture.isDummy)
+                { error = "Prepared road surface is missing " + property; return false; }
+        }
+        Mod.Log.Warn($"Using prepared road surface: style={styleId}; source={source.id}; template={source.materialTemplateHash}; reason={reason}; fallback={candidate.id}.");
+        result = candidate;
+        return true;
     }
     internal static bool TryValidateObjectProtocol(SurfaceAsset surface, out string? error)
     {
@@ -66,6 +102,6 @@ internal static class MovableSurfaceAssets
                 return true;
             }
         }
-        catch (System.Exception exception) { error = "Object material protocol read failed: " + exception; return false; }
+        catch (System.Exception exception) {BridgeCreationDiagnostics.Capture(exception);  error = "Object material protocol read failed: " + exception; return false; }
     }
 }

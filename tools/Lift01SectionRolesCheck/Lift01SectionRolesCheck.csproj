@@ -8,6 +8,7 @@
     <Reference Include="$(GameManagedDir)/Unity.Entities.dll" />
     <Reference Include="$(GameManagedDir)/Unity.Mathematics.dll" />
     <Compile Include="../../src/BridgeBuilder/Bridges/Common/BridgeSectionSelection.cs" Link="BridgeSectionSelection.cs" />
+    <Compile Include="../../vendor/CS2ModShared/src/Infrastructure/SerializedFields.cs" Link="SerializedFields.cs" />
     <Compile Include="../../src/BridgeBuilder/Bridges/Types/Lift01/Lift01SectionRoles.cs" Link="Lift01SectionRoles.cs" />
     <Compile Include="../../src/BridgeBuilder/Bridges/Types/Lift03/Lift03SectionRoles.cs" Link="Lift03SectionRoles.cs" />
     <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableSectionGraph.cs" Link="MovableSectionGraph.cs" />

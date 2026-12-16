@@ -1,5 +1,5 @@
 // Models ECS topology and job dispatch only. This does not simulate game geometry or Burst.
-using System.Collections;
+using System.Collections.Concurrent;
 using Colossal.Mathematics;
 namespace Unity.Entities
 {
@@ -63,7 +63,18 @@ namespace Unity.Jobs
         }
     }
 }
-namespace UnityEngine { public static class Time { public static int frameCount; } }
+namespace Colossal.Core
+{
+    public static class MainThreadDispatcher
+    {
+        public static readonly ConcurrentQueue<Action> Pending = new();
+        public static Guid RegisterUpdater(Action action)
+        {
+            Pending.Enqueue(action);
+            return Guid.NewGuid();
+        }
+    }
+}
 namespace Game
 {
     public class GameSystemBase { public Unity.Entities.EntityManager EntityManager=new(); public Unity.Entities.World World=new(); }
@@ -128,9 +139,11 @@ namespace Game.Prefabs
     public class PrefabSystem
     {
         public Dictionary<Entity,NetPrefab> Values=new();
+        public int Lookups;
         // Native TryGetPrefab reports a valid index even if "as T" yields null.
         public bool TryGetPrefab<T>(Entity e,out T value) where T:NetPrefab
         {
+            Lookups++;
             if (e.Index == 9999) throw new ArgumentOutOfRangeException(nameof(e));
             var present = Values.TryGetValue(e, out var p);
             value = (p as T)!;
@@ -152,7 +165,12 @@ namespace Game.Prefabs
 namespace BridgeBuilder
 {
     internal static class Mod { public static Logger Log=new(); }
-    internal class Logger { public void Info(string message){} public void Warn(string message){} public void Warn(Exception e,string message){} }
+    internal class Logger
+    {
+        public readonly List<string> Warnings = new();
+        public void Warn(string message) => Warnings.Add(message);
+        public void Warn(Exception e, string message) => Warnings.Add(message);
+    }
 }
 namespace BridgeBuilder.Runtime
 {
@@ -161,10 +179,6 @@ namespace BridgeBuilder.Runtime
         public static bool IsPrefabName(string s)=>s.Length==37 && s[0]=='b' && Guid.TryParse(s.Substring(1),out _);
         public static bool TryFileOwner(string s, out string owner) => IsPrefabName(owner = s);
     }
-}
-namespace BridgeBuilder.Systems
-{
-    public class BridgeRailSeamAuditSystem { public void Observe(Unity.Entities.Entity e){} }
 }
 namespace NodeController.Main.Systems
 {

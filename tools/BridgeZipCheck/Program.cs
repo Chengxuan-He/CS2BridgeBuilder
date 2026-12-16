@@ -31,17 +31,26 @@ try {
  using (var batch = new BridgeZipExport.Export(new[] {source,other}))
  {
      BridgeZipExport.Invalidate(Path.GetFileName(other));
-     Cancelled(() => batch.Write(Path.Combine(root,"cancelled.zip"),"Bridges"));
+     try { batch.Write(Path.Combine(root,"cancelled.zip"),"Bridges"); throw new Exception("Cancellation lost"); }
+     catch (OperationCanceledException error) {
+         var context = BridgeZipExport.FailureContext(error);
+         if (!context.Contains("stage=source-changed; selected=2; owner=" + Path.GetFileName(other)))
+             throw new Exception("Wrong invalidation owner: " + context);
+     }
  }
  using (var batch = new BridgeZipExport.Export(new[] {source,other}))
      Fails(() => batch.Write(Path.Combine(other,"invalid.zip"),"Bridges"));
  Console.WriteLine("PASS batch ZIP isolation, cancellation and destination containment");
  var rejected = Path.Combine(root, "rejected.zip");
- void RejectCid(Action action)
+ void RejectCid(Action action, int count = 1)
  {
      try { action(); }
-     catch (BridgeZipExport.InvalidRootCidException)
+     catch (BridgeZipExport.InvalidRootCidException error)
      {
+         var context = BridgeZipExport.FailureContext(error);
+         if (!context.Contains("selected=" + count + "; owner=" + Path.GetFileName(other)) ||
+             !context.Contains("stage=") || context.Contains(Path.GetFileName(source)))
+             throw new Exception("Wrong failed export owner: " + context);
          if (File.Exists(rejected) || Directory.GetFiles(root,"*.tmp").Length != 0)
              throw new Exception("Partial archive after CID failure");
          return;
@@ -55,7 +64,7 @@ try {
      else File.WriteAllText(sidecar, cid);
      RejectCid(() => BridgeZipExport.Write(other, rejected, "Single"));
      using var batch = new BridgeZipExport.Export(new[] { source, other });
-     RejectCid(() => batch.Write(rejected, "Bridges"));
+     RejectCid(() => batch.Write(rejected, "Bridges"), 2);
  }
  File.WriteAllText(sidecar, validCid);
  var otherRoot = Path.Combine(other,"Prefabs","Bridge.Prefab");

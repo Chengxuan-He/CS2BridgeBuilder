@@ -34,7 +34,7 @@ internal sealed class MovableAtlasChannel : IDisposable
             if(!candidate.Submit(program,source,out error))return false;
             result=candidate;return true;
         }
-        catch(Exception exception){error="Atlas channel creation: "+exception.Message;return false;}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); error="Atlas channel creation: "+exception.Message;return false;}
         finally{if(result==null && !candidate.TryDispose(out var cleanup))error=(error??"Atlas creation failed")+"; cleanup: "+cleanup;}
     }
 
@@ -81,7 +81,7 @@ internal sealed class MovableAtlasChannel : IDisposable
                 }
             }
         }
-        catch(Exception exception){error="Atlas channel submission: "+exception.Message;return false;}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); error="Atlas channel submission: "+exception.Message;return false;}
         return true;
     }
 
@@ -95,7 +95,7 @@ internal sealed class MovableAtlasChannel : IDisposable
             if (request.hasError) _readFailure = "Moving-road GPU atlas readback failed at mip " + level;
             else Texture.SetPixelData(request.GetData<byte>(), level);
         }
-        catch (Exception exception) { _readFailure = "Atlas channel readback: " + exception.Message; }
+        catch (Exception exception) {BridgeCreationDiagnostics.Capture(exception);  _readFailure = "Atlas channel readback: " + exception.Message; }
         finally
         {
             _pending--;
@@ -123,7 +123,7 @@ internal sealed class MovableAtlasChannel : IDisposable
             for(int mip=0;mip<_requests.Count;mip++)Texture.SetPixelData(_requests[mip].GetData<byte>(),mip);
             return true;
         }
-        catch(Exception exception){error="Atlas channel readback: "+exception.Message;return false;}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); error="Atlas channel readback: "+exception.Message;return false;}
     }
 
     internal bool TryDispose(out string? error)
@@ -173,27 +173,27 @@ internal sealed class MovableAtlasChannel : IDisposable
                 if (request.done) _requests.RemoveAt(i);
                 else if (wait) Failed("readback wait: completion unconfirmed");
             }
-            catch(Exception exception){Failed("readback wait: "+exception.Message);}
+            catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); Failed("readback wait: "+exception.Message);}
         }
         // A request whose completion could not be established can still read these buffers.
         // Retain ownership for retry instead of releasing GPU inputs under an active request.
         if(_requests.Count==0)
         {
             for(int i=_buffers.Count-1;i>=0;i--)
-                try{_buffers[i].Dispose();_buffers.RemoveAt(i);}catch(Exception exception){Failed("buffer release: "+exception.Message);}
+                try{_buffers[i].Dispose();_buffers.RemoveAt(i);}catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); Failed("buffer release: "+exception.Message);}
             for(int i=_mips.Count-1;i>=0;i--)
             {
                 var mip = _mips[i];
                 if (!_released.Contains(mip))
                 {
                     try { mip.Release(); _released.Add(mip); }
-                    catch (Exception exception) { Failed("mip release: " + exception.Message); continue; }
+                    catch (Exception exception) {BridgeCreationDiagnostics.Capture(exception);  Failed("mip release: " + exception.Message); continue; }
                 }
                 try { UnityEngine.Object.Destroy(mip); _mips.RemoveAt(i); _released.Remove(mip); }
-                catch (Exception exception) { Failed("mip destruction: " + exception.Message); }
+                catch (Exception exception) {BridgeCreationDiagnostics.Capture(exception);  Failed("mip destruction: " + exception.Message); }
             }
-            if(Texture!=null)try{UnityEngine.Object.Destroy(Texture);Texture=null!;}catch(Exception exception){Failed("texture destruction: "+exception.Message);}
-            if(_program!=null)try{UnityEngine.Object.Destroy(_program);_program=null;}catch(Exception exception){Failed("program destruction: "+exception.Message);}
+            if(Texture!=null)try{UnityEngine.Object.Destroy(Texture);Texture=null!;}catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); Failed("texture destruction: "+exception.Message);}
+            if(_program!=null)try{UnityEngine.Object.Destroy(_program);_program=null;}catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); Failed("program destruction: "+exception.Message);}
         }
         _disposed=_requests.Count==0&&_buffers.Count==0&&_mips.Count==0&&Texture==null&&_program==null;
         if(failures!=null)error=string.Join("; ",failures);

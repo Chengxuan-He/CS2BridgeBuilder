@@ -34,8 +34,8 @@ internal sealed partial class TowerFactory
         Matrix4x4[][]? recordedFrameTransforms = null) where T : RenderPrefab
     {
         name = TowerPrefabNaming.Safe(name);
-        var meshes = PrivateGeometryReader.Read(source)
-            ?? throw new InvalidOperationException("Recorded geometry is unavailable: " + source.name);
+        var meshes = PrivateGeometryReader.Read(source);
+        if (meshes.Length == 0) throw new InvalidOperationException("Recorded geometry is unavailable: " + source.name);
         var models = new List<ModelImporter.Model>();
         var result = (T)ScriptableObject.CreateInstance(renderType ?? typeof(T));
         _created.Add(result);

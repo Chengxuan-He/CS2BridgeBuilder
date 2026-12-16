@@ -20,7 +20,7 @@ internal static class BridgeNativePresentation
         foreach (var root in roots)
         {
             if (root == null || root.asset == null || !BridgeAssetInfo.MatchesOwner(root.asset.path, owner))
-                throw new IOException("Persisted bridge root is unavailable or outside this owner: " + owner);
+                throw new BridgePathConflictException("Persisted bridge root is unavailable or outside this owner: " + owner);
             pending.Push(root.asset.id.guid.ToString());
         }
         var timing = new DependencySaveTimings();
@@ -49,8 +49,8 @@ internal static class BridgeNativePresentation
     }
 
     internal static bool Save(BridgeAssetInfo entry, out string error, Func<bool>? commitMetadata = null,
-        string? previousName = null)
-        => Save(entry, false, out _, out error, commitMetadata: commitMetadata, previousName: previousName);
+        string? previousName = null, bool propagate = false)
+        => Save(entry, false, out _, out error, commitMetadata: commitMetadata, previousName: previousName, propagate: propagate);
 
     internal static bool EnsureDescriptions(BridgeAssetInfo entry, out bool changed, out string error,
         IEnumerable<PrefabBase>? knownPrefabs = null, ISet<string>? paths = null)
@@ -58,13 +58,13 @@ internal static class BridgeNativePresentation
 
     private static bool Save(BridgeAssetInfo entry, bool missingOnly, out bool changed, out string error,
         IEnumerable<PrefabBase>? knownPrefabs = null, ISet<string>? paths = null, Func<bool>? commitMetadata = null,
-        string? previousName = null)
+        string? previousName = null, bool propagate = false)
     {
         changed = false;
         error = "";
         var edits = new BridgeAssetEdits();
         var notifications = new List<LocaleAsset>();
-        var saved = new List<LocaleAsset>();
+        var saved = new List<string>();
         var writes = new List<Action>();
         BridgeRenameJournal? published = null;
         try
@@ -103,32 +103,24 @@ internal static class BridgeNativePresentation
                 var asset = paths != null ? FindLocale(paths, owner, name, shortName, locale.Id)
                     : AssetDatabase.user.GetAssets(SearchFilter<LocaleAsset>.ByCondition(a => (a.name == name || a.name == shortName || a.name == locale.Id || a.name == "-" + locale.Id)
                     && BridgeAssetInfo.MatchesOwner(a.path, owner))).FirstOrDefault();
-                return (locale, name, asset);
+                var path = asset?.path ?? Path.Combine(game, "ImportedData", owner, "Locales", locale.Id + ".loc");
+                return (locale, name, asset, path);
             }).ToArray();
             if (plans.Any(p => p.asset == null))
                 BridgeFileAccess.RequireOwnerWrite(game, owner, plans.Where(p => p.asset == null)
-                    .SelectMany(p => Pair(Path.Combine(game, "ImportedData", owner, "Locales", p.locale.Id + ".loc"))));
+                    .SelectMany(p => Pair(p.path)));
             foreach (var plan in plans)
             {
-                var (locale, name, asset) = plan;
-                bool created = false;
-                if (asset == null)
+                var (locale, name, asset, path) = plan;
+                if (asset == null && BridgeFileAccess.Exists(path))
                 {
-                    asset = AssetDatabase.user.AddAsset<LocaleAsset>(BridgePrefabPersistence.ResourcePath(name, "Locales"));
-                    if (!BridgeAssetInfo.MatchesOwner(asset.path, entry.PrefabName))
-                        throw new IOException("Unowned locale destination: " + asset.path);
-                    // Registering an asset can rediscover an existing physical file.
-                    // Only a genuinely new resource may be deleted during rollback.
-                    created = !BridgeFileAccess.Exists(asset.path);
-                    if (created)
-                    {
-                        var cid = asset.path + ".cid";
-                        if (BridgeFileAccess.Exists(cid)) edits.Protect(cid, BridgeFileAccess.ReadBytes(cid));
-                        else edits.OnRollback(() => { if (BridgeFileAccess.Exists(cid)) File.Delete(BridgeFileAccess.Native(cid)); });
-                        edits.OnRollback(asset.Delete);
-                    }
+                    // An unregistered file is still an existing asset. Preserve its
+                    // entries and never include it in deletion rollback.
+                    var resource = BridgePrefabPersistence.ResourcePath(name, "Locales");
+                    var guid = ReserveLocale(resource, path, out asset);
+                    asset ??= RegisterLocale(resource, path, guid);
                 }
-                var existing = created ? null : asset.data;
+                var existing = asset?.data;
                 var entries = existing == null ? new Dictionary<string, string>() : new Dictionary<string, string>(existing.entries);
                 var description = Settings.RuntimeUiText.Format(locale.Id, "BridgeAssetDescription");
                 if (BridgeProperName.Applies(entry.StyleId) && (!missingOnly
@@ -147,18 +139,18 @@ internal static class BridgeNativePresentation
                     if ((!missingOnly && previousName == null) || !entries.TryGetValue(descriptionKey, out var text) || string.IsNullOrWhiteSpace(text))
                         entries[descriptionKey] = description;
                 }
-                if (existing != null && entries.Count == existing.entries.Count
+                if (asset != null && existing != null && entries.Count == existing.entries.Count
                     && entries.All(p => existing.entries.TryGetValue(p.Key, out var value) && value == p.Value))
                 {
                     notifications.Add(asset);
                     continue;
                 }
-                if (!created)
+                if (asset != null)
                 {
-                    if (existing == null) throw new IOException("Native locale unavailable: " + asset.path);
+                    if (existing == null) throw new InvalidOperationException("Native locale unavailable: " + asset.path);
                     if (existing.localeId != locale.Id ||
                         !BridgeFileAccess.ReadText(asset.path + ".cid").Trim().Equals(asset.id.guid.ToString(), StringComparison.OrdinalIgnoreCase))
-                        throw new IOException("Locale identity mismatch: " + asset.path);
+                        throw new InvalidOperationException("Locale identity mismatch: " + asset.path);
                     edits.ProtectPair(asset.path);
                     edits.AfterRollback(() => { asset.Unload(true); _ = asset.data; Notify(asset); });
                 }
@@ -166,14 +158,8 @@ internal static class BridgeNativePresentation
                 {
                     var data = new LocaleData(locale.Id, entries, existing == null
                         ? new Dictionary<string, int>() : new Dictionary<string, int>(existing.indexCounts));
-                    if (created)
-                    {
-                        asset.SetData(data, locale.Language, locale.Name);
-                        asset.Save(true);
-                        return;
-                    }
-                    // LocaleAsset.Save opens the final file with truncation. Stage v1
-                    // completely, preserve its CID and reload through the native reader.
+                    // LocaleAsset.Save truncates even a new final file. Stage the
+                    // same v1 format for both creation and replacement.
                     using var buffer = new MemoryStream();
                     using (var writer = new BinaryWriter(buffer))
                     {
@@ -186,15 +172,19 @@ internal static class BridgeNativePresentation
                         writer.Write(data.indexCounts.Count);
                         foreach (var pair in data.indexCounts) { writer.Write(pair.Key); writer.Write(pair.Value); }
                     }
-                    BridgeAssetEdits.Replace(asset.path, buffer.ToArray(), durable: true);
-                    asset.Unload(true);
-                    if (asset.data.localeId != locale.Id) throw new IOException("Locale reload mismatch: " + asset.path);
+                    if (asset == null) asset = CreateLocale(name, path, buffer.ToArray(), edits);
+                    else
+                    {
+                        BridgeAssetEdits.Replace(path, buffer.ToArray(), durable: true);
+                        asset.Unload(true);
+                    }
+                    if (asset.data.localeId != locale.Id) throw new InvalidOperationException("Locale reload mismatch: " + path);
+                    notifications.Add(asset);
                 });
-                saved.Add(asset);
-                notifications.Add(asset);
+                saved.Add(path);
             }
             IEnumerable<string> Pair(string file) => new[] { file, file + ".cid" };
-            var targets = saved.SelectMany(a => Pair(a.path));
+            var targets = saved.SelectMany(Pair);
             if (commitMetadata != null)
                 targets = targets.Concat(Pair(Path.Combine(game, "ImportedData", owner, "Prefabs", "Bridge.Prefab")));
             if (saved.Count != 0 || commitMetadata != null)
@@ -209,11 +199,11 @@ internal static class BridgeNativePresentation
             // restores the old dictionaries to listeners that saw the new labels.
             foreach (var asset in notifications) Notify(asset);
             if (commitMetadata != null && !commitMetadata())
-                throw new IOException("Could not commit the bridge metadata.");
-            foreach (var asset in saved)
+                throw new InvalidOperationException("Could not commit the bridge metadata.");
+            foreach (var path in saved)
             {
-                paths?.Add(asset.path);
-                paths?.Add(asset.path + ".cid");
+                paths?.Add(path);
+                paths?.Add(path + ".cid");
             }
             changed = saved.Count != 0;
             published?.Finish();
@@ -224,10 +214,76 @@ internal static class BridgeNativePresentation
         {
             edits.Rollback(exception);
             published?.Finish();
-            if (exception is UnauthorizedAccessException) throw;
+            if (propagate || exception is UnauthorizedAccessException) throw;
             error = exception.Message;
             return false;
         }
+    }
+
+    private static bool SameLocalePath(string expected, string actual) =>
+        BridgeFileAccess.ImportedPath(Application.persistentDataPath, actual)
+            .Equals(Path.GetFullPath(expected), BridgeFileAccess.PathComparison);
+
+    private static Colossal.Hash128 ReserveLocale(AssetDataPath resource, string path, out LocaleAsset? existing)
+    {
+        // Resolve native path and sidecar identity before AddAsset can replace an
+        // existing registration. AddedFromDatabase does not publish a LocaleAsset.
+        var database = AssetDatabase.user;
+        var source = database.dataSource;
+        var guid = source.AddEntryFromDatabase(resource, typeof(LocaleAsset)).guid;
+        database.TryGetAsset(guid, out AssetData asset);
+        existing = asset as LocaleAsset;
+        if (!guid.isValid || !SameLocalePath(path, source.GetMeta(guid).path)
+            || (asset != null && (existing == null || !SameLocalePath(path, existing.path))))
+            throw new InvalidOperationException("Locale identity conflict: " + path);
+        return guid;
+    }
+
+    private static LocaleAsset RegisterLocale(AssetDataPath resource, string path, Colossal.Hash128 guid)
+    {
+        // Native PostCreate reads the header immediately.
+        var asset = AssetDatabase.user.AddAsset<LocaleAsset>(resource, guid);
+        if (asset == null || !SameLocalePath(path, asset.path) || !asset.id.guid.Equals(guid))
+            throw new InvalidOperationException("Locale registration failed: " + path);
+        return asset;
+    }
+
+    private static LocaleAsset CreateLocale(string name, string path, byte[] bytes, BridgeAssetEdits edits)
+    {
+        var database = AssetDatabase.user;
+        var resource = BridgePrefabPersistence.ResourcePath(name, "Locales");
+        var cid = path + ".cid";
+        var original = BridgeFileAccess.Exists(cid) ? BridgeFileAccess.ReadBytes(cid) : null;
+        var guid = ReserveLocale(resource, path, out var existing);
+        if (existing != null) throw new InvalidOperationException("Locale already registered: " + path);
+        var identity = System.Text.Encoding.UTF8.GetBytes(guid.ToString());
+
+        bool published = false, wroteCid = false;
+        if (original != null) edits.Protect(cid, original);
+        edits.OnRollback(() =>
+        {
+            // Native deletion also removes the sidecar, but only with a payload.
+            // Fall back to explicit cleanup if native deletion failed silently.
+            if (published && BridgeFileAccess.Exists(path)) File.Delete(BridgeFileAccess.Native(path));
+            if (original == null && wroteCid && BridgeFileAccess.Exists(cid) && BridgeFileAccess.ReadBytes(cid).SequenceEqual(identity))
+                File.Delete(BridgeFileAccess.Native(cid));
+        });
+        edits.OnRollback(() =>
+        {
+            if (!published && BridgeFileAccess.Exists(path)) return; // A competing file won the move.
+            if (database.TryGetAsset(guid, out LocaleAsset registered) && SameLocalePath(path, registered.path))
+                registered.Delete();
+            else database.dataSource.DeleteEntryFromDatabase(guid);
+        });
+        Directory.CreateDirectory(BridgeFileAccess.Native(Path.GetDirectoryName(path)!));
+        if (original == null || !original.SequenceEqual(identity))
+        {
+            BridgeAssetEdits.Replace(cid, identity, durable: true, createOnly: original == null);
+            wroteCid = true;
+        }
+        BridgeAssetEdits.Replace(path, bytes, durable: true, createOnly: true);
+        published = true;
+        return RegisterLocale(resource, path, guid);
     }
 
     private static void Notify(LocaleAsset asset) =>

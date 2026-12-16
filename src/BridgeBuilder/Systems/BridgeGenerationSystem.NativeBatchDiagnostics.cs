@@ -1,3 +1,4 @@
+#if DEBUG
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -197,3 +198,4 @@ public partial class BridgeGenerationSystem
     }
     [Serializable] private sealed class NativeReadbackRecord { public string status = "", error = ""; public int bytes; }
 }
+#endif

@@ -111,13 +111,6 @@ internal static class MovableRoadPreparation
             var source = await compileLod(lod);
             if(source.Error!=null){material.Fail("native-source",source.Error);return null;}
             if(source.Sidewalks.Error!=null){material.Fail("receiver-classification",source.Sidewalks.Error);return null;}
-            if(appearanceForReceiver!=null)foreach(var face in source.Triangles)
-            {
-                var surface=source.Surfaces[face.Material];
-                if(routeSources.ContainsKey(surface))continue;
-                if(!MovableRoadRoute.TryRead(surface,out var identity,out var error)){material.Fail("appearance-classification",error);return null;}
-                routeSources.Add(surface,identity);
-            }
             var physical = physicalByLod[lod] = source.Sidewalks.Partitions(carriageway, sidewalk);
             lanes[lod] = new MovableLaneGeometry.Result(source.LaneGeometry.Triangles,
                 source.LaneGeometry.Surfaces, Array.Empty<MovableLaneVisuals.Batch>());
@@ -128,8 +121,13 @@ internal static class MovableRoadPreparation
             if(!conversionCache.TryGetValue(source,out var converted))
             {
                 converted=new bool[source.Surfaces.Length];
-                if(!combinePartitions)for(int i=0;i<converted.Length;i++)
-                { source.Surfaces[i].LoadHeader();converted[i]=!MovableSurfaceAssets.IsObjectSurface(source.Surfaces[i]); }
+                if(!combinePartitions)foreach(int i in sourceTriangles.Select(face=>face.Material).Distinct())
+                {
+                    if ((uint)i >= (uint)source.Surfaces.Length || source.Surfaces[i] == null)
+                    { material.Fail("appearance-classification", $"Missing source road surface in material slot {i}."); return null; }
+                    source.Surfaces[i].LoadHeader();
+                    converted[i]=!MovableSurfaceAssets.IsObjectSurface(source.Surfaces[i]);
+                }
                 conversionCache.Add(source,converted);
             }
             var assignedGroups = new List<(MovableRoadGeometry.BoundTriangle[] Faces,uint Offset)>();
@@ -142,7 +140,8 @@ internal static class MovableRoadPreparation
             if(appearanceForReceiver==null)families=new[]{(CanonicalLevel(appearanceLevel),sourceTriangles)};
             else
             {
-                var identities=source.Surfaces.Select(surface=>routeSources[surface]).ToArray();
+                if(!MovableRoadRoute.TryReadUsed(sourceTriangles,source.Surfaces,routeSources,out var identities,out var routeError))
+                {material.Fail("appearance-classification",routeError);return null;}
                 var receivers=await stageCache.Get("appearance-receiver-kinds",new object[]{sourceTriangles},
                     ()=>GenerationWork.Background("road receiver classification",()=>
                         sourceTriangles.Select(t=>identities[t.Material].Receiver(t)).ToArray()));
@@ -176,8 +175,6 @@ internal static class MovableRoadPreparation
                 var levelSidewalk = familyLevel?.Sidewalk ?? sidewalkAppearance;
                 var levelAppearance = source.Sidewalks.Partitions(levelCarriageway, levelSidewalk);
                 var roles=source.Sidewalks;var surfaceCount=source.Surfaces.Length;var domainCount=familyPatches.Length;
-                var bindStarted = System.Diagnostics.Stopwatch.StartNew();
-                Mod.Log.Info($"Road appearance bind begin: lod={lod}; faces={familyTriangles.Length}; domains={domainCount}.");
                 var familyAssigned = await stageCache.Get("appearance-partition-bind",
                     new object[]{familyTriangles,Canonical(levelCarriageway),Canonical(levelSidewalk),domainCount,converted},
                     ()=>GenerationWork.Background("road appearance partition and bind",()=>
@@ -220,7 +217,6 @@ internal static class MovableRoadPreparation
                 }
                         return computed;
                     }));
-                Mod.Log.Info($"Road appearance bind end: lod={lod}; faces={familyAssigned.Length}; wallMs={bindStarted.Elapsed.TotalMilliseconds:F3}.");
                 var familyTypes = familyLevel?.SupportedTypes ?? Array.Empty<MovableRoadAppearance.Type>();
                 var domainOffset = checked((uint)allPatches.Count);
                 assignedGroups.Add((familyAssigned,domainOffset));
@@ -273,7 +269,6 @@ internal static class MovableRoadPreparation
             result[lod] = new MovableRoadAssets.Level(sources[lod], visible[lod], surfaces[lod],
                 carriageway, bounds[lod], pose, lanes: lanes[lod], closedWorld: closedWorld,
                 roadTrianglePartitions: physicalByLod[lod], lanePartitions: lanePartitions, closedSkinInverse: closedSkinInverse);
-        Mod.Log.Info("Selected-road preparation stages: "+stageCache.Report());
         return result;
     }
 

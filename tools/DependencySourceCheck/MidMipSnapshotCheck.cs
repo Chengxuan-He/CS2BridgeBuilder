@@ -71,19 +71,18 @@ internal static class MidMipSnapshotCheck
         BridgePreparedMaterials.MidMips[surfaceCid] = new[]{cacheCid};
         Check(FixturePersistence.Save(newOwner,new[]{surfaceCid},preparedGraph,out newCount,out error,out newWritten)
             && newCount==2 && newWritten==0,"prepared cache edge is resolved directly: "+error);
-        TimingCheck.CheckSummary(true, resolves:2, globalBuilds:0, mipBuilds:0, preflight:2, verify:0, payloadBytes:0);
+        Check(BridgeBuilder.Mod.Log.LastSave.Length == 0, "unchanged cache snapshots have no save log");
         preparedGraph = new BridgeCreationDependencies(_ => throw new Exception("Unexpected prepared reverse lookup"));
         BridgePreparedMaterials.MidMips[surfaceCid] = new[]{new string('0',31)+"1"};
         Check(!FixturePersistence.Save(newOwner,new[]{surfaceCid},preparedGraph,out _,out error,out _)
             && error.Contains("Dependency unavailable"),"missing explicit prepared cache fails: "+error);
         BridgePreparedMaterials.MidMips.Clear();
         BridgePreparedMaterials.Assets.Clear();
-        string report=File.ReadAllText(Path.Combine(UnityEngine.Application.persistentDataPath,"ModsData","BridgeBuilder","material-footprints",owner+".tsv"));
-        Check(report.Contains("MaterialFiles\t4") && report.Contains("MaterialBytes\t"+(surfaceBytes.Length+cacheBytes.Length+64))
-            && report.Contains(path),"material footprint includes native cache bytes and sidecar");
+        Check(!File.Exists(Path.Combine(UnityEngine.Application.persistentDataPath,"ModsData","BridgeBuilder","material-footprints",owner+".tsv")),
+            "saving native caches does not write a runtime material report");
         Check(FixturePersistence.Save(owner,new[]{surfaceCid},out count,out error,out written)&&written==0,
             "cache snapshot idempotent: "+error);
-        TimingCheck.CheckSummary(true, resolves:2, globalBuilds:0, mipBuilds:0, preflight:2, verify:0, payloadBytes:0);
+        Check(BridgeBuilder.Mod.Log.LastSave.Length == 0, "unchanged cache snapshots have no save log");
         BridgePreparedMaterials.Assets[cacheCid]=cache;
         BridgePreparedMaterials.MidMips[surfaceCid]=new[]{cacheCid};
         AssetDatabase.global.Assets.Remove(cache);
@@ -124,6 +123,20 @@ internal static class MidMipSnapshotCheck
         AssetDatabase.global.Assets.Clear();AssetDatabase.global.Assets.Add(mismatched);
         Check(!FixturePersistence.Save("b"+Guid.NewGuid(),new[]{new string('c',32)},out count,out error)
             &&error.Contains("filename/header mismatch"),"direct cache seed validates actual tag against header");
+        foreach (var tag in new[] { "", "TS512_MB", "TS512_MB03", "TS512_MBx", "TS512_MB3.", "TS-512_MB3" })
+        {
+            mismatched.Metadata.fileName = tag;
+            Check(!FixturePersistence.Save("b"+Guid.NewGuid(),new[]{new string('c',32)},out count,out error,out written)
+                && written == 0 && error.Contains("filename/header mismatch"), "reject invalid native cache tag: " + tag);
+        }
+        foreach (int length in new[]{1,7,8,23})
+        {
+            var truncated = Asset(cacheCid, "Pack/Any.cok", ".MidMips", cacheBytes[..length]);
+            truncated.Metadata.fileName = "TS512_MB3";
+            AssetDatabase.global.Assets.Clear(); AssetDatabase.global.Assets.Add(truncated);
+            Check(!FixturePersistence.Save("b"+Guid.NewGuid(),new[]{cacheCid},out _,out _,out written)
+                && written == 0, "reject incomplete cache despite valid native tag, length=" + length);
+        }
     }
     internal static byte[] Surface()
     {

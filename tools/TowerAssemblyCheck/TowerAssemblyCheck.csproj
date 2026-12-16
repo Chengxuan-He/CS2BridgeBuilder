@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BridgeBuilder>../../src/BridgeBuilder</BridgeBuilder>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(BridgeBuilder)/Bridges/Common/Geometry/TowerFactory.cs" />
+    <Compile Include="$(BridgeBuilder)/Bridges/Common/Geometry/TowerFactory.Objects.cs" />
+    <Compile Include="$(BridgeBuilder)/Runtime/Rendering/PrivateGeometryReader.cs" />
+    <Compile Include="$(BridgeBuilder)/Runtime/Infrastructure/BridgeCreationDiagnostics.cs" />
+    <Compile Include="../../vendor/CS2ModShared/src/Infrastructure/ExportReport.cs" />
+    <Compile Include="../DependencySourceCheck/ExportReportHost.cs" />
+  </ItemGroup>
+</Project>

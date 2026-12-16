@@ -209,25 +209,16 @@ internal static partial class TowerWidening
     /// </summary>
     internal static void ExtentOf(float3[] points, IReadOnlyList<int> indices, int from, int count, out float3 min, out float3 max)
     {
-        min = default;
-        max = default;
-        if (points.Length == 0 || count <= 0)
-            return;
-        var started = false;
-        for (var step = 0; step < count; step++)
+        if (count == 0)
         {
-            var index = indices[from + step];
-            if (index < 0 || index >= points.Length)
-                continue;
-            var point = points[index];
-            if (!started)
-            {
-                min = point;
-                max = point;
-                started = true;
-                continue;
-            }
+            min = max = default;
+            return;
+        }
 
+        min = max = points[indices[from]];
+        for (var step = 1; step < count; step++)
+        {
+            var point = points[indices[from + step]];
             min = new float3(Math.Min(min.x, point.x), Math.Min(min.y, point.y), Math.Min(min.z, point.z));
             max = new float3(Math.Max(max.x, point.x), Math.Max(max.y, point.y), Math.Max(max.z, point.z));
         }
@@ -236,13 +227,15 @@ internal static partial class TowerWidening
     /// <summary>The lowest and highest vertex index a run of indices refers to.</summary>
     internal static void IndexRangeOf(IReadOnlyList<int> indices, int from, int count, out int first, out int used)
     {
-        first = 0;
-        used = 0;
-        if (count <= 0)
+        if (count == 0)
+        {
+            first = used = 0;
             return;
-        var low = int.MaxValue;
-        var high = int.MinValue;
-        for (var step = 0; step < count; step++)
+        }
+
+        var low = indices[from];
+        var high = low;
+        for (var step = 1; step < count; step++)
         {
             var index = indices[from + step];
             if (index < low)
@@ -251,8 +244,6 @@ internal static partial class TowerWidening
                 high = index;
         }
 
-        if (low > high)
-            return;
         first = low;
         used = (high - low) + 1;
     }

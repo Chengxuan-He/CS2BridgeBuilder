@@ -57,12 +57,6 @@ internal abstract partial class BridgeGeneratorBase
         AuxiliaryDeck = new AuxiliaryDeckInput(source, target, opposite);
     }
 
-    // The common caller verifies the exact clone before publishing. A second clone
-    // or a shared selected network must never replace the coordinated sampling input.
-    internal NetGeometryPrefab VerifyAuxiliaryDeck(NetGeometryPrefab main)
-    {
-        return AuxiliaryDeck!.Target;
-    }
     protected virtual bool HasRecordedConstruction => false;
     protected virtual System.Threading.Tasks.Task ConstructRecordedAsync(
         NetGeometryPrefab target, BridgeStyleVariant variant, TowerFactory factory,
@@ -101,12 +95,11 @@ internal abstract partial class BridgeGeneratorBase
         // match, while the tower was derived from the four lane one. Everything downstream takes the
         // number computed here.
         // Measured the same way a donor is: carriageway only, so the two numbers mean the same thing.
-        var breakdown = new List<string>();
         var measuredDeck = measure ?? target;
         var measuredRoad = measuredDeck as RoadPrefab;
         var forRoad = measuredDeck is not TrackPrefab;
         var targetWidth = measuredDeck != null
-            ? WidthOf(measuredDeck, roadWidth, breakdown)
+            ? WidthOf(measuredDeck, roadWidth)
             : roadWidth;
         var whiteTruss = WidthFollowsSidewalks;
         // The white truss uses the sidewalk edge for its inner structural envelope. Bridges with an
@@ -119,13 +112,6 @@ internal abstract partial class BridgeGeneratorBase
         var structureEdges = BridgeTowers.StructureEdgesFor(
             style.Id, targetWidth, roadEdges.Left, roadEdges.Right);
         var structureWidth = structureEdges.Width;
-        Mod.Log.Info(string.Format(CultureInfo.InvariantCulture,
-            "BridgeWidth footways owner='{0}', source='{1}', style='{2}', elevatedRoad={3:R}, "
-            + "leftOuter={4:R}, leftInner={5:R}, leftWidth={6:R}, "
-            + "rightOuter={7:R}, rightInner={8:R}, rightWidth={9:R}.",
-            target.name, measuredDeck?.name, style.Id, targetWidth,
-            roadEdges.Left.SidewalkOuterBoundary, roadEdges.Left.InnerBoundary, roadEdges.Left.SidewalkWidth,
-            roadEdges.Right.SidewalkOuterBoundary, roadEdges.Right.InnerBoundary, roadEdges.Right.SidewalkWidth));
         var outwardExtension = whiteTruss
             ? NetWidth.OutwardExtensionOf(measuredRoad)
             : 0f;
@@ -187,41 +173,11 @@ internal abstract partial class BridgeGeneratorBase
             return variant;
         }
 
-        // Write down how the width was arrived at, not just what it came to. This number decides which
-        // tower gets built and how far it is stretched, so when it is wrong the report has to say which
-        // section made it wrong.
-        _report.Note(string.Format(
-            CultureInfo.InvariantCulture,
-            "{0}: deck measures {1:0.#} m - {2}",
-            target.name, targetWidth, string.Join(", ", breakdown)));
         // Most archetypes have one lateral envelope. White TrussArchBridge02 is the exception: its
         // outside frame preserves the prototype's measured bridge-minus-visible-deck relationship,
         // while its inside frame follows the outermost boundary of the two outside footways.
         var chosen = selection.Tower;
         var extra = selection.ExtraFor(structureWidth, style);
-
-        if (WidthFollowsSidewalks)
-        {
-            _report.Note(string.Format(
-                CultureInfo.InvariantCulture,
-                "{0}: white truss-arch has two width targets: outer {1:0.#####} m is the {2:0.###} m "
-                + "visible road width ({3:0.###} m road surface plus {4:0.###} m outward extensions) "
-                + "plus the prototype bridge-minus-deck constant {5:0.#####} m "
-                + "({11:0.#####} m prototype bridge minus {12:0.###} m prototype visible deck); "
-                + "inner {10:0.###} m reaches "
-                + "{8:0.###} m left and {9:0.###} m right from x=0. These are the outer boundaries "
-                + "of the outermost {6:0.###} m left and {7:0.###} m right footways; a side without "
-                + "a footway falls back to its road edge and its outer bridge railing is removed. "
-                + "Empty lanes remain road sections and are not counted as footways. The prototype's "
-                + "named inner and outer layers are derived "
-                + "independently and every LOD uses the same layer assignment.",
-                target.name, outerStructureWidth, visibleRoadWidth, targetWidth, outwardExtension,
-                BridgeTowers.WhiteTrussArchWidths.PrototypeBridgeMinusDeck,
-                roadEdges.Left.SidewalkWidth, roadEdges.Right.SidewalkWidth,
-                structureEdges.Left, structureEdges.Right, structureWidth,
-                TrussArch02Geometry.PrototypeSectionOuterWidth,
-                BridgeTowers.WhiteTrussArchWidths.PrototypeVisibleDeckWidth));
-        }
 
         // No complaint about how far the tower is being widened.
         //
@@ -271,23 +227,10 @@ internal abstract partial class BridgeGeneratorBase
             extra = PrototypeBridgeSizing.ReferenceDeckExtra(
                 targetWidth, doubleDeckReference, extra);
             primarySourceRoadWidth = doubleDeckReference;
-            var referenceLevel = followsUpperAuxiliary ? "upper auxiliary" : prototypeDecks!.m_Position.y > TowerWidening.CentreEpsilon
-                ? "lower"
-                : "upper";
-            _report.Note(string.Format(
-                CultureInfo.InvariantCulture,
-                "{0}: double-deck structure width follows the {1} deck: {2:0.###} m target minus "
-                + "{3:0.###} m on prototype '{4}' = {5:0.########} m widening. The other deck and "
-                + "the road geometry are excluded from the bridge-structure width.",
-                target.name, referenceLevel, targetWidth, doubleDeckReference,
-                followsUpperAuxiliary ? prototypeDecks!.m_Prefab.name : variant.Name, extra));
         }
 
         var overheadExtra = BridgeTowers.WhiteTrussArchWidths.OverheadExtra(
             style.Id, outerStructureWidth, extra);
-        ReportSpread(
-            outerStructureWidth,
-            outerStructureWidth - overheadExtra);
 
         // What the road puts at each edge, which is where the archetype's inner railing stands and
         // whether it stands at all. Measured before anything is derived, because the sections it reads
@@ -310,22 +253,11 @@ internal abstract partial class BridgeGeneratorBase
         var towerWidth = WidthFollowsSidewalks
             ? outerStructureWidth
             : structureWidth;
-        Mod.Log.Info(string.Format(CultureInfo.InvariantCulture,
-            "BridgeWidth owner='{0}', source='{1}', style='{2}', cached={3:R}, measured={4:R}, "
-            + "structure={5:R}, towerArgument={6:R}, overheadExtra={7:R}, prototype='{8}'.",
-            target.name, measuredDeck?.name ?? "(unavailable)", style.Id, roadWidth, targetWidth,
-            structureWidth, towerWidth, overheadExtra, variant.Name));
         await GenerationWork.Next("fixed tower construction");
         FitTower(
             target, style, towerWidth, variant, chosen, primarySourceRoadWidth);
 
-        _report.Note(string.Format(
-            CultureInfo.InvariantCulture,
-            "{0}: style '{1}' from '{2}', variant '{3}' - deck {4:0.#} m, tower {5:0.#} m "
-            + "(clearance {6:0.#} m), carrying a {7:0.#} m deck. Tower covers it by {8:0.#} m.",
-            target.name, style.DisplayName, style.Source, variant.Name,
-            variant.Width, variant.StructureWidth, variant.Clearance, targetWidth,
-            variant.StructureWidth - targetWidth));
+        _report.Note(FormattableString.Invariant($"{target.name}: style={style.Id}, donor={variant.Name}, deck={targetWidth:R}, tower={towerWidth:R}, overheadExtra={overheadExtra:R}."));
 
         return variant;
     }

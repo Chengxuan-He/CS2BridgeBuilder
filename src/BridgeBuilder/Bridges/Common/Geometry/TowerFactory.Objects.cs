@@ -25,13 +25,18 @@ internal sealed partial class TowerFactory
         string name,
         float sourceRoadWidth,
         float deckWidth,
-        Action<ObjectGeometryPrefab> role)
+        Action<ObjectGeometryPrefab> role,
+        bool hasReplacements = false)
     {
         {
-            var parts = (source.m_Meshes ?? Array.Empty<ObjectMeshInfo>())
+            var slots = source.m_Meshes ?? Array.Empty<ObjectMeshInfo>();
+            var parts = slots
                 .Where(info => info?.m_Mesh is RenderPrefab)
                 .ToArray();
-            if (parts.Length == 0)
+            // A meshless parent can still own a visible child or a set of pillars.
+            if (!hasReplacements && !slots.Any(info => info?.m_Mesh != null) &&
+                (!source.TryGet<ObjectSubObjects>(out var children) ||
+                 children?.m_SubObjects?.Any(child => child?.m_Object != null) != true))
             {
                 _report.Warning($"'{name}' was not generated: '{source.name}' has no readable mesh.");
                 return null;
@@ -51,18 +56,27 @@ internal sealed partial class TowerFactory
             // From where the cables ended up, not from the road - see ExtraFor. The two agree
             // whenever the tower and the cables came from the same bridge, and only the cables
             // are right when they did not.
-            var extra = ExtraFor(parts, authored, deckWidth, name);
-            Mod.Log.Info(string.Format(CultureInfo.InvariantCulture,
-                "BridgeWidth transform owner='{0}', object='{1}', authoredRoad={2:R}, targetDeck={3:R}, extra={4:R}.",
-                _bridgeName, name, authored, deckWidth, extra));
+            var extra = ExtraFor(parts, authored, deckWidth);
 
-            var meshes = new List<ObjectMeshInfo>();
+            // m_ParentMesh indexes the authored slots, including optional entries.
+            // Measure renderable parts only, then keep the full slot order.
+            var meshes = new ObjectMeshInfo[slots.Length];
+            int renderIndex = 0;
             var partExtras = new Dictionary<ObjectMeshInfo, float>();
-            var layerWidths = new List<string>();
-            foreach (var info in parts)
+            for (int index = 0; index < slots.Length; index++)
             {
-                var sourceMesh = (RenderPrefab)info.m_Mesh!;
-                var partExtra = ExtraForPart(info, extra, name);
+                var info = slots[index];
+                if (info == null) return null;
+                var mesh = meshes[index] = new ObjectMeshInfo
+                {
+                    m_Mesh = info.m_Mesh,
+                    m_Position = info.m_Position,
+                    m_Rotation = info.m_Rotation,
+                    m_RequireState = info.m_RequireState,
+                    m_IsPlaceholder = info.m_IsPlaceholder,
+                };
+                if (info.m_Mesh is not RenderPrefab sourceMesh) continue;
+                var partExtra = ExtraForPart(info, extra);
                 if (_structureWidths.HasValue)
                 {
                     partExtra = BridgeTowers.WhiteTrussArchWidths.TowerPartExtra(
@@ -70,8 +84,12 @@ internal sealed partial class TowerFactory
                         _structureWidths.Value.Inner, partExtra);
                 }
                 partExtras[info] = partExtra;
-                var widened = Widen(sourceMesh, name, meshes.Count, partExtra);
-                if (widened == null) continue;
+                var widened = Widen(sourceMesh, name, renderIndex++, partExtra);
+                if (widened == null)
+                {
+                    _report.Warning($"'{name}' could not derive mesh {index} ('{sourceMesh.name}') from '{source.name}'.");
+                    return null;
+                }
 
                 // The part keeps where it sat, carried outward by the same shift as its vertices.
                 // Zeroing these was what collapsed the base, the shaft and the top onto one another.
@@ -95,32 +113,14 @@ internal sealed partial class TowerFactory
                     }
                 }
 
-                meshes.Add(new ObjectMeshInfo
-                {
-                    m_Mesh = widened,
-                    m_Position = position,
-                    m_Rotation = info.m_Rotation,
-                    m_RequireState = info.m_RequireState,
-                });
-
-                if (Math.Abs(partExtra - extra) > TowerWidening.CentreEpsilon)
-                {
-                    layerWidths.Add(string.Format(
-                        CultureInfo.InvariantCulture,
-                        "'{0}' by {1:0.###} m", sourceMesh.name, partExtra));
-                }
-            }
-
-            if (meshes.Count == 0)
-            {
-                _report.Warning($"'{name}' was not generated: none of '{source.name}' could be read.");
-                return null;
+                mesh.m_Mesh = widened;
+                mesh.m_Position = position;
             }
 
             var tower = ScriptableObject.CreateInstance<StaticObjectPrefab>();
             _created.Add(tower);
             tower.name = name;
-            tower.m_Meshes = meshes.ToArray();
+            tower.m_Meshes = meshes;
 
             // Everything that is not geometry comes from the template.
             //
@@ -159,27 +159,6 @@ internal sealed partial class TowerFactory
             // and culling data; retaining that exact reference preserves the authored light effect.
             CarryAuthoredSubObjects(source, tower, partExtras, extra, name);
 
-            if (layerWidths.Count > 0 && _structureWidths.HasValue)
-            {
-                _report.Note(string.Format(
-                    CultureInfo.InvariantCulture,
-                    "{0}: white truss bridge-pier derived from '{1}': outer deck target {2:0.###} m, "
-                    + "inner arch/pier target {3:0.###} m; {4}. The pier column and its footing use "
-                    + "the same inner-layer displacement, preserving their prototype joint; the "
-                    + "same assignment is reused by every LOD.",
-                    name, source.name, _structureWidths.Value.Outer, _structureWidths.Value.Inner,
-                    string.Join(", ", layerWidths)));
-            }
-            else
-            {
-                _report.Note(string.Format(
-                    CultureInfo.InvariantCulture,
-                    "{0}: derived from '{1}' ({2:0.#} m authored, {3} part(s)) by moving everything "
-                    + "{4:0.#} m apart{5}.",
-                    name, source.name, authored, meshes.Count, extra,
-                    Math.Abs(extra) < 0.001f ? " - geometry identical to the original" : string.Empty));
-            }
-
             return tower;
         }
     }
@@ -212,7 +191,6 @@ internal sealed partial class TowerFactory
 
         var entries = carried.m_SubObjects ?? Array.Empty<ObjectSubObjectInfo>();
         var sourceParts = source.m_Meshes ?? Array.Empty<ObjectMeshInfo>();
-        var shifted = 0;
 
         for (var entryIndex = 0; entryIndex < entries.Length; entryIndex++)
         {
@@ -237,31 +215,15 @@ internal sealed partial class TowerFactory
             {
                 if (entryIndex == 16 || entryIndex == 25) position.x = 0f;
                 entry.m_Position = GoldenOrnamentGeometry.Position(position, childExtra);
-                shifted++;
                 continue;
             }
             var shift = childExtra * 0.5f;
             var movedX = position.x == 0f
                 ? position.x
                 : position.x + (position.x > 0f ? shift : -shift);
-            if (BitConverter.SingleToInt32Bits(movedX)
-                != BitConverter.SingleToInt32Bits(position.x))
-            {
-                shifted++;
-            }
-
             position.x = movedX;
             entry.m_Position = position;
         }
-
-        _report.Note(string.Format(
-            CultureInfo.InvariantCulture,
-            "{0}: carried {1} authored tower-mounted object(s), including their exact light/effect "
-            + "prefab references, rotations, parent meshes, groups and probabilities; {2} side "
-            + "object(s) followed their parent mesh's width displacement.",
-            name,
-            entries.Length,
-            shifted));
     }
 
     /// <summary>
@@ -312,7 +274,8 @@ internal sealed partial class TowerFactory
         // from the reference laid over whatever the first one was, and differences from the reference
         // are what every fault here has turned out to be.
         var stand = Build(
-            placeholder, name, sourceRoadWidth, deckWidth, BridgeTowerTemplate.ApplyToPlaceholder);
+            placeholder, name, sourceRoadWidth, deckWidth, BridgeTowerTemplate.ApplyToPlaceholder,
+            hasReplacements: concretes.Length != 0);
         if (stand == null) return null;
 
         if (concretes.Length == 0) return stand;
@@ -325,7 +288,6 @@ internal sealed partial class TowerFactory
         // one bridge serves a crossing of any depth. Deriving only the most probable member leaves a
         // single height: high enough for the bridge it was copied from, and short of the ground for a
         // taller one, which is a tower hanging in the air with nothing under it.
-        var built = new List<string>();
         foreach (var concrete in concretes)
         {
             var replacement = Build(
@@ -334,28 +296,8 @@ internal sealed partial class TowerFactory
                 sourceRoadWidth,
                 deckWidth,
                 tower => BridgeTowerTemplate.ApplyToReplacement(tower, stand));
-            if (replacement == null) continue;
-
-            built.Add(string.Format(
-                CultureInfo.InvariantCulture,
-                "{0} ({1:0.#} m tall, probability {2})",
-                replacement.name, HeightOf(replacement), BridgeTowerSpec.SpawnProbability));
+            if (replacement == null) return null;
         }
-
-        if (built.Count == 0)
-        {
-            _report.Defect(string.Format(
-                CultureInfo.InvariantCulture,
-                "'{0}': none of the {1} replacement(s) for '{2}' could be derived, so the tower has "
-                + "only its placeholder and will not reach the ground.",
-                name, concretes.Length, placeholder.name));
-            return stand;
-        }
-
-        _report.Note(string.Format(
-            CultureInfo.InvariantCulture,
-            "{0}: built as a placeholder with {1} replacement(s) - {2}.",
-            name, built.Count, string.Join(", ", built)));
 
         return stand;
     }
@@ -393,26 +335,11 @@ internal sealed partial class TowerFactory
             return Array.Empty<ObjectGeometryPrefab>();
         }
 
-        var ordered = found.OrderBy(HeightOf).ToArray();
-
-        _report.Note(string.Format(
-            CultureInfo.InvariantCulture,
-            "{0}: '{1}' stands for {2} object(s) - {3}. All are derived, because the game chooses "
-            + "between them by height rather than stretching one.",
-            name, placeholder.name, ordered.Length,
-            string.Join(", ", ordered.Select(candidate =>
-                string.Format(CultureInfo.InvariantCulture, "{0} ({1:0.#} m tall)",
-                    candidate.name, HeightOf(candidate))))));
-
-        return ordered;
+        return found.OrderBy(HeightOf).ToArray();
     }
 
     /// <summary>
     /// How tall an object's meshes reach, counting where each part sits as well as how tall it is.
-    ///
-    /// This is the number the game selects pillars on, so it is worth reporting even though nothing
-    /// here computes with it: a set of towers that all stop short of the deck leaves the bridge
-    /// standing on nothing, and the heights are what say so.
     /// </summary>
     private static float HeightOf(ObjectGeometryPrefab prefab)
     {
@@ -428,33 +355,6 @@ internal sealed partial class TowerFactory
 
         return top > bottom ? top - bottom : 0f;
     }
-
-    /// <summary>
-    /// What the pillar components say, on the placeholder and on the object it turns into.
-    ///
-    /// Kept because the tower failed to reach the ground several times for reasons that each looked
-    /// settled, and the values themselves went unread through all of them. They turned out identical on
-    /// both prefabs - type Standalone, range plus or minus a metre - which is what finally pointed at
-    /// selection rather than stretching.
-    /// </summary>
-    private void RecordPillars(ObjectGeometryPrefab placeholder, ObjectGeometryPrefab source, string name)
-    {
-        _report.Note(string.Format(
-            CultureInfo.InvariantCulture,
-            "{0}: pillar data - placeholder '{1}' {2}; source '{3}' {4}.",
-            name, placeholder.name, Describe(placeholder), source.name, Describe(source)));
-    }
-
-    private static string Describe(PrefabBase prefab)
-    {
-        if (!prefab.TryGet<PillarObject>(out var pillar) || pillar == null) return "has no PillarObject";
-
-        return string.Format(
-            CultureInfo.InvariantCulture,
-            "type {0}, anchor {1}, vertical range {2}",
-            pillar.m_Type, pillar.m_AnchorOffset, pillar.m_VerticalPillarOffsetRange);
-    }
-
 
     /// <summary>Whether a prefab of this name is already registered, generated or shipped.</summary>
     private bool Exists(string name)

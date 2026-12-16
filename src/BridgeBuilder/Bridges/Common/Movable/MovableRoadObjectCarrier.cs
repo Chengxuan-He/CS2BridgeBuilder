@@ -13,7 +13,7 @@ internal static class MovableRoadObjectCarrier
     internal static StaticObjectPrefab Create(string owner, StaticObjectPrefab source, List<PrefabBase> created,
         bool preserveSelection = false)
     {
-        var result = (StaticObjectPrefab)source.Clone(owner + " Utility Carrier " + created.Count);
+        var result = (StaticObjectPrefab)MovableSectionObjects.Derive(source, owner + " Utility Carrier " + created.Count);
         created.Add(result);
         foreach (var component in result.components) component.prefab = result;
         // Unity JSON also omits the float3 utility anchor in the native-type
@@ -50,7 +50,7 @@ internal static class MovableRoadObjectCarrier
             var info = meshes[i];
             if (info?.m_Mesh is not RenderPrefab original || original == null)
                 throw new InvalidOperationException("Missing attachment render on " + source.name + " at index " + i + ".");
-            var render = (RenderPrefab)original.Clone(owner + " Utility Bounds " + created.Count);
+            var render = (RenderPrefab)MovableSectionObjects.Derive(original, owner + " Utility Bounds " + created.Count);
             created.Add(render);
             foreach (var component in render.components) component.prefab = render;
             // PrefabBase.Clone uses Unity JSON. Bounds3 is not copied by that

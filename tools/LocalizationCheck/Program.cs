@@ -177,11 +177,23 @@ internal static class Program
         BridgePreviewState.Select("Road", "", "Suspension");
         var errorRevision = BridgePreviewState.Revision;
         var errorsBefore = BridgeBuilder.Mod.Log.Messages.Count;
-        BridgePreviewState.Publish(errorRevision - 1, "", "PreviewFailed");
-        Check(BridgeBuilder.Mod.Log.Messages.Count == errorsBefore, "Stale preview emitted error");
-        BridgePreviewState.Publish(errorRevision, "", "PreviewFailed");
-        BridgePreviewState.Publish(errorRevision, "", "PreviewFailed");
-        Check(BridgeBuilder.Mod.Log.Messages.Count == errorsBefore + 1, "Preview failure missing or duplicated");
+        BridgePreviewState.Publish(errorRevision - 1, "", "PreviewInvalid");
+        Check(BridgeBuilder.Mod.Log.Messages.Count == errorsBefore && BridgePreviewState.Loading, "Stale preview changed state or logged");
+        // The operation already reported the actual cause. Publishing its translated
+        // status, including a repeated callback, must not report a second failure.
+        foreach (var stage in new[] { "PreviewFailed", "PreviewBuildFailed", "PreviewAssemblyFailed",
+                     "RenderFailed", "RenderReadFailed", "RenderTimeout" })
+        {
+            BridgePreviewState.Publish(errorRevision, "", stage);
+            BridgePreviewState.Publish(errorRevision, "", stage);
+            Check(BridgeBuilder.Mod.Log.Messages.Count == errorsBefore && BridgePreviewState.Status == RuntimeUiText.Get(stage),
+                "Already reported preview failure lost its status or logged again: " + stage);
+        }
+        BridgePreviewState.Publish(errorRevision, "", "PreviewInvalid");
+        BridgePreviewState.Publish(errorRevision, "", "PreviewInvalid");
+        Check(BridgeBuilder.Mod.Log.Messages.Count == errorsBefore + 1 &&
+            BridgeBuilder.Mod.Log.Messages.Last().Contains("PreviewInvalid") && BridgeBuilder.Mod.Log.Messages.Last().Contains("Road"),
+            "Invalid preview selection must log its stage and input once");
         BridgePreviewState.Publish(errorRevision, "image", "PreviewReady");
         Check(BridgeBuilder.Mod.Log.Messages.Count == errorsBefore + 1, "Successful preview emitted error");
         BridgePreviewState.ImageFailed("stale-key", "image");
@@ -283,6 +295,7 @@ internal static class Program
             Check(BridgeRuntimeRequests.TryTake(out var request) && request != null &&
                 request.Action == BridgeRuntimeAction.Create && request.BuildAfterCreate == buildAfterCreate &&
                 request.DisplayName == name && request.UpperDeckId == "Train", "Creation intent changed in queue");
+            BridgeRuntimeRequests.EndCreation(request!);
         }
         Check(!BridgeRuntimeRequests.TryTake(out _), "Creation queue retained a duplicate");
         foreach (var draft in new[] { "B", "Br", "Bridge" })
@@ -363,6 +376,7 @@ namespace BridgeBuilder
     internal sealed class TestLog
     {
         internal readonly System.Collections.Generic.List<string> Messages = new();
+        internal void Warn(string message) => Messages.Add(message);
         internal void Error(string message) => Messages.Add(message);
     }
 }

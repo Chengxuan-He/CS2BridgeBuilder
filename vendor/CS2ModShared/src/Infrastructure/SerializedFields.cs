@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Runtime.Serialization;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -18,6 +19,21 @@ internal static class SerializedFields
     private static readonly ConditionalWeakTable<Type, FieldInfo[]> Cache = new();
 
     internal static IEnumerable<FieldInfo> Of(Type type) => Cache.GetValue(type, Inspect);
+
+    // Split one occurrence into another branch. Only the new record is edited.
+    // Other fields (including provider data) retain the graph's existing aliases.
+    internal static T CopyOccurrence<T>(T source, object before, object after) where T : class
+    {
+        var type = source.GetType();
+        var result = (T)FormatterServices.GetUninitializedObject(type);
+        foreach (var field in Of(type))
+        {
+            var value = field.GetValue(source);
+            field.SetValue(result, ReferenceEquals(value, source) ? result :
+                ReferenceEquals(value, before) ? after : value);
+        }
+        return result;
+    }
 
     // Odin uses a dedicated formatter for KeyValuePair and also reads Tuple's
     // private slots. A public-fields-only copy would produce default(T) values.

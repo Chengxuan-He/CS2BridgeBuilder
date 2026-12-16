@@ -15,6 +15,7 @@ using Bone = Game.Prefabs.ProceduralAnimationProperties.BoneInfo;
 
 using var parameters = GenerationParameters.Begin();
 var checks = 0;
+ProviderOccurrenceCases.Run(Check);
 void Check(bool condition)
 {
     if (!condition) throw new Exception($"Graph check {checks + 1} failed");
@@ -261,7 +262,7 @@ Console.WriteLine($"PASS {checks} movable section, attachment and bone checks, d
 
 namespace BridgeBuilder.Bridges
 {
-    internal static class Mod { public static class Log { public static void Info(string message) { } } }
+    internal static class Mod { public static class Log { public static void Warn(string message) { } public static void Info(string message) { } } }
     internal static class Lift03NetworkData
     {
         internal enum MainRole { Side, Deck }

@@ -1,3 +1,4 @@
+#if DEBUG
 using System;
 using System.IO;
 using UnityEngine;
@@ -35,3 +36,4 @@ internal static class BridgeRenderDiagnosticSession
         catch (Exception error) { BridgeRenderReadbacks.Warn(error, "Unable to read render diagnostic session request."); }
     }
 }
+#endif

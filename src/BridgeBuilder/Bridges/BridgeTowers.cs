@@ -541,16 +541,6 @@ internal static class BridgeTowers
         }
     }
 
-    /// <summary>
-    /// Full-width relationship measured from the installed TrussArchBridge03 prototype.
-    ///
-    /// The overhead arch reaches from -7.046941 m to +7.046941 m. The outer pier footing reaches
-    /// from -9.203892 m to +9.203892 m. Both generated structures receive the same full-width delta,
-    /// so their difference remains the prototype's 4.313902 m at every target width.
-    /// </summary>
-    internal static float TrussArch03PrototypeArchWidth => Numeric_BridgeTowers_cs.Values.F32[12];
-    internal static float TrussArch03PrototypePierWidth => Numeric_BridgeTowers_cs.Values.F32[13];
-    internal static float TrussArch03PierMinusArch => TrussArch03PrototypePierWidth - TrussArch03PrototypeArchWidth;
 }
 
 // Embedded numerical arrays: BridgeTowers_cs

@@ -114,6 +114,7 @@ Check(RoadBuilderCompatibility.FindRoads(prefabs).Count == 4, "temporary failure
 Console.WriteLine("PASS individual discovery failures, metadata preservation and retry after repair.");
 CloneCases.Run(Check);
 ProductCases.Run(Check);
+PersistentReferenceCases.Run(Check);
 DynamicDependencyCases.Run(Check);
 
 var iconRoot = Path.Combine(Path.GetTempPath(), "BridgeIdentityCheck-" + Guid.NewGuid().ToString("N"));
@@ -163,7 +164,7 @@ namespace Colossal.Localization { public class LocalizationDictionary : Dictiona
 namespace Game.Net { public enum TrackTypes { Train, Subway, Tram } }
 namespace Game.Prefabs
 {
-    public class ComponentBase : UnityEngine.ScriptableObject { public PrefabBase prefab { get; set; } = null!; }
+    public class ComponentBase : UnityEngine.ScriptableObject, Colossal.IO.AssetDatabase.IComponentBase { public PrefabBase prefab { get; set; } = null!; }
     public class PrefabBase : ComponentBase
     {
         public List<ComponentBase> components = new();
@@ -225,7 +226,12 @@ namespace CS2Mods.Shared
 namespace CS2Mods.Shared.Infrastructure
 {
     internal static class PrefabCatalog { internal static IEnumerable<PrefabBase> GetAll(PrefabSystem system) => system.Items; }
-    internal class ExportReport { internal void Warning(string value) { } internal void Note(string value) { } }
+    internal class ExportReport
+    {
+        internal readonly List<string> Warnings = [];
+        internal void Warning(string value) => Warnings.Add(value);
+        internal void Note(string value) { }
+    }
     internal class ExportSettings { internal string NamePrefix => "Bridge"; }
     internal class ReferenceEqualityComparer<T> : IEqualityComparer<T> where T : class
     {

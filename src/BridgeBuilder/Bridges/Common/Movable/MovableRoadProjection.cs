@@ -12,8 +12,13 @@ internal static class MovableRoadProjection
         result=default;error=null;
         var direction = Vector3.Cross((Vector3)v, normal);
         float determinant = Vector3.Dot((Vector3)u, direction);
-        if (determinant == 0f && original.HasValue){result=original.Value;return true;}
-        direction = (direction / determinant).normalized;
+        direction = determinant != 0f
+            ? (direction / determinant).normalized : Vector3.zero;
+        if (!(direction.sqrMagnitude > 0f))
+        {
+            if (original.HasValue) { result=original.Value;return true; }
+            error="Collapsed UV projection has no original tangent.";return false;
+        }
         result=new Vector4(direction.x, direction.y, direction.z, determinant > 0 ? 1 : -1);return true;
     }
 

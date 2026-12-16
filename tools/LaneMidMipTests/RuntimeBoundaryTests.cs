@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using BridgeBuilder;
 using BridgeBuilder.Bridges;
 using Colossal.IO.AssetDatabase;
+using CS2Mods.Shared.Infrastructure;
 
 // Engine boundary doubles exercise production owner selection and zero-level
 // dispatch. Native reservation/load is verified separately by the Unity fixture.
@@ -34,6 +36,17 @@ internal static class RuntimeBoundaryTests
             ForbidRead = true };
         stale.tags.Add("TS512_MB3"); db.Items.Add(stale);
         var assets = new List<AssetData>();
+        var denied = new UnauthorizedAccessException("native texture read");
+        texture.OpenFailure = denied;
+        ExpectDiagnostic(denied, () => MovableLaneMidMips.TryComplete(source, target, owner, null, assets, out _));
+        ExpectDiagnostic(denied, () => MovableLaneMidMips.TryCompletePrepared(source, target, out _));
+        ExpectDiagnostic(denied, () => MovableLaneMidMips.TryRequiredCaches(source, out _, out _));
+        texture.OpenFailure = new InvalidDataException("malformed input");
+        ExpectDiagnostic(null, () => MovableLaneMidMips.TryComplete(source, target, owner, null, assets, out _));
+        texture.OpenFailure = null;
+        texture.Bytes = new byte[1];
+        ExpectDiagnostic(null, () => MovableLaneMidMips.TryComplete(source, target, owner, null, assets, out _));
+        if (assets.Count != 0 || target.Reservations != 0) throw new Exception("Failed texture opened an output");
         foreach (var test in new[] { (0, 7), (3, 0) })
         {
             texture.Bytes = Header(test.Item1, test.Item2);
@@ -61,6 +74,24 @@ internal static class RuntimeBoundaryTests
         source.uri = "assetdb://test/UK%20Pack.cok@Road/Real.Surface";
         original.uri = "assetdb://test/UK%20Pack.cok@StreamingData~/TS512_MB3.MidMips";
         original.tags.Add("TS512_MB3"); db.Items.Add(original);
+        original.OpenFailure = denied;
+        ExpectDiagnostic(denied, () => MovableLaneMidMips.TryComplete(source, target, owner, null, assets, out _));
+        original.OpenFailure = null;
+        var failedWrite = new IOException("native cache write");
+        var cleanup = new List<AssetData>();
+        AssetDatabase.user.WriteFailure = failedWrite;
+        string? rollbackReason = null;
+        try
+        {
+            ExpectDiagnostic(failedWrite,
+                () => MovableLaneMidMips.TryComplete(source, target, owner, null, cleanup, out rollbackReason));
+        }
+        finally { AssetDatabase.user.WriteFailure = null; }
+        // The conversion caller rolls back the provisional handles only when error is set.
+        if (string.IsNullOrEmpty(rollbackReason) || cleanup.Count != 1 ||
+            !AssetDatabase.user.Items.Remove(cleanup.Single()) || AssetDatabase.user.Items.Count != 0)
+            throw new Exception("Provisional native cache lost before failed-creation cleanup");
+        Console.WriteLine("PASS mip I/O: source denial, malformed data, original write cause, cleanup handle");
         Complete(source, target, owner + " Moving Road Piece 2", null, assets);
         if (assets.Count != 1 || !assets[0].Path.Contains(owner + "/Appearance/MidMips/" + assets[0].id.guid) ||
             !assets[0].Path.EndsWith("/TS512_MB3") || forbidden.ReadCount != 0 || stale.ReadCount != 0)
@@ -95,6 +126,12 @@ internal static class RuntimeBoundaryTests
     static void CompletePrepared(SurfaceAsset source,SurfaceAsset target)
     {if(!MovableLaneMidMips.TryCompletePrepared(source,target,out var error))throw new InvalidDataException(error);}
     static void ExpectFailure(Action action) { try { action(); } catch (InvalidDataException) { return; } throw new Exception("Expected native boundary failure."); }
+    static void ExpectDiagnostic(Exception? original, Func<bool> action)
+    {
+        using var diagnostics = new BridgeCreationDiagnostics(ExportReport.FileFailure);
+        if (action() || !ReferenceEquals(diagnostics.FileError, original))
+            throw new Exception("Unexpected native file classification", diagnostics.FileError);
+    }
     static byte[] Header(int levels, int tail)
     {
         using var stream = new MemoryStream(); using var writer = new BinaryWriter(stream);
@@ -117,8 +154,9 @@ namespace Colossal.IO.AssetDatabase
         public string name="fixture"; public string uri = ""; public Identifier id; public Database database = null!; public bool isBuiltin, ForbidRead; public string Path = "original";
         public byte[] Bytes = Array.Empty<byte>(); public int ReadCount; public readonly List<string> tags = new();
         public (string path, string subPath) GetMeta() => (Path, Path);
-        public Stream GetReadStream() { ReadCount++; if (ForbidRead) throw new Exception("Forbidden source was read."); return new MemoryStream(Bytes, false); }
-        public Stream GetWriteStream() => new SavedStream(bytes => Bytes = bytes);
+        public Exception? OpenFailure;
+        public Stream GetReadStream() { ReadCount++; if (OpenFailure != null) throw OpenFailure; if (ForbidRead) throw new Exception("Forbidden source was read."); return new MemoryStream(Bytes, false); }
+        public Stream GetWriteStream() => database.WriteFailure != null ? throw database.WriteFailure : new SavedStream(bytes => Bytes = bytes);
         sealed class SavedStream : MemoryStream { readonly Action<byte[]> save; internal SavedStream(Action<byte[]> save) { this.save = save; } protected override void Dispose(bool disposing) { if (disposing) save(ToArray()); base.Dispose(disposing); } }
     }
     public class MidMipCacheAsset : AssetData { }
@@ -126,6 +164,7 @@ namespace Colossal.IO.AssetDatabase
     public class Database
     {
         public readonly List<AssetData> Items = new();
+        public Exception? WriteFailure;
         public IEnumerable<Database> databases => new[]{this};
         public bool TryGetAsset(string uri, out MidMipCacheAsset cache) { cache=Items.OfType<MidMipCacheAsset>().FirstOrDefault(c=>c.uri==uri)!;return cache!=null; }
         public IEnumerable<T> GetAssets<T>() where T : AssetData => throw new Exception("Global asset enumeration forbidden");

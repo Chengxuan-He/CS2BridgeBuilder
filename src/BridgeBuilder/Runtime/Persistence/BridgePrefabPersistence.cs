@@ -46,14 +46,14 @@ internal static class BridgePrefabPersistence
             path.ToPath(new FileSystemDataSource.PathEscapePolicy()) + original.extension);
         if (Path.GetFullPath(original.path).Equals(Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase)) return;
         if (BridgeFileAccess.Exists(target) || BridgeFileAccess.Exists(target + ".cid"))
-            throw new IOException("Generated resource destination already exists: " + target);
+            throw new InvalidOperationException("Generated resource destination already exists: " + target);
         Directory.CreateDirectory(BridgeFileAccess.Native(Path.GetDirectoryName(target)!));
         File.Copy(BridgeFileAccess.Native(original.path), BridgeFileAccess.Native(target), false);
         try
         {
             File.Copy(BridgeFileAccess.Native(original.path + ".cid"), BridgeFileAccess.Native(target + ".cid"), false);
             database.dataSource.DeleteEntryFromDatabase(oldId);
-            if (database.dataSource.Contains(oldId)) throw new IOException("Could not detach generated resource: " + original.path);
+            if (database.dataSource.Contains(oldId)) throw new InvalidOperationException("Could not detach generated resource: " + original.path);
             asset.id = database.dataSource.AddEntryFromDatabase(path, asset.GetType(), oldId);
             database.dataSource.SetTimestamp(asset.id, original.creationTime, original.lastAccessTime, original.lastWriteTime);
         }

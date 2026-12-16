@@ -89,6 +89,13 @@ internal static class DynamicDependencyCases
                 "Wrong mesh ownership or provider type");
             check(copy.Dependencies != section.Dependencies && copy.Dependencies.Single() == savedMesh,
                 "Odin set did not preserve the mesh alias");
+            var branch = (ProviderSection)PrefabGraphCloner.CopyProviderForBranch(copy, "movement")!;
+            check(branch != copy && branch.GetType() == copy.GetType() && branch.name == "movement" &&
+                branch.Links == copy.Links && branch.Dependencies != copy.Dependencies &&
+                branch.Dependencies.Single() == savedMesh && branch.asset == null,
+                "Moving branch lost a provider field or adopted a source asset");
+            try { PrefabGraphCloner.CopyProviderForEdit(copy); throw new Exception("Edit admitted an unbound graph"); }
+            catch (InvalidOperationException) { }
             foreach (var node in nodes.Where(n => n.NeedsSave))
                 check(BridgeAssetInfo.TryFileOwner(node.Target.name, out var id) && id == owner &&
                     !node.Target.name.Contains(sourceId), "Source UUID claimed a private output");

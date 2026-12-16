@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using CS2Mods.Shared.Conversion;
+using CS2Mods.Shared.Infrastructure;
 using Game.Prefabs;
 
 namespace BridgeBuilder.Bridges;
@@ -53,17 +55,7 @@ internal sealed class MovableSectionObjects
                         producer = MovableStreetLights.CreateProducer(_owner, rule.m_Object, _created);
                         _lighting.Add(rule.m_Object, producer);
                     }
-                    retained.Add(new NetPieceObjectInfo
-                    {
-                        m_Object = producer, m_Position = rule.m_Position, m_Offset = rule.m_Offset,
-                        m_Rotation = rule.m_Rotation, m_RequireAll = rule.m_RequireAll,
-                        m_RequireAny = rule.m_RequireAny, m_RequireNone = rule.m_RequireNone,
-                        m_Probability = rule.m_Probability, m_MinLength = rule.m_MinLength,
-                        m_CurveOffsetRange = rule.m_CurveOffsetRange, m_Spacing = rule.m_Spacing,
-                        m_UseCurveRotation = rule.m_UseCurveRotation,
-                        m_FlipWhenInverted = rule.m_FlipWhenInverted,
-                        m_EvenSpacing = rule.m_EvenSpacing, m_SpacingOverride = rule.m_SpacingOverride
-                    });
+                    retained.Add(SerializedFields.CopyOccurrence(rule, rule.m_Object, producer));
                     changed = true;
                 }
             }
@@ -91,8 +83,7 @@ internal sealed class MovableSectionObjects
                     throw new InvalidOperationException("Missing road piece lane.");
                 var lane = WithoutTrackEndObject(entry.m_Lane);
                 changed |= lane != entry.m_Lane;
-                lanes[i] = new NetLaneInfo
-                { m_Lane = lane, m_Position = entry.m_Position, m_FindAnchor = entry.m_FindAnchor };
+                lanes[i] = SerializedFields.CopyOccurrence(entry, entry.m_Lane, lane);
             }
             if (changed)
             {
@@ -123,9 +114,12 @@ internal sealed class MovableSectionObjects
         return result;
     }
 
+    internal static PrefabBase Derive(PrefabBase source, string name) =>
+        PrefabGraphCloner.CopyProviderForBranch(source, name) ?? source.Clone(name);
+
     private PrefabBase Clone(PrefabBase source, string kind)
     {
-        var result = source.Clone(_owner + " Moving " + kind + " " + _created.Count);
+        var result = Derive(source, _owner + " Moving " + kind + " " + _created.Count);
         _created.Add(result);
         // Native AddComponentFrom copies serialized fields, including the owner reference.
         foreach (var component in result.components) component.prefab = result;

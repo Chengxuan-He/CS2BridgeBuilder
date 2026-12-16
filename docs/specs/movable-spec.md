@@ -231,6 +231,23 @@ none silently stands in for the others. Preserve old failing evidence and health
 
 ## Resolve the selected road before mapping
 
+During compatibility conversion, select a texture channel only when it has an
+actual non-dummy binding or a decoded virtual texture layer. An empty earlier
+declaration cannot hide an available base map or world-space albedo. Derive
+projection and companion channels from the chosen layer. Retain authored solid
+colors and decals. Use the normal road fallback when no usable channel exists.
+Preserve actual read failures for the creation warning handler.
+
+Use the same eligible-child decision for lamp assembly and effect collection.
+A lamp with an empty child list retains its direct effects as a leaf. Keep
+effects on an actual carrier when one exists and avoid duplicate lights.
+
+Capture native geometry and its indexed surface slots independently of preview material creation.
+For compatible geometry, route unsupported road surfaces through the style's default road material.
+Keep slot numbers stable after coverage clipping. Resolve appearance only for materials used by
+surviving triangles, including when a separate sidewalk removes every face of a road slot.
+Keep custom record fields and aliases when splitting a section into moving and stationary entries.
+
 Resolve the road's native section and subsection requirements for the intended elevated composition,
 including its own edge states and supported upgrades. Do not sum all alternatives, choose the widest
 alternative or infer layout from the displayed lane count. Obtain pieces, lateral offsets, lane
@@ -1249,6 +1266,17 @@ do not force Y/Z constant or invent coefficients for a prototype that lacks them
 <a id="movable-22-performance-and-diagnostic-requirements-part-3"></a>
 
 ## Material resource execution
+
+Hash prepared descriptors in the same read that supplies their retained bytes.
+Keep texture payloads streamed and preserve read leases and cancellation. Check the
+native Surface version when admitting a descriptor. A conversion of that accepted
+v1 payload can write its new template directly. A separately supplied byte stream
+still requires its own header check.
+
+Resolve the native decal slot requirement at the common conversion entry. Preserve
+the source shader and texture availability decisions, projection fallbacks for
+degenerate geometry and native GPU capacity limits. Check numerical quality and
+shape consistency of generated UVs and mesh buffers in offline tests.
 
 Related requirements: [Movable Spec](movable-spec.md#movable-22-performance-and-diagnostic-requirements), [Movable Contract](../contracts/movable-contract.md#movable-22-performance-and-diagnostic-requirements-part-2), [Movable Contract](../contracts/movable-contract.md#movable-22-performance-and-diagnostic-requirements-part-4).
 

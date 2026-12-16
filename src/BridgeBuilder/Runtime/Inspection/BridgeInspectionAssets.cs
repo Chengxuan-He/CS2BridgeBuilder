@@ -40,8 +40,7 @@ internal static class BridgeInspectionAssets
             {
                 // The cached handle still seeds serialized dependency repair. A failed instance
                 // read by itself says nothing about the bytes owned by this bridge.
-                entry.InstanceError = error.Message;
-                BridgeInspectionLog.Warn("Cached instance unavailable UUID=" + owner + ", path=" + path + ": " + error);
+                entry.InstanceError = error.GetType().Name + ": " + error.Message;
             }
         }
 

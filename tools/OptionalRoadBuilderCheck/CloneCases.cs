@@ -129,6 +129,8 @@ namespace UnityEngine
 {
     public class Object
     {
+        internal bool Persistent { get; set; }
+        internal static bool IsPersistent(Object value) => value.Persistent;
         public string name { get; set; } = "";
         internal static Action? Observe;
         internal static int ViewsDestroyed;
@@ -136,9 +138,10 @@ namespace UnityEngine
         public static void DestroyImmediate(Object view)
         {
             Observe?.Invoke();
-            if (view is not NetGeometryPrefab road || road.components.Count != 0 || road.asset != null)
+            if (view is ComponentBase and not PrefabBase) return;
+            if (view is not PrefabBase prefab || prefab.components.Count != 0 || prefab.asset != null)
                 throw new Exception("released a view with borrowed components or a registered asset");
-            ViewsDestroyed++;
+            if (view is NetGeometryPrefab) ViewsDestroyed++;
         }
     }
     public class ScriptableObject : Object

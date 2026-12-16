@@ -210,7 +210,7 @@ internal static class BridgePortableMigration
             // Restore cached instances: this pass changes files, never publishes replacement live networks.
             foreach (var pair in instances)
                 try { swap.Invoke(pair.Key, new object[] { pair.Value }); }
-                catch (Exception exception) when (exception is not UnauthorizedAccessException) { BridgeInspectionLog.Error("Could not restore cached bridge instance: " + exception); }
+                catch (Exception exception) when (exception is not UnauthorizedAccessException) { BridgeInspectionLog.Error(exception, $"Could not restore cached bridge instance UUID={owner}"); }
             if (writing && !changed)
             {
                 foreach (var pair in originals)

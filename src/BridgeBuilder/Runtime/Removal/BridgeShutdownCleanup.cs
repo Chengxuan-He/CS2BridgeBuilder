@@ -13,6 +13,8 @@ namespace BridgeBuilder.Runtime;
 internal static class BridgeShutdownCleanup
 {
     private static bool _normalShutdown;
+    private static bool _quitHook;
+    private static string? _interruptedBatch;
     private static string _root = "", _diagnosticPath = "";
     private static GameManager? _manager;
     private static AssetDatabase? _database;
@@ -25,11 +27,13 @@ internal static class BridgeShutdownCleanup
     internal static void Start()
     {
         UnityEngine.Application.quitting -= ApplicationQuitting;
+        _quitHook = false;
         _root = UnityEngine.Application.persistentDataPath;
         _diagnosticPath = Path.Combine(_root,"Logs","BridgeBuilder.Deletion.Shutdown.log");
         Completed.Clear();
         _checkMap = null;
         _normalShutdown = false;
+        _interruptedBatch = null;
         _shutdownTasks = Array.Empty<Task>();
         try
         {
@@ -39,11 +43,19 @@ internal static class BridgeShutdownCleanup
             _bootPath = Path.Combine(UnityEngine.Application.dataPath,"boot.config");
             _bootText = File.ReadAllText(_bootPath);
             UnityEngine.Application.quitting += ApplicationQuitting;
+            _quitHook = true;
         }
-        catch(Exception e) { Record(true,"Shutdown observation unavailable; deletion records retained: "+e); }
+        catch(Exception e) { BridgeDeferredRemoval.SilentLog.Error(e, "Shutdown observation unavailable; deletion records retained."); }
     }
 
     internal static void Rechecking(string owner) => Completed.Remove(owner);
+    internal static void ReportInterruptedBatch(string message)
+    {
+        // The native queue may already be stopping. The final callback owns
+        // the interruption record when this is a normal application exit.
+        if (_quitHook && _manager?.state == GameManager.State.Quitting) _interruptedBatch = message;
+        else Mod.Log.Error(message);
+    }
     internal static void LogicallyCompleted(string owner, Action? checkMap = null)
     {
         if (checkMap != null) _checkMap = checkMap;
@@ -68,8 +80,10 @@ internal static class BridgeShutdownCleanup
         {
             _checkMap = null;
             UnityEngine.Application.quitting -= ApplicationQuitting;
+            _quitHook = false;
             return;
         }
+        using var records = new ShutdownRecords();
         try
         {
             if (BridgeDeferredRemoval.Saving)
@@ -78,13 +92,14 @@ internal static class BridgeShutdownCleanup
             // revoke eligibility. File cleanup still requires the final event.
             _checkMap?.Invoke();
             _shutdownTasks = _tasks!.taskRegistry.Values.ToArray();
-            Record(false,"Normal shutdown committed; final Unity quit event retained; logicalOwners="+Completed.Count);
+            if (Completed.Count != 0)
+                records.Write(false,"Normal shutdown committed; final Unity quit event retained; logicalOwners="+Completed.Count);
         }
         catch(Exception e)
         {
             _normalShutdown=false;
             Completed.Clear();
-            Record(true,"Cannot capture native shutdown work; intent retained: "+e);
+            records.Write(true,"Cannot capture native shutdown work; intent retained.", e);
         }
         finally { _checkMap = null; }
     }
@@ -92,9 +107,18 @@ internal static class BridgeShutdownCleanup
     private static void ApplicationQuitting()
     {
         UnityEngine.Application.quitting -= ApplicationQuitting;
+        _quitHook = false;
+#if DEBUG
         if (BridgeRenderDiagnosticSession.ReadOnlyAssets) return;
+#endif
         bool committed = _normalShutdown;
         _normalShutdown = false;
+        using var records = new ShutdownRecords();
+        if (_interruptedBatch != null)
+        {
+            records.Write(true, _interruptedBatch);
+            _interruptedBatch = null;
+        }
         try
         {
             // Never use AssetDatabase.global here: its getter creates a new database after disposal.
@@ -115,26 +139,34 @@ internal static class BridgeShutdownCleanup
             {
                 using(process) if(process.Id!=current.Id && !process.HasExited) competitor=true;
             }
-            Record(false,"Final Unity quit event; terminal="+terminal+"; databaseDisposed="+databaseDisposed
-                +"; nativeDrain="+drained+"; worldsDisposed="+worldsDisposed
-                +"; nativeSingleInstance="+single+"; competingInstance="+competitor);
+            bool admissionRecorded = false;
+            void RecordAdmission()
+            {
+                records.Write(false,"Final Unity quit event; terminal="+terminal+"; databaseDisposed="+databaseDisposed
+                    +"; nativeDrain="+drained+"; worldsDisposed="+worldsDisposed
+                    +"; nativeSingleInstance="+single+"; competingInstance="+competitor);
+                admissionRecorded = true;
+            }
+            if (Completed.Count != 0) RecordAdmission();
             foreach(var owner in BridgeDeletionIntent.Owners(_root))
             {
-                if(!Eligible(CurrentCompletion(owner),
+                if (!admissionRecorded) RecordAdmission();
+                bool logicalComplete = CurrentCompletion(owner);
+                if(!Eligible(logicalComplete,
                     terminal && databaseDisposed && drained,worldsDisposed,single,competitor))
                 {
-                    Record(true,"Shutdown cleanup pending: UUID="+owner+"; logicalComplete="+CurrentCompletion(owner));
+                    records.Write(true,"Shutdown cleanup pending: UUID="+owner+"; logicalComplete="+logicalComplete);
                     continue;
                 }
                 try
                 {
                     BridgeDeletionIntent.Cleanup(_root,owner);
-                    Record(false,"Verified normal-shutdown physical cleanup: "+owner);
+                    records.Write(false,"Verified normal-shutdown physical cleanup: "+owner);
                 }
-                catch(Exception e) { Record(true,"Shutdown cleanup failed; UUID="+owner+"; durable intent retained: "+e); }
+                catch(Exception e) { records.Write(true,"Shutdown cleanup failed; UUID="+owner+"; durable intent retained.",e); }
             }
         }
-        catch(Exception e) { Record(true,"Shutdown cleanup observation failed; durable intent retained: "+e); }
+        catch(Exception e) { records.Write(true,"Shutdown cleanup observation failed; durable intent retained.",e); }
         finally
         {
             Completed.Clear();
@@ -144,14 +176,36 @@ internal static class BridgeShutdownCleanup
     }
     internal static bool Eligible(bool logicalComplete,bool drained,bool worldsDisposed,bool nativeSingleInstance,bool competitor)
         => logicalComplete && drained && worldsDisposed && nativeSingleInstance && !competitor;
-    private static void Record(bool error,string message)
+    // Colossal logging is gone at final quit. Keep the required shutdown
+    // journal local to each callback and never reopen it for every owner.
+    private sealed class ShutdownRecords : IDisposable
     {
-        // Colossal logging has already been released before the final Unity quit event.
-        try
+        private StreamWriter? _writer;
+        private bool _opened;
+
+        internal void Write(bool error, string message, Exception? cause = null)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(_diagnosticPath)!);
-            File.AppendAllText(_diagnosticPath,DateTimeOffset.Now.ToString("o")+" ["+(error?"ERROR":"INFO")+"] "+message+Environment.NewLine);
+            try
+            {
+                if (!_opened)
+                {
+                    if (!BridgeLogRotation.Ready) return;
+                    _opened = true;
+                    Directory.CreateDirectory(Path.GetDirectoryName(_diagnosticPath)!);
+                    _writer = File.AppendText(_diagnosticPath);
+                }
+                if (_writer == null) return;
+                _writer.WriteLine(DateTimeOffset.Now.ToString("o")+" ["+(error?"ERROR":"INFO")+"] "+message);
+                if (cause != null) _writer.WriteLine(cause);
+            }
+            catch { Dispose(); }
         }
-        catch { } // A diagnostic failure must never escape process shutdown.
+
+        public void Dispose()
+        {
+            try { _writer?.Dispose(); }
+            catch { }
+            _writer = null;
+        }
     }
 }

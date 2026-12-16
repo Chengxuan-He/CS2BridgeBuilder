@@ -124,7 +124,8 @@ internal sealed partial class TowerFactory
 
     /// <summary>
     /// A tower spanning <paramref name="deckWidth"/> metres, derived from the style's own.
-    /// Null when one could not be built, which is never fatal: the caller keeps the tower it had.
+    /// An unavailable prototype can leave the existing object in place. Once derivation starts,
+    /// a missing required part fails the entire request, including its preview.
     /// </summary>
     internal ObjectPrefab? Create(
         string styleId, string sourceTowerName, float sourceRoadWidth, float deckWidth,
@@ -132,9 +133,6 @@ internal sealed partial class TowerFactory
     {
         _towerKey = sourceTowerName;
         _styleId = styleId;
-        Mod.Log.Info(string.Format(CultureInfo.InvariantCulture,
-            "BridgeWidth factory owner='{0}', style='{1}', tower='{2}', sourceRoad={3:R}, targetDeck={4:R}.",
-            _bridgeName, styleId, sourceTowerName, sourceRoadWidth, deckWidth));
 
         // Every generated bridge owns its tower prefab. Sharing by style and width (for example
         // Suspension-40) made a later bridge depend on mutable prefab state created for an earlier
@@ -151,7 +149,6 @@ internal sealed partial class TowerFactory
         // decks - and building it twice would be two prefabs where one is meant.
         if (_thisRun.TryGetValue(wanted, out var already))
         {
-            _report.Note($"{wanted}: the same tower as the one built for the other deck.");
             return already;
         }
 
@@ -192,8 +189,6 @@ internal sealed partial class TowerFactory
                 return null;
             }
 
-            RecordPillars(authoredTower, authoredTower, name);
-
             // A placeholder stays a placeholder, and its replacement is generated alongside it.
             //
             // The net names a placeholder, and the game swaps that for a real object when the bridge is
@@ -210,12 +205,19 @@ internal sealed partial class TowerFactory
                 ? CreatePair(authoredTower, name, sourceRoadWidth, deckWidth)
                 : Build(authoredTower, name, sourceRoadWidth, deckWidth, BridgeTowerTemplate.ApplyToWhole);
 
-            if (built != null) _thisRun[wanted] = built;
+            // Preview adopts meshes before reading them. Creation adopts them after
+            // writing. Neither cleanup list describes a completed assembly.
+            if (built == null)
+            {
+                _report.Failed(name, new InvalidOperationException($"Incomplete tower assembly for '{sourceTowerName}'."));
+                return null;
+            }
+            _thisRun[wanted] = built;
             return built;
         }
-        catch (Exception)
+        catch (Exception error)
         {
-            _report.Warning($"'{name}' could not be generated, so the style's own tower was kept.");
+            _report.Failed(name, error);
             return null;
         }
     }

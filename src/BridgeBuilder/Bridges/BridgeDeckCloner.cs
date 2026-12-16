@@ -10,10 +10,12 @@ namespace BridgeBuilder.Bridges;
 
 // The shared cloner normally treats a third-party prefab as a borrowed dependency.
 // A deck root must instead be a private network, even when the same source is used twice.
-internal sealed class BridgeDeckCloner
+internal sealed class BridgeDeckCloner : IDisposable
 {
     private readonly PrefabGraphCloner _graph;
     private readonly List<PrefabCloneNode> _nodes = new();
+    private readonly Dictionary<string, NetGeometryPrefab> _reserved = new(StringComparer.Ordinal);
+    private ExportReport? _report;
 
     internal BridgeDeckCloner(PrefabGraphCloner graph) => _graph = graph;
     internal IReadOnlyList<PrefabCloneNode> Nodes => _nodes;
@@ -21,11 +23,14 @@ internal sealed class BridgeDeckCloner
     internal (NetGeometryPrefab Main, NetGeometryPrefab? Auxiliary) CloneDecks(
         Deck main, Deck? auxiliary, string name, string? auxiliaryName, ExportReport report)
     {
-        if (auxiliaryName != null && auxiliary == null)
-            throw new InvalidOperationException("The selected second deck is unavailable.");
-        var root = CloneRoot(main.Prefab, name);
+        _report = report;
+        // Allocate a final identity only if a serialized provider field actually
+        // points back to an unbound selected network. Resolve by input identity,
+        // with the current role taking precedence for a twice-selected road.
+        var repeated = _graph.PersistentDeck && auxiliaryName != null && ReferenceEquals(main.Prefab, auxiliary?.Prefab);
+        var root = CloneRoot(main.Prefab, name, auxiliary?.Prefab, auxiliaryName, repeated);
         var carried = auxiliary != null && auxiliaryName != null
-            ? CloneRoot(auxiliary.Prefab, auxiliaryName) : null;
+            ? CloneRoot(auxiliary.Prefab, auxiliaryName, main.Prefab, name) : null;
         // Neither deck is edited until both copies have been acquired.
         Prepare(main, root, report);
         if (carried != null) Prepare(auxiliary!, carried, report);
@@ -40,8 +45,46 @@ internal sealed class BridgeDeckCloner
         if (deck.Road != null) SpeedLimitFix.Apply(road, deck.Road, report);
     }
 
-    private NetGeometryPrefab CloneRoot(NetGeometryPrefab source, string name)
+    private static Type NativeType(NetGeometryPrefab source)
     {
+        var type = source.GetType();
+        while (type.Assembly != typeof(PrefabBase).Assembly) type = type.BaseType!;
+        return type;
+    }
+
+    internal NetGeometryPrefab? TakeReserved(NetGeometryPrefab work)
+    {
+        if (!_reserved.TryGetValue(work.name, out var product)) return null;
+        _reserved.Remove(work.name);
+        return product;
+    }
+
+    public void Dispose()
+    {
+        foreach (var product in _reserved.Values)
+        {
+            try { UnityEngine.Object.DestroyImmediate(product); }
+            catch (Exception exception) { _report?.Warning("Reserved network cleanup: " + exception); }
+        }
+        _reserved.Clear();
+    }
+
+    private NetGeometryPrefab CloneRoot(NetGeometryPrefab source, string name,
+        NetGeometryPrefab? other, string? otherName, bool repeated = false)
+    {
+        NetGeometryPrefab? SelectedRoot(NetGeometryPrefab input)
+        {
+            var role = ReferenceEquals(input, source) ? name : ReferenceEquals(input, other) ? otherName : null;
+            if (role == null) return null;
+            if (_reserved.TryGetValue(role, out var product)) return product;
+            product = (NetGeometryPrefab)ScriptableObject.CreateInstance(NativeType(input));
+            if (product == null) throw new InvalidOperationException("Cannot reserve a bridge network.");
+            _reserved.Add(role, product);
+            product.name = role;
+            product.prefab = product;
+            return product;
+        }
+
         if (source == null || source.components == null)
             throw new InvalidOperationException("The selected network is no longer available.");
         var first = _graph.Nodes.Count;
@@ -55,7 +98,7 @@ internal sealed class BridgeDeckCloner
             bool customSections = source.m_Sections?.Any(s => s != null && s.GetType().Assembly != native) == true;
             if (customSections || (type.Assembly != native && !RoadBuilderCompatibility.OwnsPrefab(source)))
             {
-                while (type.Assembly != native) type = type.BaseType!;
+                type = NativeType(source);
                 view = (NetGeometryPrefab)ScriptableObject.CreateInstance(type);
                 foreach (var field in SerializedFields.Of(type))
                     if (field.Name != nameof(PrefabBase.components) && field.Name != nameof(PrefabBase.isDirty))
@@ -67,23 +110,14 @@ internal sealed class BridgeDeckCloner
                 view.components.AddRange(source.components);
             }
 
-            // CloneNet performs the same root copy as CloneRoad without writing
-            // an icon on an existing target returned by the shared name lookup.
-            var target = (NetGeometryPrefab)_graph.CloneNet(view ?? source, name);
+            // CloneNet can return a borrowed dependency or an existing registered
+            // network. Neither is an editable deck. Its copy path already owns
+            // component allocation and the individual section occurrences.
+            var target = (NetGeometryPrefab)_graph.CloneNet(view ?? source, name,
+                _graph.PersistentDeck ? SelectedRoot : null, repeated ? source : null);
             if (target == null || target == source || target == view || target.asset != null ||
-                _graph.Nodes.Count == first || !_graph.Nodes[first].IsRoot || !_graph.Nodes[first].NeedsSave ||
-                ReferenceEquals(source.components, target.components) ||
-                target.components.Any(c => c == null || c.prefab != target || source.components.Contains(c)))
+                ReferenceEquals(source.components, target.components))
                 throw new InvalidOperationException($"Cannot acquire a private bridge deck '{name}'.");
-            if (source.m_Sections != null)
-            {
-                if (target.m_Sections == null || target.m_Sections.Length != source.m_Sections.Length ||
-                    ReferenceEquals(source.m_Sections, target.m_Sections))
-                    throw new InvalidOperationException($"Cannot edit borrowed road sections on '{name}'.");
-                for (int i = 0; i < target.m_Sections.Length; i++)
-                    if (target.m_Sections[i] != null && ReferenceEquals(source.m_Sections[i], target.m_Sections[i]))
-                        throw new InvalidOperationException($"Cannot edit a borrowed section occurrence on '{name}'.");
-            }
             return target;
         }
         finally

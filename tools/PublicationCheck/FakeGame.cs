@@ -168,6 +168,7 @@ namespace CS2Mods.Shared.Infrastructure
     internal sealed class ExportReport
     {
         internal List<string> Failures = new();
+        internal int FailedRoads => Failures.Count;
         internal void Failed(string target, Exception exception) => Failures.Add(target + ": " + exception.Message);
         internal void Note(string message) { }
         internal void Warning(string message) { }
@@ -202,3 +203,5 @@ namespace BridgeBuilder.Runtime
         internal static IEnumerable<Game.Prefabs.PrefabBase> Prefabs() => Quarantined;
     }
 }
+
+namespace BridgeBuilder.Systems { internal partial class BridgeGenerationSystem { internal static void WarnCreationIO(CS2Mods.Shared.Infrastructure.ExportReport report) { } } }

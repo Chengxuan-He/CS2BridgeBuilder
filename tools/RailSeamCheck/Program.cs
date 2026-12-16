@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Reflection;
+using System.Reflection.Emit;
 using BridgeBuilder.Runtime;
+using Colossal.Core;
 using Game;
 using Game.Common;
 using Game.Net;
@@ -14,6 +16,31 @@ using SubNet=Game.Net.SubNet;
 var checks=0;
 void Check(bool value,string message) { if(!value) throw new Exception(message); checks++; Console.WriteLine("PASS "+message); }
 NativeList<Entity> Batch(params int[] ids) { var l=new NativeList<Entity>(ids.Length,Allocator.TempJob);foreach(var id in ids)l.Add(new(id));return l; }
+{
+    // Use real assembly-load notifications and an isolated one-shot dispatcher.
+    // The dummy assembly deliberately lacks NC's system, so no detour is installed.
+    void Load(string name) => Task.Run(() =>
+        AssemblyBuilder.DefineDynamicAssembly(new AssemblyName(name), AssemblyBuilderAccess.Run)).GetAwaiter().GetResult();
+    int MissingNC() => BridgeBuilder.Mod.Log.Warnings.Count(m => m.Contains("Node Controller adapter unavailable"));
+    BridgeRailSeamPatch.Start();
+    Load("NodeController.Extension");
+    Check(MainThreadDispatcher.Pending.IsEmpty && MissingNC() == 0, "optional NC absent or unrelated assembly loaded");
+    BridgeRailSeamPatch.Stop();
+    BridgeRailSeamPatch.Start();
+    Load("NodeController");
+    Check(MainThreadDispatcher.Pending.Count == 1 && MissingNC() == 0,
+        "late NC load queues one discovery without inspecting geometry on the loader thread");
+    if (!MainThreadDispatcher.Pending.TryDequeue(out var discover)) throw new Exception("missing dispatcher callback");
+    discover();
+    Check(MissingNC() == 1 && MainThreadDispatcher.Pending.IsEmpty, "missing geometry reports once without periodic work");
+    BridgeRailSeamPatch.Stop();
+    discover();
+    Check(MissingNC() == 1, "a stale discovery callback cannot patch after disposal");
+    BridgeRailSeamPatch.Start();
+    Check(MissingNC() == 2 && MainThreadDispatcher.Pending.IsEmpty, "already loaded NC is discovered at startup");
+    BridgeRailSeamPatch.Stop();
+    BridgeBuilder.Mod.Log.Warnings.Clear();
+}
 var backendType=typeof(BridgeRailSeamPatch).GetNestedType("Backend",BindingFlags.NonPublic)!;
 // No Harmony installation in this harness: test production dispatch, not runtime detours.
 var backend=System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(backendType);
@@ -22,6 +49,15 @@ foreach(var (field,value) in new (string,object)[]{("SystemType",typeof(Geometry
 var backends=(IDictionary)typeof(BridgeRailSeamPatch).GetField("Backends",BindingFlags.Static|BindingFlags.NonPublic)!.GetValue(null)!;
 backends.Add(typeof(ProbeJob),backend);
 var schedule=typeof(BridgeRailSeamPatch).GetMethod("Schedule",BindingFlags.Static|BindingFlags.NonPublic)!.MakeGenericMethod(typeof(ProbeJob));
+{
+    var f = new Fixture();
+    using var batch = Batch(5);
+    f.Job.m_Entities = batch.AsArray();
+    ProbeJob.Calls.Clear();
+    schedule.Invoke(null, new object[] { f.Job, batch, 1, default(JobHandle), f.System });
+    Check(ProbeJob.Calls.Single() is { Entity: 5, Native: true, Straight: false }
+        && f.System.World.Prefabs.Lookups == 0, "ordinary edges stay native without extra prefab lookups");
+}
 foreach(var ids in new[]{new[]{1},new[]{2},new[]{3},new[]{4},new[]{1,3},new[]{1,2,3,4},new[]{1,2,3,4,5}})
 {
     var f=new Fixture(); using var batch=Batch(ids);
@@ -54,10 +90,22 @@ foreach(var ids in new[]{new[]{1},new[]{2},new[]{3},new[]{4},new[]{1,3},new[]{1,
 }
 {
     var f=new Fixture(); using var batch=Batch(1); ProbeJob.Calls.Clear(); ProbeJob.FailOnce=true;
+    Check(BridgeBuilder.Mod.Log.Warnings.Count == 0, "normal seam selection and exclusion emit no warnings");
     schedule.Invoke(null,new object[]{f.Job,batch,1,default(JobHandle),f.System});
     Check(ProbeJob.Calls.Single().Native,"managed failure explicitly falls back for current batch");
+    Check(BridgeBuilder.Mod.Log.Warnings.Single().Contains("direct calculation failed"), "real geometry failures retain their warning");
+    for (var i = 0; i < 100; i++)
+    {
+        ProbeJob.Calls.Clear(); ProbeJob.FailOnce = true;
+        schedule.Invoke(null,new object[]{f.Job,batch,1,default(JobHandle),f.System});
+        Check(ProbeJob.Calls.Single().Native, "persistent failure retains fallback");
+    }
+    Check(BridgeBuilder.Mod.Log.Warnings.Count == 1, "persistent failure is logged once");
     ProbeJob.Calls.Clear(); schedule.Invoke(null,new object[]{f.Job,batch,1,default(JobHandle),f.System});
     Check(ProbeJob.Calls.Single() is {Native:false,Straight:true},"next batch retries straight calculation instead of disabling session");
+    ProbeJob.Calls.Clear(); ProbeJob.FailOnce = true;
+    schedule.Invoke(null,new object[]{f.Job,batch,1,default(JobHandle),f.System});
+    Check(BridgeBuilder.Mod.Log.Warnings.Count == 2, "a new failure after recovery is reported");
 }
 {
     var ncType=typeof(NodeController.Main.Systems.NcGeometrySystem.CalculateEdgeGeometryJob);

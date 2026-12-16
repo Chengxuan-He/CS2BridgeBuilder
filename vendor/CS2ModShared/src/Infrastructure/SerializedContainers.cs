@@ -42,6 +42,21 @@ internal static class SerializedContainers
         return null;
     }
 
+    // Odin reloads sets with the native default comparer. Keep the first
+    // occurrence of each equal value in the same order as native insertion.
+    private static IEnumerable? CollapsedSet(IEnumerable source, PropertyInfo? property)
+    {
+        if (property == null) return null;
+        var type = source.GetType();
+        var restored = (IEnumerable)Activator.CreateInstance(type)!;
+        if (ReferenceEquals(property.GetValue(source), property.GetValue(restored))) return null;
+        var add = type.GetMethod("Add", type.GetGenericArguments()) ?? throw Unsupported(source);
+        var merged = false;
+        foreach (var value in source)
+            if (add.Invoke(restored, new[] { value }) is false) merged = true;
+        return merged ? restored : null;
+    }
+
     internal static bool TryVisit(IEnumerable source, Action<object?> visit)
     {
         var shape = Identify(source);
@@ -49,19 +64,10 @@ internal static class SerializedContainers
         if (shape == Shape.Unsupported) throw Unsupported(source);
         if (shape is Shape.Map or Shape.Set)
         {
-            var type = source.GetType();
-            var property = Comparer(type);
-            var comparer = property?.GetValue(source);
-            visit(comparer);
-            // Odin writes a dictionary's comparer, but reloads sets with
-            // their default comparer. Do not let distinct entries disappear.
-            if (shape == Shape.Set && property != null &&
-                !ReferenceEquals(comparer, property.GetValue(Activator.CreateInstance(type))))
-            {
-                var restored = Activator.CreateInstance(type, new object[] { source });
-                var count = type.GetProperty("Count")!;
-                if (!Equals(count.GetValue(source), count.GetValue(restored))) throw Unsupported(source);
-            }
+            var property = Comparer(source.GetType());
+            visit(property?.GetValue(source));
+            // The write gate never changes existing or provider-owned data.
+            if (shape == Shape.Set && CollapsedSet(source, property) != null) throw Unsupported(source);
         }
         if (source is IDictionary map)
         {
@@ -72,7 +78,7 @@ internal static class SerializedContainers
     }
 
     internal static bool TryCopy(IEnumerable source, Func<object?, object?> clone,
-        Dictionary<object, object>? records, out object result)
+        Dictionary<object, object>? records, out object result, Action<string>? creationWarning = null)
     {
         result = source;
         if (source is Array array)
@@ -89,7 +95,16 @@ internal static class SerializedContainers
         }
         var type = source.GetType();
         var comparer = shape is Shape.Set or Shape.Map ? Comparer(type) : null;
-        if (comparer != null)
+        // Choose the destination before cloning entries. Swapping the finished
+        // set would leave aliases and back-references pointing at the old set.
+        var normalized = shape == Shape.Set && records != null && creationWarning != null
+            ? CollapsedSet(source, comparer) : null;
+        if (normalized != null)
+        {
+            result = Activator.CreateInstance(type)!;
+            creationWarning!($"Using native default equality for private {type.Name} entries that would merge on reload.");
+        }
+        else if (comparer != null)
         {
             var original = comparer.GetValue(source);
             var copy = clone(original);
@@ -127,7 +142,7 @@ internal static class SerializedContainers
             var element = type.IsGenericType ? type.GetGenericArguments()[0] : typeof(object);
             var add = type.GetMethod(method, new[] { element }) ?? throw Unsupported(source);
             // Stack enumerates from the top. Push the bottom element first.
-            var items = source.Cast<object?>();
+            var items = (normalized ?? source).Cast<object?>();
             foreach (var value in shape == Shape.Stack ? items.Reverse() : items)
                 if (add.Invoke(result, new[] { clone(value) }) is false) throw Unsupported(source);
         }

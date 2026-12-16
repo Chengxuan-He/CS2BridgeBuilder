@@ -6,4 +6,7 @@
     <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeFileAccess.cs" Link="BridgeFileAccess.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeMidMipReferences.cs" Link="BridgeMidMipReferences.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/BridgeBuilder/Runtime/Infrastructure/BridgeCreationDiagnostics.cs" />
+  </ItemGroup>
 </Project>

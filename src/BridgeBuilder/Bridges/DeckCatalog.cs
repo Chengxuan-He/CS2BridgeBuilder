@@ -155,10 +155,6 @@ internal static class DeckCatalog
             _decks = ordered;
             _scanned = true;
         }
-
-        ModHost.Log.Info(
-            "Decks available: "
-            + string.Join(", ", ordered.GroupBy(deck => deck.Kind).Select(group => $"{group.Key} x{group.Count()}")));
     }
 
     private static Deck? Describe(NetGeometryPrefab prefab, IReadOnlyDictionary<PrefabBase, RoadBuilderRoad> roads)

@@ -19,7 +19,7 @@ void EqualMetric(Vector3[] source,Vector2[] sourceUv,Vector3[] target,Vector2[] 
 {
     var a=Metric(source,sourceUv);var b=Metric(target,targetUv);
     for(int i=0;i<3;i++)
-        if(Math.Abs(a[i]-b[i])>2e-5*Math.Max(1e-5,Math.Abs(a[i])))
+        if(!double.IsFinite(a[i]) || !double.IsFinite(b[i]) || Math.Abs(a[i]-b[i])>2e-5*Math.Max(1e-5,Math.Abs(a[i])))
             throw new Exception($"Native density changed in tensor entry {i}: {a[i]} -> {b[i]}");
 }
 var source=new[]{new Vector3(2,3,4),new Vector3(5,4,7),new Vector3(1,8,6)};
@@ -52,6 +52,12 @@ if(identity.Map(source[0]+(source[1]-source[0])*.3f,source[0]+(source[1]-source[
     throw new Exception("Identity mapping did not retain native UV residuals.");
 if(new MovableUvFrame(source[0],source[0],source[0],uv[0],uv[1],uv[2],source[0],source[1],source[2]).Error==null)throw new Exception("Degenerate source accepted without failure result");
 if(new MovableUvFrame(source[0],source[1],source[2],uv[0],uv[1],uv[2],source[0],source[0],source[0]).Error==null)throw new Exception("Degenerate target accepted without failure result");
+var lineTarget = new[] { Vector3.zero, Vector3.right, Vector3.right * 2f };
+if(MovableParentUv.Map(source,uv,lineTarget,source,uv,true,default).Error==null)
+    throw new Exception("A collapsed target triangle did not select the parent sampler fallback.");
+if(MovableUvFrame.TryPolarRotation(1,0,1,0,0,1,out _,out _,out _) ||
+   MovableUvFrame.TryMixedTangent(identity,Vector3.right,Vector3.up,1,source,new Vector2[3],source,uv,out _,out _))
+    throw new Exception("A collapsed physical basis or singular UV tangent was accepted.");
 Console.WriteLine("PASS native UV density tensor for rigid motion, widening, narrowing, reciprocal stretch, XYZ shear and reflection; native residuals and degenerate rejection.");
 
 // Draw01 measured main-mesh domain102 anchors304/305/306: horizontal strip,
@@ -115,6 +121,48 @@ foreach(var pair in derivatives)
         throw new Exception("Native composite downsampled a channel or an oblique direction.");
 }
 Console.WriteLine("PASS composite channel footprints and common periods; clamp and accumulated phase drift reject unsafe repetition.");
+
+{
+    var warnings = new List<string>();
+    var units = Enumerable.Range(0, 7).Select(id => new MovableStructurePacking.Unit {
+        Id = id, Bounds = new Vector4(0, 0, 1, .5f), Min = Vector2.zero, Max = Vector2.one
+    }).ToArray();
+    foreach (var unit in units) unit.Points.AddRange(new[] { Vector2.zero, Vector2.right, Vector2.up });
+    var channels = new[] { new Vector2Int(2048, 256), new Vector2Int(32, 517) };
+    var original = MovableStructurePacking.Pack(units, channels, 2048, warnings.Add).Single();
+    if (original.Width != 2048 || original.Height != 260 || warnings.Count != 0)
+        throw new Exception("An in-budget structural page changed.");
+    var resized = MovableStructurePacking.Pack(units, channels, 1027, warnings.Add).Single();
+    var cell = resized.Cells.Single();
+    if (resized.Width != 1024 || resized.Height != 260 || warnings.Count != 1 ||
+        !cell.Ids.SequenceEqual(units.Select(unit => unit.Id)) ||
+        !cell.Unit.Points.SequenceEqual(units[0].Points) ||
+        cell.Map(new Vector2(-2, 8), resized.Width, resized.Height) != new Vector2(-2, 8))
+        throw new Exception("Structural page fitting lost an input, cropped a unit or changed its repeat coordinates.");
+    var huge = MovableTextureFootprint.FitPage(float.MaxValue, 1e13f, 1027, warnings.Add, 16);
+    for (int i = 0; i < 1000; ++i)
+    {
+        var limited = MovableTextureFootprint.FitPage(float.MaxValue, 1e13f, 1027, out bool fitted, 16);
+        if (!fitted || limited.x != huge.x || limited.y != huge.y) throw new Exception("Silent fitting changed dimensions");
+    }
+    var padded = MovableTextureFootprint.FitPage(1008, 1, 1024, warnings.Add, 16);
+    if (huge != new Vector2Int(1024, 1024) || padded != new Vector2Int(1024, 4) || warnings.Count != 2)
+        throw new Exception("BC7 page overflow, padding or warning threshold failed.");
+    int start = 0, remaining = 3;
+    foreach (float edge in new[] { .00001f, .00002f, .99999f, 1f })
+    {
+        int end = MovableTextureFootprint.BandEnd(edge, start, remaining--, 4);
+        if (end != start + 1) throw new Exception("A band vanished after fitting.");
+        start = end;
+    }
+    foreach (var width in new[] { 0f, .1f, 4f, 4.25f, 8f })
+    {
+        var fit = MovableTextureFootprint.FitPage(width, 4, 8, warnings.Add);
+        if (fit.x != (width > 4 ? 8 : 4) || fit.y != 4 || warnings.Count != 2)
+            throw new Exception("Within-limit footprint changed block rounding or emitted a warning.");
+    }
+    Console.WriteLine("PASS aligned page fitting, extreme footprints, periodic padding, all unit IDs, source UVs and thin bands.");
+}
 
 foreach(var originalUv in new[]{uv,new[]{new Vector2(.2f,.3f),new Vector2(.8f,.3f),new Vector2(.4f,.3f)}})
 foreach(var deform in deformations)

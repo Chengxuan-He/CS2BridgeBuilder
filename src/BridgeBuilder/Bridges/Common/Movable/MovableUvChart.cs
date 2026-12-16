@@ -30,15 +30,21 @@ internal sealed class MovableUvChart
 
     internal static MovableUvChart Read(int[] integers,double[] coordinates,int offset)
     {
+        if((uint)offset>=(uint)integers.Length)throw new ArgumentOutOfRangeException(nameof(offset));
         int count=integers[offset++];
+        if(count<0 || count>(integers.Length-offset)/2)throw new ArgumentException("Invalid UV chart loop count.");
         var loops=new Point[count][];
         for(int loop=0;loop<count;loop++)
         {
             int start=integers[offset++],length=integers[offset++];
+            if(start<0 || start>coordinates.Length || length<0 || length>(coordinates.Length-start)/2)
+                throw new ArgumentException("Invalid UV chart coordinate range.");
             var points=loops[loop]=new Point[length];
             for(int i=0;i<length;i++)
             {
                 double x=coordinates[start+i*2],y=coordinates[start+i*2+1];
+                if(double.IsNaN(x) || double.IsNaN(y) || double.IsInfinity(x) || double.IsInfinity(y))
+                    throw new ArgumentException("Non-finite UV chart coordinate.");
                 points[i]=new Point(x,y);
             }
         }
@@ -65,7 +71,7 @@ internal sealed class MovableUvChart
 
     private bool Contains(Point p)
     {
-        if(p.X<_minX || p.X>_maxX || p.Y<_minY || p.Y>_maxY)return false;
+        if(!(p.X>=_minX && p.X<=_maxX && p.Y>=_minY && p.Y<=_maxY))return false;
         bool inside=false;
         foreach(var loop in _loops)
         {

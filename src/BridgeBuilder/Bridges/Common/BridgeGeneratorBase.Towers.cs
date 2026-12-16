@@ -34,19 +34,8 @@ internal abstract partial class BridgeGeneratorBase
     {
         if (_towers == null) return false;
 
-        // A style whose structure is not derived. Skipped and said so, rather than falling back to
-        // whatever object the ranking turns up: on a covered bridge that object is a 3.3 m pier under
-        // the path, and widening it would put a support where the housing belongs.
-        var notDerived = BridgeTowers.NotDerivedReason(style.Id);
-        if (notDerived != null)
-        {
-            _report.Note(string.Format(
-                CultureInfo.InvariantCulture,
-                "{0}: the style's own structure is used unchanged - {1}.",
-                target.name, notDerived));
-            return true;
-        }
-
+        // Keep the original structure on styles with no derived towers.
+        if (BridgeTowers.NotDerivedReason(style.Id) != null) return true;
 
         var subObjects = target.AddOrGetComponent<NetSubObjects>();
         var existing = subObjects.m_SubObjects ?? Array.Empty<NetSubObjectInfo>();
@@ -107,12 +96,10 @@ internal abstract partial class BridgeGeneratorBase
         // pylon at the course end stays at the course end and a pier at a node stays at its node.
         var kept = new List<NetSubObjectInfo>();
         var bound = new List<NetSubObjectInfo>();
-        NetSubObjectInfo? replaced = null;
         foreach (var info in existing)
         {
             if (info?.m_Object != null && derived.TryGetValue(info.m_Object.name, out var replacement))
             {
-                replaced ??= info;
                 bound.Add(BindTower(replacement, style, info));
                 continue;
             }
@@ -124,17 +111,8 @@ internal abstract partial class BridgeGeneratorBase
         // recorded arrangement.
         if (bound.Count == 0) bound.Add(BindTower(tower, style, null));
 
-        var spacing = replaced?.m_Spacing
-            ?? (variant.Bridge.m_SegmentLength > 0f ? variant.Bridge.m_SegmentLength : 64f);
-
         subObjects.m_SubObjects = kept.Concat(bound).ToArray();
         subObjects.active = true;
-
-        _report.Note(
-            $"{target.name}: {(replaced == null ? "added" : $"replaced {bound.Count} entr"
-                + (bound.Count == 1 ? "y" : "ies") + " naming " + derived.Count + " structure"
-                + (derived.Count == 1 ? "" : "s") + " with")} a "
-            + $"{deckWidth:0.#} m tower at {spacing:0.#} m spacing.");
         return true;
     }
 
@@ -157,11 +135,6 @@ internal abstract partial class BridgeGeneratorBase
         placeable.m_AllowParallelMode = recorded.AllowParallelMode;
         placeable.m_XPReward = recorded.XpReward;
         placeable.active = true;
-
-        _report.Note(string.Format(
-            CultureInfo.InvariantCulture,
-            "{0}: buildable from {1:0.#} m to {2:0.#} m, as '{3}' is.",
-            target.name, recorded.ElevationMin, recorded.ElevationMax, recorded.MeasuredFrom));
     }
 
     /// <summary>
@@ -183,7 +156,8 @@ internal abstract partial class BridgeGeneratorBase
             m_Position = new float3(0f, TowerHeight(style, replaced), 0f),
         };
 
-        var missing = new List<string>();
+        int missing = 0;
+        string? firstMissing = null;
         var recorded = BridgeSpec.TowerBinding;
 
         foreach (var field in SerializedFields.Of(typeof(NetSubObjectInfo)))
@@ -211,33 +185,16 @@ internal abstract partial class BridgeGeneratorBase
 
             if (!recorded.TryGetValue(field.Name, out var value))
             {
-                missing.Add(field.Name);
+                firstMissing ??= field.Name;
+                missing++;
                 continue;
             }
 
             field.SetValue(entry, Convert(value, field.FieldType));
         }
 
-        if (missing.Count > 0)
-        {
-            _report.Defect(string.Format(
-                CultureInfo.InvariantCulture,
-                "The tower binding has no recorded value for {0}, and there was no entry to carry "
-                + "across. Those fields keep whatever an empty entry holds, which is not the "
-                + "archetype's arrangement and is how a tower ends up anchored differently from the "
-                + "bridge it was derived from.",
-                string.Join(", ", missing)));
-        }
-
-        // Named in the report because it is the field that decides where the structure stands, it
-        // varies by family, and until now nothing said what any family used.
-        _report.Note(string.Format(
-            CultureInfo.InvariantCulture,
-            "{0}: placed as {1} at index {2}, spacing {3:0.#}{4}.",
-            tower.name, entry.m_Placement, entry.m_FixedIndex, entry.m_Spacing,
-            replaced == null
-                ? " - from the recorded arrangement, because the bridge had no tower to replace"
-                : $" - carried across from '{replaced.m_Object?.name}'"));
+        if (missing != 0)
+            _report.Defect($"Tower {tower.name}: {missing} unrecorded binding field(s), first={firstMissing}. Kept native defaults.");
 
         return entry;
     }
@@ -300,26 +257,5 @@ internal abstract partial class BridgeGeneratorBase
         }
 
         return widest;
-    }
-    /// <summary>
-    /// How much wider this deck is than the one the donor's parts were authored for.
-    ///
-    /// Returned as the full difference; each part moves half of it, out to its own side. This was a
-    /// ratio once, and props were multiplied by it. That is wrong for anything that has to line up with
-    /// the tower, and it is wrong in a way that grows with the offset: a cable 13 m out and a leg 12 m
-    /// out get pushed apart by scaling, however close they started. A translation moves them together,
-    /// and at the tower's own width it moves nothing at all - the same property the generated mesh is
-    /// tested against.
-    ///
-    /// It does nothing for the tower itself: every pylon sits at (0, 0, 0) and its width lives in its
-    /// mesh. That is <see cref="FitTower"/>'s problem, solved by generating one.
-    /// </summary>
-    private void ReportSpread(float targetWidth, float authoredWidth)
-    {
-        _report.Note(string.Format(
-            CultureInfo.InvariantCulture,
-            "Deck is {0:0.#} m against the {1:0.#} m these parts were authored for: everything to the "
-            + "side moves out {2:0.#} m.",
-            targetWidth, authoredWidth, (targetWidth - authoredWidth) * 0.5f));
     }
 }

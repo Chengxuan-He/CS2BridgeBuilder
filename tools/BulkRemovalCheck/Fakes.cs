@@ -42,16 +42,23 @@ namespace BridgeBuilder {
         public List<string> Lines=new();public int Errors; public void Info(string message) { }
         public void Warn(Exception exception, string message) { }
         public void Error(string message) {Errors++;Lines.Add(message);}
+        public void Error(Exception exception, string message) => Error(message + " " + exception.Message);
     }
 }
 
 namespace Game { [Flags] public enum GameMode { MainMenu=1, Game=2, Editor=4 } }
 namespace Unity.Entities { public class World { public bool IsCreated; public static World? DefaultGameObjectInjectionWorld; public Game.Serialization.SaveGameSystem? Save; public T? GetExistingSystemManaged<T>() where T:class => Save as T; } }
 namespace Game.Prefabs { public partial class PrefabSystem {} public partial class PrefabBase { public string name=""; public FixtureAsset? asset; } public class FixtureAsset {public string path="";} }
-namespace CS2Mods.Shared.Infrastructure { public static class PrefabCatalog { public static IEnumerable<Game.Prefabs.PrefabBase> GetAll(Game.Prefabs.PrefabSystem s) => Array.Empty<Game.Prefabs.PrefabBase>(); } }
+namespace CS2Mods.Shared.Infrastructure {
+ public class QueuedLog(string name, bool showsErrorsInUI) {
+    readonly Colossal.Logging.ILog log = Colossal.Logging.LogManager.GetLogger(name).SetShowsErrorsInUI(showsErrorsInUI);
+    public void Error(Exception exception, string message) => log.Error(message + " " + exception.Message);
+    public void Error(string message) => log.Error(message); }
+ public static class PrefabCatalog { public static IEnumerable<Game.Prefabs.PrefabBase> GetAll(Game.Prefabs.PrefabSystem s) => Array.Empty<Game.Prefabs.PrefabBase>(); } }
 namespace BridgeBuilder.Runtime {
 
  public static class BridgeAssetLoading { public static bool Ready = true; }
+ public static class BridgeShutdownCleanup { public static void ReportInterruptedBatch(string message) => Mod.Log.Error(message); }
  public class Entry { public string PrefabName=""; }
  public static class BridgeAssetCatalog {
   public static Entry[] Load()=>Array.Empty<Entry>();
@@ -68,7 +75,21 @@ namespace BridgeBuilder.Runtime {
  public static class BridgeRuntimeRequests { public static void Touch(){} public static Queue<BridgeRuntimeRequest> Requests=new(); public static void Enqueue(BridgeRuntimeRequest r,string s)=>Requests.Enqueue(r); }
 }
 
-namespace BridgeBuilder.UI {public static class BridgeBuilderUISystem {public static string[] Residual=Array.Empty<string>();public static string[] SyncVerifiedRemoval(string[] targets)=>Residual.Intersect(targets).ToArray();}}
+namespace BridgeBuilder.UI
+{
+    public static class BridgeBuilderUISystem
+    {
+        public static string[] Residual = Array.Empty<string>();
+        public static int Verifications;
+        public static bool FailVerification;
+        public static string[] SyncVerifiedRemoval(string[] targets)
+        {
+            Verifications++;
+            if (FailVerification) throw new IOException("fixture UI verification unavailable");
+            return Residual.Intersect(targets).ToArray();
+        }
+    }
+}
 
 namespace Colossal.Logging {
  public interface ILog { ILog SetShowsErrorsInUI(bool value); void Error(string message); }

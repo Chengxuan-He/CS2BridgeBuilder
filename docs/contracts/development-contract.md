@@ -319,6 +319,12 @@ Follow [Optional GitHub publication](#project-optional-github-publication) for o
 
 The release owner must use the user-specified version and complete the authorized release in the prescribed order: verified code and cross-environment checks, all-branch publication, verified Paradox Mods publication, then installation of the downloaded published package. Apply the [local coverage rule](../specs/cross-environment-spec.md#local-coverage-and-delivery): complete locally testable cases without making unavailable external coverage a publication or upload gate.
 
+Every code release requires a [production logging review](../guides/development-release-procedures.md#production-logging-review)
+before the first GitHub upload and before Paradox Mods publication. Review the candidate,
+remove unnecessary logging and its preparation costs, then rebuild and repeat the checks
+until the local evidence passes. Preserve actionable failures and recovery records.
+Record the outcome even when no code change is needed.
+
 The [required procedure](../guides/development-release-procedures.md#repository-release-workflow) retains the complete steps and acceptance checklist.
 
 <a id="repository-workflow"></a>

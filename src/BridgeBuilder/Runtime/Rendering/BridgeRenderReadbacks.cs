@@ -1,3 +1,4 @@
+#if DEBUG
 using System;
 using System.IO;
 using System.Threading;
@@ -102,3 +103,4 @@ internal sealed class BridgeRenderReadbacks
         }
     }
 }
+#endif

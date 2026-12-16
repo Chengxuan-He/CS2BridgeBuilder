@@ -12,4 +12,7 @@
     <Reference Include="UnityEngine.CoreModule"><HintPath>$(GameManagedDir)/UnityEngine.CoreModule.dll</HintPath></Reference>
     <Reference Include="Colossal.IO.AssetDatabase"><HintPath>$(GameManagedDir)/Colossal.IO.AssetDatabase.dll</HintPath></Reference>
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../../src/BridgeBuilder/Runtime/Infrastructure/BridgeCreationDiagnostics.cs" />
+  </ItemGroup>
 </Project>

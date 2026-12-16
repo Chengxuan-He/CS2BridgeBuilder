@@ -117,6 +117,7 @@ public partial class BridgeBuilderUISystem : UISystemBase
             HideRemovedRows(new HashSet<string>(BridgeBulkRemoval.Targets, StringComparer.Ordinal));
         }
         if (_panelOpen.value) RefreshAppearancePresets();
+        else if (_presetReadFailure.HasValue) _presetReadFailure = null;
         if (_seenAppearanceRevision != BridgeAppearanceState.Revision)
         {
             _seenAppearanceRevision = BridgeAppearanceState.Revision;
@@ -291,21 +292,45 @@ public partial class BridgeBuilderUISystem : UISystemBase
         Mod.ShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get("RenameFailed"));
     }
 
-    private static BridgeAssetInfo[] Selection(string value)
+    private static BridgeAssetInfo[] Selection(string value, bool forExport = false)
     {
         var ids = value.Split('\n').Distinct(StringComparer.Ordinal).ToArray();
         if (ids.Length == 0 || ids.Any(id => !BridgeAssetInfo.IsPrefabName(id)))
             throw new InvalidOperationException("Invalid bridge selection.");
-        return ids.Select(id => BridgeAssetCatalog.Find(id) is { } bridge && bridge.PrefabName == id
-            && !BridgeAssetCatalog.CreatingOrRetiring(id) && !BridgeBulkRemoval.IncludesMapOwner(id)
-            ? bridge : throw new InvalidOperationException("Bridge selection changed.")).ToArray();
+        var selection = new BridgeAssetInfo[ids.Length];
+        for (int i = 0; i < ids.Length; i++)
+        {
+            var id = ids[i];
+            try
+            {
+                selection[i] = BridgeAssetCatalog.Find(id) is { } bridge && bridge.PrefabName == id
+                    && !BridgeAssetCatalog.CreatingOrRetiring(id) && !BridgeBulkRemoval.IncludesMapOwner(id)
+                    ? bridge : throw new InvalidOperationException("Bridge selection changed.");
+            }
+            catch (Exception error) when (forExport)
+            {
+                BridgeZipExport.Describe(error, "select", ids.Length, id);
+                throw;
+            }
+        }
+        return selection;
     }
 
-    private static bool SameSelection(BridgeAssetInfo[] snapshot) =>
-        snapshot.All(bridge => BridgeAssetCatalog.Find(bridge.PrefabName) is { } current &&
-            current.PrefabName == bridge.PrefabName && current.CreatedUtc == bridge.CreatedUtc &&
-            current.DisplayName == bridge.DisplayName && !BridgeAssetCatalog.CreatingOrRetiring(bridge.PrefabName)
-            && !BridgeBulkRemoval.IncludesMapOwner(bridge.PrefabName));
+    private static bool SameSelection(BridgeAssetInfo[] snapshot) => SameSelection(snapshot, out _);
+
+    private static bool SameSelection(BridgeAssetInfo[] snapshot, out string? changedOwner)
+    {
+        foreach (var bridge in snapshot)
+        {
+            changedOwner = bridge.PrefabName;
+            if (BridgeAssetCatalog.Find(changedOwner) is not { } current ||
+                current.PrefabName != changedOwner || current.CreatedUtc != bridge.CreatedUtc ||
+                current.DisplayName != bridge.DisplayName || BridgeAssetCatalog.CreatingOrRetiring(changedOwner) ||
+                BridgeBulkRemoval.IncludesMapOwner(changedOwner)) return false;
+        }
+        changedOwner = null;
+        return true;
+    }
 
     private void ConfirmSelection(string value)
     {
@@ -383,14 +408,14 @@ public partial class BridgeBuilderUISystem : UISystemBase
                 {
                     if (accepted) BridgeDeferredRemoval.Complete(prefabName, false);
                     Mod.Log.Error(exception,"Could not start confirmed deletion: "+prefabName);
-                    BridgeRuntimeRequests.Complete(BridgeDeferredRemoval.FailureStatus(prefabName, "DeleteIncomplete"));
+                    BridgeRuntimeRequests.CompleteReportedFailure(BridgeDeferredRemoval.FailureStatus(prefabName, "DeleteIncomplete"));
                 }
             });
         }
         catch (Exception exception)
         {
-            Mod.Log.Warn(exception, "Could not display the bridge deletion confirmation");
-            BridgeRuntimeRequests.Complete("DeleteDialogFailed");
+            Mod.Log.Error(exception, "Could not display the bridge deletion confirmation for " + prefabName);
+            BridgeRuntimeRequests.CompleteReportedFailure("DeleteDialogFailed");
         }
     }
 
@@ -403,6 +428,7 @@ public partial class BridgeBuilderUISystem : UISystemBase
         }
         try
         {
+            BridgeCardIcon.BeginRefresh();
             var order = UiStringCatalog.NameOrder(GameManager.instance?.localizationManager?.activeLocaleId);
             var decks = DeckCatalog.Decks.Select(deck => new BridgeDeckUiItem
             {
@@ -494,7 +520,7 @@ internal sealed class BridgeDeckUiItem : IJsonWritable
         Property(writer, "id", Id);
         Property(writer, "name", Name);
         Property(writer, "icon", Icon);
-        writer.PropertyName("iconRatio"); writer.Write(BridgeCardIcon.Ratio(Icon));
+        writer.PropertyName("iconRatio"); writer.Write(BridgeCardIcon.Ratio(Icon, Id));
         Property(writer, "networkType", NetworkType);
         writer.PropertyName("width"); writer.Write(Width);
         writer.TypeEnd();
@@ -523,7 +549,7 @@ internal sealed class BridgeStyleUiItem : IJsonWritable
         Property(writer, "id", Id);
         Property(writer, "name", Name);
         Property(writer, "icon", Icon);
-        writer.PropertyName("iconRatio"); writer.Write(BridgeCardIcon.Ratio(Icon));
+        writer.PropertyName("iconRatio"); writer.Write(BridgeCardIcon.Ratio(Icon, Id));
         Property(writer, "family", Family);
         Property(writer, "source", Source);
         writer.PropertyName("supportsSingle"); writer.Write(SupportsSingle);
@@ -558,7 +584,7 @@ internal sealed class BridgeAssetInfoUiItem : IJsonWritable
         Property(writer, "lowerDeckId", LowerDeckId);
         Property(writer, "styleId", StyleId);
         Property(writer, "icon", Icon);
-        writer.PropertyName("iconRatio"); writer.Write(BridgeCardIcon.Ratio(Icon));
+        writer.PropertyName("iconRatio"); writer.Write(BridgeCardIcon.Ratio(Icon, PrefabName));
         writer.PropertyName("isDoubleDeck"); writer.Write(IsDoubleDeck);
         writer.PropertyName("available"); writer.Write(Available);
         writer.TypeEnd();

@@ -4,6 +4,9 @@
     <Reference Include="UnityEngine.CoreModule"><HintPath>$(GameManagedDir)/UnityEngine.CoreModule.dll</HintPath></Reference>
     <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableRoadGeometry.cs" Link="MovableRoadGeometry.cs" />
     <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableRoadTemplate.cs" Link="MovableRoadTemplate.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableRoadRoute.cs" Link="MovableRoadRoute.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableRoadCoverage.cs" Link="MovableRoadCoverage.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Infrastructure/BridgeCreationDiagnostics.cs" />
     <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableExistingRoadSurface.cs" Link="MovableExistingRoadSurface.cs" />
     <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableRoadAppearance.cs" Link="MovableRoadAppearance.cs" />
     <Compile Include="../../src/BridgeBuilder/Bridges/Common/Movable/MovableRoadLayerIdentity.cs" Link="MovableRoadLayerIdentity.cs" />

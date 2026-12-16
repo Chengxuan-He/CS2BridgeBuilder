@@ -172,6 +172,9 @@ $arguments = @(
     Sort-Object Name | ForEach-Object { '/resource:' + $_.FullName + ',BridgeBuilder.Numbers.' + $_.Name }) + @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'assets\MaterialPrograms') -Filter '*.bundle' |
     Sort-Object Name | ForEach-Object { '/resource:' + $_.FullName + ',BridgeBuilder.MaterialProgram.' + $_.Name }) + $references + $sources
 
+# Portable symbols are useful for both configurations. Only Debug includes capture code.
+if ($Configuration -eq 'Debug') { $arguments += '/define:DEBUG' }
+
 # Source paths grow as bridge implementations are split into individual directories.
 # Use a compiler response file instead of exceeding Windows' process command-line limit.
 $responseFile = Join-Path $intermediate 'BridgeBuilder.rsp'

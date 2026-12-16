@@ -145,7 +145,7 @@ internal static class BridgePreparedMaterialFiles
         }
         if(failure!=null)return false;result=inputs;return true;
         }
-        catch(Exception exception){return Fail("Prepared material preflight: "+styleFolder+"/"+variant+"/"+name+"; "+exception);}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); return Fail("Prepared material preflight: "+styleFolder+"/"+variant+"/"+name+"; "+exception);}
         finally{error=failure;if(error!=null)result=new List<Input>();}
     }
 }

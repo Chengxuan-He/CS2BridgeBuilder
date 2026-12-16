@@ -54,7 +54,7 @@ foreach (var extension in new[]{".Prefab", ".Surface", ".Material", ".Texture", 
 }
 var cutTexture = FixturePersistence.Texture()[..40];
 NativePayloadCheck.Run();
-Check(!BridgeDependencyPersistence.CompletePayload(".Texture",cutTexture),"reject truncated declared texture body");
+Check(!BridgeDependencyPersistence.CompletePayload(".Texture",cutTexture,out _),"reject truncated declared texture body");
 var missingMetadata = new AssetData(new string('9',32),()=>throw new Exception("Missing metadata source must not be read"));
 missingMetadata.Metadata.extension=null!;AssetDatabase.global.Assets.Clear();AssetDatabase.global.Assets.Add(missingMetadata);
 Check(!FixturePersistence.Save("b"+Guid.NewGuid(),new[]{new string('9',32)},out _,out error)
@@ -62,10 +62,11 @@ Check(!FixturePersistence.Save("b"+Guid.NewGuid(),new[]{new string('9',32)},out 
 Exception? diagnostic=null;
 Check(!BridgeDependencyCopies.Save(UnityEngine.Application.persistentDataPath,"b"+Guid.NewGuid(),new[]{a},
  _=>throw new NullReferenceException("original inner failure"),out _,out error,out _,null,e=>diagnostic=e)
- && error.Contains(a) && error.Contains("resolve source") && diagnostic?.InnerException is NullReferenceException
+ && error.Contains(a) && error.Contains("resolve source") && diagnostic is not IOException && diagnostic?.InnerException is NullReferenceException
  && diagnostic.ToString().Contains("original inner failure"),"failure callback retains inner type/stack and current CID/phase");
 if(args.Length==2 && args[0]=="--retired-owner-replay"){OwnerSnapshotReplay.Run(args[1]);return;}
 if(args.Length==3 && args[0]=="--saved-materials"){SavedMaterialReplay.Run(args[1],args[2]);return;}
+CreationIoCheck.Run(imported);
 MaterialSnapshotCheck.Run(imported);
 MidMipSnapshotCheck.Run(imported);
 SelfCheckForwardCheck.Run();
@@ -128,17 +129,18 @@ internal static class TimingCheck
     internal static void CheckSummary(bool success, int resolves, int globalBuilds, int mipBuilds, int preflight, int verify, long payloadBytes)
     {
         string line = BridgeBuilder.Mod.Log.LastSave;
+        BridgeBuilder.Mod.Log.LastSave = "";
         var fields = line.Substring(line.IndexOf(": ") + 2).Split(", ").Select(p => p.Split('='))
             .ToDictionary(pair => pair[0], pair => pair[1]);
         double Value(string key) => double.Parse(fields[key], System.Globalization.CultureInfo.InvariantCulture);
-        var stages = new[] { "traversalMs", "resolveMs", "sourceReadMs", "globalIndexMs", "midMipIndexMs", "preflightMs", "writeMs", "verifyMs", "footprintMs", "otherMs" };
+        var stages = new[] { "traversalMs", "resolveMs", "sourceReadMs", "globalIndexMs", "midMipIndexMs", "preflightMs", "writeMs", "verifyMs", "otherMs" };
         var sum = stages.Sum(Value);
         double elapsed = Value("elapsedMs");
         if (sum < elapsed - 0.006 || sum > elapsed + 1.006 || stages.Any(stage => Value(stage) < 0)
             || bool.Parse(fields["success"]) != success || Value("resolveCalls") != resolves
             || Value("globalIndexBuilds") != globalBuilds || Value("midMipIndexBuilds") != mipBuilds
             || Value("preflightCopies") != preflight || Value("postWriteChecks") != verify
-            || Value("payloadBytesWritten") != payloadBytes || (!success && Value("footprintMs") != 0))
+            || Value("payloadBytesWritten") != payloadBytes || fields.ContainsKey("footprintMs"))
             throw new Exception("Unexpected dependency timing summary: " + line);
         Console.WriteLine("PASS exclusive stages and counters: " + line);
     }

@@ -31,6 +31,14 @@ or repair of existing city-save entities is authorized by this storage requireme
 
 ## Interrupted rename
 
+For a new native locale, reserve its identity in the user data source. Check its
+owner and registration before writing. Publish its sidecar and the fully encoded v1
+payload using flushed sibling temporary files. Never truncate a final locale path
+or overwrite a competing payload. Register the completed file with the reserved CID,
+read its language back and notify listeners only after the entire language set succeeds.
+Roll back only files and registrations created by this attempt. After interruption
+an isolated CID can precede its payload. Preserve existing unregistered dictionaries.
+
 For an existing locale, verify its language ID and CID against the registered asset before
 writing. Encode the complete native v1 header, strings and index counts in memory. Flush a
 sibling temporary file and atomically replace the payload while retaining its sidecar.
@@ -83,7 +91,9 @@ assets or trigger the bridge-repair restart notice.
 flowchart TD
 A[Read export state for a request] --> B{File absent or all records valid?}
 B -->|No| C{Operation}
-C -->|Create| D[Report creation failure before allocating a UUID]
+C -->|Create| D{Actual file access failure?}
+D -->|Yes| L[Issue one file warning before allocating a UUID]
+D -->|No| M[Use registered bridges and reserved directories without editing invalid history]
 C -->|Settings single removal| T[Report state failure before confirmation]
 C -->|Refresh| E[Use registered bridge identities and scan Road Builder independently]
 B -->|Yes| F[Use the validated records or start with no records for an absent file]
@@ -100,8 +110,9 @@ Keep `export-state.tsv` in its current schema. Read the whole file before accept
 any records. Reject an empty file, an invalid header, incomplete rows, duplicate names
 or invalid timestamps. Never replace an unreadable history with an empty or partial
 one. A refresh can still use registered bridges and discover Road Builder roads.
-If creation cannot read an existing state file, log the cause and return the
-localized `ExportStateUnavailable` status before allocating an owner. The settings
+Malformed advisory history produces a silent warning during creation. Use loaded
+identities and reserved directories without writing that history. An actual read failure
+ends creation before allocation and triggers the localized file warning. The settings
 action that identifies one bridge by its decks and style also reports a state read
 failure before confirmation. When saving changes, compare the original bytes again
 before replacement. If the file was absent, publish without overwriting a file that
@@ -182,6 +193,40 @@ An unrelated same-name pack cannot authorize a write or a replacement registrati
 
 ## Creation-path persistence requirements
 
+Immediately after native save, capture each generated network root's role, CID
+and SHA-256 of the nonempty Prefab. Retain the main root's pending metadata.
+The carried network may be Lower or Upper. Establish the role when saving the deck.
+Preserve the file checks across the asynchronous native pass and any later retirement
+retry, since those reads can observe changed files. At commit, hold the matching main
+sidecar and both matching carried files open through metadata replacement.
+Check the original main payload again inside the metadata commit after locale
+notifications. A changed reference can preserve both the CID and the pending
+metadata. Changed bytes or identity leave the bridge unpublished. Do not rescan the dependency graph or persist
+the temporary digest. A single deck has no auxiliary file requirement.
+Count success and refresh the creation menu only after the metadata commit. An actual I/O failure
+at this boundary follows the [creation warning policy](generation-spec.md#creation-warnings-and-defaults).
+
+Hide an uncommitted bridge for the session even when writing its retirement marker fails.
+Retry transient failures for a saved root only while the pending recipe, root CIDs
+and original payloads still identify this creation. A replacement or an unverified identity grants no permission to delete.
+Keep map consent separate and retain the existing normal shutdown path.
+
+Preserve serialized extensions on selected network records, including derived section and piece
+entries. Redirect private references to the final bridge roots before releasing working decks.
+When both decks use one dynamic network, duplicate each private child path back to
+a role-specific network or section occurrence. Share independent children. A provider
+field that requires its own network subclass may retain a valid bound input reference.
+If an unbound field cannot accept the native bridge type, stop safely before writing.
+Preserve the input and the field's meaning.
+
+A raw Unity object reference requires persistence and an existing two-way native
+mapping to that same object. Do not allocate a key during preflight. The current
+native allocator emits random v4 GUIDs. Accept a key in that range only when it
+also appears in the shipped UnityObjectsMap. Check the generated overlap list
+with tools/OptionalRoadBuilderCheck/UnityObjectKeys.mjs against resources.assets
+when updating the SDK or game. Pass --write to regenerate it for a reviewed update.
+Native Prefab and asset CID references keep their own resolution paths.
+
 The following paths are relative to the repository root; concrete inspections are linked from each topic.
 
 <a id="persistence-owned-prefab-graph"></a>
@@ -195,9 +240,11 @@ B -->|Yes| V[Return temporary preview without permanent writes]
 B -->|No| O[Map private objects and components and copy their serialized links]
 O --> C{References and collection entries preserved with safe bindings?}
 C -->|No| X[Stop publication and preserve the inputs]
-C -->|Yes| D[Register private outputs and save native data and presentation]
-D --> E[Complete required dependency persistence]
-E --> F[Publish without duplicate validation traversal]
+C -->|Yes| D[Save private outputs and capture both applicable root identities]
+D --> E[Complete dependency persistence and native registration]
+E --> F{All saved deck identities, bytes and pending metadata match?}
+F -->|Yes| G[Commit names and metadata and then report success]
+F -->|No| H[Hide the failed creation and preserve changed files]
 ```
 
 The [recorded creation-path inspection](../archive/audits/persistence-implementation-records.md#owned-prefab-creation-path)
@@ -217,7 +264,7 @@ Preserve both members of a `KeyValuePair`, tuple fields, dictionary key comparis
 queue order and stack order. Follow references in collection entries and comparers
 under the same rules in cloning and publication checks. A render reached only through
 a queue still needs a safe binding. When native serialization drops a set's custom
-comparer, reject a copy if distinct existing elements would collapse on reload.
+comparer and distinct members would collapse on reload, use default equality on the new private creation copy, preserve the first equivalent element and log a warning. Retain the original collection, aliases and cycles. Existing asset edits and preflight still reject unexpected losses.
 Reject a persistent collection that cannot be copied or inspected safely.
 
 Keep already bound, built-in and natively resolvable read-only references intact. For
@@ -305,7 +352,11 @@ snapshotted independently, including materials and textures with identical CIDs.
 `src/BridgeBuilder/Runtime/Persistence/BridgeDependencyCopies.cs` traverses CIDs,
 deduplicates within each owner and preflights destination conflicts. Preserve payload
 bytes and the original CID value. A newly written sidecar contains the CID in UTF-8.
-Leave complete matching pairs untouched. Stage each new file in a temporary sibling,
+Leave complete matching pairs untouched. During a single resolution, reuse the identity
+read from that copy's sidecar and the mip level count parsed from its VT header. Check
+MidMips membership and the actual cache tag before choosing the real destination.
+A different candidate, a retry or a write starts a new file observation.
+Stage each new file in a temporary sibling,
 flush it and publish it atomically. An interruption between publications requires the
 [sidecar repair checks](self-check-spec.md#self-check-each-confirmed-owner).
 Use the owner-local dependency destination shared by creation and migration:
@@ -729,11 +780,14 @@ in-game verification. Section 7 defines migration safeguards.
 
 ## Dependency persistence diagnostics
 
-Dependency save logs retain exclusive traversal, resolution, source-read, destination
-preflight, write, verification, footprint and remaining-time buckets. The historical
+Only Debug builds with BRIDGE_PROFILING collect dependency save timings. In these builds, retain
+exclusive traversal, resolution, source-read, destination
+preflight, write, verification and remaining-time buckets. The historical
 `globalIndexBuilds`, `midMipIndexBuilds`, `midMipCacheReads` and related time fields remain
-compatible log fields; the forward path leaves them zero. A material footprint includes
-native payloads and CID sidecars, separately from packaged-resource size.
+compatible log fields; the forward path leaves them zero. Measure complete material footprints
+offline, including native payloads and CID sidecars separately from packaged-resource
+size. Do not revisit persisted files, collect a graph for diagnostics, or write
+per-owner footprint receipts during creation.
 
 ## Missing bridge references and save isolation
 
@@ -870,6 +924,12 @@ owned serialization lifecycle; do not invent a second bridge registry or make th
 panel's lifetime a loading dependency. A creation action includes the committed draft in its first
 save. A management native edit commit updates the selected asset without changing its identity,
 geometry, road arrangement, source resources or unrelated assets.
+
+For a native Surface edit, collect the three v1 palette vector offsets during the
+complete descriptor parse. Reject duplicate or absent vectors and a truncated suffix
+before changing any asset. Patch only RGB and leave other bytes intact. On refresh,
+use the fixed channel order written to the private clone. Reading an existing native
+asset still requires its actual channel bindings.
 
 Apply a committed asset palette to all existing placements and future placements of that same
 generated asset, including its owned structural parts and relevant LODs. Do not propagate by style

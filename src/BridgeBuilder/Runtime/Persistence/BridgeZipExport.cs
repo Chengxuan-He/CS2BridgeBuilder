@@ -42,7 +42,12 @@ internal static class BridgeZipExport
 
     internal static void Invalidate(string owner)
     {
-        lock (Active) Active.RemoveWhere(item => item.Owners.Contains(owner));
+        lock (Active) Active.RemoveWhere(item =>
+        {
+            if (!item.Owners.Contains(owner)) return false;
+            item.InvalidatedOwner = owner;
+            return true;
+        });
     }
 
     internal static void InvalidateAll()
@@ -50,40 +55,92 @@ internal static class BridgeZipExport
         lock (Active) Active.Clear();
     }
 
+    private const string ContextKey = "BridgeBuilder.Export";
+    internal static void Describe(Exception failure, string stage, int count, string? source)
+    {
+        try
+        {
+            // Attach only on failure, retaining native exception types and stack traces.
+            var owner = source == null ? "(batch)" : Path.GetFileName(source);
+            failure.Data[ContextKey] = $"stage={stage}; selected={count}; owner={owner}";
+        }
+        catch (Exception) { /* A read-only exception must still reach the original handler. */ }
+    }
+
+    internal static string FailureContext(Exception error)
+    {
+        try { return error.Data[ContextKey] as string ?? "stage=selection-or-path"; }
+        catch (Exception) { return "stage=unknown"; }
+    }
+
     internal sealed class Export : IDisposable
     {
         private readonly string[] _sources;
         private readonly bool _batch;
+        internal string? InvalidatedOwner;
+        internal string Stage = "destination";
+        internal string? Source;
+        internal string Track(string stage, string source)
+        {
+            Stage = stage;
+            Source = source;
+            return source;
+        }
+        internal void Shared(string stage)
+        {
+            Stage = stage;
+            Source = null;
+        }
+        private void Cancel()
+        {
+            Shared("source-changed");
+            Source = InvalidatedOwner;
+            throw new OperationCanceledException();
+        }
         internal readonly HashSet<string> Owners = new(StringComparer.OrdinalIgnoreCase);
         internal Export(string source) : this(new[] { source }, false) { }
         internal Export(string[] sources, bool batch = true)
         {
             if (sources.Length == 0 || (!batch && sources.Length != 1)) throw new IOException("Invalid export selection.");
             _batch = batch;
-            _sources = sources.Select(path => Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar)).ToArray();
-            foreach (var source in _sources)
+            _sources = new string[sources.Length];
+            for (int i = 0; i < sources.Length; i++)
             {
-                var id = Path.GetFileName(source);
-                if (!Owners.Add(id) || (batch && (id.Length != 37 || id[0] != 'b' || !Guid.TryParseExact(id.Substring(1), "D", out _))))
-                    throw new IOException("Invalid bridge directory.");
-                if (BridgeFileAccess.BlockedOwner(id)) throw new OperationCanceledException();
+                try
+                {
+                    var source = Path.GetFullPath(sources[i]).TrimEnd(Path.DirectorySeparatorChar);
+                    _sources[i] = source;
+                    var id = Path.GetFileName(source);
+                    if (!Owners.Add(id) || (batch && (id.Length != 37 || id[0] != 'b' || !Guid.TryParseExact(id.Substring(1), "D", out _))))
+                        throw new IOException("Invalid bridge directory.");
+                    if (BridgeFileAccess.BlockedOwner(id)) throw new OperationCanceledException();
+                }
+                catch (Exception error) { Describe(error, "selection", sources.Length, sources[i]); throw; }
             }
             lock (Active) Active.Add(this);
         }
         internal void Check()
         {
             lock (Active)
-                if (!Active.Contains(this)) throw new OperationCanceledException();
+                if (!Active.Contains(this)) Cancel();
         }
         // A rejected filename can be shortened and resubmitted. No filesystem operation has started.
         internal string? Write(string destination, string folder)
-            => HasOverlongName(destination) ? null : WriteArchive(this, _sources, _batch, destination, folder);
+        {
+            Shared("destination");
+            try { return HasOverlongName(destination) ? null : WriteArchive(this, _sources, _batch, destination, folder); }
+            catch (Exception error)
+            {
+                Describe(error, Stage, _sources.Length, Source ?? (_sources.Length == 1 ? _sources[0] : null));
+                throw;
+            }
+        }
 
         internal void Publish(string temporary, string destination)
         {
             lock (Active)
             {
-                if (!Active.Remove(this)) throw new OperationCanceledException();
+                if (!Active.Remove(this)) Cancel();
                 File.Move(temporary, BridgeFileAccess.Native(destination)); // Never overwrite a player file.
             }
         }
@@ -107,14 +164,16 @@ internal static class BridgeZipExport
             throw new IOException("The destination must have a .zip extension.");
         // The mutation hooks cover the mod's own edits, even same-size rapid changes.
         // Detect added, removed and externally modified files before publishing as well.
-        var groups = sources.Select(source => (Source: source, Files: Inventory(source))).ToArray();
+        var groups = sources.Select(source => (Source: source, Files: Inventory(export.Track("inventory", source)))).ToArray();
         // The inventory accepts only ordinary owner trees, so comparing their roots also
         // covers all descendants, including destinations reached through an external alias.
-        if (sources.Any(source => BridgeFileAccess.WithinPhysical(destination, source)))
+        if (sources.Any(source => BridgeFileAccess.WithinPhysical(destination, export.Track("destination-check", source))))
             throw new IOException("The destination cannot be inside the bridge directory.");
+        export.Shared("destination");
         if (File.Exists(BridgeFileAccess.Native(destination))) throw new IOException("The destination already exists. Choose another filename.");
         foreach (var group in groups)
         {
+            export.Track("root", group.Source);
             var root = Path.Combine(group.Source, "Prefabs", "Bridge.Prefab");
             var sidecar = root + ".cid";
             if (!group.Files.Any(item => item.Length > 0 && item.Path.Equals(root, BridgeFileAccess.PathComparison)))
@@ -122,6 +181,7 @@ internal static class BridgeZipExport
             if (!group.Files.Any(item => item.Path.Equals(sidecar, BridgeFileAccess.PathComparison)))
                 throw new InvalidRootCidException(sidecar);
         }
+        export.Shared("open-archive");
         var directory = Path.GetDirectoryName(destination)!;
         Directory.CreateDirectory(BridgeFileAccess.Native(directory));
         // Keep the temporary component short even when the confirmed filename is at the filesystem limit.
@@ -131,24 +191,31 @@ internal static class BridgeZipExport
         {
             using (stream)
             using (var zip = new ZipArchive(stream, ZipArchiveMode.Create))
+            {
                 foreach (var group in groups)
-                foreach (var item in group.Files)
                 {
-                    var source = group.Source;
-                    export.Check();
-                    var file = item.Path;
-                    var relative = file.Substring(source.Length + 1).Replace('\\', '/');
-                    var prefix = batch ? folder + "/" + Path.GetFileName(source) : folder;
-                    var entry = zip.CreateEntry(prefix + "/" + relative, CompressionLevel.Optimal);
-                    using var input = new FileStream(BridgeFileAccess.Native(file), FileMode.Open, FileAccess.Read,
-                        FileShare.ReadWrite | FileShare.Delete);
-                    if (relative.Equals("Prefabs/Bridge.Prefab.cid", BridgeFileAccess.PathComparison))
-                        RequireRootCid(input, file);
-                    using var output = entry.Open();
-                    input.CopyTo(output);
+                    export.Track("write-source", group.Source);
+                    foreach (var item in group.Files)
+                    {
+                        var source = group.Source;
+                        export.Check();
+                        var file = item.Path;
+                        var relative = file.Substring(source.Length + 1).Replace('\\', '/');
+                        var prefix = batch ? folder + "/" + Path.GetFileName(source) : folder;
+                        var entry = zip.CreateEntry(prefix + "/" + relative, CompressionLevel.Optimal);
+                        using var input = new FileStream(BridgeFileAccess.Native(file), FileMode.Open, FileAccess.Read,
+                            FileShare.ReadWrite | FileShare.Delete);
+                        if (relative.Equals("Prefabs/Bridge.Prefab.cid", BridgeFileAccess.PathComparison))
+                            RequireRootCid(input, file);
+                        using var output = entry.Open();
+                        input.CopyTo(output);
+                    }
                 }
+                export.Shared("close-archive");
+            }
             export.Check();
-            if (groups.Any(group => !group.Files.SequenceEqual(Inventory(group.Source)))) throw new OperationCanceledException();
+            if (groups.Any(group => !group.Files.SequenceEqual(Inventory(export.Track("verify", group.Source))))) throw new OperationCanceledException();
+            export.Shared("publish");
             export.Publish(temporary, destination);
             return destination;
         }

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using BridgeBuilder.Settings;
 
 namespace BridgeBuilder.Runtime;
@@ -10,15 +9,27 @@ internal sealed class BridgeSelfCheckReport
 {
     internal enum Outcome { Migrated, RemovedBackedUp, RemovedWithoutBackup, Unfinished }
     private readonly Dictionary<string, Outcome> _owners = new(StringComparer.Ordinal);
+    private readonly int[] _counts = new int[(int)Outcome.Unfinished + 1];
     internal int Total => _owners.Count;
     private bool _changed;
     internal void Changed() => _changed = true;
     internal bool RequiresRestart { get; private set; }
     internal void RequireRestart() => RequiresRestart = true;
-    internal bool HasNotice => _changed || _owners.Values.Any(value => value != Outcome.Unfinished);
-    internal void Set(string owner, Outcome outcome) => _owners[owner] = outcome;
-    internal void Healthy(string owner) => _owners.Remove(owner);
-    internal int Count(Outcome outcome) => _owners.Values.Count(value => value == outcome);
+    internal bool HasNotice => _changed || Total != Count(Outcome.Unfinished);
+
+    internal void Set(string owner, Outcome outcome)
+    {
+        if (_owners.TryGetValue(owner, out var previous)) _counts[(int)previous]--;
+        _owners[owner] = outcome;
+        _counts[(int)outcome]++;
+    }
+
+    internal void Healthy(string owner)
+    {
+        if (_owners.Remove(owner, out var previous)) _counts[(int)previous]--;
+    }
+
+    internal int Count(Outcome outcome) => _counts[(int)outcome];
 
     internal string Message()
     {

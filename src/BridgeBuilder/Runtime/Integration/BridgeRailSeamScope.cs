@@ -18,7 +18,6 @@ internal sealed class BridgeRailSeamScope
 {
     internal readonly HashSet<(Entity Edge, Entity Node)> Seams = new();
     internal readonly List<int> Indices = new();
-    internal string Evidence = string.Empty;
     private readonly EntityManager _em;
     private readonly PrefabSystem? _prefabs;
     private readonly ComponentLookup<Edge> _edges;
@@ -33,22 +32,6 @@ internal sealed class BridgeRailSeamScope
     private readonly ComponentLookup<Hidden> _hidden;
     private readonly Dictionary<(Entity Lower, Entity Upper), bool> _allowed = new();
     private readonly Dictionary<Entity, int> _indices = new();
-    private static readonly HashSet<string> Reported = new();
-
-    internal static void ResetDiagnostics() => Reported.Clear();
-
-    private void Rejected(Entity edge, Entity node, string reason, string details = "")
-    {
-        if (Reported.Count >= 80 || !_refs.TryGetComponent(edge, out var reference)
-            || _prefabs == null || !_prefabs.TryGetPrefab<NetPrefab>(reference, out var prefab)
-            || prefab == null || string.IsNullOrEmpty(prefab.name) || !prefab.name.EndsWith("_Lower", StringComparison.Ordinal)
-            || !BridgeAssetInfo.IsPrefabName(prefab.name.Substring(0, prefab.name.Length - 6))) return;
-        var temporary = _temp.HasComponent(edge);
-        var key = prefab.name + "/" + temporary + "/" + reason;
-        if (!Reported.Add(key)) return;
-        Mod.Log.Info($"Rail seam excluded: prefab={prefab.name}, temporary={temporary}, edge={edge}, "
-            + $"node={node}, reason={reason}; {details}");
-    }
 
     // Reflection reads named, exactly typed fields of the real native job. Never reproduce its
     // struct layout: adding/reordering a game field must not cause an out-of-bounds native write.
@@ -108,14 +91,7 @@ internal sealed class BridgeRailSeamScope
 
     private void InspectLower(Entity entity, HashSet<Entity> inspected, HashSet<int> selected)
     {
-        if (!inspected.Add(entity)) return;
-        if (!TryLower(entity, out var parent, out var prefab))
-        {
-            Rejected(entity, Entity.Null, "lower-ownership-or-prefab",
-                $"owner={(_owners.TryGetComponent(entity, out var owner) ? owner.m_Owner : Entity.Null)}, "
-                + $"hidden={_hidden.HasComponent(entity)}, deleted={_em.HasComponent<Deleted>(entity)}");
-            return;
-        }
+        if (!inspected.Add(entity) || !TryLower(entity, out var parent, out var prefab)) return;
         var edge = _edges[entity];
         Inspect(entity, edge.m_Start, parent, prefab, selected);
         Inspect(entity, edge.m_End, parent, prefab, selected);
@@ -179,42 +155,17 @@ internal sealed class BridgeRailSeamScope
         var connections = new List<EdgeIteratorValue>();
         while (iterator.GetNext(out var next))
         {
-            if (next.m_Middle || !Live(next.m_Edge) || connections.Count == 2)
-            {
-                Rejected(first, node, "extra-deleted-or-middle-connection", $"other={next.m_Edge}, middle={next.m_Middle}");
-                return;
-            }
+            if (next.m_Middle || !Live(next.m_Edge) || connections.Count == 2) return;
             connections.Add(next);
         }
         if (connections.Count != 2 || connections[0].m_Edge == connections[1].m_Edge
-            || !connections.Any(e => e.m_Edge == first))
-        {
-            Rejected(first, node, "not-two-endpoint-edges", $"count={connections.Count}");
-            return;
-        }
+            || !connections.Any(e => e.m_Edge == first)) return;
         var a = connections.First(e => e.m_Edge == first);
         var b = connections.First(e => e.m_Edge != first);
-        if (!TryLower(b.m_Edge, out var parentB, out var otherPrefab) || lowerPrefab != otherPrefab || parentA == parentB)
-        {
-            Rejected(first, node, "different-lower-prefab-or-same-owner", $"other={b.m_Edge}, parents={parentA}/{parentB}");
-            return;
-        }
-        if (!ParentsContinue(parentA, parentB))
-        {
-            Rejected(first, node, "parent-topology", $"parents={parentA}/{parentB}, "
-                + $"endpoints={_edges[parentA].m_Start}/{_edges[parentA].m_End} + {_edges[parentB].m_Start}/{_edges[parentB].m_End}");
-            return;
-        }
-        if (!RailComposition(a, out var compA) || !RailComposition(b, out var compB))
-        {
-            Rejected(first, node, "not-pure-rail-seam", $"other={b.m_Edge}");
-            return;
-        }
-        if (!SameTracks(compA.m_Edge, compB.m_Edge, a.m_End == b.m_End))
-        {
-            Rejected(first, node, "track-layout-mismatch", $"compositions={compA.m_Edge}/{compB.m_Edge}, reverse={a.m_End == b.m_End}");
-            return;
-        }
+        if (!TryLower(b.m_Edge, out var parentB, out var otherPrefab) || lowerPrefab != otherPrefab
+            || parentA == parentB || !ParentsContinue(parentA, parentB)) return;
+        if (!RailComposition(a, out var compA) || !RailComposition(b, out var compB)
+            || !SameTracks(compA.m_Edge, compB.m_Edge, a.m_End == b.m_End)) return;
         // Topology is a read dependency, not a demand that all four edges are Updated.
         // Prove both sides, but calculate ONLY members requested by the native pipeline.
         var members = new[] { first, b.m_Edge, parentA, parentB };
@@ -230,8 +181,6 @@ internal sealed class BridgeRailSeamScope
         if (otherNode == node) Seams.Add((b.m_Edge, otherNode));
         foreach (var member in members)
             if (_indices.TryGetValue(member, out var index)) replay.Add(index);
-        if (Evidence.Length == 0)
-            Evidence = $"node={node}, lower={first}/{b.m_Edge}, parents={parentA}/{parentB}, prefab={lowerPrefab}";
     }
 
     private bool ParentsContinue(Entity a, Entity b)

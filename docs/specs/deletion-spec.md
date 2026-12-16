@@ -54,6 +54,21 @@ file signature includes the resolved path, creation and last-write times and a S
 content hash. Use an empty signature for an absent file. This evidence can restrict a
 marker but never initiates deletion or excludes an owner on its own.
 
+When the canonical root is absent, a historical sibling with a Prefab or Prefab sidecar
+requires explicit confirmation. Keep a prior ambiguous marker hidden and preserve its files.
+A marker or outside ledger entry alone cannot authorize cleanup of this mixed layout.
+Only an explicit new confirmation can bind the additional scope. Append a newline and
+`confirmed-legacy-sibling` to the first digest input for such a sibling. If the main payload is absent,
+group local Bridge, Upper, Lower and same-owner Prefab names outside Dependencies
+with their respective sidecars. Count either file alone and use an empty signature
+for a missing counterpart. For each such pair in the owner directory,
+append a newline, `confirmed-legacy-root`, a newline, the root signature, a newline and the
+sidecar signature, in path order. Verify the same digest before cleanup. The record remains
+100 bytes. This never authorizes removal of siblings. Ordinary root evidence is unchanged.
+If a confirmed full root was already unlinked during interrupted cleanup, the
+previously signed main CID alone can still resume that same deletion. An old
+automatic marker cannot authorize removal of new carried or historical evidence.
+
 For a placed, map-only owner without a directory, persist confirmation in the outside
 record before map removal or catalogue changes. Never create a bridge directory solely
 to hold a marker. Retain the record until logical removal is complete and normal-shutdown

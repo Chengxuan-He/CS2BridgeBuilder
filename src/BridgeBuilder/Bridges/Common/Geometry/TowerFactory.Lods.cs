@@ -53,31 +53,31 @@ internal sealed partial class TowerFactory
 
     private void CopyLevelComponents(
         RenderPrefab original, RenderPrefab widened, string name, float extra,
-        TowerWidening.Profile? profile, bool railings, bool preserveGeometry, bool isLod)
+        TowerWidening.Profile? profile, bool railings, bool preserveGeometry, LodProperties? declared)
     {
         // The root owns the ordered list. A child can itself be a source root, even
         // one that links back to us. Only its non-LOD components belong to this copy.
         foreach (var component in original.components)
         {
-            if (component != null && !(isLod && component is LodProperties))
+            if (component != null && (component is not LodProperties || declared != null))
                 widened.AddComponentFrom(component);
         }
-        if (!isLod) DeriveLods(widened, name, extra, profile, railings, preserveGeometry);
+        DeriveLods(declared, widened, name, extra, profile, railings, preserveGeometry);
     }
 
     private void DeriveLods(
-        PrefabBase widened, string name, float extra, TowerWidening.Profile? profile,
+        LodProperties? authored, PrefabBase widened, string name, float extra, TowerWidening.Profile? profile,
         bool railings = false, bool preserveGeometry = false)
     {
-        var lods = widened.GetComponent<LodProperties>();
-        var meshes = lods?.m_LodMeshes;
-        if (lods == null || meshes == null || meshes.Length == 0) return;
+        if (authored == null) return;
+        var lods = BridgeLodSources.PrivateProfile(widened, authored);
+        var meshes = authored.m_LodMeshes;
+        if (meshes == null || meshes.Length == 0) return;
 
-        var derived = new List<RenderPrefab>(meshes.Length);
+        var derived = new RenderPrefab[meshes.Length];
         for (var index = 0; index < meshes.Length; index++)
         {
             var source = meshes[index];
-            if (source == null) continue;
 
             // Each slot inherits this root's displacement and railing plan. Two
             // roots sharing a source mesh still require separate owned products.
@@ -86,8 +86,8 @@ internal sealed partial class TowerFactory
                 levelName, extra, profile, railings, preserveGeometry, isLod: true);
             if (copy == null)
                 throw new InvalidOperationException("Could not derive LOD geometry for " + levelName);
-            derived.Add(copy);
+            derived[index] = copy;
         }
-        lods.m_LodMeshes = derived.ToArray();
+        lods.m_LodMeshes = derived;
     }
 }

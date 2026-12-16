@@ -26,7 +26,7 @@ File.WriteAllText(ledgerBlocker, "unrelated");
 foreach (var requested in new[]{one, mapOnly})
 {
     try { BridgeDeletionIntent.Accept(obstructed, requested); throw new Exception("accepted an unusable ledger"); }
-    catch (IOException) { checks++; }
+    catch (BridgePathConflictException) { checks++; }
 }
 Check(!File.Exists(Path.Combine(protectedOwner, BridgeDeletionIntent.Marker))
     && File.ReadAllText(ledgerBlocker) == "unrelated", "ledger preflight protects existing and map-only owners");
@@ -34,7 +34,7 @@ File.Delete(ledgerBlocker);
 BridgeDeletionIntent.Accept(obstructed, one);
 File.WriteAllText(ledgerBlocker, "replaced");
 try { BridgeDeletionIntent.Cleanup(obstructed, one); throw new Exception("cleanup ignored a substituted ledger path"); }
-catch (IOException) { checks++; }
+catch (BridgePathConflictException) { checks++; }
 Check(File.Exists(Path.Combine(protectedOwner, BridgeDeletionIntent.Marker))
     && File.ReadAllText(ledgerBlocker) == "replaced", "changed ledger location retains earlier consent without deleting the owner");
 foreach(var id in new[]{one,two}) { Directory.CreateDirectory(Dir(id)); File.WriteAllText(Path.Combine(Dir(id),"payload"),"unaltered"); }
@@ -375,6 +375,17 @@ Check(mapChecks==1, "the map callback is not retained into subsequent teardown s
 BeginShutdown(() => throw new IOException("unreadable world"));
 Check(!BridgeShutdownCleanup.CurrentCompletion(later) && Directory.Exists(Dir(later)),
     "loss of the last readable-world observation cannot authorize cleanup");
+Check(ShutdownLog().Contains("unreadable world"), "shutdown diagnostics keep the original map observation failure");
+using (File.Open(Path.Combine(root, "Logs", "BridgeBuilder.Deletion.Shutdown.log"),
+    FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+{
+    BeginShutdown(() => BridgeShutdownCleanup.Rechecking(later));
+    Check(!BridgeShutdownCleanup.CurrentCompletion(later), "locked diagnostics cannot bypass the map recheck");
+    GameManager.instance.state = GameManager.State.Terminated;
+    UnityEngine.Application.QuitEvent();
+    Check(Directory.Exists(Dir(later)) && Done().Count == 0 && UnityEngine.Application.Subscribers == 0,
+        "locked shutdown journal neither escapes the callback nor releases pending files");
+}
 BeginShutdown();BridgeShutdownCleanup.WorldChanging();
 Check(Done().Contains(later),"committed shutdown retains logical completion");
 BridgeDeferredRemoval.Stop();
@@ -418,4 +429,48 @@ Check(!BridgeShutdownCleanup.Eligible(true,false,true,true,false),"failed native
 Check(!BridgeShutdownCleanup.Eligible(true,true,false,true,false),"live worlds block cleanup");
 Check(!BridgeShutdownCleanup.Eligible(true,true,true,false,false),"missing native single-instance restriction blocks cleanup");
 Check(!BridgeShutdownCleanup.Eligible(true,true,true,true,true),"observable competing player blocks cleanup");
+MixedLayoutChecks.Run(Path.Combine(root, "mixed-layout"), Check);
+// Check production disposal order. A normal empty exit needs no journal. An
+// interrupted batch must survive disposal of the native logger until final quit.
+foreach (string scenario in new[] { "empty-exit", "interrupted-exit", "interrupted-save" })
+{
+    bool interrupted = scenario != "empty-exit";
+    string path = Path.Combine(root, scenario);
+    UnityEngine.Application.persistentDataPath = path;
+    GameManager.instance = new();
+    Colossal.IO.AssetDatabase.AssetDatabase.global = new();
+    Colossal.IO.AssetDatabase.AssetDatabase.exists = true;
+    Colossal.TaskManager.instance = new();
+    Unity.Entities.World.All.Clear();
+    StartCheckedSession();
+    BridgeShutdownCleanup.Start();
+    if (interrupted)
+    {
+        BridgeBulkRemoval.NativeReady = () => true;
+        Check(BridgeBulkRemoval.RequestSelection(new[] {one, two}, "selection", () => true),
+            "select interrupted map-only owners");
+        GameManager.instance.userInterface!.appBindings!.Reply!(0);
+        Check(BridgeBulkRemoval.ActiveBatch != 0, "batch admitted before normal exit");
+        if (scenario == "interrupted-save") GameManager.instance.Saving(true);
+    }
+    GameManager.instance.state = GameManager.State.Quitting;
+    BridgeShutdownCleanup.DisposingMod();
+    BridgeBulkRemoval.Stop();
+    BridgeDeferredRemoval.Stop();
+    GameManager.instance.state = GameManager.State.Terminated;
+    UnityEngine.Application.QuitEvent();
+    string log = Path.Combine(path, "Logs", "BridgeBuilder.Deletion.Shutdown.log");
+    if (!interrupted)
+        Check(!File.Exists(log), "an empty exit does not create a shutdown journal");
+    else
+    {
+        var line = File.ReadAllLines(log).Single(l => l.Contains("session ended before verification"));
+        Check(line.Contains("remainingCount=2") && line.Contains(one) && line.Contains(two)
+            && BridgeDeletionIntent.Contains(path, one) && BridgeDeletionIntent.Contains(path, two),
+            "interrupted batch retains both pending intents and records both owners exactly once");
+        if (scenario == "interrupted-save")
+            Check(File.ReadAllText(log).Contains("Serialization still active"),
+                "a failed shutdown gate retains its reason and the interruption record");
+    }
+}
 Console.WriteLine($"PASS {checks} checks; production intent/deferred/bulk/shutdown sources with native lifecycle doubles. Fixture retained: {root}");

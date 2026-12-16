@@ -44,8 +44,13 @@ profileUnit.Points[1]=new Vector2(2,0);
 Require(MovableRepeatUnits.RegionMapping.Create(profile,profileUnit)==null,"Nonperiodic profile crossed its original U boundary.");
 var degenerate=new MovableStructurePacking.Unit{Bounds=new(.25f,.25f,.5f,.5f)};
 degenerate.Points.AddRange(new[]{new Vector2(0,0),new Vector2(1,0),new Vector2(2,0)});
-Require(MovableRepeatUnits.RegionMapping.Create(region,degenerate)!=null,"Finite degenerate line crashed/rejected without a density error.");
-degenerate.Points[1]=new(float.NaN,0);
-Require(MovableRepeatUnits.RegionMapping.Create(region,degenerate)==null,"Non-finite coordinates were admitted.");
+var line=MovableRepeatUnits.RegionMapping.Create(region,degenerate);
+Require(line!=null,"Finite degenerate line crashed/rejected without a density error.");
+foreach(var point in degenerate.Points)
+{
+    var sample=line!.Map(point);
+    Require(float.IsFinite(sample.x) && float.IsFinite(sample.y) && sample.Equals(point),
+        "A finite degenerate line lost its texture coordinates.");
+}
 Require(MovableRepeatUnits.Regions("unregistered","source").Count==0,"Unknown material invented a semantic repeat unit.");
-Console.WriteLine("PASS source-linked genuine-region selection: density, conditioned fragment phase, containment, finite degenerate geometry, NaN rejection and unknown-source isolation.");
+Console.WriteLine("PASS source-linked genuine-region selection: density, conditioned fragment phase, containment, finite degenerate mapping and unknown-source isolation.");

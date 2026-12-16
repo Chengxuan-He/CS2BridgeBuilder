@@ -135,7 +135,6 @@ internal static class DIYParisianConstruction
     internal static float StructureWidth => Parameters.F32[Numeric_Types_DIYParisian_DIYParisianBridgeGenerator_cs.Values.I32[18]];
     internal static float Span => Parameters.F32[Numeric_Types_DIYParisian_DIYParisianBridgeGenerator_cs.Values.I32[19]];
     internal static float Length => Parameters.F32[Numeric_Types_DIYParisian_DIYParisianBridgeGenerator_cs.Values.I32[20]];
-    internal static float EndAllowance => Parameters.F32[Numeric_Types_DIYParisian_DIYParisianBridgeGenerator_cs.Values.I32[21]];
 
     internal static string RenderName(int lod) => lod == Numeric_Types_DIYParisian_DIYParisianBridgeGenerator_cs.Values.I32[22] ? ResourceAnchorName : "EuroArchBridgeLong_LOD" + lod + " Mesh";
     internal static HardcodedNumbers Data(int lod, int part, string kind) => HardcodedNumbers.Load((lod, part, kind) switch

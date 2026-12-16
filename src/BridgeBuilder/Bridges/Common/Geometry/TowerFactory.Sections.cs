@@ -67,7 +67,6 @@ internal sealed partial class TowerFactory
             // tower delta and the base silently loses its prototype width rule.
             _cablePrototypeOuter = OuterOf(source.m_Pieces ?? Array.Empty<NetPieceInfo>());
             _cableOuter = OuterOf(already.m_Pieces ?? Array.Empty<NetPieceInfo>());
-            _cableName = already.name;
             return already;
         }
 
@@ -91,6 +90,7 @@ internal sealed partial class TowerFactory
                 return null;
             }
 
+            var declared = BridgeLodSources.Declared(source);
             // Keep the archetype's actual outer width before any piece is widened. TrussArch01's
             // separately authored base preserves its prototype width difference from this arch.
             _cablePrototypeOuter = OuterOf(source.m_Pieces);
@@ -150,7 +150,7 @@ internal sealed partial class TowerFactory
             }
 
             // The levels of detail the component just named are the archetype's. Derive them.
-            DeriveLods(widened, name, extra, null, preserveGeometry: preserveGeometry);
+            DeriveLods(declared, widened, name, extra, null, preserveGeometry: preserveGeometry);
 
             widened.m_Pieces = pieces.ToArray();
             widened.m_SubSections = source.m_SubSections?.ToArray();
@@ -160,19 +160,13 @@ internal sealed partial class TowerFactory
             // Remembered so the tower built next can be held to its distance from these cables. The
             // composer widens the cables first and fits the tower second, per bridge.
             _cableOuter = OuterOf(pieces);
-            _cableName = name;
-
-            _report.Note(string.Format(
-                CultureInfo.InvariantCulture,
-                "{0}: cables derived from '{1}' ({2:0.#} m) by widening {3} piece(s) {4:0.#} m{5}.",
-                name, source.name, NetWidth.Of(source), pieces.Count, extra,
-                Math.Abs(extra) < 0.001f ? " - identical to the original" : string.Empty));
 
             return widened;
         }
-        catch (Exception)
+        catch (Exception error)
         {
-            _report.Warning($"'{name}' could not be generated, so the donor's own cables were kept.");
+            // CopyOverhead requires this section. Its caller stops when it is absent.
+            _report.Failed(name, error);
             return null;
         }
     }
@@ -238,10 +232,9 @@ internal sealed partial class TowerFactory
     }
 
     internal NetSectionPrefab? WithoutDeckPieces(
-        NetSectionPrefab source, string name, float above, out IReadOnlyList<string> removed)
+        NetSectionPrefab source, string name, float above)
     {
-        var taken = new List<string>();
-        removed = taken;
+        var changed = false;
 
         var pieces = source.m_Pieces;
         if (pieces == null || pieces.Length == 0) return null;
@@ -263,7 +256,7 @@ internal sealed partial class TowerFactory
                 // dead end nor a transition to the ground - so the seam had no railing from either
                 // side of it. The game never asks for Elevated and Node together in one set, which is
                 // why this is a choice between them rather than an addition to them.
-                taken.Add(piece.m_Piece.name);
+                changed = true;
                 kept.Add(new NetPieceInfo
                 {
                     m_Piece = piece.m_Piece,
@@ -280,8 +273,7 @@ internal sealed partial class TowerFactory
             kept.Add(piece!);
         }
 
-        if (taken.Count == 0) return null;
-
+        if (!changed) return null;
 
         var copy = ScriptableObject.CreateInstance<NetSectionPrefab>();
         _created.Add(copy);

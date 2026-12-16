@@ -80,7 +80,7 @@ try
         void Refuse(string owner)
         {
             try { BridgeDeletionIntent.Accept(mappedGame,owner); throw new Exception("Active mapping accepted"); }
-            catch(IOException) { }
+            catch(BridgePathConflictException) { }
             if(File.Exists(Path.Combine(physicalImported,owner,BridgeDeletionIntent.Marker))
                 || !Directory.Exists(Path.Combine(physicalImported,owner))
                 || File.ReadAllText(Path.Combine(unrelated,"sentinel"))!="never delete this target")

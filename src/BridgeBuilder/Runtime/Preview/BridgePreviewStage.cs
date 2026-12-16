@@ -35,8 +35,9 @@ internal sealed class BridgePreviewStage : IDisposable
         // Scene unloading completes asynchronously. A new capture of the same
         // saved owner must not reuse the name of a scene still being unloaded.
         _scene = SceneManager.CreateScene(prefix + "_preview_scene_" + Guid.NewGuid().ToString("N"));
-        _root = new GameObject(prefix + "_bridge_segment")
-        { hideFlags = HideFlags.HideAndDontSave, layer = Layer };
+        _root = new GameObject(prefix + "_bridge_segment");
+        _root.hideFlags = HideFlags.HideAndDontSave;
+        _root.layer = Layer;
         // Isolate through the preview scene and rendering layer.
         // Never toggle lights per camera: HDRP collects multiple
         // cameras before executing their render requests and shadow preparation.
@@ -66,9 +67,7 @@ internal sealed class BridgePreviewStage : IDisposable
         foreach (var group in groups)
         {
             await GenerationWork.Checkpoint("preview native renderer creation");
-            var obj = new GameObject(prefix + "_part_" + _renderers.Count)
-            { hideFlags = HideFlags.HideAndDontSave, layer = Layer };
-            obj.transform.SetParent(_root.transform, false);
+            var obj = AddChild(prefix + "_part_" + _renderers.Count);
             var matrix = group.Key.Item2;
             var x = (Vector3)matrix.GetColumn(0);
             var y = (Vector3)matrix.GetColumn(1);
@@ -125,10 +124,26 @@ internal sealed class BridgePreviewStage : IDisposable
 
     internal void MoveToScene(GameObject obj) => SceneManager.MoveGameObjectToScene(obj, _scene);
 
+    private GameObject AddChild(string name)
+    {
+        var obj = new GameObject(name);
+        try
+        {
+            obj.transform.SetParent(_root.transform, false);
+            obj.hideFlags = HideFlags.HideAndDontSave;
+            obj.layer = Layer;
+            return obj;
+        }
+        catch
+        {
+            BridgePreviewCleanup.Destroy(obj);
+            throw;
+        }
+    }
+
     private void AddLight(string name, Vector3 angles, float lux, bool key, Bounds bounds)
     {
-        var obj = new GameObject(name) { hideFlags = HideFlags.HideAndDontSave, layer = Layer };
-        obj.transform.SetParent(_root.transform, false);
+        var obj = AddChild(name);
         var rotation = Quaternion.Euler(angles);
         obj.transform.localRotation = rotation;
         obj.transform.localPosition = bounds.center;
@@ -167,8 +182,11 @@ internal sealed class BridgePreviewStage : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        UnityEngine.Object.DestroyImmediate(_root);
+        BridgePreviewCleanup.Destroy(_root);
         // The caller disposes camera/pass first, so only an empty scene remains.
-        if (_scene.IsValid() && _scene.isLoaded) SceneManager.UnloadSceneAsync(_scene);
+        BridgePreviewCleanup.Run(() =>
+        {
+            if (_scene.IsValid() && _scene.isLoaded) SceneManager.UnloadSceneAsync(_scene);
+        }, "Could not unload the preview scene.");
     }
 }

@@ -208,7 +208,6 @@ internal sealed partial class MovableNetworkContext : IDisposable
         if (_disposed) return;
         _disposed = true;
         _calculate = null;
-        Mod.Log.Info("Selected-road request stages: owner="+_generationOwner+"; "+_stages.Report()+"; "+_laneCompilation.Report());
         _stages.Clear();_laneCompilation.Clear();_pieceSnapshots.Clear();_resolvedLods.Clear();_laneSnapshots.Clear();
         World.Dispose();
     }

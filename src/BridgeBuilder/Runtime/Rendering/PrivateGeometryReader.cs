@@ -21,7 +21,7 @@ internal static class PrivateGeometryReader
             : Delegate.CreateDelegate(typeof(MeshCreator), method, false) as MeshCreator;
     }
 
-    internal static Mesh[] Read(RenderPrefab prefab)
+    internal static Mesh[] Read(RenderPrefab prefab, bool optional = false)
     {
         var asset = prefab.geometryAsset;
         if (asset == null || CreateMeshes == null) return Array.Empty<Mesh>();
@@ -43,6 +43,7 @@ internal static class PrivateGeometryReader
         }
         catch (Exception exception)
         {
+            if (!optional) BridgeCreationDiagnostics.Capture(exception);
             Mod.Log.Warn(exception, $"Could not read independent geometry for '{prefab.name}'.");
             return Array.Empty<Mesh>();
         }

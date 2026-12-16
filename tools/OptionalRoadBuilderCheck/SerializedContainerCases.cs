@@ -25,6 +25,19 @@ public sealed class FoldKeys : IEqualityComparer<string>
     public int GetHashCode(string key) => StringComparer.OrdinalIgnoreCase.GetHashCode(key);
 }
 
+public sealed class Label : IComparable<Label>
+{
+    public int Rank;
+    public string Text = "";
+    public RenderPrefab Mesh = null!;
+    public int CompareTo(Label? other) => string.CompareOrdinal(Text, other?.Text);
+}
+
+public sealed class LabelOrder : IComparer<Label>
+{
+    public int Compare(Label? x, Label? y) => Nullable.Compare(x?.Rank, y?.Rank);
+}
+
 public class StoredSection : NetSectionPrefab
 {
     [OdinSerialize] public SectionPart Local = null!;
@@ -38,6 +51,10 @@ public class StoredSection : NetSectionPrefab
     [OdinSerialize] public RenderPrefab[,] Matrix = new RenderPrefab[1, 2];
     [OdinSerialize] public ReadOnlyMesh ReadOnly;
     [OdinSerialize] public HashSet<string> Keys = new(StringComparer.OrdinalIgnoreCase);
+    [OdinSerialize] public HashSet<object> Tags = new(System.Collections.Generic.ReferenceEqualityComparer.Instance);
+    [OdinSerialize] public HashSet<object> TagAlias = null!;
+    [OdinSerialize] public SortedSet<Label> Labels = new(new LabelOrder());
+    [OdinSerialize] public Label First = null!;
 }
 
 internal static class SerializedContainerCases
@@ -70,6 +87,12 @@ internal static class SerializedContainerCases
         source.Slot = ("Day", mesh);
         source.ReadOnly = new(mesh);
         source.Keys.Add("Day");
+        source.TagAlias = source.Tags;
+        source.Tags.UnionWith([new string('x', 1), new string('x', 1), mesh, source.Tags]);
+        source.First = new Label { Rank = 1, Text = "west", Mesh = mesh };
+        source.Labels.Add(source.First);
+        source.Labels.Add(new Label { Rank = 2, Text = "west", Mesh = builtIn });
+        source.Labels.Add(new Label { Rank = 3, Text = "east", Mesh = builtIn });
         source.Matrix[0, 0] = mesh;
         source.Matrix[0, 1] = builtIn;
         var road = new RoadPrefab { name = "healthy", m_Sections = [new() { m_Section = source }] };
@@ -98,6 +121,12 @@ internal static class SerializedContainerCases
                 result.Pair.Item2 == copy && result.Slot == ("Day", copy) && result.ReadOnly.Mesh == copy,
                 "read-only or tuple link lost");
             check(result.Keys.Contains("day"), "the in-memory set comparer changed");
+            check(result.Tags != source.Tags && result.Tags == result.TagAlias && result.Tags.Count == 3 &&
+                result.Tags.Contains("x") && result.Tags.Contains(copy) && result.Tags.Contains(result.Tags) &&
+                result.Tags.Comparer == EqualityComparer<object>.Default, "set fallback lost aliases or the private mesh");
+            check(result.Labels.Count == 2 && result.Labels.Comparer == Comparer<Label>.Default &&
+                result.Labels.Min!.Text == "east" && result.Labels.Max == result.First &&
+                result.First != source.First && result.First.Mesh == copy, "sorted-set fallback lost the first occurrence");
             check(result.Pending.SequenceEqual([copy, builtIn, result.Pending]) &&
                 result.Layers.SequenceEqual([builtIn, copy]) && result.Ordered.SequenceEqual([copy, builtIn]) &&
                 result.Matrix[0, 0] == copy && result.Matrix[0, 1] == builtIn, "wrong container order or aliases");
@@ -106,6 +135,11 @@ internal static class SerializedContainerCases
         }
         Preflight();
         Verify(saved);
+        check(report.Warnings.Count == 2 && report.Warnings.All(w => w.Contains("native default equality")),
+            "missing or duplicate creation report warnings");
+        check(source.Tags.Count == 4 && source.TagAlias == source.Tags && source.Tags.Contains(source.Tags) &&
+            source.Tags.Contains(mesh) && source.Labels.Count == 3 && source.Labels.Comparer is LabelOrder &&
+            source.First.Mesh == mesh, "default comparison leaked into the selected road");
         saved.Local = a; Reject(Preflight); saved.Local = (SectionPart)saved.components[0];
         saved.Local.Reference = new("day", mesh); Reject(Preflight); saved.Local.Reference = new("Day", copy);
         saved.Slot = ("day", mesh); Reject(Preflight); saved.Slot = ("Day", copy);
@@ -128,6 +162,15 @@ internal static class SerializedContainerCases
             "source component or asset was changed");
         var edit = (StoredSection)PrefabGraphCloner.CopyProviderForEdit(saved)!;
         Verify(edit);
+        var validKeys = saved.Keys;
+        saved.Keys = new(System.Collections.Generic.ReferenceEqualityComparer.Instance)
+            { new string('b', 1), new string('b', 1) };
+        var strictEdit = (StoredSection)PrefabGraphCloner.CopyProviderForEdit(saved)!;
+        strictEdit.asset = saved.asset;
+        check(strictEdit.Keys.Count == 2 && saved.Keys.Count == 2 && strictEdit.Keys != saved.Keys,
+            "edits must not silently merge existing set entries");
+        Reject(() => BridgeDeckProducts.RequireBoundNetworks([new(saved, strictEdit, false, true, saved.asset)], null));
+        saved.Keys = validKeys;
         check(edit.Local != saved.Local && edit.asset == null && edit.Pending != saved.Pending,
             "edit retained mutable objects");
         saved.Layers.Push(mesh);

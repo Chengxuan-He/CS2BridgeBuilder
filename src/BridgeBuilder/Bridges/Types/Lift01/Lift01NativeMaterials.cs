@@ -27,11 +27,15 @@ internal static class Lift01NativeMaterials
     {
         try
         {
-        original.LoadHeader();
-        if (original.materialTemplateHash is 17 or 33)
-            return new MovableExistingRoadSurface.SurfaceResult(null,"Lift01 network material requires its native NetPiece render context: " + original.id);
-        return original;
-            }
-        catch(Exception exception){return new MovableExistingRoadSurface.SurfaceResult(null,"Native prototype descriptor: "+exception.Message);}
+            original.LoadHeader();
+            if (original.materialTemplateHash is 17 or 33)
+                return new MovableExistingRoadSurface.SurfaceResult(null,"Lift01 network material requires its native NetPiece render context: " + original.id);
+            return original;
+        }
+        catch (Exception exception)
+        {
+            BridgeCreationDiagnostics.Capture(exception);
+            return new MovableExistingRoadSurface.SurfaceResult(null, "Native prototype descriptor: " + exception.Message);
+        }
     }
 }

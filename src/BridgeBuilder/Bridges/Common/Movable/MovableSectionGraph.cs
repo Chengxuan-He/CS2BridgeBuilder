@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CS2Mods.Shared.Infrastructure;
 using Game.Prefabs;
 
 namespace BridgeBuilder.Bridges;
@@ -152,9 +153,7 @@ internal static class MovableSectionGraph
                 continue;
             }
             frame.Changed |= result != child.m_Section;
-            frame.Children![frame.Next++] = new NetSubSectionInfo { m_Section = result,
-                m_RequireAll = child.m_RequireAll, m_RequireAny = child.m_RequireAny,
-                m_RequireNone = child.m_RequireNone };
+            frame.Children![frame.Next++] = SerializedFields.CopyOccurrence(child, child.m_Section, result);
             pending.Push(frame);
         }
         return cache[root];
@@ -171,9 +170,7 @@ internal static class MovableSectionGraph
                     throw new InvalidOperationException("Missing road piece.");
                 var piece = mapPiece(entry.m_Piece);
                 changed |= piece != entry.m_Piece;
-                pieces[i] = new NetPieceInfo { m_Piece = piece, m_Offset = entry.m_Offset,
-                    m_RequireAll = entry.m_RequireAll, m_RequireAny = entry.m_RequireAny,
-                    m_RequireNone = entry.m_RequireNone };
+                pieces[i] = SerializedFields.CopyOccurrence(entry, entry.m_Piece, piece);
             }
             pending.Push((section, 0, changed, pieces,
                 section.m_SubSections == null ? null : new NetSubSectionInfo[section.m_SubSections.Length]));

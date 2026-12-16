@@ -65,7 +65,7 @@ internal static class BridgePreparedMaterials
             if(road.Value!.TryGetTexture("_ControlMask",out texture)&&texture!=null)return true;
             error="Prepared road control texture is missing: "+styleId;return false;
         }
-        catch(Exception exception){texture=null!;error="Prepared control lookup: "+exception;return false;}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); texture=null!;error="Prepared control lookup: "+exception;return false;}
     }
 
     internal static SurfaceResult Repeat(string styleId, string samplerKey)
@@ -80,7 +80,7 @@ internal static class BridgePreparedMaterials
         return File.Exists(Path.Combine(_root, styleId, variant, "Repeat.Surface"))
             ? Surface(styleId, variant, "Repeat.Surface") : new SurfaceResult(null);
         }
-        catch(Exception exception){return new SurfaceResult(null,"Prepared Repeat lookup: "+styleId+"; "+exception);}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); return new SurfaceResult(null,"Prepared Repeat lookup: "+styleId+"; "+exception);}
     }
 
     private static readonly HashSet<string> RoadTextureSurfaces = new(StringComparer.OrdinalIgnoreCase);
@@ -92,7 +92,7 @@ internal static class BridgePreparedMaterials
         {
             return true;
         }
-        catch(Exception exception){error="Structural material binding: "+exception;return false;}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); error="Structural material binding: "+exception;return false;}
     }
 
     internal static SurfaceResult Lane(string styleId, byte[] source)
@@ -107,7 +107,7 @@ internal static class BridgePreparedMaterials
         return File.Exists(Path.Combine(_root, styleId, variant, "SkinnedLane.Surface"))
             ? Surface(styleId, variant, "SkinnedLane.Surface") : new SurfaceResult(null);
         }
-        catch(Exception exception){return new SurfaceResult(null,"Prepared Lane lookup: "+styleId+"; "+exception);}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); return new SurfaceResult(null,"Prepared Lane lookup: "+styleId+"; "+exception);}
     }
 
     private static SurfaceResult Surface(string styleId, string variant, string name)
@@ -220,7 +220,7 @@ internal static class BridgePreparedMaterials
         Surfaces.Add(key, surface);
         return Record(surface);
         }
-        catch(Exception exception){return Fail(exception.ToString());}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); return Fail(exception.ToString());}
     }
 
     private static SurfaceResult Record(SurfaceAsset surface)
@@ -242,7 +242,7 @@ internal static class BridgePreparedMaterials
             if(AssetDatabase.global.TryGetAsset(Hash128.Parse(cid),out asset)&&asset.isBuiltin)return true;
             error="Prepared material requires an authoritative built-in dependency: "+key+"/"+cid;asset=null!;return false;
         }
-        catch(Exception exception){asset=null!;error="Prepared built-in lookup: "+key+"/"+cid+"; "+exception;return false;}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); asset=null!;error="Prepared built-in lookup: "+key+"/"+cid+"; "+exception;return false;}
     }
 
     internal static bool TryGet(string cid, out AssetData asset)
@@ -257,9 +257,9 @@ internal static class BridgePreparedMaterials
         string? failure=null;
         void Fault(Exception exception){failure=(failure==null?"":failure+"; ")+exception;}
         foreach (var surface in RetainedSurfaces)
-            try { BridgeSurfaceLease.ReleaseProperties(surface); } catch (Exception exception) { Fault(exception); }
+            try { BridgeSurfaceLease.ReleaseProperties(surface); } catch (Exception exception) {BridgeCreationDiagnostics.Capture(exception);  Fault(exception); }
         RetainedSurfaces.Clear();RoadTextureSurfaces.Clear();Surfaces.Clear();Assets.Clear();MidMipEdges.Clear();_root=null;_pendingCacheRefresh=false;
-        try { Database.Close(); } catch (Exception exception) { Fault(exception); }
+        try { Database.Close(); } catch (Exception exception) {BridgeCreationDiagnostics.Capture(exception);  Fault(exception); }
         error=failure;return error==null;
     }
 }

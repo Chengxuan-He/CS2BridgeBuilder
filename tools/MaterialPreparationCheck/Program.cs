@@ -8,7 +8,9 @@ Directory.CreateDirectory(Path.Combine(root, "Draw01", "Road"));
 var texture = Path.Combine(root, "Draw01", "Road", "Payload.Texture");
 var surface = Path.Combine(root, "Draw01", "Road", "NativeAsphalt.Surface");
 File.WriteAllBytes(texture, Enumerable.Range(0, 2_000_000).Select(i => (byte)i).ToArray());
-File.WriteAllBytes(surface, new byte[] { 1, 2, 3 });
+var descriptor = new byte[2 * 65536 + 27];
+new Random(19).NextBytes(descriptor);
+File.WriteAllBytes(surface, descriptor);
 File.WriteAllText(texture + ".cid", new string('1', 32));
 File.WriteAllText(surface + ".cid", new string('2', 32));
 void Check(bool value, string message) { if (!value) throw new Exception(message); }
@@ -25,6 +27,9 @@ try
     using (var snapshot = await Task.Run(() => BridgeMaterialFileSnapshot.Read(root, "Draw01", CancellationToken.None)))
     {
         Check(snapshot.WorkerThreadId != caller, "Work ran on caller thread");
+        Check(snapshot.TryGet(surface, out var retained, out _) && retained.Bytes!.SequenceEqual(descriptor)
+            && retained.Digest == BitConverter.ToString(SHA256.HashData(descriptor)),
+            "Multi-block descriptor bytes and digest differ");
         var asyncGraph = Graph(snapshot);
         Check(sync.Select(x => (x.Path, x.Cid, x.Digest)).SequenceEqual(asyncGraph.Select(x => (x.Path, x.Cid, x.Digest))), "Graph differs");
         Check(snapshot.TryGet(texture,out var entry,out var lookupError)&&entry.Bytes == null, "Texture unnecessarily resident");
@@ -85,15 +90,33 @@ try
     system.Tick(); Check(failed == 1, "Failure repeatedly reported");
     // An incomplete worker must return immediately instead of waiting.
     var incomplete = new TaskCompletionSource<BridgeMaterialFileSnapshot>();
-    system.Inject(incomplete.Task);
+    int releases = 0;
+    system.Inject(incomplete.Task, () => releases++);
+    var cancellations = 0;
+    system.OnCancellation(() => { cancellations++; throw new IOException("injected cancellation callback failure"); });
     timeout.Restart(); Check(system.Tick() && timeout.ElapsedMilliseconds < 100, "Main thread waited");
     system.Stop();
+    system.Stop();
+    Check(releases == 1, "Cancelled creation did not release admission exactly once");
+    Check(!system.Pending && cancellations == 1, "A cancellation callback fault retained or retried the request");
     var abandoned = BridgeMaterialFileSnapshot.Read(root, "Draw01", CancellationToken.None);
     incomplete.SetResult(abandoned);
     timeout.Restart();
     while (abandoned.FileCount != 0 && timeout.Elapsed < TimeSpan.FromSeconds(10)) await Task.Delay(1);
     Check(abandoned.FileCount == 0, "Completed canceled result leaked leases");
     using (var writable = new FileStream(texture, FileMode.Open, FileAccess.Write, FileShare.None)) { }
+    var closing = new BridgeMaterialFileSnapshot();
+    var files = (Dictionary<string,BridgeMaterialFileSnapshot.Entry>)typeof(BridgeMaterialFileSnapshot)
+        .GetField("_files", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(closing)!;
+    var broken = new FaultyLease(texture);
+    var normal = File.OpenRead(surface);
+    files.Add("first", new(broken, "", null));
+    files.Add("second", new(normal, "", null));
+    system.Inject(Task.FromResult(closing));
+    Check(system.Tick() && !system.Pending, "Snapshot cleanup left the system busy");
+    closing.Dispose();
+    Check(broken.Closes == 1 && !normal.CanRead && closing.FileCount == 0, "Failed lease blocked or repeated cleanup");
+    Console.WriteLine("PASS failed first lease still closes subsequent files exactly once.");
     Console.WriteLine("PASS worker thread, byte-identical graph, native-style read sharing, write lock, cancellation, stale preview, create isolation, faults, nonblocking poll and abandoned lease cleanup.");
     if (args.Length != 0)
     {
@@ -115,3 +138,13 @@ try
     }
 }
 finally { Directory.Delete(root, true); }
+
+sealed class FaultyLease(string path) : FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)
+{
+    public int Closes;
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (disposing) { Closes++; throw new InvalidOperationException("Injected lease disposal"); }
+    }
+}

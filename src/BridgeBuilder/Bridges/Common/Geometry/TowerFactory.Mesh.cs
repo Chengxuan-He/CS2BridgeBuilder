@@ -26,7 +26,13 @@ internal sealed partial class TowerFactory
         // SetData copies the models. Release that separate native copy after the
         // write, including on failure. A later load must read the saved header.
         try { asset.Save(); }
-        finally { asset.Unload(); }
+        catch (Exception saveError)
+        {
+            try { asset.Unload(); }
+            catch (Exception cleanupError) { throw new AggregateException(saveError, cleanupError); }
+            throw;
+        }
+        asset.Unload();
         return asset;
     }
 
@@ -70,6 +76,7 @@ internal sealed partial class TowerFactory
         if (_previewGeometry != null) _created.Add(widened);
         try
         {
+            var declared = isLod ? null : BridgeLodSources.Declared(original);
             var box = original.bounds;
             var shift = extra * 0.5f;
             var resultBounds = preserveGeometry ? box : new Bounds3(
@@ -81,7 +88,7 @@ internal sealed partial class TowerFactory
             resultBounds = new Bounds3(math.min(resultBounds.min, resultBounds.max),
                 math.max(resultBounds.min, resultBounds.max));
             loaded = PrivateGeometryReader.Read(original);
-            if (loaded == null || loaded.Length == 0) return null;
+            if (loaded.Length == 0) return null;
 
             // Surface slots are positional, spanning ALL submeshes of ALL meshes.
             // Never remove a missing entry: doing so assigns later materials to
@@ -110,15 +117,13 @@ internal sealed partial class TowerFactory
             //
             var shapes = new List<float3[]>();
             var outlines = new List<IReadOnlyList<int>?>();
-            if (!recordedGeometry && !preserveGeometry)
+            foreach (var part in loaded)
             {
-                foreach (var part in loaded)
-                {
-                    if (part == null) continue;
-
-                    shapes.Add(ToPoints(part.vertices));
-                    outlines.Add(part.triangles);
-                }
+                // A failed native model would shift every subsequent material slot.
+                if (part == null) return null;
+                if (recordedGeometry || preserveGeometry) continue;
+                shapes.Add(ToPoints(part.vertices));
+                outlines.Add(part.triangles);
             }
 
             // CONTRACT rule 8: an LOD cannot vote on what the part is. Keep the full-detail
@@ -134,15 +139,12 @@ internal sealed partial class TowerFactory
             // 7.899 m against 8, which is the bridge changing width as the camera pulls back.
             if (!isLod && profile == null && !recordedGeometry && !preserveGeometry)
             {
-                foreach (var lod in original.GetComponent<LodProperties>()?.m_LodMeshes
-                    ?? Array.Empty<RenderPrefab>())
+                foreach (var lod in declared?.m_LodMeshes ?? Array.Empty<RenderPrefab>())
                 {
-                    if (lod == null) continue;
-
                     Mesh[]? lodRead = null;
                     try
                     {
-                        lodRead = PrivateGeometryReader.Read(lod);
+                        lodRead = PrivateGeometryReader.Read(lod, optional: true);
                         foreach (var mesh in lodRead)
                         {
                             if (mesh == null) continue;
@@ -170,7 +172,6 @@ internal sealed partial class TowerFactory
             for (var index = 0; index < loaded.Length; index++)
             {
                 var part = loaded[index];
-                if (part == null) continue;
 
                 // All three arch-above colours are open trusses. Their top beams cross x=0 and must
                 // be stretched. Blue and white author one logical transverse assembly as several
@@ -349,7 +350,7 @@ internal sealed partial class TowerFactory
 
                 if (railings && !preserveGeometry && !rigidGoldenGateCable)
                 {
-                    _kerbPlans ??= PlanKerbRailings(name, source, moved, part.triangles, extra);
+                    _kerbPlans ??= PlanKerbRailings(name, source, moved);
                     if (_kerbPlans != null) dropped = ApplyKerbPlans(_kerbPlans, source, moved, protectedGoldenSupport);
                 }
 
@@ -372,8 +373,6 @@ internal sealed partial class TowerFactory
                 }
                 models.Add(model);
             }
-
-            if (models.Count == 0) return null;
 
             var geometry = BuildLevelGeometry(original, widened, models);
             GeometryAsset? asset = null;
@@ -398,7 +397,7 @@ internal sealed partial class TowerFactory
             if (_previewGeometry == null) _created.Add(widened);
             widened.name = name;
 
-            CopyLevelComponents(original, widened, name, extra, scope, railings, preserveGeometry, isLod);
+            CopyLevelComponents(original, widened, name, extra, scope, railings, preserveGeometry, declared);
 
             widened.geometryAsset = asset;
 

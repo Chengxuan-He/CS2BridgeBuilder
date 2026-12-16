@@ -1,1 +1,1 @@
-namespace BridgeBuilder.Runtime { static class BridgeInspectionLog { internal static void Error(object value) {} } }
+namespace BridgeBuilder.Runtime { static class BridgeInspectionLog { internal static void Error(System.Exception cause, string message) => Error(message + cause.Message); internal static void Error(object value) {} } }

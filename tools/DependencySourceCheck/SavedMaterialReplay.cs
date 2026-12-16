@@ -69,9 +69,11 @@ internal static class SavedMaterialReplay
                 handoff.Material(recorded[pair.Key],pair.Value);
             AssetDatabase.global.ForbidEnumeration = true;
             int before=AssetDatabase.global.Scans;
-            if(!BridgeDependencyPersistence.Save(owner,roots,handoff,out _,out string error,out _))throw new Exception(owner+": "+error);
-            if(before!=AssetDatabase.global.Scans || !BridgeBuilder.Mod.Log.LastSave.Contains("globalIndexBuilds=0, midMipIndexBuilds=0") ||
-                !BridgeBuilder.Mod.Log.LastSave.Contains("midMipCacheReads=0, midMipBytesRead=0")) throw new Exception("Creation enumerated unrelated assets");
+            BridgeBuilder.Mod.Log.LastSave = "";
+            if(!BridgeDependencyPersistence.Save(owner,roots,handoff,out _,out string error,out var writes))throw new Exception(owner+": "+error);
+            var creationLog = BridgeBuilder.Mod.Log.LastSave;
+            if(before!=AssetDatabase.global.Scans || (writes != 0 && (!creationLog.Contains("globalIndexBuilds=0, midMipIndexBuilds=0") ||
+                !creationLog.Contains("midMipCacheReads=0, midMipBytesRead=0")))) throw new Exception("Creation enumerated unrelated assets");
             foreach(var item in expected)
             {
                 string dest=Path.Combine(UnityEngine.Application.persistentDataPath,"ImportedData",owner,item.Key);
@@ -91,16 +93,17 @@ internal static class SavedMaterialReplay
             AssetDatabase.global.Assets.RemoveAll(a => a.Metadata.extension == ".MidMips");
             var restarted = new BridgeCreationDependencies(_ => throw new Exception("Restart tried reverse/native discovery despite recorded edges"));
             FixturePersistence.Inspect(restarted,owner);
+            BridgeBuilder.Mod.Log.LastSave = "";
             if(!BridgeDependencyPersistence.Save(owner,roots,restarted,out _,out error,out int restartWrites) || restartWrites!=0)
                 throw new Exception("Self-check restart: "+owner+": "+error);
-            if(before!=AssetDatabase.global.Scans || !BridgeBuilder.Mod.Log.LastSave.Contains("globalIndexBuilds=0, midMipIndexBuilds=0"))
-                throw new Exception("Self-check constructed a full index");
+            if(before!=AssetDatabase.global.Scans || BridgeBuilder.Mod.Log.LastSave.Length != 0)
+                throw new Exception("Unchanged self-check enumerated unrelated assets or logged a save");
             foreach(var item in expected)
                 foreach(string ext in new[]{"", ".cid"})
                     if(!File.ReadAllBytes(Path.Combine(output,item.Key)+ext).SequenceEqual(File.ReadAllBytes(item.Value+ext)))
                         throw new Exception("Restart changed saved bytes");
             owners++;
-            Console.WriteLine("PASS saved material replay "+owner+" files="+outputFiles+" "+BridgeBuilder.Mod.Log.LastSave);
+            Console.WriteLine("PASS saved material replay "+owner+" files="+outputFiles+" "+creationLog);
         }
         AssetDatabase.global.ForbidEnumeration = false;
         Console.WriteLine($"PASS {owners} recorded complete material graphs, {files} exact payloads/sidecars, {bytes} bytes, {missingReports} owners without complete reports.");

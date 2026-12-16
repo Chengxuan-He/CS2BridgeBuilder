@@ -107,7 +107,8 @@ internal static class MovableStructurePacking
         internal int Width,Height;
         internal bool Repeat=>true;
     }
-    internal static List<Page> Pack(IEnumerable<Unit> units,IReadOnlyList<Vector2Int> channels,int limit)
+    internal static List<Page> Pack(IEnumerable<Unit> units,IReadOnlyList<Vector2Int> channels,int limit,
+        Action<string>? warn = null)
     {
         var pages=new List<Page>();
         foreach(var group in units.GroupBy(u=>(u.Triangle,u.Bounds,u.A,u.B,u.C)))
@@ -125,15 +126,20 @@ internal static class MovableStructurePacking
                 footprint.Include(Vector2.Scale(x,pixels),Vector2.Scale(y,pixels));
             }
             // Bound the complete source-pixel metric, including oblique triangular
-            // units. Round upward for BC7 block alignment; never reduce density.
-            int Size(float pixels)
-            {
-                return checked(Math.Max(4,4*(int)Math.Ceiling(pixels/4)));
-            }
+            // units. Only the page resolution changes when a unit exceeds the
+            // native limit. Every source face retains its full sample domain.
             var density=footprint.NativeDensity;
-            int width=Size(density.x),height=Size(density.y);
-            if(width>limit || height>limit)
-                throw new InvalidOperationException("A source structural unit exceeds native texture dimensions.");
+            var fitted=MovableTextureFootprint.FitPage(density.x,density.y,limit,message=>
+            {
+                var detail=$"Structural unit {unit.Id}: {message}";
+                if(warn!=null)warn(detail);
+#if UNITY_EDITOR
+                else UnityEngine.Debug.LogWarning(detail);
+#else
+                else System.Diagnostics.Trace.TraceWarning(detail);
+#endif
+            });
+            int width=fitted.x,height=fitted.y;
             var cell=new Cell(unit){W=width,H=height,Ids=group.Select(u=>u.Id).ToArray()};
             var page=new Page{Width=width,Height=height};
             page.Cells.Add(cell);pages.Add(page);

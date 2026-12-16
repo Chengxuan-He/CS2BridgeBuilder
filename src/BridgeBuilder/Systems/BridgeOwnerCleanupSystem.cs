@@ -97,7 +97,9 @@ public partial class BridgeOwnerCleanupSystem : GameSystemBase
 
     protected override void OnUpdate()
     {
+#if DEBUG
         if (BridgeRenderDiagnosticSession.ReadOnlyAssets) return;
+#endif
         if (!BridgePrefabRetirement.ContextReady)
         {
             _mapStarted = DateTime.UtcNow;
@@ -105,6 +107,7 @@ public partial class BridgeOwnerCleanupSystem : GameSystemBase
         }
         if (_mapBatch != BridgeBulkRemoval.ActiveBatch) _mapRemoval = null;
         _batchDrained = null;
+        BridgeDeferredRemoval.RetryFailedCreations(DateTime.UtcNow);
         CheckRebuiltMenus();
         HidePendingMenus();
         if (!BridgeBulkRemoval.Update(FinishMapRemoval)) return;
@@ -168,11 +171,11 @@ public partial class BridgeOwnerCleanupSystem : GameSystemBase
                 {
                     if (OwnsPrefab(id, root)) HideMenu(id, system, root);
                 }
-                catch (Exception error) { BridgeDeferredRemoval.SilentLog.Error("Cannot hide tombstoned bridge " + id + ": " + error); }
+                catch (Exception error) { BridgeDeferredRemoval.SilentLog.Error(error, "Cannot hide tombstoned bridge " + id); }
             }
             RefreshHiddenMenus();
         }
-        catch (Exception error) { BridgeDeferredRemoval.SilentLog.Error("Bridge catalogue exclusion failed: " + error); }
+        catch (Exception error) { BridgeDeferredRemoval.SilentLog.Error(error, "Bridge catalogue exclusion failed."); }
     }
 
     private void RefreshHiddenMenus()
@@ -185,9 +188,11 @@ public partial class BridgeOwnerCleanupSystem : GameSystemBase
     private void ProcessOwner(string owner)
     {
         bool silent = BridgeDeferredRemoval.IsSilent(owner);
+        string stage = "verify-intent";
         try
         {
             BridgeDeferredRemoval.Verify(owner);
+            stage = "map-preflight";
             EntityManager.CompleteAllTrackedJobs();
             if(!_retirements.TryGetValue(owner,out var retirement))
             {
@@ -209,11 +214,13 @@ public partial class BridgeOwnerCleanupSystem : GameSystemBase
                     throw new IOException("Existing placed references require confirmation in this world.");
                 }
                 if(!plan.CanApply(EntityManager,out var error)) throw new IOException(error);
+                stage = "map-application";
                 ReleaseOwnerTools(owner, system);
                 var tools = World.GetOrCreateSystemManaged<Game.Tools.ToolSystem>();
                 if(plan.DeletedEntities.Contains(tools.selected)) tools.selected = Entity.Null;
                 ApplyMap(owner, plan);
             }
+            stage = "map-verification";
             if(!OriginalMapComplete(owner)
                 || BridgeInstanceRemoval.HasPlacedReferences(EntityManager,retirement.Prefabs))
             {
@@ -221,6 +228,7 @@ public partial class BridgeOwnerCleanupSystem : GameSystemBase
                     throw new IOException("Map removal did not complete; durable intent and files retained.");
                 return;
             }
+            stage = "catalogue-exclusion";
             var prefabs = World.GetOrCreateSystemManaged<PrefabSystem>();
             if (!BridgePrefabRetirement.Ready(EntityManager, prefabs)) return;
             HideOwner(owner, prefabs);
@@ -231,6 +239,7 @@ public partial class BridgeOwnerCleanupSystem : GameSystemBase
                 retirement.Hidden = true;
                 return;
             }
+            stage = "logical-completion";
             var result = BridgeDeferredRemoval.Result(owner);
             foreach (var network in retirement.Prefabs) _retiredNetworks[network] = owner;
             _retirements.Remove(owner);
@@ -243,11 +252,7 @@ public partial class BridgeOwnerCleanupSystem : GameSystemBase
                 return;
             }
             CommitOwner(owner);
-            if(!silent)
-            {
-                Mod.Log.Info("Bridge logical deletion complete; files pending verified shutdown: "+owner);
-                BridgeRuntimeRequests.Complete("Deleted",result.Name,result.Count);
-            }
+            if(!silent) BridgeRuntimeRequests.Complete("Deleted",result.Name,result.Count);
             BridgeBuilder.UI.BridgeBuilderUISystem.RequestRefresh();
         }
         catch(Exception e)
@@ -255,8 +260,8 @@ public partial class BridgeOwnerCleanupSystem : GameSystemBase
             _retirements.Remove(owner);
             BridgeDeferredRemoval.Complete(owner,false);
             BridgeBulkRemoval.Completed(owner,false);
-            if(!silent) BridgeRuntimeRequests.Complete(BridgeDeferredRemoval.FailureStatus(owner, "DeleteIncomplete"));
-            (silent ? BridgeDeferredRemoval.SilentLog : Mod.Log).Error("Bridge logical deletion incomplete; UUID="+owner+"; stage=map-or-hide; remainingCount=1; "+e);
+            if(!silent) BridgeRuntimeRequests.CompleteReportedFailure(BridgeDeferredRemoval.FailureStatus(owner, "DeleteIncomplete"));
+            (silent ? BridgeDeferredRemoval.SilentLog : Mod.Log).Error(e, $"Bridge logical deletion incomplete; UUID={owner}; stage={stage}; remainingCount=1.");
         }
     }
 
@@ -354,7 +359,6 @@ public partial class BridgeOwnerCleanupSystem : GameSystemBase
             if (_mapRemoval == null || _mapBatch != BridgeBulkRemoval.ActiveBatch)
             {
                 _mapBatch = BridgeBulkRemoval.ActiveBatch;
-                Mod.Log.Info("Beginning confirmed bridge map removal before the native prefab update.");
                 var system = World.GetOrCreateSystemManaged<PrefabSystem>();
                 _mapPrefabs.Clear();
                 var tools = World.GetOrCreateSystemManaged<Game.Tools.ToolSystem>();
@@ -383,7 +387,6 @@ public partial class BridgeOwnerCleanupSystem : GameSystemBase
                 if (plan.DeletedEntities.Contains(tools.selected)) tools.selected = Entity.Null;
                 _mapRemoval = plan;
                 _mapStarted = DateTime.UtcNow;
-                Mod.Log.Info($"Applying bridge map removal: {plan.DeletedEntities.Count} retiring entities, {plan.UpdatedEntities.Count} surviving updates.");
                 _observations.Apply(EntityManager, plan, BridgeBulkRemoval.Targets, BridgeBulkRemoval.BeginMapMutation);
             }
             if (!_observations.IsComplete(EntityManager, BridgeBulkRemoval.Targets, BatchPrivate))

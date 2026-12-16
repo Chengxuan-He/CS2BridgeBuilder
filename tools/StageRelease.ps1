@@ -30,9 +30,19 @@ $files = @($files | Select-Object -Unique)
 foreach ($file in $files) {
     if (-not (Test-Path -LiteralPath (Join-Path $output $file) -PathType Leaf)) { throw "Missing build output: $file" }
 }
+$loggingCheck = $null
+if ($Configuration -eq 'Release') {
+    $loggingCheck = & (Join-Path $PSScriptRoot 'CheckReleaseLogging.ps1') -AssemblyPath (Join-Path $output 'BridgeBuilder.dll')
+    if (@($loggingCheck).Count -ne 1 -or $loggingCheck.AutomatedChecks -ne 'PASS' -or !$loggingCheck.SHA256) {
+        throw 'Missing or invalid production logging check result.'
+    }
+}
 $content = Join-Path $destinationRoot 'content'
 [IO.Directory]::CreateDirectory($content) | Out-Null
 foreach ($file in $files) { Copy-Item -LiteralPath (Join-Path $output $file) -Destination $content }
+if ($loggingCheck -and (Get-FileHash -LiteralPath (Join-Path $content 'BridgeBuilder.dll')).Hash -ne $loggingCheck.SHA256) {
+    throw 'Staged DLL changed after the logging check. Rebuild and repeat the review.'
+}
 & (Join-Path $PSScriptRoot 'Copy-PreparedMaterials.ps1') -Source (Join-Path $output '~Materials') -DestinationRoot $content
 Copy-Item -LiteralPath (Join-Path $projectRoot 'LICENSE') -Destination (Join-Path $content 'LICENSE.txt')
 & (Join-Path $PSScriptRoot 'CheckReleasePaths.ps1') -Files @(
@@ -55,6 +65,7 @@ $manifest = [ordered]@{
     SourceCommit = (& git -C $projectRoot rev-parse HEAD).Trim()
     SourceBranch = (& git -C $projectRoot branch --show-current).Trim()
     WorkingTreeStatus = @(& git -C $projectRoot status --porcelain)
+    ProductionLoggingCheck = $loggingCheck
     SourceFiles = $sourceHashes
     ContentFiles = @(Get-ChildItem -LiteralPath $content -Recurse -File | Sort-Object FullName | ForEach-Object {
         @{ Name = [IO.Path]::GetRelativePath($content, $_.FullName); SHA256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }

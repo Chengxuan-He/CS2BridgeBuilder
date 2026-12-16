@@ -25,13 +25,13 @@ internal static class MovableStructureRetile
         int ownedStart=owned.Count,modelsStart=models.Count,surfacesStart=surfaces.Count;
         bool Fail(string message){failure=message;return false;}
         try{complete=AppendCore();return complete;}
-        catch(Exception exception){return Fail("Native structural material assembly: "+exception);}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); return Fail("Native structural material assembly: "+exception);}
         finally
         {
             if(!complete)
             {
                 for(int i=owned.Count-1;i>=ownedStart;i--)
-                    try{owned[i].Dispose();}catch(Exception exception){failure=(failure??"Structural material assembly failed")+"; cleanup: "+exception;}
+                    try{owned[i].Dispose();}catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); failure=(failure??"Structural material assembly failed")+"; cleanup: "+exception;}
                 owned.RemoveRange(ownedStart,owned.Count-ownedStart);
                 models.RemoveRange(modelsStart,models.Count-modelsStart);
                 surfaces.RemoveRange(surfacesStart,surfaces.Count-surfacesStart);
@@ -68,6 +68,12 @@ internal static class MovableStructureRetile
             return a+(Uv2(v.B)-a)*v.WeightB+(Uv2(v.C)-a)*v.WeightC;
         }
         var frames=new Dictionary<int,MovableUvFrame>();
+        var warnings=new HashSet<string>();
+        void Warn(string reason)
+        {
+            if(warnings.Add(reason))
+                Mod.Log.Warn($"Structural mapping kept native attributes: {renderName}; mesh={meshIndex}; {reason}");
+        }
         var faceDomains=Enumerable.Repeat(-1,plan.RemoveTriangles[0].Length).ToArray();
         var fragments=plan.Fragments.ToDictionary(f=>f.Triangle);
         var fragmentDomains=new Dictionary<int,int[]>();
@@ -90,7 +96,15 @@ internal static class MovableStructureRetile
             var d=mappings[di];
             var frame=new MovableUvFrame(SourcePosition(d.A),SourcePosition(d.B),SourcePosition(d.C),
                 Uv2(d.A),Uv2(d.B),Uv2(d.C),plan.Positions[d.A],plan.Positions[d.B],plan.Positions[d.C]);
-            if(frame.Error!=null)return Fail(frame.Error);
+            if(frame.Error!=null){Warn(frame.Error);return false;}
+            if(!d.Triangle && (d.Bounds.x==d.Bounds.z || d.Bounds.y==d.Bounds.w))
+            {Warn("Collapsed UV region.");return false;}
+            if(d.Triangle && retainedAxes[di]!=0 && di<recipe.Items.Length)
+            {
+                var a=Uv2(d.A);var u=Uv2(d.B)-a;var v=Uv2(d.C)-a;
+                if((double)u.x*v.y==(double)u.y*v.x)
+                {Warn("Independent sampling axes require a nonsingular UV region.");return false;}
+            }
             // Only numerical evaluation of recorded domains; rigid parts retain their
             // exact original Surface/VT references and their original attribute bytes.
             if(!frame.HasStretch && !vertices.Any(v=>(frame.Map(SourcePosition(v),plan.Positions[v],Uv2(v))-Uv2(v)).sqrMagnitude>1e-12f))return false;
@@ -147,7 +161,10 @@ internal static class MovableStructureRetile
                             corners.Select(i=>plan.Positions[i]).ToArray(),
                             new[]{SourcePosition(d.A),SourcePosition(d.B),SourcePosition(d.C)},
                             new[]{Uv2(d.A),Uv2(d.B),Uv2(d.C)},d.Triangle,d.Bounds,retainedAxes[di]);
-                        if(projection.Error!=null)return Fail(projection.Error);
+                        if(projection.Error!=null)
+                        {
+                            Warn(projection.Error);frames.Remove(mapping);domains[at/3]=-1;continue;
+                        }
                         var points=projection.Select(unit);
                         if(retainedAxes[di]!=0)
                         {
@@ -158,7 +175,9 @@ internal static class MovableStructureRetile
                                 var authored=Uv2(corners[corner]);
                                 if((unit.RetainedAxes&1)!=0)sample.x=authored.x;
                                 if((unit.RetainedAxes&2)!=0)sample.y=authored.y;
-                                unit.ExactSourceUvs.Add(points[corner],sample);
+                                if(unit.ExactSourceUvs.TryGetValue(points[corner],out var previous) && !previous.Equals(sample))
+                                {unit.RepeatOnly=true;Warn("Ambiguous fragment UV mapping.");}
+                                unit.ExactSourceUvs[points[corner]]=sample;
                             }
                         }
                         fragmentUnits.Add(mapping,unit);
@@ -245,7 +264,6 @@ internal static class MovableStructureRetile
             return result;
         }
         var groups=new Dictionary<SurfaceAsset,List<(int Vertex,int Domain)>>();
-        int emitted=0;
         for(int face=0;face<faceDomains.Length;face++)
         {
             var vertices=Face(face);if(vertices.Length==0)continue;
@@ -256,7 +274,7 @@ internal static class MovableStructureRetile
                 if (domain >= 0 && prepared.TryGetValue(domain, out var finished)) material = finished.Surface;
                 else if (domain >= 0 && !nativeDomains.Contains(domain)) domain = -1;
                 if(!groups.TryGetValue(material,out var entries))groups.Add(material,entries=new());
-                for(int corner=0;corner<3;corner++){entries.Add((vertices[at+corner],domain));emitted++;}
+                for(int corner=0;corner<3;corner++) entries.Add((vertices[at+corner],domain));
             }
         }
         var originalNormals=original.FirstOrDefault(a=>a.attribute==VertexAttribute.Normal);
@@ -339,11 +357,12 @@ internal static class MovableStructureRetile
                                 {
                                     if(originalNormals==null)return Fail("Independent UV axes require native normals for their tangent basis.");
                                     var normalValue=frame.Rotate((Vector3)normals[entry.Vertex].m_Normal).normalized;
-                                    if(!MovableUvFrame.TryMixedTangent(frame,value,normalValue,handedness,
+                                    if(MovableUvFrame.TryMixedTangent(frame,value,normalValue,handedness,
                                         face.Select(SourcePosition).ToArray(),face.Select(Uv2).ToArray(),
-                                        face.Select(v=>plan.Positions[v]).ToArray(),face.Select(v=>OutputUv(entry.Domain,v)).ToArray(),out var adjusted,out var tangentError))return Fail(tangentError!);
+                                        face.Select(v=>plan.Positions[v]).ToArray(),face.Select(v=>OutputUv(entry.Domain,v)).ToArray(),out var adjusted,out var tangentError))
+                                    {value=new Vector3(adjusted.x,adjusted.y,adjusted.z);handedness=adjusted.w;}
+                                    else Warn(tangentError!);
                                     if(failure!=null)return false;
-                                    value=new Vector3(adjusted.x,adjusted.y,adjusted.z);handedness=adjusted.w;
                                 }
                                 Buffer.BlockCopy(BitConverter.GetBytes(MathUtils.TangentToOctahedral(new float4((float3)value,handedness))),0,bytes,i*size,4);
                             }
@@ -366,7 +385,6 @@ internal static class MovableStructureRetile
                 if(!success){if(nativeIndices.IsCreated)nativeIndices.Dispose();foreach(var attribute in attributes)attribute.Dispose();}
             }
         }
-        Mod.Log.Info($"Structural native-density retile: {renderName}; mesh={meshIndex}; domains={frames.Count}; material units={groups.Count}; physical indices={emitted}; no period cuts.");
         return true;
         }
     }

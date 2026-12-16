@@ -24,6 +24,10 @@ Check(BridgeAssetMetadata.Rewrite(nativeText, native, out var rewrittenNative)
     && nativeRead.PrefabName == a && rewrittenNative.Contains("CID:12345678901234567890123456789012"),
     "native rename preserves UUID and referenced CID");
 var b = BridgeAssetInfo.NewPrefabName();
+Check(!BridgeAssetMetadata.TryRead(nativeText.Replace(a, b), out _), "metadata must match the serialized UUID");
+Check(!BridgeAssetMetadata.TryRead(nativeText.Replace(a, "invalid"), out _), "invalid serialized owner rejected");
+Check(!BridgeAssetMetadata.Decode(BridgeAssetMetadata.Prefix + Convert.ToBase64String(Encoding.UTF8.GetBytes(
+    Convert.ToBase64String(Encoding.UTF8.GetBytes(a)))), out _), "short metadata rejected before field access");
 var path = Install(a, Fixture(a));
 Check(!BridgeAssetMetadata.TryRead(Fixture(a),out _) && BridgeAssetCatalog.Find(a)==null,
     "normal metadata reader and catalogue reject legacy component");
@@ -46,9 +50,66 @@ Check(File.ReadAllText(path).Contains("\"m_Sections\":null") && File.ReadAllText
 var pending = new BridgeAssetInfo(b, "new bridge", "upper", "lower", "style", "2026-10-05T00:00:00Z", true);
 Check(BridgeAssetCatalog.Begin(pending), "creation reserves only the in-memory identity");
 var pendingPrefab=new Game.Prefabs.PrefabBase{name=b};BridgeAssetCatalog.Attach(pendingPrefab,pending);
-var text="{\"name\":\""+b+"\",\"components\":{\"$rcontent\":[{\"$type\":\"Game.Prefabs.UIObject, Game\",\"name\":\""+pendingPrefab.GetComponent<Game.Prefabs.UIObject>()!.name+"\"}]}}";
+var text="{\"ref\":\"CID:00000000000000000000000000000001\",\"name\":\""+b+"\",\"components\":{\"$rcontent\":[{\"$type\":\"Game.Prefabs.UIObject, Game\",\"name\":\""+pendingPrefab.GetComponent<Game.Prefabs.UIObject>()!.name+"\"}]}}";
 Check(BridgeAssetMetadata.TryRead(text,out var pendingRead)&&pendingRead.Pending,"current metadata embeds before publication");
-Install(b, text);
+var savedPath = Install(b, text);
+var savedCid = Guid.NewGuid().ToString("N");
+var carriedPath = Path.Combine(Path.GetDirectoryName(savedPath)!, "Lower.Prefab");
+var carriedCid = Guid.NewGuid().ToString("N");
+File.WriteAllText(carriedPath, "original");
+File.WriteAllText(carriedPath + ".cid", carriedCid);
+BridgeAssetCatalog.SavedRoot(b, savedCid, b + "_Lower", carriedCid);
+var sidecar = savedPath + ".cid";
+File.Delete(sidecar);
+try { BridgeAssetCatalog.Commit(b); throw new Exception("Missing CID accepted"); }
+catch (FileNotFoundException) { Check(true, "missing root CID preserves file error"); }
+foreach (var bad in new[] { "1234", Guid.NewGuid().ToString("N") })
+{
+    File.WriteAllText(sidecar, bad);
+    try { BridgeAssetCatalog.Commit(b); throw new Exception("Mismatched CID accepted"); }
+    catch (InvalidDataException) { Check(File.ReadAllText(savedPath) == text, "changed root CID preserves pending metadata"); }
+}
+File.WriteAllText(sidecar, savedCid.ToUpperInvariant());
+foreach (string busy in new[] { sidecar, savedPath, carriedPath, carriedPath + ".cid" })
+{
+    using var locked = File.Open(busy, FileMode.Open, FileAccess.Read, FileShare.None);
+    try { BridgeAssetCatalog.Commit(b); throw new Exception("Locked file accepted"); }
+    catch (IOException) { Check(true, "busy root or sidecar preserves file error"); }
+}
+foreach (string file in new[] { carriedPath, carriedPath + ".cid" })
+{
+    var bytes = File.ReadAllBytes(file);
+    File.Delete(file);
+    try { BridgeAssetCatalog.Commit(b); throw new Exception("Missing deck file accepted"); }
+    catch (FileNotFoundException) { Check(File.ReadAllText(savedPath) == text, "missing deck file leaves pending root"); }
+    foreach (var damaged in new[] { "", "or", new string('f', bytes.Length) })
+    {
+        File.WriteAllText(file, damaged);
+        try { BridgeAssetCatalog.Commit(b); throw new Exception("Changed deck accepted"); }
+        catch (InvalidDataException) { Check(File.ReadAllText(savedPath) == text && BridgeAssetCatalog.Find(b) == null,
+            "truncated or replaced deck leaves unpublished root"); }
+    }
+    File.WriteAllBytes(file, bytes);
+}
+var replacement = text.Replace(BridgeAssetMetadata.Encode(pending), BridgeAssetMetadata.Encode(
+    new BridgeAssetInfo(b, "other", "road", "", "style", "another creation", true)));
+File.WriteAllText(savedPath, replacement);
+try { BridgeAssetCatalog.Commit(b); throw new Exception("Different pending root accepted"); }
+catch (InvalidDataException) { Check(File.ReadAllText(savedPath) == replacement, "different pending owner snapshot is not committed"); }
+File.WriteAllText(savedPath, text);
+BridgeNativePresentation.BeforeCommit = () =>
+{
+    foreach (var file in new[] { sidecar, carriedPath, carriedPath + ".cid" })
+    {
+        try { using var writer = File.OpenWrite(file); throw new Exception("Released deck pin too early"); }
+        catch (IOException) { Check(true, "both identities and the carried payload stay pinned until metadata commit"); }
+    }
+    File.WriteAllText(savedPath, text.Replace("CID:00000000000000000000000000000001", "CID:00000000000000000000000000000002"));
+};
+try { BridgeAssetCatalog.Commit(b); throw new Exception("Late root replacement accepted"); }
+catch (InvalidDataException) { Check(BridgeAssetCatalog.Find(b) == null, "changed main payload during locale update stays hidden"); }
+finally { BridgeNativePresentation.BeforeCommit = null; }
+File.WriteAllText(savedPath, text);
 Check(BridgeAssetCatalog.Find(b) == null, "pending asset not shown as finished bridge");
 BridgeNativePresentation.Fail = true;
 Check(!BridgeAssetCatalog.Commit(b) && BridgeAssetCatalog.Find(b) == null,
@@ -62,6 +123,23 @@ BridgeAssetCatalog.ResetSession();
 Check(BridgeAssetCatalog.ReadAll().Any(e => e.PrefabName == b && e.Pending), "interrupted creation detected from asset alone");
 var c = BridgeAssetInfo.NewPrefabName(); Install(c, "broken Odin");
 Check(BridgeAssetCatalog.Find(a) != null && BridgeAssetCatalog.Find(c) == null, "normal catalogue rejects unreadable metadata without inventing an entry");
+foreach (bool single in new[] { true, false })
+{
+    var owner = BridgeAssetInfo.NewPrefabName();
+    var entry = new BridgeAssetInfo(owner, "bridge", "Road", single ? null : "Track", "style", "now", true);
+    Check(BridgeAssetCatalog.Begin(entry), "reserve healthy bridge");
+    var main = Install(owner, text.Replace(BridgeAssetMetadata.Encode(pending), BridgeAssetMetadata.Encode(entry)).Replace(b, owner));
+    File.WriteAllText(main + ".cid", savedCid);
+    if (!single)
+    {
+        var upper = Path.Combine(Path.GetDirectoryName(main)!, "Upper.Prefab");
+        File.WriteAllText(upper, "upper deck");
+        File.WriteAllText(upper + ".cid", carriedCid);
+    }
+    BridgeAssetCatalog.SavedRoot(owner, savedCid, single ? null : owner + "_Upper", single ? null : carriedCid);
+    Check(BridgeAssetCatalog.Commit(owner) && BridgeAssetCatalog.Find(owner)?.IsDoubleDeck == !single,
+        single ? "healthy single deck" : "healthy upper carried deck");
+}
 var original = File.ReadAllBytes(path);
 using (var held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
     Check(!BridgeAssetCatalog.Rename(a, "lost"), "locked asset fails safely");

@@ -49,27 +49,6 @@ internal abstract partial class BridgeGeneratorBase
             bridge.m_ElevationOnWater = source.m_ElevationOnWater;
             bridge.m_CanCurve = source.m_CanCurve;
             bridge.m_AllowMinimalLength = source.m_AllowMinimalLength;
-
-            _report.Note(string.Format(
-                CultureInfo.InvariantCulture,
-                "{0}: bridge behaviour carried from '{1}' - spans {2:0.#} m, sag {3:0.##}, {4:0.#} m "
-                + "over water.",
-                target.name, variant.Name, source.m_SegmentLength, source.m_Hanging,
-                source.m_ElevationOnWater));
-
-            // The record is still worth checking against, because a variant that disagrees with its
-            // own style's archetype is either a different design or a mismeasurement, and either way
-            // it is worth saying which bridge the numbers came from.
-            if (recorded.HasValue
-                && Math.Abs(recorded.Value.SegmentLength - source.m_SegmentLength) > 1f)
-            {
-                _report.Note(string.Format(
-                    CultureInfo.InvariantCulture,
-                    "{0}: '{1}' spans {2:0.#} m where the recorded archetype '{3}' spans {4:0.#}. The "
-                    + "donor's own is used, because it is the bridge this one is derived from.",
-                    target.name, variant.Name, source.m_SegmentLength,
-                    recorded.Value.MeasuredFrom, recorded.Value.SegmentLength));
-            }
         }
         else if (recorded.HasValue)
         {
@@ -78,12 +57,6 @@ internal abstract partial class BridgeGeneratorBase
             bridge.m_ElevationOnWater = recorded.Value.ElevationOnWater;
             bridge.m_CanCurve = recorded.Value.CanCurve;
             bridge.m_AllowMinimalLength = recorded.Value.AllowMinimalLength;
-
-            _report.Note(string.Format(
-                CultureInfo.InvariantCulture,
-                "{0}: bridge behaviour from the recorded archetype - spans {1:0.#} m, measured from "
-                + "'{2}'. The donor carries none of its own.",
-                target.name, recorded.Value.SegmentLength, recorded.Value.MeasuredFrom));
         }
         else
         {
@@ -109,17 +82,8 @@ internal abstract partial class BridgeGeneratorBase
             // changing bridge-variant selection or any measured width.
             if (options.DoubleDeck)
             {
-                var copied = DoubleDeckComposer.CopyCompatibleSeamBehavior(
+                DoubleDeckComposer.CopyCompatibleSeamBehavior(
                     target, variant.Donor, copyAggregate: false);
-                _report.Note(string.Format(
-                    CultureInfo.InvariantCulture,
-                    "{0}: double-deck main-network seam states {1} for '{2}' - {3} edge rule(s), "
-                    + "{4} node rule(s).",
-                    target.name,
-                    copied ? "copied from the transport-compatible prototype" : "preserved from the selected deck",
-                    variant.Name,
-                    target.m_EdgeStates?.Length ?? 0,
-                    target.m_NodeStates?.Length ?? 0));
             }
         }
 
@@ -142,19 +106,8 @@ internal abstract partial class BridgeGeneratorBase
     private void CopyAggregate(NetGeometryPrefab target, BridgeStyleVariant variant)
     {
         var aggregate = variant.Donor.m_AggregateType;
-        if (aggregate == null)
-        {
-            _report.Note(
-                $"{target.name}: the style has no aggregate type, so the deck keeps its own and the "
-                + "placed bridge will be named after the road it came from.");
-            return;
-        }
-
-        if (ReferenceEquals(target.m_AggregateType, aggregate)) return;
-
-        var previous = target.m_AggregateType?.name ?? "none";
+        if (aggregate == null || ReferenceEquals(target.m_AggregateType, aggregate)) return;
         target.m_AggregateType = aggregate;
-        _report.Note($"{target.name}: named as '{aggregate.name}' rather than '{previous}'.");
     }
 
     /// <summary>

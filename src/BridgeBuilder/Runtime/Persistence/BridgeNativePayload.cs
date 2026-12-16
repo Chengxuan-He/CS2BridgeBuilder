@@ -287,10 +287,10 @@ internal static class BridgeNativePayload
     }
 
     // Keep TryRequiredLevels usable on short header-only native streams.
-    internal static bool VirtualTexture(byte[] bytes, bool surface)
+    internal static bool VirtualTexture(byte[] bytes, bool surface, out int midMipLevels)
     {
         using var stream = new MemoryStream(bytes, false);
-        if (!BridgeMidMipReferences.TryRequiredLevels(stream, surface, out _, out _)) return false;
+        if (!BridgeMidMipReferences.TryRequiredLevels(stream, surface, out midMipLevels, out _)) return false;
         int Read(int at) => BitConverter.ToInt32(bytes, at);
         if (!surface)
         {

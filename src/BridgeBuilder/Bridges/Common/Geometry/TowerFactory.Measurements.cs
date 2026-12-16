@@ -29,8 +29,6 @@ internal sealed partial class TowerFactory
     /// </summary>
     private float _cablePrototypeOuter;
 
-    private string? _cableName;
-
     /// <summary>The tower the bridge being built names, which is the key the measured tables use.</summary>
     private string? _towerKey;
 
@@ -103,7 +101,6 @@ internal sealed partial class TowerFactory
         _bridgeName = bridgeName;
         _cableOuter = 0f;
         _cablePrototypeOuter = 0f;
-        _cableName = null;
         _towerKey = null;
         _structureWidths = null;
         _trussArch03StructureExtra = null;
@@ -138,7 +135,7 @@ internal sealed partial class TowerFactory
     /// With no cables to measure against - most bridge types have no overhead section at all - the road
     /// rule is what there is, and it is used.
     /// </summary>
-    private float ExtraFor(ObjectMeshInfo[] parts, float authored, float deckWidth, string name)
+    private float ExtraFor(ObjectMeshInfo[] parts, float authored, float deckWidth)
     {
         // TrussArch03's object is a support rather than a portal, so it is intentionally absent from
         // tower selection. The generic fallback consequently has no selected prototype-road datum.
@@ -147,15 +144,7 @@ internal sealed partial class TowerFactory
         if (string.Equals(_styleId, "TrussArch03", StringComparison.Ordinal)
             && _trussArch03StructureExtra.HasValue)
         {
-            var extra = _trussArch03StructureExtra.Value;
-            var archWidth = BridgeTowers.TrussArch03PrototypeArchWidth + extra;
-            var pierWidth = BridgeTowers.TrussArch03PrototypePierWidth + extra;
-            _report.Note(string.Format(
-                CultureInfo.InvariantCulture,
-                "{0}: TrussArch03 pier takes the arch's exact {1:0.###} m width delta: pier "
-                + "{2:0.######} m minus arch {3:0.######} m = prototype {4:0.######} m.",
-                name, extra, pierWidth, archWidth, BridgeTowers.TrussArch03PierMinusArch));
-            return extra;
+            return _trussArch03StructureExtra.Value;
         }
 
         // Apply the original bridge-style equation using only its final immutable source parameters.
@@ -174,16 +163,7 @@ internal sealed partial class TowerFactory
             // width input, not an adjustment inferred from the generated mesh. The existing immutable
             // vertex maps still translate columns and stretch centre-crossing beams at every LOD.
             var sectionExtra = _trussArch01StructureExtra!.Value;
-            var byTruss = TrussArch01Geometry.PierExtraForSection(sectionExtra);
-            _report.Note(string.Format(
-                CultureInfo.InvariantCulture,
-                "{0}: widened the blue pier {1:0.###} m from immutable TrussArchBridge01 "
-                + "metadata: section delta {2:0.###} m plus the prototype section/pier edge "
-                + "total-width difference {3:0.###} m.",
-                name, byTruss, sectionExtra,
-                TrussArch01Geometry.PrototypeSectionWidth
-                    - TrussArch01Geometry.PrototypePierWidth));
-            return byTruss;
+            return TrussArch01Geometry.PierExtraForSection(sectionExtra);
         }
 
         if (_cableOuter <= 0f || parts.Length == 0 || _towerKey == null) return byRoad;
@@ -193,16 +173,7 @@ internal sealed partial class TowerFactory
         // anything with an overhead section, these sized an extradosed tower - whose 21 m section is
         // narrower than its 31 m road and encloses nothing - against a suspension bridge's numbers.
         var spacing = BridgeCables.SizingSpacingFor(_towerKey);
-        if (spacing == null)
-        {
-            _report.Note(string.Format(
-                CultureInfo.InvariantCulture,
-                "{0}: sized by the road, because '{1}' has no measured distance to its overhead "
-                + "section - either the section is not the envelope the road runs between, or the "
-                + "distance has not been taken. Widened {2:0.###} m.",
-                name, _towerKey, byRoad));
-            return byRoad;
-        }
+        if (spacing == null) return byRoad;
 
         // The legs, which are what stand beside the cables. A tower of one part is a placeholder and
         // its part is the top; see BridgeCables.Spacing.For.
@@ -219,16 +190,6 @@ internal sealed partial class TowerFactory
         // Use the road envelope when it extends beyond the cable-based placement.
         if (wanted <= deckWidth * 0.5f) return byRoad;
 
-        if (Math.Abs(byCables - byRoad) > BridgeCables.SpacingTolerance)
-        {
-            _report.Note(string.Format(
-                CultureInfo.InvariantCulture,
-                "{0}: widened {1:0.###} m to stand {2:0.###} m outside the cables of '{3}', where the "
-                + "road alone would have given {4:0.###} m. The tower and the cables were derived from "
-                + "different bridges; the cables are what the distance is measured to.",
-                name, byCables, spacing.Value.For(part, parts.Length), _cableName, byRoad));
-        }
-
         return byCables;
     }
 
@@ -239,7 +200,7 @@ internal sealed partial class TowerFactory
     /// Widen applies the solved number to the base's prototype coordinates with
     /// x -> x + sign(x) * (extra / 2), never with a proportional scale.
     /// </summary>
-    private float ExtraForPart(ObjectMeshInfo info, float towerExtra, string towerName)
+    private float ExtraForPart(ObjectMeshInfo info, float towerExtra)
     {
         if (_styleId != "TrussArch01"
             || _towerKey != "TrussArchBridge01NetPillar"
@@ -248,23 +209,9 @@ internal sealed partial class TowerFactory
                 mesh.name, "TrussArchBridge01NetPillarBase Mesh", StringComparison.Ordinal))
             return towerExtra;
 
-        var prototypeBaseWidth = TrussArch01Geometry.PrototypeBaseWidth;
-        var prototypeArchWidth = TrussArch01Geometry.PrototypeSectionWidth;
-        var prototypeDifference = prototypeBaseWidth - prototypeArchWidth;
         // Use the same plan directly for this independently authored part and all its LODs.
         // Do not reconstruct it by subtracting rounded pier dimensions.
-        var baseExtra = _trussArch01StructureExtra!.Value;
-        var generatedArchWidth = prototypeArchWidth + baseExtra;
-        var generatedBaseWidth = generatedArchWidth + prototypeDifference;
-        _report.Note(string.Format(
-            CultureInfo.InvariantCulture,
-            "{0}: TrussArch01 prototype base uses rigid x -> x + sign(x) * delta with "
-            + "delta {1:0.###} m. Prototype base {2:0.###} m minus prototype arch {3:0.###} m "
-            + "is the preserved {4:0.###} m difference; generated arch {5:0.###} m therefore gives "
-            + "base {6:0.###} m.",
-            towerName, baseExtra * 0.5f, prototypeBaseWidth, prototypeArchWidth,
-            prototypeDifference, generatedArchWidth, generatedBaseWidth));
-        return baseExtra;
+        return _trussArch01StructureExtra!.Value;
     }
 
 
@@ -293,7 +240,7 @@ internal sealed partial class TowerFactory
             Mesh[]? loaded = null;
             try
             {
-                loaded = PrivateGeometryReader.Read(info.m_Piece);
+                loaded = PrivateGeometryReader.Read(info.m_Piece, optional: true);
                 foreach (var mesh in loaded ?? Array.Empty<Mesh>())
                 {
                     if (mesh == null) continue;

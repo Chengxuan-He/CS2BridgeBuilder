@@ -158,7 +158,11 @@ internal static class MovableRoadAssets
         var result=new Creation();
         try{result.Success=await CreateCoreAsync(owner,name,styleId,levels,preview,result);}
         catch(OperationCanceledException){throw;}
-        catch(Exception exception){result.Error="Moving material graph setup/cleanup failed: "+exception.Message;Mod.Log.Error(exception,result.Error);}
+        catch (Exception exception)
+        {
+            BridgeCreationDiagnostics.Capture(exception);
+            result.Error = $"Moving material graph setup/cleanup failed: style={styleId}; {exception.GetType().Name}: {exception.Message}";
+        }
         if(!result.Success)result.Created=Array.Empty<RenderPrefab>();return result;
     }
 
@@ -172,7 +176,10 @@ internal static class MovableRoadAssets
         if (!MovableAssetOwnership.Matches(name, owner, preview))
         { error = "Moving road assets require their generation owner and a complete measured LOD graph."; return false; }
 
-        var timing = new MovableAssemblyTiming();
+        MovableAssemblyTiming? timing = null;
+#if DEBUG && BRIDGE_PROFILING
+        timing = new MovableAssemblyTiming(name, styleId);
+#endif
         var models = new List<ModelImporter.Model>();
         var levelModels = new List<ModelImporter.Model[]>();
         var levelSurfaces = new List<SurfaceAsset[]>();
@@ -189,7 +196,12 @@ internal static class MovableRoadAssets
         var structureTiles = new MovableStructureTiles(styleId,nativeNetworkGraph);
         var success = false;
         // Validation is immutable during this graph build; no cross-owner cache.
+#if DEBUG
         var replayCapture=MovableRoadReplayCapture.Begin(styleId,name,preview!=null);
+        bool captureReplay = replayCapture != null;
+#else
+        const bool captureReplay = false;
+#endif
         var roadReuse = new MovableRoadLodCache();
         var laneReuse = new MovableRoadLodCache();
         var decalReuse = new List<(IReadOnlyList<MovablePaintDeck> Decks, int Bones, Matrix4x4[]? Inverse, MovableBoneDecals.Result Result)>();
@@ -202,10 +214,10 @@ internal static class MovableRoadAssets
             for (var i = 0; i < levels.Count; i++)
             {
                 await GenerationWork.Next("render assembly LOD "+i);
-                timing.Stage("lodSetup", i);
+                timing?.Stage("lodSetup", i);
                 var level = levels[i];
-                timing.Count("roadInputTriangles", level.Triangles?.Count ?? 0);
-                timing.Count("laneInputTriangles", level.Lanes?.Triangles?.Length ?? 0);
+                if (timing != null) { timing.Current.RoadIn = level.Triangles?.Count ?? 0; }
+                if (timing != null) { timing.Current.LaneIn = level.Lanes?.Triangles?.Length ?? 0; }
                 indices.Add(level.Source, i);
                 var bounds = level.RenderBounds;
                 var skeleton = level.Skeleton;
@@ -214,7 +226,7 @@ internal static class MovableRoadAssets
                 if (preview == null && AssetDatabase.user.Exists<GeometryAsset>(
                         BridgeBuilder.Runtime.BridgePrefabPersistence.ResourcePath(levelName, "Geometry"), out _))
                 { error = $"Movable render geometry already exists: '{levelName}'."; return false; }
-                timing.Stage("roadCopy");
+                timing?.Stage("roadCopy");
                 var roadTriangles = level.Triangles;
                 var roadSurfaces = (SurfaceAsset[])level.Surfaces.Clone();
                 var roadModels = Array.Empty<ModelImporter.Model>();
@@ -222,48 +234,47 @@ internal static class MovableRoadAssets
                 {
                     // Surface tables may retain unused source slots. Only actual faces
                     // require an object representation; validate their indices first.
-                    timing.Stage("roadMaterials");
+                    timing?.Stage("roadMaterials");
                     foreach (var slot in roadTriangles.Select(t => t.Material).Distinct())
                     {
                         var surface = roadSurfaces[slot];
                         if (!convertedMaterials.TryGetValue(surface, out var converted))
                         {
-                            timing.Count("roadMaterialMisses");
-                            timing.Stage("roadConversion");
+                            if (timing != null) { timing.Current.RoadMisses++; }
+                            timing?.Stage("roadConversion");
                             var geometry = new MovableMaterialConversion.GeometryInput(true, true, boneCount);
                             if (!MovableMaterialConversion.TryCreateMapped(surface, geometry, name, styleId, preview, assets, out converted, out var protocolError, out var mapping))
                             { error = $"Moving road material: owner={owner}; style={styleId}; LOD={i}; slot={slot}; source={surface.id}; {protocolError}"; return false; }
-                            timing.Stage("roadMaterials");
+                            timing?.Stage("roadMaterials");
                             convertedMaterials.Add(surface, converted); materialMappings.Add(surface,mapping);
                         }
-                        else timing.Count("roadMaterialHits");
+                        else if (timing != null) { timing.Current.RoadHits++; }
                         roadSurfaces[slot] = converted;
                     }
-                    timing.Stage("roadReuseCheck");
+                    timing?.Stage("roadReuseCheck");
                     var roadKey=new MovableRoadLodCache.Key(roadTriangles!,level.RoadToObject,level.Partition!,
                         level.RoadPartitions,level.RoadTrianglePartitions,level.Surfaces,roadSurfaces,materialMappings,skeleton!,level.ClosedSkinInverse);
                     var reusedRoad=roadReuse.Find(roadKey);
                     if(reusedRoad!=null)
                     {
-                        timing.Count("roadLodReuseHits");timing.Count("roadOutputTriangles",reusedRoad.TriangleCount);
+                        if (timing != null) { timing.Current.RoadReused = true; timing.Current.RoadOut = reusedRoad.TriangleCount; }
                         roadModels=reusedRoad.NamedModels(levelName);roadSurfaces=reusedRoad.Surfaces;
                         if(reusedRoad.TriangleCount!=0){Include(ref bounds,reusedRoad.Minimum);Include(ref bounds,reusedRoad.Maximum);}
                     }
                     else
                     {
-                    timing.Count("roadLodReuseMisses");
                     // Appearance is evaluated in the selected-road frame. Only evaluated geometry
                     // moves into the measured mechanism frame before partitioning and bone binding.
-                    timing.Stage("roadMappingCopy");
-                    timing.Stage("roadBindAndEncode");
+                    timing?.Stage("roadBindAndEncode");
                     var roadResult=await MovableRoadGpu.BuildNativeAsync(roadTriangles!,level.Partition!,skeleton!.m_Bones.Length,roadSurfaces,
-                        capture:replayCapture!=null,occurrencePartitions:level.RoadPartitions,trianglePartitions:level.RoadTrianglePartitions,pose:level.RoadToObject,mappings:roadKey.Mappings,closedSkinInverse:level.ClosedSkinInverse);
+                        capture:captureReplay,occurrencePartitions:level.RoadPartitions,trianglePartitions:level.RoadTrianglePartitions,pose:level.RoadToObject,mappings:roadKey.Mappings,closedSkinInverse:level.ClosedSkinInverse);
                     var roadPrepared=roadResult.Prepared;var triangles=roadResult.Bound;
                     if(!roadResult.Success){error=$"Moving road LOD {i}: {roadResult.Error}";return false;}
-                    timing.Count("roadOutputTriangles", roadPrepared?.TriangleCount ?? triangles.Length);
-                    timing.Stage("roadDiagnosticCapture");
+                    if (timing != null) { timing.Current.RoadOut = roadPrepared?.TriangleCount ?? triangles.Length; }
+                    timing?.Stage("roadDiagnosticCapture");
+#if DEBUG
                     replayCapture?.Write(i,"road",roadKey,triangles);
-                    timing.Stage("roadBounds");
+#endif
                     // Motion partitioning interpolates seam vertices. Include
                     // the emitted positions, not only pre-conversion input extrema.
                     if (roadPrepared != null && roadPrepared.TriangleCount != 0) { Include(ref bounds,roadPrepared.Minimum); Include(ref bounds,roadPrepared.Maximum); }
@@ -274,14 +285,13 @@ internal static class MovableRoadAssets
                         Include(ref bounds, triangle.Geometry.C.Position);
                     }
                     // Preserve partitioned road triangles; do not coalesce or retriangulate them.
-                    timing.Stage("roadMeshes");
+                    timing?.Stage("roadMeshes");
                     if (roadPrepared != null) { roadModels=await roadPrepared.ModelsAsync(levelName,models); roadSurfaces=roadPrepared.Slots.Select(slot=>roadSurfaces[slot]).ToArray(); }
                     else roadModels = BuildMaterialMeshes(levelName, triangles, roadSurfaces,
                         skeleton.m_Bones.Length, models, out roadSurfaces, timing, null);
-                    timing.Stage("roadReuseStore");
+                    timing?.Stage("roadReuseStore");
                     roadReuse.Add(roadPrepared != null ? new MovableRoadLodCache.Result(roadKey,levelName,roadModels,roadSurfaces,roadPrepared.TriangleCount,roadPrepared.Minimum,roadPrepared.Maximum) : new MovableRoadLodCache.Result(roadKey,levelName,roadModels,roadSurfaces,triangles));
                     }
-                    timing.Stage("roadFinalize");
                 }
                 var batch = new List<ModelImporter.Model>();
                 var surfaces = new List<SurfaceAsset>();
@@ -289,28 +299,28 @@ internal static class MovableRoadAssets
                 {
                     if(!level.NetworkRoad.TryAppend(levelName, level.Source, models, batch, surfaces,out error))return false;
                 }
-                timing.Stage("structureSetup");
+                timing?.Stage("structureSetup");
                 if (level.Structure != null)
                 {
                     Mesh[]? loaded = null;
                     try
                     {
-                        timing.Stage("structureRead");
+                        timing?.Stage("structureRead");
                         loaded = PrivateGeometryReader.Read(level.Source);
-                        timing.Stage("structureValidate");
+                        timing?.Stage("structureValidate");
                         var originals = level.Source.surfaceAssets?.ToArray() ?? Array.Empty<SurfaceAsset>();
                         for (var part = 0; part < loaded.Length; part++)
                         {
                             await GenerationWork.Next("structure model "+i+"/"+part);
-                            timing.Stage("structureBuild");
+                            timing?.Stage("structureBuild");
                             if (!MovableStructureModel.TryBuild(levelName + " Structure " + part, loaded[part],
                                     level.Structure[part], boneCount, out var structureModel, out error)) return false;
                             models.Add(structureModel!);
-                            timing.Stage("structureRetile");
+                            timing?.Stage("structureRetile");
                             if(!MovableStructureRetile.TryAppend(levelName, level.Source.name, part,
                                 level.Structure[part], structureModel!, originals[part], structureTiles,
                                 models, batch, surfaces,out error))return false;
-                            timing.Stage("structureBounds");
+                            timing?.Stage("structureBounds");
                             // A static support retains native authored stacking bounds. Native
                             // decoded vertices can slightly exceed those bounds through compression;
                             // the model builder computes accurate submesh bounds independently.
@@ -322,10 +332,10 @@ internal static class MovableRoadAssets
                         // Rigid domains preserve original VT references; widened rectangular
                         // domains use owner-local crops with the same native shader properties.
                     }
-                    finally { timing.Stage("structureRelease"); PrivateGeometryReader.Release(loaded); }
-                    timing.Stage("structureOverhead");
+                    finally { timing?.Stage("structureRelease"); PrivateGeometryReader.Release(loaded); }
+                    timing?.Stage("structureOverhead");
                 }
-                timing.Stage("supplementSetup");
+                timing?.Stage("supplementSetup");
                 var roles = Enumerable.Repeat(0, batch.Count).ToList();
                 var seenSupplementRoles = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var extra in level.StructuralSupplements)
@@ -339,32 +349,27 @@ internal static class MovableRoadAssets
                     Mesh[]? loaded = null;
                     try
                     {
-                        timing.Stage("supplementRead");
                         loaded = PrivateGeometryReader.Read(extra.Source);
-                        timing.Stage("supplementBuild");
                         if (!MovableStructureModel.TryBuild(levelName + " Underside", loaded[extra.Mesh],
                                 extra.Plan, boneCount, out var model, out error, rigidBone: extra.RigidBone, sourceSubMesh: extra.SubMesh)) return false;
                         models.Add(model!);
                         var slot = loaded.Take(extra.Mesh).Sum(mesh => mesh.subMeshCount) + extra.SubMesh;
                         var extraSurface = extra.Source.GetSurfaceAsset(slot);
-                        timing.Stage("supplementRetile");
                         if(!MovableStructureRetile.TryAppend(levelName + " Underside", extra.Source.name, extra.Mesh,
                             extra.Plan, model!, extraSurface, structureTiles, models, batch, surfaces,out error))return false;
-                        timing.Stage("supplementBounds");
                         for (var slotIndex = 0; slotIndex < extra.Plan.SourceIndices.Length; slotIndex++)
                             for (var face = 0; face < extra.Plan.RemoveTriangles[slotIndex].Length; face++)
                                 if (!extra.Plan.RemoveTriangles[slotIndex][face])
                                     for (var corner = 0; corner < 3; corner++)
                                         Include(ref bounds, extra.Plan.Positions[extra.Plan.SourceIndices[slotIndex][face * 3 + corner]]);
                     }
-                    finally { timing.Stage("supplementRelease"); PrivateGeometryReader.Release(loaded); }
-                    timing.Stage("supplementOverhead");
+                    finally { PrivateGeometryReader.Release(loaded); }
                     roles.AddRange(Enumerable.Repeat(supplementRole, batch.Count - firstSupplementSlot));
                 }
                 // Original slots retain their order across every structural mesh; converted road
                 // slots follow them. Native structural descriptors, textures and UVs
                 // remain unchanged across preview and persisted geometry.
-                timing.Stage("laneSetupCopy");
+                timing?.Stage("laneSetupCopy");
                 roadSlotStarts.Add(surfaces.Count);
                 if (roadModels.Length != 0) { batch.AddRange(roadModels); surfaces.AddRange(roadSurfaces); }
                 roles.AddRange(Enumerable.Repeat(int.MaxValue - 1, batch.Count - roles.Count));
@@ -375,46 +380,45 @@ internal static class MovableRoadAssets
                     if (lanes.Triangles.Length != 0)
                     {
                         var laneSourceSurfaces=(SurfaceAsset[])lanes.Surfaces.Clone();
-                        timing.Stage("laneMaterials");
+                        timing?.Stage("laneMaterials");
                         foreach(var slot in lanes.Triangles.Select(t=>t.Material).Distinct())
                         {
                             var source=laneSourceSurfaces[slot];
                             if(!convertedMaterials.TryGetValue(source,out var converted))
                             {
-                                timing.Count("laneMaterialMisses");
-                                timing.Stage("laneConversion");
+                                if (timing != null) { timing.Current.LaneMisses++; }
+                                timing?.Stage("laneConversion");
                                 if(!MovableMaterialConversion.TryCreateMapped(source,new MovableMaterialConversion.GeometryInput(true,true,boneCount),
                                     name,styleId,preview,assets,out converted,out error,out var mapping))return false;
-                                timing.Stage("laneMaterials");
+                                timing?.Stage("laneMaterials");
                                 convertedMaterials.Add(source,converted);materialMappings.Add(source,mapping);
                             }
-                            else timing.Count("laneMaterialHits");
+                            else if (timing != null) { timing.Current.LaneHits++; }
                             laneSourceSurfaces[slot]=converted;
                         }
-                        timing.Stage("laneReuseCheck");
+                        timing?.Stage("laneReuseCheck");
                         var laneName=levelName+" Lanes";
                         var laneKey=new MovableRoadLodCache.Key(lanes.Triangles,level.RoadToObject,level.Partition!,
                             level.LanePartitions,null,lanes.Surfaces,laneSourceSurfaces,materialMappings,skeleton!,level.ClosedSkinInverse);
                         var reusedLane=laneReuse.Find(laneKey);
                         if(reusedLane!=null)
                         {
-                            timing.Count("laneLodReuseHits");timing.Count("laneOutputTriangles",reusedLane.TriangleCount);
+                            if (timing != null) { timing.Current.LaneReused = true; timing.Current.LaneOut = reusedLane.TriangleCount; }
                             batch.AddRange(reusedLane.NamedModels(laneName));surfaces.AddRange(reusedLane.Surfaces);
                             if(reusedLane.TriangleCount!=0){Include(ref bounds,reusedLane.Minimum);Include(ref bounds,reusedLane.Maximum);}
                         }
                         else
                         {
-                        timing.Count("laneLodReuseMisses");
-                        timing.Stage("laneMappingCopy");
-                        timing.Stage("laneBindAndEncode");
+                        timing?.Stage("laneBindAndEncode");
                         var laneResult=await MovableRoadGpu.BuildNativeAsync(lanes.Triangles,level.Partition!,boneCount,laneSourceSurfaces,
-                            capture:replayCapture!=null,allowEmpty:true,occurrencePartitions:level.LanePartitions,pose:level.RoadToObject,mappings:laneKey.Mappings,closedSkinInverse:level.ClosedSkinInverse);
+                            capture:captureReplay,allowEmpty:true,occurrencePartitions:level.LanePartitions,pose:level.RoadToObject,mappings:laneKey.Mappings,closedSkinInverse:level.ClosedSkinInverse);
                         var lanePrepared=laneResult.Prepared;var boundLanes=laneResult.Bound;
                         if(!laneResult.Success){error=$"Moving lane LOD {i}: {laneResult.Error}";return false;}
-                        timing.Count("laneOutputTriangles", lanePrepared?.TriangleCount ?? boundLanes.Length);
-                        timing.Stage("laneDiagnosticCapture");
+                        if (timing != null) { timing.Current.LaneOut = lanePrepared?.TriangleCount ?? boundLanes.Length; }
+                        timing?.Stage("laneDiagnosticCapture");
+#if DEBUG
                         replayCapture?.Write(i,"lane",laneKey,boundLanes);
-                        timing.Stage("laneBounds");
+#endif
                         if (lanePrepared != null && lanePrepared.TriangleCount != 0) { Include(ref bounds,lanePrepared.Minimum); Include(ref bounds,lanePrepared.Maximum); }
                         else foreach (var triangle in boundLanes)
                         {
@@ -426,15 +430,14 @@ internal static class MovableRoadAssets
                         // fabricate an empty render mesh or retain unused material slots.
                         if ((lanePrepared?.TriangleCount ?? boundLanes.Length) != 0)
                         {
-                            timing.Stage("laneMeshes");
+                            timing?.Stage("laneMeshes");
                             SurfaceAsset[] laneSurfaces; ModelImporter.Model[] laneModels;
                             if (lanePrepared != null) { laneModels=await lanePrepared.ModelsAsync(laneName,models); laneSurfaces=lanePrepared.Slots.Select(slot=>laneSourceSurfaces[slot]).ToArray(); }
                             else laneModels=BuildMaterialMeshes(laneName,boundLanes,
                                 laneSourceSurfaces,boneCount,models,out laneSurfaces,timing,null);
                             batch.AddRange(laneModels);
-                            timing.Stage("laneReuseStore");
+                            timing?.Stage("laneReuseStore");
                             laneReuse.Add(lanePrepared != null ? new MovableRoadLodCache.Result(laneKey,laneName,laneModels,laneSurfaces,lanePrepared.TriangleCount,lanePrepared.Minimum,lanePrepared.Maximum) : new MovableRoadLodCache.Result(laneKey,laneName,laneModels,laneSurfaces,boundLanes));
-                            timing.Stage("laneFinalize");
                             surfaces.AddRange(laneSurfaces);
                         }
                         else laneReuse.Add(new MovableRoadLodCache.Result(laneKey,laneName,
@@ -442,7 +445,7 @@ internal static class MovableRoadAssets
                         }
                     }
                 }
-                timing.Stage("decalModels");
+                timing?.Stage("decalModels");
                 if (level.Decals.Count != 0)
                 {
                     var decalIndex = decalReuse.FindIndex(entry => ReferenceEquals(entry.Decks, level.Decals)
@@ -461,7 +464,7 @@ internal static class MovableRoadAssets
                     if (decalResult.Models.Length != 0)
                     { Include(ref bounds, decalResult.Bounds.min); Include(ref bounds, decalResult.Bounds.max); }
                 }
-                timing.Stage("lodFinalize");
+                timing?.Stage("lodFinalize");
                 // The authored grate can share its material with structural steel.
                 // Preserve that boundary while enabling only native opaque receivers.
                 if (skeleton != null && name.StartsWith(owner + " Mechanism", StringComparison.Ordinal))
@@ -481,7 +484,7 @@ internal static class MovableRoadAssets
                 renderBounds.Add(bounds);
             }
 
-            timing.Stage("grouping", -1);
+            timing?.Stage("grouping", -1);
 
             var visited = new HashSet<RenderPrefab>();
 
@@ -516,12 +519,11 @@ internal static class MovableRoadAssets
                 renderGroups = MovableMaterialSlots.RenderGroups(
                     levelModels.Select(level => level.Length).ToArray(), laneSlotStarts);
             }
-            var batchCount = levelModels.Sum(level => level.Length);
 
             // Every extra object mesh has an independent native LOD budget. Each
             // group keeps the complete original LOD links, skeleton and bounds.
             await GenerationWork.Next("native render publication");
-            timing.Stage("nativeFinalize");
+            timing?.Stage("nativeFinalize");
             var originalModels = levelModels.ToArray();
             var originalSurfaces = levelSurfaces.ToArray();
             var originalNames = levelNames.ToArray();
@@ -536,7 +538,6 @@ internal static class MovableRoadAssets
                     levelNames.Add(originalNames[i] + (group == 0 ? "" : " Appearance Group " + group));
                     renderBounds.Add(originalBounds[i]);
                 }
-            Mod.Log.Info($"Moving bridge native batches: total={batchCount}; groups={renderGroups.Length}; batches/group={string.Join(",", renderGroups.Select(group => group.Sum(slots => slots.Length)))}; limit/group=16; textures unchanged.");
 
             for (var i = 0; i < levelModels.Count; i++)
             {
@@ -607,30 +608,47 @@ internal static class MovableRoadAssets
             }
             created = prefabs.ToArray();
 
+            // The release pass can still roll back this graph.
             success = true;
-            return true;
         }
         catch (OperationCanceledException){throw;}
         catch (Exception exception)
         {
-            Mod.Log.Error(exception, $"Moving road asset construction failed: style={styleId}; graph={name}; nativeNetwork={nativeNetworkGraph}.");
-            error = "Moving road asset construction failed: " + exception.Message; return false;
+            BridgeCreationDiagnostics.Capture(exception);
+            error = $"Moving road assembly failed: style={styleId}; nativeNetwork={nativeNetworkGraph}; {exception.GetType().Name}: {exception.Message}";
+            return false;
         }
         finally
         {
-            timing.Stage("dispose", -1);
+            timing?.Stage("dispose", -1);
+            Exception? releaseError = null;
+            int releaseFailures = 0;
             foreach (var model in models)
             {
                 try { model.Dispose(); }
                 catch (Exception exception)
                 {
-                    success = false;
-                    error += " Moving model release failed: " + exception.Message;
-                    Mod.Log.Error(exception, error);
+                    BridgeCreationDiagnostics.Capture(exception);
+                    releaseError ??= exception;
+                    releaseFailures++;
                 }
+            }
+            if (releaseError != null)
+            {
+                var stage = $"Moving model release failed: graph={name}; failures={releaseFailures}. Rolling back.";
+                if (success)
+                {
+                    success = false;
+                    error = stage + " " + CS2Mods.Shared.Infrastructure.ExportReport.Reason(releaseError);
+                }
+                else Mod.Log.Warn(releaseError, stage);
             }
             if (!success)
             {
+                created = Array.Empty<RenderPrefab>();
+                Exception? assetError = null, prefabError = null;
+                string? refused = null;
+                int assetFailures = 0, prefabFailures = 0, refusals = 0;
                 foreach (var asset in assets)
                 {
                     // Delete only resources allocated by this failed call, including converted
@@ -640,9 +658,14 @@ internal static class MovableRoadAssets
                         if (MovableAssetOwnership.Matches(asset.path, owner, preview)
                             && (preview == null || ReferenceEquals(asset.database, preview.NativeAssets)))
                             asset.database.DeleteAsset(asset);
-                        else error += " Moving resource rollback refused an unowned path: " + asset.path;
+                        else { refused ??= asset.path; refusals++; }
                     }
-                    catch (Exception exception) { error += " Moving resource rollback failed: " + exception.Message; }
+                    catch (Exception exception)
+                    {
+                        BridgeCreationDiagnostics.Capture(exception);
+                        assetError ??= exception;
+                        assetFailures++;
+                    }
                 }
                 foreach (var prefab in prefabs)
                 {
@@ -654,13 +677,21 @@ internal static class MovableRoadAssets
                     }
                     catch (Exception exception)
                     {
-                        error += " Moving prefab rollback failed: " + exception.Message;
-                        Mod.Log.Error(exception, error);
+                        BridgeCreationDiagnostics.Capture(exception);
+                        prefabError ??= exception;
+                        prefabFailures++;
                     }
                 }
+                if (refusals != 0)
+                    Mod.Log.Warn($"Moving resource rollback skipped {refusals} unowned path(s): graph={name}; first={refused}.");
+                if (assetError != null)
+                    Mod.Log.Warn(assetError, $"Moving resource rollback failed: graph={name}; failures={assetFailures}.");
+                if (prefabError != null)
+                    Mod.Log.Warn(prefabError, $"Moving prefab rollback failed: graph={name}; failures={prefabFailures}.");
             }
-            timing.Finish(name, styleId, success);
+            timing?.Finish(success);
         }
+        return success;
         }
         finally { result.Created=created;result.Error=error; }
     }
@@ -680,7 +711,7 @@ internal static class MovableRoadAssets
             var selected = group.Select(index => triangles[index]).Select(t => new MovableRoadGeometry.BoundTriangle(
                 new MovableRoadGeometry.Triangle(t.Geometry.A, t.Geometry.B, t.Geometry.C,
                     0, t.Geometry.Occurrence, t.Geometry.SourceTriangle), t.Bone)).ToArray();
-            long encodingStart = System.Diagnostics.Stopwatch.GetTimestamp();
+            long encodingStart = timing == null ? 0 : System.Diagnostics.Stopwatch.GetTimestamp();
             ModelImporter.Model? mesh;
             try
             {
@@ -695,8 +726,7 @@ internal static class MovableRoadAssets
                 }
                 if(!built)throw new InvalidOperationException(error);
             }
-            finally { timing?.Encoding(System.Diagnostics.Stopwatch.GetTimestamp() - encodingStart); }
-            timing?.Count("encodedTriangles", selected.Length);
+            finally { if (timing != null) timing.Current.Encoding += System.Diagnostics.Stopwatch.GetTimestamp() - encodingStart; }
             owned.Add(mesh!);
             meshes.Add(mesh!);
             materials.Add(surfaces[group.Key]);

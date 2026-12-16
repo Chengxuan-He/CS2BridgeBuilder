@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CS2Mods.Shared.Infrastructure;
 using Game.Prefabs;
 
 namespace BridgeBuilder.Bridges;
@@ -44,7 +45,7 @@ internal static class MovableBarrierRules
         PrefabBase Writable(PrefabBase source)
         {
             if (writable.Contains(source)) return source;
-            var copy = source.Clone(owner + " Barrier " + source.GetType().Name + " " + owned.Count);
+            var copy = MovableSectionObjects.Derive(source, owner + " Barrier " + source.GetType().Name + " " + owned.Count);
             owned.Add(copy);
             writable.Add(copy);
             foreach (var component in copy.components) component.prefab = copy;
@@ -87,13 +88,11 @@ internal static class MovableBarrierRules
     }
 
     private static NetPieceObjectInfo Copy(NetPieceObjectInfo rule, ObjectPrefab prefab,
-        NetPieceRequirements[] all, NetPieceRequirements[]? none) => new NetPieceObjectInfo
+        NetPieceRequirements[] all, NetPieceRequirements[]? none)
     {
-        m_Object = prefab, m_Position = rule.m_Position, m_Offset = rule.m_Offset,
-        m_Rotation = rule.m_Rotation, m_RequireAll = all, m_RequireAny = rule.m_RequireAny,
-        m_RequireNone = none ?? Array.Empty<NetPieceRequirements>(), m_Probability = rule.m_Probability, m_MinLength = rule.m_MinLength,
-        m_CurveOffsetRange = rule.m_CurveOffsetRange, m_Spacing = rule.m_Spacing,
-        m_UseCurveRotation = rule.m_UseCurveRotation, m_FlipWhenInverted = rule.m_FlipWhenInverted,
-        m_EvenSpacing = rule.m_EvenSpacing, m_SpacingOverride = rule.m_SpacingOverride
-    };
+        var copy = SerializedFields.CopyOccurrence(rule, rule.m_Object, prefab);
+        copy.m_RequireAll = all;
+        copy.m_RequireNone = none ?? Array.Empty<NetPieceRequirements>();
+        return copy;
+    }
 }

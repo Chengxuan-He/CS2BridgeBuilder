@@ -38,7 +38,12 @@ namespace Game.SceneFlow
 }
 namespace Colossal
 {
-    public struct Hash128 { public string Value; public static Hash128 Parse(string value) => new(){Value=value}; public override string ToString()=>Value; }
+    public struct Hash128 {
+        public string Value;
+        public bool isValid => Guid.TryParseExact(Value, "N", out var guid) && guid != Guid.Empty;
+        public static Hash128 Parse(string value) => new(){Value=value};
+        public override string ToString()=>Value;
+    }
 }
 namespace Colossal.IO.AssetDatabase
 {
@@ -47,10 +52,13 @@ namespace Colossal.IO.AssetDatabase
     // Native event contract: completed LocaleAsset replaces a dictionary source; Save alone does not.
     public class Broadcaster {
         public int Notifications;
+        public Action<LocaleAsset>? BeforeUpdate;
         public Dictionary<string,Dictionary<string,string>> Dictionaries = new();
         public void Notify(AssetChangedEventArgs args) {
             var asset=(LocaleAsset)args.asset;
+            if (args.change == ChangeType.AssetDeleted) { Dictionaries.Remove(asset.Data.localeId); return; }
             if(asset.Bytes.Length==0)throw new Exception("Locale event before completed Save");
+            BeforeUpdate?.Invoke(asset);
             Notifications++;
             Dictionaries[asset.Data.localeId]=new(asset.Data.entries);
         }
@@ -64,7 +72,7 @@ namespace Colossal.IO.AssetDatabase
         public Meta GetMeta() => new();
         public Stream GetReadStream() => new MemoryStream();
     }
-    public class Meta { public string extension = ".Prefab"; }
+    public class Meta { public string extension = ".Prefab", path = ""; }
     public class PrefabAsset : AssetData { public T? GetInstance<T>() => default; }
     public class LocaleData(string locale, Dictionary<string, string> strings, Dictionary<string, int> counts)
     {
@@ -98,15 +106,16 @@ namespace Colossal.IO.AssetDatabase
         public Exception? WriteError;
         public void Delete()
         {
-            File.Delete(path);
-            File.Delete(path + ".cid");
             database.Items.Remove(this);
+            database.dataSource.DeleteEntryFromDatabase(id.guid);
+            if (Data != null) database.onAssetDatabaseChanged.Notify(new(database, this, ChangeType.AssetDeleted));
         }
         public void SetData(LocaleData data, UnityEngine.SystemLanguage language, string name)
         { Data = data; Language = language; LocalizedName = name; }
         // Same binary header/body order as native LocaleAsset.Save, inspected from the game DLL.
         public void Save(bool force)
         {
+            if (!File.Exists(path)) throw new Exception("Native Save would truncate a newly published locale");
             Saves++;
             using var output = new MemoryStream();
             using var writer = new BinaryWriter(output);
@@ -123,12 +132,50 @@ namespace Colossal.IO.AssetDatabase
     }
     public class SearchFilter<T> { public Func<T, bool> Predicate = _ => true; public static SearchFilter<T> ByCondition(Func<T, bool> predicate) => new() { Predicate = predicate }; }
     public class AssetDataPath { public string Name = "", Path = ""; public static AssetDataPath Create(string path, string name) => new() { Name = name, Path = path }; }
+    public class Source
+    {
+        public Dictionary<string, string> Paths = new();
+        public Action<string>? Reserved;
+        public (Colossal.Hash128 guid, int unused) AddEntryFromDatabase(AssetDataPath path, Type type, Colossal.Hash128 guid = default)
+        {
+            if (!guid.isValid && File.Exists(path.Path + ".cid"))
+                guid = Colossal.Hash128.Parse(File.ReadAllText(path.Path + ".cid").Trim());
+            if (!guid.isValid)
+                guid = Colossal.Hash128.Parse(Convert.ToHexString(System.Security.Cryptography.MD5.HashData(System.Text.Encoding.UTF8.GetBytes(path.Path))));
+            if (Paths.TryAdd(guid.ToString(), path.Path)) Reserved?.Invoke(path.Path);
+            return (guid, 0);
+        }
+        public Meta GetMeta(Colossal.Hash128 guid) => new() { path = Paths[guid.ToString()] };
+        public void DeleteEntryFromDatabase(Colossal.Hash128 guid)
+        {
+            if (!Paths.Remove(guid.ToString(), out var path) || !File.Exists(path)) return;
+            File.Delete(path);
+            File.Delete(path + ".cid");
+        }
+    }
     public class Database
     {
+        public Source dataSource = new();
+        public Action<LocaleAsset>? Registered;
         public List<AssetData> Items = new();
         public Broadcaster onAssetDatabaseChanged = new();
         public bool ForbidEnumeration; public IEnumerable<T> GetAssets<T>(SearchFilter<T> filter) { if(ForbidEnumeration)throw new Exception("All-assets enumeration forbidden");return Items.OfType<T>().Where(filter.Predicate); }
-        public T AddAsset<T>(AssetDataPath path) where T : AssetData, new() { var a = new T { name = path.Name, path = path.Path, database = this }; Items.Add(a); return a; }
+        public T AddAsset<T>(AssetDataPath path, Colossal.Hash128 guid = default) where T : AssetData, new()
+        {
+            var id = dataSource.AddEntryFromDatabase(path, typeof(T), guid);
+            var a = new T { name = path.Name, path = dataSource.GetMeta(id.guid).path, id = id, database = this };
+            Items.Add(a);
+            if (a is LocaleAsset locale)
+            {
+                // Native PostCreate reads the header of persistent assets immediately.
+                // Read the entire v1 body here so partially published files fail deterministically.
+                if (!File.Exists(a.path) || File.ReadAllText(a.path + ".cid").Trim() != id.guid.ToString())
+                    throw new InvalidDataException("Locale registered without a complete pair");
+                locale.Unload(true);
+                Registered?.Invoke(locale);
+            }
+            return a;
+        }
         public bool TryGetAsset<T>(Colossal.Hash128 id, out T asset) where T:AssetData { asset=Items.OfType<T>().FirstOrDefault(a=>a.id.guid.Value==id.Value)!;return asset!=null; }
     }
     public static class AssetDatabase { public static Database user = new(), global = new(); }

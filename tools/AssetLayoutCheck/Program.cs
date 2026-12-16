@@ -44,6 +44,17 @@ try
     var other = Save(Path.Combine("ImportedData", "Other", "Other.Prefab"), Doc("Other"));
     var before = File.ReadAllBytes(source); var cid = File.ReadAllBytes(source + ".cid");
     var target = Path.Combine(game, PrefabPath(owner));
+    BridgeFileAccess.BlockOwner(owner);
+    try
+    {
+        bool deferred = false;
+        Check(!BridgeAssetLayout.Run(game, new[] { owner }, backup, PrefabPath, out var pending, out _,
+                unconfirmed: () => deferred = true)
+            && deferred && pending.Count == 0 && !Directory.Exists(backup) && !File.Exists(target)
+            && File.ReadAllBytes(source).SequenceEqual(before) && File.ReadAllBytes(source + ".cid").SequenceEqual(cid),
+            "unresolved mapping defers layout without marking data corrupt or creating a backup");
+    }
+    finally { BridgeFileAccess.ResetBlockedOwners(); }
     Check(BridgeAssetLayout.Run(game, new[] { owner }, backup, PrefabPath, out var changed, out var error), error);
     Check(changed.SetEquals(new[] { owner }) && File.Exists(target) && !File.Exists(source), "root uses new-generation directory and filename");
     Check(File.ReadAllBytes(target).SequenceEqual(before) && File.ReadAllBytes(target + ".cid").SequenceEqual(cid), "root name/UUID, CID sidecar, version and payload byte-identical");

@@ -10,7 +10,8 @@ internal static class BridgeNativeUnlock
 {
     // Owned explicit groups can be evaluated from their persisted AND/OR rules. Carried native
     // gates use initialized dependency buffers and the same current-state test as UnlockSystem.
-    internal static bool? Evaluate(PrefabBase root, PrefabSystem system, Unity.Entities.EntityManager manager)
+    internal static bool? Evaluate(PrefabBase root, PrefabSystem system, Unity.Entities.EntityManager manager,
+        bool reportFailure = true)
     {
         var values = new Dictionary<PrefabBase, bool>();
         PrefabBase[]? Expand(PrefabBase prefab)
@@ -23,7 +24,7 @@ internal static class BridgeNativeUnlock
                 // Created/self/cyclic nodes kept locked by the native system.
                 var value = gate == null
                     ? BridgeUnlockSnapshot.IsUnlocked(prefab.GetPrefabID().ToUrlSegment(), system, manager)
-                    : EvaluateInitialized(prefab, system, manager);
+                    : EvaluateInitialized(prefab, system, manager, reportFailure);
                 if (!value.HasValue) return null;
                 values.Add(prefab, value.Value);
                 return Array.Empty<PrefabBase>();
@@ -47,12 +48,12 @@ internal static class BridgeNativeUnlock
     }
 
     private static bool? EvaluateInitialized(PrefabBase prefab, PrefabSystem system,
-        Unity.Entities.EntityManager manager)
+        Unity.Entities.EntityManager manager, bool reportFailure)
     {
         if (!system.TryGetEntity(prefab, out var entity) || !manager.Exists(entity)
             || !manager.HasBuffer<UnlockRequirement>(entity))
         {
-            Mod.Log.Warn($"Bridge unlock requirements unavailable: '{prefab.name}' has no initialized native buffer.");
+            if (reportFailure) Mod.Log.Warn($"Bridge unlock requirements unavailable: '{prefab.name}' has no initialized native buffer.");
             return null;
         }
         var requirements = manager.GetBuffer<UnlockRequirement>(entity, true);
@@ -64,7 +65,7 @@ internal static class BridgeNativeUnlock
             var requirement = requirements[i];
             if (!manager.Exists(requirement.m_Prefab))
             {
-                Mod.Log.Warn($"Bridge unlock requirements unavailable: '{prefab.name}' requirement {i} has no live entity.");
+                if (reportFailure) Mod.Log.Warn($"Bridge unlock requirements unavailable: '{prefab.name}' requirement {i} has no live entity.");
                 return null;
             }
             var unlocked = !manager.HasComponent<Locked>(requirement.m_Prefab)

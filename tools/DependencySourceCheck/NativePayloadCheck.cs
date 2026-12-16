@@ -60,10 +60,12 @@ internal static class NativePayloadCheck
                      (".Geometry", Geometry()), (".Geometry", Geometry(true)), (".Texture", raw),
                      (".VTTexture", VTTexture()), (".VTSurface", VTSurface()) })
         {
-            if (!BridgeDependencyPersistence.CompletePayload(ext, bytes))
+            if (!BridgeDependencyPersistence.CompletePayload(ext, bytes, out var levels))
                 throw new Exception("Complete envelope rejected: " + ext);
+            if (levels != (ext is ".VTTexture" or ".VTSurface" ? 3 : 0))
+                throw new Exception("Incorrect native mip count: " + ext);
             for (int i = 0; i < bytes.Length; i++)
-                if (BridgeDependencyPersistence.CompletePayload(ext, bytes[..i]))
+                if (BridgeDependencyPersistence.CompletePayload(ext, bytes[..i], out _))
                     throw new Exception("Truncated " + ext + " accepted: " + i);
             Console.WriteLine($"PASS {ext} rejects all {bytes.Length} strict prefixes");
         }
@@ -71,8 +73,8 @@ internal static class NativePayloadCheck
         BitConverter.GetBytes(int.MaxValue).CopyTo(vt, 42);
         var surface = VTSurface();
         BitConverter.GetBytes(int.MaxValue).CopyTo(surface, 510);
-        if (BridgeDependencyPersistence.CompletePayload(".VTTexture", vt) ||
-            BridgeDependencyPersistence.CompletePayload(".VTSurface", surface))
+        if (BridgeDependencyPersistence.CompletePayload(".VTTexture", vt, out _) ||
+            BridgeDependencyPersistence.CompletePayload(".VTSurface", surface, out _))
             throw new Exception("Out-of-bounds tile directory accepted");
     }
 
@@ -96,7 +98,7 @@ internal static class NativePayloadCheck
         }
         static void Expect(byte[] bytes, bool valid, string label)
         {
-            if (BridgeDependencyPersistence.CompletePayload(".Texture", bytes) != valid)
+            if (BridgeDependencyPersistence.CompletePayload(".Texture", bytes, out _) != valid)
                 throw new Exception($"Texture {label} expected valid={valid}, length={bytes.Length}");
         }
         static void Complete(byte[] bytes, string label)

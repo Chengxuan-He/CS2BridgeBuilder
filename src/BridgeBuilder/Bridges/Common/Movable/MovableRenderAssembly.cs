@@ -21,7 +21,6 @@ internal static class MovableRenderAssembly
         Func<int, int, Vector3[], int[], MovableStructureModel.Plan> buildStructure)
     {
         var levels = new MovableRoadAssets.Level[roadLevels.Count];
-        var timer = System.Diagnostics.Stopwatch.StartNew();
         var vertices = new Vector3[roadLevels.Count][][];
         var indices = new int[roadLevels.Count][][];
         for (var lod = 0; lod < levels.Length; lod++)
@@ -47,7 +46,6 @@ internal static class MovableRenderAssembly
         // detached numerical arrays; nested vertex loops reuse the worker thread.
         var completedPlans = new MovableStructureModel.Plan[levels.Length][];
         var completedBounds = new Colossal.Mathematics.Bounds3[levels.Length];
-        var snapshotMs = timer.ElapsedMilliseconds;
         var inputBounds = new Colossal.Mathematics.Bounds3[levels.Length];
         for (int lod=0;lod<levels.Length;lod++) inputBounds[lod]=roadLevels[lod].RenderBounds;
         int levelCount=levels.Length;
@@ -72,7 +70,6 @@ internal static class MovableRenderAssembly
         });
         return true;
         });
-        var planMs = timer.ElapsedMilliseconds - snapshotMs;
         for (int lod = 0; lod < levels.Length; lod++)
         {
             var input = roadLevels[lod];
@@ -81,10 +78,7 @@ internal static class MovableRenderAssembly
                 input.ClosedWorld, input.AppearancePageSize, input.TexelsPerMeter, input.RoadPartitions,
                 input.LanePartitions, input.RoadTrianglePartitions, input.ExtraStructure, input.AdditionalStructures, input.Decals, input.ClosedSkinInverse);
         }
-        Mod.Log.Info($"{name}: structural geometry snapshotMs={snapshotMs}; parallelPlanMs={planMs}; levels={levels.Length}; totalMs={timer.ElapsedMilliseconds}.");
-        var graphStart = timer.ElapsedMilliseconds;
         var result = await factory.CreateMovableRenderGraphAsync(name, levels);
-        Mod.Log.Info($"{name}: native render graph assemblyMs={timer.ElapsedMilliseconds - graphStart}; structureAndGraphMs={timer.ElapsedMilliseconds}.");
         return result;
     }
 }

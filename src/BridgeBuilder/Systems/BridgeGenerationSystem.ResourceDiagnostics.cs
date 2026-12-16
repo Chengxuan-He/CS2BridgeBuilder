@@ -1,3 +1,4 @@
+#if DEBUG
 using System;
 using System.IO;
 using System.Reflection;
@@ -18,9 +19,8 @@ public partial class BridgeGenerationSystem
     private static readonly FieldInfo? ResourceInstance = typeof(SurfaceAsset).GetField("m_Instance", BindingFlags.Instance | BindingFlags.NonPublic);
     private static readonly FieldInfo? ResourceFallback = typeof(SurfaceAsset).GetField("s_DefaultMaterial", BindingFlags.Static | BindingFlags.NonPublic);
 
-    private void CaptureRequestedResources()
+    private void CaptureRequestedResources(RenderCaptureRequest request)
     {
-        var request = _renderCaptureRequest!;
         if (_roadBufferCaptures >= request.captureCount || UnityEngine.Time.realtimeSinceStartup < _nextRoadBufferCapture) return;
         _nextRoadBufferCapture = UnityEngine.Time.realtimeSinceStartup + request.intervalSeconds;
         int capture = ++_roadBufferCaptures;
@@ -77,15 +77,19 @@ public partial class BridgeGenerationSystem
             text.AppendLine($"observedRenders={Math.Min(renders, 256)}; observedSlots={Math.Min(slots, 1024)}; batchSystemPresent={manager != null}; observedBatches={Math.Min(selected, 512)}");
             Directory.CreateDirectory(folder);
             File.WriteAllText(Path.Combine(folder, capture + "-resources.txt"), text.ToString());
-            Mod.Log.Info($"Resource-only observation written: request={request.requestId}; capture={capture}; folder={folder}");
         }
-        catch (Exception error) { request.readbacks.Fail(error, "Unable to write requested resource observation."); }
+        catch (Exception error)
+        {
+            request.readbacks.Fail(error,
+                $"Unable to write resource observation request={request.requestId}; owner={request.owner}; capture={capture}.");
+        }
         finally
         {
-            if (capture == request.captureCount) request.readbacks.Close();
+            if (capture == request.captureCount) CloseRenderCapture(request);
         }
 
         static string Identity(Material? material) => material == null ? "null" :
             $"{material.name}#{material.GetInstanceID()} shader={material.shader?.name}";
     }
 }
+#endif

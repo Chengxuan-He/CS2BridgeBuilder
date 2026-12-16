@@ -29,8 +29,17 @@ foreach(var path in Directory.GetFiles(Path.Combine(args[1],"Content",family),"*
 var identities=new Dictionary<string,string>();var rows=new List<object>();
 string test=Path.Combine(Path.GetFullPath(args[3]),"BridgeBuilder-NativeGraph-"+Guid.NewGuid().ToString("N"));
 var common=new Dictionary<string,(BridgeDependencyCopies.Source Source,string Path,string[] Members)>();
-if(Directory.GetFiles(Path.Combine(root,"Shared"),"*",SearchOption.AllDirectories).Any(p=>!p.EndsWith(".cid")&&!p.EndsWith(".MidMips")))
-    throw new InvalidDataException("The common material root is reserved for native MidMips.");
+var paint = Directory.GetFiles(Path.Combine(root,"Shared","Paint"), "*.Texture")
+    .ToDictionary(path => File.ReadAllText(path + ".cid").Trim());
+var usedPaint = new HashSet<string>();
+foreach (var (id,path) in paint)
+{
+    if (id != Path.GetFileNameWithoutExtension(path) || id.Length != 32 || !id.All(Uri.IsHexDigit))
+        throw new InvalidDataException("Shared paint identity: " + path);
+    identities.Add(id, Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))));
+}
+if(Directory.GetFiles(Path.Combine(root,"Shared"),"*",SearchOption.AllDirectories).Any(p=>!p.EndsWith(".cid")&&!p.EndsWith(".MidMips")&&!paint.ContainsValue(p)))
+    throw new InvalidDataException("The common material root is reserved for native MidMips and paint textures.");
 foreach(var file in Directory.GetFiles(Path.Combine(root,"Shared","MidMips"),"*.MidMips",SearchOption.AllDirectories))
 {
     var bytes=File.ReadAllBytes(file);string cid=File.ReadAllText(file+".cid").Trim();
@@ -60,6 +69,13 @@ try
         var seeds=graph.Where(p=>p.Value.Extension==".Surface").Select(p=>p.Key).ToArray();
         foreach(var seed in seeds)
         {
+            foreach (var cid in graph[seed].SerializedReferences ?? Array.Empty<string>())
+                if (paint.TryGetValue(cid, out var texture) && !graph.ContainsKey(cid))
+                {
+                    graph.Add(cid, new() { Extension = ".Texture", Bytes = File.ReadAllBytes(texture) });
+                    locations.Add(cid, texture);
+                    usedPaint.Add(cid);
+                }
             var caches=common.Where(p=>p.Value.Members.Contains(seed)).ToArray();
             int levels=(graph[seed].SerializedReferences??Array.Empty<string>()).Select(cid=>nativeLevels.GetValueOrDefault(cid)).DefaultIfEmpty().Max();
             if(levels>0&&caches.Length==0)throw new InvalidDataException("Missing native Surface-to-MidMips edge: "+style+"/"+seed);
@@ -86,6 +102,7 @@ try
         foreach(var p in graph)if(!File.ReadAllBytes((BridgeDependencyCopies.TryDestination(test,second,p.Key,p.Value,out var destination2,out var destinationError2)?destination2:throw new System.IO.InvalidDataException(destinationError2))).SequenceEqual(p.Value.Bytes)||!File.ReadAllBytes(locations[p.Key]).SequenceEqual(p.Value.Bytes))throw new InvalidDataException("Deletion affected another owner/source.");
         rows.Add(new{style,descriptors=seeds.Length,payloads=graph.Count,bytes=graph.Values.Sum(p=>(long)p.Bytes.Length+32),missingDependencies=0,orphanPayloads=0,independentSnapshots=true});
     }
+    if (usedPaint.Count != paint.Count) throw new InvalidDataException("Unreferenced common paint texture.");
     if(usedCommon.Count!=common.Count)throw new InvalidDataException("Unreferenced common MidMips payload.");
     var report=new{schema="bridgebuilder.native-material-graph/2",completeStyle=false,styles=rows,distinctCids=identities.Count,commonMidMipPayloads=common.Count,
         scope="Native catalogue dependency closure and byte-identical independent snapshots including implicit mid-mip edges. All descriptor roots retained together as a test catalogue, not a generated-owner size or rendering acceptance."};

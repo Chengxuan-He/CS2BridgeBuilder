@@ -100,6 +100,14 @@ Check(ComputeBuffer.Live==1&&shaderAttempts==1,"First release failure lost resou
 GenerationGpuLease.RetryCleanup();
 lease.Dispose();GenerationGpuLease.RetryCleanup();
 Check(ComputeBuffer.Live==0&&shaderAttempts==2,"Lease retry missed a resource or released twice");
+var batch = new GenerationGpuLease();
+batch.Buffers.Add(new ComputeBuffer(1,4)); batch.Buffers.Add(new ComputeBuffer(1,4));
+ComputeBuffer.FailuresRemaining = 2;
+BridgeBuilder.Mod.Log.Calls = 0;
+batch.Dispose();
+Check(ComputeBuffer.Live == 2 && BridgeBuilder.Mod.Log.Calls == 1 && BridgeBuilder.Mod.Log.First is InjectedFailure && BridgeBuilder.Mod.Log.Text.Contains("2 buffer"), "Expected one warning with the first buffer failure and count");
+GenerationGpuLease.RetryCleanup();
+Check(ComputeBuffer.Live == 0 && BridgeBuilder.Mod.Log.Calls == 1, "Failed log delivery must preserve silent retry");
 SkinBoundsCheck.Run();
 Console.WriteLine("PASS deferred callback cancellation, out-of-order mips, partial submission and automatic cleanup retry.");
 Console.WriteLine("PASS channel submission, readback and mip copy failures, independent cleanup, ownership and retry. Managed fault injection only.");
@@ -107,7 +115,7 @@ public class InjectedFailure : Exception { }
 
 namespace BridgeBuilder
 {
- internal static class Mod { internal static class Log { internal static void Warn(string message) { } internal static void Info(string message) { } } }
+ internal static class Mod { internal static class Log { internal static int Calls; internal static Exception? First; internal static string Text = ""; internal static void Warn(Exception cause, string message) { Calls++; First = cause; Text = message; throw new Exception("Offline sink"); } internal static void Warn(string message) { } internal static void Info(string message) { } } }
 }
 
 namespace UnityEngine
@@ -138,7 +146,7 @@ namespace UnityEngine
  }
  public class ComputeBuffer : IDisposable
  {
-  public static int Live; public static bool FailDisposeOnce; public UnityEngine.Rendering.RequestState? State;
+  public static int Live, FailuresRemaining; public static bool FailDisposeOnce; public UnityEngine.Rendering.RequestState? State;
   public ComputeBuffer(int n,int stride) {Live++;}
   public object? Data;
   public void SetData(object data) => Data=data;
@@ -147,7 +155,7 @@ namespace UnityEngine
    if(GenerationWork.Current!=null)throw new InvalidOperationException("Unexpected blocking read");
    ((Array)Data!).CopyTo(data,0);
   }
-  public void Dispose() {if(FailDisposeOnce){FailDisposeOnce=false;throw new InjectedFailure();} if(State!=null && !State.Done) throw new Exception("Buffer released before readback."); Live--; }
+  public void Dispose() {if(FailuresRemaining > 0){FailuresRemaining--;throw new InjectedFailure();} if(FailDisposeOnce){FailDisposeOnce=false;throw new InjectedFailure();} if(State!=null && !State.Done) throw new Exception("Buffer released before readback."); Live--; }
  }
  public partial class ComputeShader
  {

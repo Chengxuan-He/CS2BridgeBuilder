@@ -1,7 +1,9 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
+using BridgeBuilder;
 using BridgeBuilder.Bridges;
+using CS2Mods.Shared.Infrastructure;
 
 if (args.Length != 2) throw new ArgumentException("Expected repository and report path.");
 var root = Path.GetFullPath(args[0]);
@@ -9,6 +11,38 @@ string PathIn(string relative) => Path.Combine(root, relative);
 string Sha(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
 string Str(JsonElement value, string key) => value.GetProperty(key).GetString()!;
 void Require(bool valid, string reason) { if (!valid) throw new InvalidDataException(reason); }
+var probe = new Colossal.IO.AssetDatabase.SurfaceAsset();
+var absent = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".Surface");
+using (var diagnostics = new BridgeCreationDiagnostics(ExportReport.FileFailure))
+{
+    probe.ReadHeader = () => { using var stream = File.OpenRead(absent); };
+    var missing = await Task.Run(() => Lift01NativeMaterials.Resolve(probe));
+    Require(!missing.Success && missing.Value == null &&
+        diagnostics.FileError is FileNotFoundException file && file.FileName == absent,
+        "Native descriptor file failure was lost across the worker boundary.");
+}
+using (var diagnostics = new BridgeCreationDiagnostics(ExportReport.FileFailure))
+{
+    var denied = new UnauthorizedAccessException("Surface access denied");
+    probe.ReadHeader = () => throw new InvalidDataException("Read failed", denied);
+    var wrapped = Lift01NativeMaterials.Resolve(probe);
+    Require(!wrapped.Success && wrapped.Error!.Contains("Read failed") &&
+        ReferenceEquals(diagnostics.FileError, denied), "Wrapped access failure lost its original cause.");
+}
+using (var diagnostics = new BridgeCreationDiagnostics(ExportReport.FileFailure))
+{
+    probe.ReadHeader = () => throw new InvalidDataException("File not found");
+    Require(!Lift01NativeMaterials.Resolve(probe).Success && diagnostics.FileError == null,
+        "A descriptor conversion error became a file warning.");
+    probe.ReadHeader = null;
+    probe.materialTemplateHash = 17;
+    Require(!Lift01NativeMaterials.Resolve(probe).Success && diagnostics.FileError == null,
+        "A native context error became a file warning.");
+    probe.materialTemplateHash = 0;
+    Require(ReferenceEquals(Lift01NativeMaterials.Resolve(probe).Value, probe) && diagnostics.FileError == null,
+        "Retry did not retain the original descriptor or leaked a previous request failure.");
+}
+Console.WriteLine("PASS Lift01 descriptor diagnostics preserve file causes, isolate requests and keep conversion failures silent.");
 var graphPath = PathIn("artifacts/prepared-materials/Lift01/rebuild-native-v1/config/source-graph.json");
 using var graphDoc = JsonDocument.Parse(File.ReadAllBytes(graphPath));
 var graph = graphDoc.RootElement;

@@ -197,40 +197,6 @@ internal sealed class BridgeStyleVariant
 
         return false;
     }
-    /// <summary>
-    /// Every tower this donor actually carries, named and measured one by one.
-    ///
-    /// The aggregate width is the widest of them, which is the number selection needs but tells you
-    /// nothing about what is in there. This is what a tower list has to be built from: the objects
-    /// themselves - a pylon, a pillar, a portal - not the bridge they happen to belong to.
-    /// </summary>
-    internal string DescribeTowers()
-    {
-        if (IsRecorded) return $"recorded {Name}: {StructureWidth:0.#}m; assembled by the measured generator";
-        var parts = new List<string>();
-
-        var overhead = Donor.GetComponent<OverheadNetSections>();
-        if (overhead?.m_Sections != null)
-        {
-            foreach (var section in overhead.m_Sections)
-            {
-                if (section?.m_Section == null) continue;
-                parts.Add($"section {section.m_Section.name}={NetWidth.Of(section.m_Section):0.#}");
-            }
-        }
-
-        var subObjects = Donor.GetComponent<NetSubObjects>();
-        if (subObjects?.m_SubObjects != null)
-        {
-            foreach (var info in subObjects.m_SubObjects)
-            {
-                if (info?.m_Object == null) continue;
-                parts.Add($"object {info.m_Object.name}={MeasureObject(info.m_Object):0.#}@{info.m_Position.x:0.#}");
-            }
-        }
-
-        return parts.Count == 0 ? "none" : string.Join(" | ", parts);
-    }
 
     /// <summary>The lateral span of an object's meshes, or 0 when it has none that can be measured.</summary>
     private static float MeasureObject(ObjectPrefab prefab)

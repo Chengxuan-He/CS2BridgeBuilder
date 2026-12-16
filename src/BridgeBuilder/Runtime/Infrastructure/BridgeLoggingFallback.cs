@@ -73,7 +73,7 @@ internal static class BridgeLoggingFallback
             }
             catch (Exception sinkError)
             {
-                if (_fallbackPath == null) return false;
+                if (_fallbackPath == null || !BridgeLogRotation.Ready) return false;
                 lock (FileGate)
                 {
                     Directory.CreateDirectory(Path.GetDirectoryName(_fallbackPath)!);

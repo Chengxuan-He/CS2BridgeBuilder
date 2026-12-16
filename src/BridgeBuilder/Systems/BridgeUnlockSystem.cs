@@ -11,6 +11,7 @@ using HarmonyLib;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using Unity.Entities;
 
 namespace BridgeBuilder.Systems;
@@ -60,23 +61,36 @@ public partial class BridgeUnlockSystem : GameSystemBase
         }
     }
 
-    private static IEnumerable<CodeInstruction> ReplaceToolbarCheck(IEnumerable<CodeInstruction> instructions)
+    private static IEnumerable<CodeInstruction> ReplaceToolbarCheck(IEnumerable<CodeInstruction> instructions,
+        MethodBase __originalMethod)
     {
         var code = instructions.ToList();
         Func<EntityManager, Entity, bool> original = EntitiesExtensions.HasEnabledComponent<Locked>;
-        Func<EntityManager, Entity, bool> replacement = ToolbarLocked;
+        // Binding and browsing can inspect the same unavailable row many times.
+        // Only the actual activation attempt owns a placement failure diagnostic.
+        Func<EntityManager, Entity, bool> replacement = __originalMethod.Name == "ActivatePrefabTool"
+            ? ActivationLocked : ToolbarLocked;
         var calls = code.Where(i => i.Calls(original.Method)).ToArray();
         if (calls.Length == 1) calls[0].operand = replacement.Method;
         else
         {
             // Harmony can run this again when another mod changes its own toolbar patches.
-            _toolbarPatched = false;
-            Mod.Log.Warn("Native toolbar lock check changed. Bridge placement override disabled in the toolbar.");
+            if (_toolbarPatched)
+            {
+                _toolbarPatched = false;
+                Mod.Log.Warn($"Native toolbar lock check changed in {__originalMethod.Name}. Bridge placement override disabled in the toolbar.");
+            }
         }
         return code;
     }
 
     private static bool ToolbarLocked(EntityManager manager, Entity entity)
+        => CheckLock(manager, entity, false);
+
+    private static bool ActivationLocked(EntityManager manager, Entity entity)
+        => CheckLock(manager, entity, true);
+
+    private static bool CheckLock(EntityManager manager, Entity entity, bool activation)
     {
         bool nativeLocked = manager.HasEnabledComponent<Locked>(entity);
         var prefabs = manager.World.GetExistingSystemManaged<PrefabSystem>();
@@ -89,7 +103,7 @@ public partial class BridgeUnlockSystem : GameSystemBase
         // Native lookup accepts a nonnegative index before indexing the live list.
         // Keep the existing lock when a toolbar row outlives its registration.
         catch (ArgumentOutOfRangeException) { return true; }
-        return BridgeUnlockPolicy.ToolbarLocked(bridge, prefabs, manager, nativeLocked, _toolbarPatched);
+        return BridgeUnlockPolicy.ToolbarLocked(bridge, prefabs, manager, nativeLocked, _toolbarPatched, activation);
     }
 
     protected override void OnGamePreload(Purpose purpose, GameMode mode)

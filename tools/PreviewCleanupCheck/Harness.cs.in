@@ -1,0 +1,236 @@
+using BridgeBuilder.Runtime;
+using static Trace;
+
+static class Trace
+{
+    internal static readonly List<string> Calls = new();
+    internal static string Fail = "";
+    internal static Action? Reenter;
+    internal static void Hit(string name)
+    {
+        Calls.Add(name);
+        if (name == "pass") Reenter?.Invoke();
+        if (Fail == name || Fail == "*") throw new IOException(name);
+    }
+    internal static void Check(bool ok, string why)
+    {
+        if (!ok) throw new Exception(why + " / " + string.Join(", ", Calls));
+    }
+}
+
+namespace UnityEngine
+{
+    class Object(string name)
+    {
+        internal static void DestroyImmediate(Object item) => Hit(item.Name);
+        internal string Name => name;
+    }
+    class RenderTexture(string name) : Object(name)
+    {
+        internal void Release() => Hit("release " + Name);
+    }
+}
+class Handle(string name) : UnityEngine.Object(name), IDisposable
+{
+    public void Dispose() => Hit(Name);
+    public void Release() => Hit(Name);
+    public void MarkForDeletion() => Hit("mark database");
+}
+static class Mod
+{
+    internal static readonly Logger Log = new();
+    internal class Logger
+    {
+        internal void Warn(Exception error, string text) => throw new IOException("offline log");
+        internal void Warn(string text) => Hit("warn");
+        internal void Error(string text) => Hit("error");
+        internal void Info(string message) => Hit("render log");
+    }
+}
+class Profile() : Handle("profile")
+{
+    public Handle[] components = [new("light A"), new("light B")];
+}
+class Lens
+{
+    public object? targetTexture { set => Hit("detach"); }
+    public bool enabled { set => Hit("disable"); }
+}
+class CameraOwner : IDisposable
+{
+    bool _disposed;
+    internal Lens Camera = new();
+    readonly UnityEngine.RenderTexture Target = new("target");
+    readonly Handle _object = new("camera");
+    /*Camera*/
+}
+class Stage : IDisposable
+{
+    bool _disposed;
+    readonly Handle _root = new("stage");
+    readonly Scene _scene = new();
+    class Scene { public bool IsValid() => true; public bool isLoaded => true; }
+    static class SceneManager { public static void UnloadSceneAsync(Scene scene) => Hit("unload scene"); }
+    /*Stage*/
+}
+class Renderer : IDisposable
+{
+    bool _disposed;
+    Action? _completion = () => { };
+    object? _accumulated = new();
+    readonly CameraOwner _camera = new();
+    readonly Stage _stage = new();
+    readonly Handle _volumeObject = new("pass"), _shadedHandle = new("HDR handle");
+    readonly Profile _lightingProfile = new();
+    readonly UnityEngine.RenderTexture _capture = new("coverage"), _shadedCapture = new("HDR");
+    Handle? _readbackPixels = new("pixels"), _readbackCoverage = new("mask");
+    const int SubpixelSamples = 4, _sampleIndex = 1;
+    const string _diagnosticId = "test";
+    static class Time { public static int frameCount => 0; }
+    void OnRendered() { }
+    static class RenderPipelineManager
+    {
+        public static event Action endCameraRendering { add { } remove => Hit("unsubscribe"); }
+    }
+    /*Renderer*/
+}
+class Network : IDisposable
+{
+    bool _disposed;
+    readonly List<Handle> _meshes = [new("net A"), new("net B")];
+    readonly Handle _world = new("network world");
+    /*NetMesh*/
+}
+class Lanes : IDisposable
+{
+    bool _disposed;
+    readonly List<Handle> _owned = [new("lane A"), new("lane B")];
+    /*LaneMesh*/
+}
+class Resources : IDisposable
+{
+    bool _disposed;
+    readonly Handle _textureRequests = new("VT");
+    readonly List<int> _requestedTextures = [], _materials = [], _properties = [], _surfaceMaterials = [];
+    readonly List<Handle> _ownedMaterials = [new("material A"), new("material B")];
+    readonly Dictionary<string,int> _sourceMaterials = new() { ["lease A"] = 1, ["lease B"] = 1 };
+    readonly Dictionary<int,Handle[]> _sourceMeshes = new() { [0] = [new("mesh A"), new("mesh B")] };
+    static class BridgePreviewSurfaceLease { public static void ReleaseMaterial(string id) => Hit(id); }
+    /*RenderResources*/
+}
+class Draws : IDisposable
+{
+    bool _disposed;
+    readonly List<int> _draws = [], _viewContributions = [], _objectPath = [], _objectLayouts = [];
+    readonly Dictionary<int,Handle> _openPoses = new() { [0] = new("pose A"), [1] = new("pose B") };
+    readonly List<Handle> _beamCapMeshes = [new("cap A"), new("cap B")];
+    readonly Network _network = new();
+    readonly Lanes _lanes = new();
+    readonly Resources _resources = new();
+    /*DrawList*/
+}
+class GeometryOwner : IDisposable
+{
+    bool _disposed;
+    readonly List<Handle> _owned = [new("generated A"), new("generated B")];
+    readonly List<int> _meshes = [], _surfaces = [];
+    readonly List<string> _surfaceLeases = ["properties A", "properties B"];
+    Handle? _nativeAssets = new("database");
+    static class BridgeSurfaceLease { public static void ReleaseProperties(string id) => Hit(id); }
+    /*Geometry*/
+}
+class Session : IDisposable
+{
+    bool _disposed;
+    object? Root = new(), Variant = new(), _objectCandidates = new();
+    readonly List<int> _roadContexts = [];
+    readonly GeometryOwner Geometry = new();
+    readonly List<Handle> _owned = [new("prefab A"), new("prefab B")];
+    /*Session*/
+}
+class Work
+{
+    readonly TaskCompletionSource _source = new();
+    internal bool Suspended;
+    internal bool IsComplete => Completion.IsCompleted;
+    internal Task Completion => _source.Task;
+    internal void Tick() => Hit("tick");
+    internal void Cancel() { if (!Suspended) _source.TrySetCanceled(); Hit("cancel work"); }
+    internal void Report() => Hit("report");
+    internal void Failed() => _source.TrySetException(new IOException("file"));
+}
+class Program
+{
+    static class BridgePreviewState
+    {
+        public static int Revision = 2;
+        public static object? Selection => new();
+        public static void Publish(int revision,string image,string stage) => Hit("publish");
+    }
+    static class ExportReport { public static Exception FileFailure(Exception error) => error; }
+    void ShowFileWarning(Exception file) => Hit("file popup");
+    void CancelMaterialPreparation() { _materialPreviewRevision = null; Hit("cancel files"); }
+    int? _materialPreviewRevision = 1;
+    Work? _previewWork = new();
+    int _previewRevision = 1, _previewFailedRevision = -1, _publishedAppearanceRevision = 0;
+    bool _previewReleasePending;
+    Renderer? _previewRenderer = new();
+    Draws? _previewDraws = new();
+    Session? _previewSession = new();
+    object? _previewAppearance = new();
+    /*operation*/
+    /*failure*/
+
+    static string[] Exercise(string fault)
+    {
+        Fail = fault;
+        Calls.Clear();
+        var p = new Program();
+        Reenter = p.ClearPreview;
+        Check(p.UpdatePreviewWork(), "stale request was not observed");
+        p.ClearPreview();
+        Check(p._previewWork == null && p._previewRenderer == null && p._previewDraws == null &&
+              p._previewSession == null && p._previewAppearance == null && !p._previewReleasePending &&
+              p._publishedAppearanceRevision == -1,
+            "retained stale state");
+        Check(Calls.Distinct().Count() == Calls.Count && !Calls.Contains("publish") && !Calls.Contains("file popup"),
+            "duplicate release or stale notification");
+        return Calls.ToArray();
+    }
+    static void Main()
+    {
+        var baseline = Exercise("");
+        Check(baseline.First()=="cancel files" && baseline.Last()=="prefab B" &&
+              Calls.IndexOf("pass") < Calls.IndexOf("camera") && Calls.IndexOf("unload scene") < Calls.IndexOf("net A") &&
+              Calls.IndexOf("lease B") < Calls.IndexOf("properties A") && Calls.IndexOf("properties B") < Calls.IndexOf("database"),
+            "incorrect owner order");
+        foreach (var fault in baseline.Append("*"))
+            Check(Exercise(fault).SequenceEqual(baseline), "cleanup stopped after " + fault);
+
+        Calls.Clear(); Fail = "cancel work";
+        var p = new Program();
+        Reenter = null;
+        var work = p._previewWork!;
+        work.Suspended = true;
+        p.ClearPreview();
+        Check(p._previewReleasePending && p._previewSession != null && !Calls.Contains("pass"), "released live work");
+        work.Failed();
+        p.UpdatePreviewWork();
+        Check(Calls.Count(item => item == "cancel work") == 1 && Calls.Last() == "prefab B" &&
+              !Calls.Contains("file popup") && !Calls.Contains("publish"), "stale completion or repeated cancellation");
+        Calls.Clear(); Fail = "";
+        p = new Program { _previewRevision = 2 };
+        p._previewWork!.Failed();
+        p.ClearPreview();
+        Check(!Calls.Contains("file popup") && !Calls.Contains("publish") && Calls.Last()=="prefab B",
+            "teardown before the revision changed exposed a stale failure");
+        Calls.Clear(); Fail = "tick";
+        p = new Program { _previewRevision = 2 };
+        p.UpdatePreviewWork();
+        Check(Calls.Count(item => item == "file popup")==1 && Calls.Count(item => item == "publish")==1 &&
+              Calls.Last()=="prefab B", "active file failure lost");
+        Console.WriteLine($"PASS {baseline.Length} individual cleanup faults, combined faults, failing warning sink, reentry, deferred cancellation and current/stale failure routing.");
+        Fail = "";
+        CreationPriority.Run();
+    }
+}

@@ -56,6 +56,6 @@ internal static class MovableRigidDecalMaterial
             result=output;
             return true;
         }
-        catch(Exception exception){result=null!;error="Native rigid decal material: "+exception;return false;}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); result=null!;error="Native rigid decal material: "+exception;return false;}
     }
 }

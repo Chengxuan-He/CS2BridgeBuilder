@@ -44,13 +44,9 @@ internal sealed class PrefabAssetWriter
         {
             // An existing asset is matched by name across the whole user database, so a stray copy in an
             // unexpected folder would silently become the write target. Record where the data actually goes.
-            if (node.IsRoot) ModHost.Log.Info($"Overwriting the existing asset of '{prefab.name}' at {node.ReplacementAsset.path}");
             SetUninitializedInstanceMethod.Invoke(node.ReplacementAsset, new object[] { prefab });
             return node.ReplacementAsset;
         }
-
-        if (node.IsRoot && prefab.asset == null)
-            ModHost.Log.Info($"Writing a new asset for '{prefab.name}'");
 
         if (prefab.asset == null)
         {

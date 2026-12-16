@@ -1,0 +1,2 @@
+- Fixed issues that could prevent bridge creation, including cases involving custom roads and movable bridges.
+- Reduced logging overhead during gameplay by removing unnecessary diagnostic work and repeated messages.

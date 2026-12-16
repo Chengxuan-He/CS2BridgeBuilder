@@ -1,74 +1,96 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Globalization;
-using System.Linq;
 
 namespace BridgeBuilder.Bridges;
 
-// Observational only: no per-vertex timestamps, retained assets or global request state.
+// One live LOD and one set of graph totals. Flush the counters where the
+// assembler changes levels so a diagnostic never needs to walk past results.
 internal sealed class MovableAssemblyTiming
 {
-    private sealed class Row
-    {
-        internal readonly Dictionary<string,long> Ticks = new();
-        internal readonly Dictionary<string,long> Counts = new();
-    }
-    private readonly Dictionary<int,Row> _rows = new();
+    private readonly string _owner, _style;
     private readonly long _start = Stopwatch.GetTimestamp();
-    private long _last;
+    private long _last, _levelTicks, _logTicks;
+    private long _setup, _grouping, _publication, _disposal;
     private int _lod = -1;
     private string _stage = "setup";
-    private readonly int[] _gc = { GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2) };
-    private readonly long _allocated = Allocated();
-    private static readonly Func<long>? AllocationCounter = FindAllocationCounter();
     private bool _finished;
-    internal MovableAssemblyTiming() { _last=_start; }
-    private Row Current => _rows.TryGetValue(_lod,out var row)?row:(_rows[_lod]=new Row());
-    internal void Stage(string stage,int? lod=null)
+    private readonly int _gc0 = GC.CollectionCount(0), _gc1 = GC.CollectionCount(1), _gc2 = GC.CollectionCount(2);
+
+    internal struct Level
     {
-        long now=Stopwatch.GetTimestamp(); var row=Current;
-        row.Ticks.TryGetValue(_stage,out long prior);row.Ticks[_stage]=prior+now-_last;
-        _last=now;_stage=stage;if(lod.HasValue)_lod=lod.Value;
+        internal long Total, Materials, Conversion, Copy, Binding, Meshes, Encoding, Read, Build, Retile, Release, Supplements, Decals, Other;
+        internal int RoadIn, RoadOut, LaneIn, LaneOut, RoadHits, RoadMisses, LaneHits, LaneMisses;
+        internal bool RoadReused, LaneReused;
     }
-    internal void Count(string name,long count=1)
-    {var row=Current;row.Counts.TryGetValue(name,out long prior);row.Counts[name]=prior+count;}
-    internal void Encoding(long ticks) => Count("encodingTicks",ticks);
-    private static string Ms(long ticks) => (ticks*1000.0/Stopwatch.Frequency).ToString("F3",CultureInfo.InvariantCulture);
-    internal void Finish(string owner,string style,bool success)
+
+    internal Level Current;
+
+    internal MovableAssemblyTiming(string owner, string style)
     {
-        if(_finished)return;_finished=true;
-        Stage("finished");
-        long end=_last,allocated=Allocated();
-        int gc0=GC.CollectionCount(0)-_gc[0],gc1=GC.CollectionCount(1)-_gc[1],gc2=GC.CollectionCount(2)-_gc[2];
-        // Logging itself is outside the measured interval and cannot fail generation.
-        try
+        _owner = owner;
+        _style = style;
+        _last = _start;
+    }
+
+    internal void Stage(string stage, int? lod = null)
+    {
+        long now = Stopwatch.GetTimestamp();
+        long ticks = now - _last;
+        _last = now;
+        if (_lod >= 0) Current.Total += ticks;
+        switch (_stage)
         {
-            foreach(var entry in _rows.OrderBy(x=>x.Key))
+            case "setup": _setup += ticks; break;
+            case "grouping": _grouping += ticks; break;
+            case "nativeFinalize": _publication += ticks; break;
+            case "dispose": _disposal += ticks; break;
+            case "roadMaterials": case "laneMaterials": Current.Materials += ticks; break;
+            case "roadConversion": case "laneConversion": Current.Conversion += ticks; break;
+            case "roadCopy": case "laneSetupCopy": Current.Copy += ticks; break;
+            case "roadBindAndEncode": case "laneBindAndEncode": Current.Binding += ticks; break;
+            case "roadMeshes": case "laneMeshes": Current.Meshes += ticks; break;
+            case "structureRead": Current.Read += ticks; break;
+            case "structureBuild": Current.Build += ticks; break;
+            case "structureRetile": Current.Retile += ticks; break;
+            case "structureRelease": Current.Release += ticks; break;
+            case "supplementSetup": Current.Supplements += ticks; break;
+            case "decalModels": Current.Decals += ticks; break;
+            default: Current.Other += ticks; break;
+        }
+
+        _stage = stage;
+        if (!lod.HasValue || lod.Value == _lod) return;
+        if (_lod >= 0)
+        {
+            _levelTicks += Current.Total;
+            try
             {
-                var row=entry.Value;
-                string stages=string.Join("; ",row.Ticks.Select(x=>x.Key+"Ms="+Ms(x.Value)));
-                string counts=string.Join("; ",row.Counts.Where(x=>x.Key!="encodingTicks").Select(x=>x.Key+"="+x.Value));
-                row.Counts.TryGetValue("encodingTicks",out long encoding);
-                Mod.Log.Info($"Assembly detail: graph={owner}; style={style}; lod={entry.Key}; {stages}; {counts}; encodingSubsetMs={Ms(encoding)}; rowTotalMs={Ms(row.Ticks.Values.Sum())}.");
+                ref var row = ref Current;
+                Mod.Log.Info(FormattableString.Invariant(
+                    $"Assembly detail: graph={_owner}; style={_style}; lod={_lod}; road={row.RoadIn}/{row.RoadOut}; lane={row.LaneIn}/{row.LaneOut}; roadHitsMisses={row.RoadHits}/{row.RoadMisses}; laneHitsMisses={row.LaneHits}/{row.LaneMisses}; reused={row.RoadReused}/{row.LaneReused}; lookupMs={Ms(row.Materials):F3}; conversionMs={Ms(row.Conversion):F3}; copyMs={Ms(row.Copy):F3}; bindEncodeMs={Ms(row.Binding):F3}; meshMs={Ms(row.Meshes):F3}; encodingSubsetMs={Ms(row.Encoding):F3}; readMs={Ms(row.Read):F3}; buildMs={Ms(row.Build):F3}; retileMs={Ms(row.Retile):F3}; releaseMs={Ms(row.Release):F3}; supplementMs={Ms(row.Supplements):F3}; decalMs={Ms(row.Decals):F3}; overheadMs={Ms(row.Other):F3}; rowTotalMs={Ms(row.Total):F3}."));
             }
-            long measured=_rows.Values.Sum(r=>r.Ticks.Values.Sum());
-            Mod.Log.Info($"Assembly detail total: graph={owner}; style={style}; success={success}; totalMs={Ms(end-_start)}; stageSumMs={Ms(measured)}; unaccountedMs={Ms(end-_start-measured)}; threadAllocatedBytes={(_allocated<0||allocated<0?-1:allocated-_allocated)}; processGc0={gc0}; processGc1={gc1}; processGc2={gc2}; encodingSubsetIncluded=true; loggingExcluded=true.");
+            catch (Exception) { /* Reporting cannot stop publication or cleanup. */ }
+            Current = default;
+            _last = Stopwatch.GetTimestamp();
+            _logTicks += _last - now;
         }
-        catch { /* Diagnostics must not change native construction results. */ }
+        _lod = lod.Value;
     }
-    private static Func<long>? FindAllocationCounter()
+
+    private static double Ms(long ticks) => ticks * 1000.0 / Stopwatch.Frequency;
+
+    internal void Finish(bool success)
     {
+        if (_finished) return;
+        _finished = true;
+        Stage("finished", -1);
+        long total = _last - _start - _logTicks;
+        long accounted = _setup + _levelTicks + _grouping + _publication + _disposal;
         try
         {
-            var method=typeof(GC).GetMethod("GetAllocatedBytesForCurrentThread",Type.EmptyTypes);
-            if(method==null)return null;
-            var counter=(Func<long>)Delegate.CreateDelegate(typeof(Func<long>),method);
-            long before=counter();var probe=new byte[1024];long after=counter();GC.KeepAlive(probe);
-            // Some game/Unity Mono versions expose a stub returning zero.
-            return after-before>=1024?counter:null;
+            Mod.Log.Info(FormattableString.Invariant(
+                $"Assembly detail total: graph={_owner}; style={_style}; success={success}; setupMs={Ms(_setup):F3}; levelsMs={Ms(_levelTicks):F3}; groupingMs={Ms(_grouping):F3}; publicationMs={Ms(_publication):F3}; disposalMs={Ms(_disposal):F3}; totalMs={Ms(total):F3}; stageSumMs={Ms(accounted):F3}; unaccountedMs={Ms(total - accounted):F3}; processGc={GC.CollectionCount(0) - _gc0}/{GC.CollectionCount(1) - _gc1}/{GC.CollectionCount(2) - _gc2}; loggingExcluded=true."));
         }
-        catch {return null;}
+        catch (Exception) { /* Reporting cannot change the outcome. */ }
     }
-    private static long Allocated(){try{return AllocationCounter?.Invoke()??-1;}catch{return -1;}}
 }

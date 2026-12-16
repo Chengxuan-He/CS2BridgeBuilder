@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using BridgeBuilder.Runtime;
 using Colossal.IO.AssetDatabase;
@@ -30,13 +31,15 @@ public partial class BridgeMovableReceiverInitializeSystem : GameSystemBase
     protected override void OnUpdate()
     {
         using var entities = _created.ToEntityArray(Allocator.Temp);
+        HashSet<(string Owner, Type Kind, string Reason)>? failures = null;
         foreach (var entity in entities)
         {
             RenderPrefab? prefab = null;
+            string owner = string.Empty;
             try
             {
                 if (!_prefabs.TryGetPrefab<RenderPrefab>(entity, out prefab) || prefab == null ||
-                    !BridgeAssetInfo.TryFileOwner(prefab.name, out var owner) ||
+                    !BridgeAssetInfo.TryFileOwner(prefab.name, out owner) ||
                     !prefab.name.StartsWith(owner + " Mechanism", StringComparison.Ordinal)) continue;
                 var mesh = EntityManager.GetComponentData<MeshData>(entity);
                 if ((mesh.m_State & (MeshFlags.Decal | MeshFlags.Impostor)) != 0) continue;
@@ -44,9 +47,15 @@ public partial class BridgeMovableReceiverInitializeSystem : GameSystemBase
                 mesh.m_DecalLayer |= DecalLayers.Other | DecalLayers.Roads;
                 EntityManager.SetComponentData(entity, mesh);
             }
+            catch (ArgumentOutOfRangeException) when (prefab == null)
+            {
+                // An obsolete native slot has no identifiable bridge receiver.
+            }
             catch (Exception error)
             {
-                Mod.Log.Warn(error, $"Could not initialize bridge receiver {entity}, prefab {prefab?.name}. Native layers retained.");
+                failures ??= new();
+                if (failures.Add((owner, error.GetType(), error.Message)))
+                    Mod.Log.Warn(error, $"Could not initialize bridge receiver {entity}, prefab {prefab?.name}. Native layers retained.");
             }
         }
     }

@@ -6,7 +6,7 @@ namespace BridgeBuilder.Bridges;
 // Omission changes only the new descriptor; source dictionaries remain owned by their source.
 internal static class MovableMaterialProperties
 {
-    private static readonly HashSet<string> Warnings = new HashSet<string>(StringComparer.Ordinal);
+    internal const int WarningLimit = 32;
 
     internal static Dictionary<string, T> Retain<T>(IReadOnlyDictionary<string, T> source,
         Func<string, bool> supported, Action<string> omitted)
@@ -20,7 +20,17 @@ internal static class MovableMaterialProperties
 
     internal static void WarnOnce(string sourceShader, string targetShader, string property, Action<string> warning)
     {
-        string key = sourceShader + " -> " + targetShader + ": " + property;
-        if (Warnings.Add(key)) warning("Unsupported material property omitted: " + key);
+        var request = GenerationParameters.Capture();
+        if (request != null)
+        {
+            var seen = request.OmittedProperties ??= new();
+            if (seen.Count > WarningLimit || !seen.Add((sourceShader, targetShader, property))) return;
+            if (seen.Count > WarningLimit)
+            {
+                warning($"Further unsupported material properties omitted in this request after {WarningLimit} distinct warnings.");
+                return;
+            }
+        }
+        warning($"Unsupported material property omitted: {sourceShader} -> {targetShader}: {property}");
     }
 }

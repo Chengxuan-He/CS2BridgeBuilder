@@ -151,7 +151,7 @@ internal static class MovableMidMipSubset
         }
         payload=output.ToArray();return true;
         }
-        catch(Exception exception){return Fail("Native MidMips read/write: "+exception);}
+        catch(Exception exception){BridgeCreationDiagnostics.Capture(exception); return Fail("Native MidMips read/write: "+exception);}
         finally{error=failure;if(error!=null)payload=null;}
     }
 

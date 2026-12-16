@@ -34,6 +34,6 @@ internal static class MovableCustomShaderAsset
                 BridgeNativeMaterialProgram.LogicalIdentity(sourceTemplate, queue), out template, out error);
         }
         catch (Exception exception)
-        { error = "Mod material program registration failed: " + exception.Message; return false; }
+        {BridgeCreationDiagnostics.Capture(exception);  error = "Mod material program registration failed: " + exception.Message; return false; }
     }
 }

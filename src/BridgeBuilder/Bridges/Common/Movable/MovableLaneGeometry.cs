@@ -36,7 +36,6 @@ internal static class MovableLaneGeometry
     {
         internal readonly GenerationStageCache Stages=new();
         internal readonly Dictionary<RenderPrefab,Part[]> Meshes=new();
-        internal string Report()=>Stages.Report()+"; lane-source-meshes="+Meshes.Count;
         internal void Clear(){Stages.Clear();Meshes.Clear();}
     }
     internal sealed class Part

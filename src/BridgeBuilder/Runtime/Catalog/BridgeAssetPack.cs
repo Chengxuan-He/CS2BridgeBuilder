@@ -18,7 +18,7 @@ internal static class BridgeAssetPack
     internal const string PrefabName = "BridgeBuilder Native Asset Pack";
     private static string? _icon;
 
-    internal static AssetPackPrefab? Ensure(PrefabSystem prefabs, IEnumerable<string>? inspectionPaths = null)
+    internal static AssetPackPrefab? Ensure(PrefabSystem prefabs, IEnumerable<string>? inspectionPaths = null, bool creating = false)
     {
         try
         {
@@ -29,7 +29,7 @@ internal static class BridgeAssetPack
                 using var resource = typeof(Mod).Assembly.GetManifestResourceStream("BridgeBuilderPack.svg");
                 if (resource == null)
                 {
-                    Mod.Log.Error("Embedded BridgeBuilderPack.svg is missing from the mod assembly.");
+                    Mod.Log.Warn("Embedded BridgeBuilderPack.svg is missing from the mod assembly.");
                     return null;
                 }
                 using var bytes = new MemoryStream();
@@ -44,9 +44,9 @@ internal static class BridgeAssetPack
             {
                 var ui = pack.GetComponent<UIObject>();
                 if (ui != null && ui.prefab != pack) return null;
-                if (!BridgePackIcon.Persist(pack, icon, out var error, inspectionPaths))
+                if (!BridgePackIcon.Persist(pack, icon, out var error, inspectionPaths, creating))
                 {
-                    Mod.Log.Error("Could not persist the native Bridge Builder pack icon: " + error);
+                    Mod.Log.Warn("Could not persist the native Bridge Builder pack icon: " + error);
                     return null;
                 }
                 if (ui == null || ui.m_Icon != icon)
@@ -61,14 +61,14 @@ internal static class BridgeAssetPack
             }
             if (registered.Length != 0)
             {
-                Mod.Log.Error("A different asset already uses the Bridge Builder pack name.");
+                Mod.Log.Warn("A different asset already uses the Bridge Builder pack name.");
                 return null;
             }
             // Registration can be missing while a pack is still on disk. Preserve its identity.
             var original = Path.Combine(Application.persistentDataPath, "ImportedData", PrefabName, PrefabName + ".Prefab");
             if (BridgeFileAccess.Exists(original) || BridgeFileAccess.Exists(original + ".cid"))
             {
-                Mod.Log.Error("Existing Bridge Builder pack has not registered. Preserving " + original);
+                Mod.Log.Warn("Existing Bridge Builder pack has not registered. Preserving " + original);
                 return null;
             }
             BridgeFileAccess.RequirePackWrite(Application.persistentDataPath, PrefabName);
@@ -86,9 +86,9 @@ internal static class BridgeAssetPack
             if (error is BridgeRequiredFilePermissionException) throw;
             throw new BridgeRequiredFilePermissionException("prepare asset pack", PrefabName, error);
         }
-        catch (Exception exception)
+        catch (Exception exception) when (!creating)
         {
-            Mod.Log.Error(exception, "Could not persist the native Bridge Builder pack icon.");
+            Mod.Log.Warn(exception, "Could not persist the native Bridge Builder pack icon.");
         }
         return null;
     }

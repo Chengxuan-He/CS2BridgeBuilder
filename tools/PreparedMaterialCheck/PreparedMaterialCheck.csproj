@@ -9,4 +9,7 @@
     <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeDependencyCopies.cs" Link="BridgeDependencyCopies.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeFileAccess.cs" Link="BridgeFileAccess.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/BridgeBuilder/Runtime/Infrastructure/BridgeCreationDiagnostics.cs" />
+  </ItemGroup>
 </Project>

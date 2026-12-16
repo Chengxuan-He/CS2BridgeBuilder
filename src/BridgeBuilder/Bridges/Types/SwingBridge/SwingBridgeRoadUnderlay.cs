@@ -150,8 +150,7 @@ internal static class SwingBridgeRoadUnderlay
         {
             LaneGeometry = source.LaneGeometry,
             CarLaneCenters = source.CarLaneCenters,
-            RoadLanes = source.RoadLanes,
-            LaneContext = source.LaneContext
+            RoadLanes = source.RoadLanes
         };
     }
 

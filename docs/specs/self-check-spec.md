@@ -618,7 +618,7 @@ offline fixtures and builds are not native game acceptance. Agents must not star
 
 ```mermaid
 flowchart TD
-    A[Exclude unresolved mappings, active creation and player deletion] --> B{Successful inventory with no Prefabs?}
+    A[Exclude unresolved mappings, active creation and player deletion] --> B{Complete inventory with no current or historical Prefab evidence?}
     B -->|Yes| C[Queue silent tombstone cleanup]
     B -->|No| D{Pending root passes ordinary inspection and final layout?}
     D -->|Yes| E[Match root UUID and CID then back up and clear pending bit]
@@ -629,10 +629,26 @@ flowchart TD
 After [owner directory recovery](#owner-directory-mappings), apply the contract's
 failed-creation exception before cached-prefab discovery. Enumerate eligible owner
 directories, retain existing tombstones and inspect ordinary directory contents recursively.
-Only successful enumeration with no `.Prefab` files selects an incomplete owner. Read errors must
+For a directory without a Prefab, check top-level entries matching the same UUID in
+`ImportedData`, `BridgeBuilder` and `StreamingData~/VT`, including their descendants,
+before treating it as an interrupted creation. Treat a lone Prefab sidecar as evidence in the owner directory too.
+If the canonical root is missing, either half of a restored main, carried or
+historical root pair prevents an old automatic marker from authorizing cleanup.
+Recheck absence when recording a marker for a rootless remnant.
+A historical Prefab, its sidecar or an unresolved candidate defers
+automatic retirement so ordinary layout recovery can proceed. Apply the same distinction to
+existing automatic markers before physical cleanup. Preserve explicit player consent and never
+extend deletion to legacy siblings. Only a complete inventory without Prefab evidence selects
+an incomplete owner. Read errors must
 not be treated as an empty directory. Queue silently, preserve healthy owners, and leave physical
 cleanup to the common normal-shutdown pipeline. Cover geometry-only remnants, healthy prefabs,
 existing markers, absent output directories and repeat inspection in offline tests.
+
+For a failure before the native save returns its CID, the immediate handler
+can recognize its matching pending metadata, empty output or a partial text
+prefix without conflicting root evidence. Preserve an unrelated or completed
+root, an unknown complete document and ambiguous restored assets. Never retry
+this decision on the UUID alone.
 
 A persisted root with `Pending=1` can survive an interrupted publication. Exclude any creation
 still in flight. Once registration, dependencies, native presentation, naming and layout succeed,

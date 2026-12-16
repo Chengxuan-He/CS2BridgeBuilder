@@ -195,7 +195,8 @@ internal static class BridgeAssetAppearance
                     edits.OnRollback(BridgeAssetPalette.Capture(node.Source));
                     edits.AfterRollback(() => system!.UpdatePrefab(node.Source));
                     var colors = node.Target.GetComponent<ColorProperties>();
-                    var value = BridgeAssetPalette.Read(colors);
+                    // Set above always writes the three channels in native order.
+                    var value = BridgeAppearanceState.From(colors.m_ColorVariations[0].m_Colors);
                     BridgeAssetPalette.Set(node.Source, value, node.Source == root ? profile.Principal : null);
                     system!.UpdatePrefab(node.Source);
                 }

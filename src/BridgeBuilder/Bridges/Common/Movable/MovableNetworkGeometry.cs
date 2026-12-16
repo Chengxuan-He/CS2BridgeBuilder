@@ -47,7 +47,6 @@ internal sealed partial class MovableNetworkGeometry : SystemBase
             Run("CalculateIntersectionGeometryJob", 2);
             Run("CopyNodeGeometryJob", 2);
             Run("UpdateNodeGeometryJob", 1);
-            fixedNodeOffsets.Report(EntityManager);
         }
         finally { ((IDisposable)buffer).Dispose(); }
 

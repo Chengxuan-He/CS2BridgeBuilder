@@ -52,10 +52,10 @@ internal static class BridgePackIcon
             BridgeFileAccess.RequirePackWrite(Application.persistentDataPath, BridgeAssetPack.PrefabName);
         else if (SnapshotOwner(path, root, cid) is { } owner)
             BridgeFileAccess.RequireOwnerWrite(Application.persistentDataPath, owner, new[] { path, path + ".cid" });
-        else throw new IOException("Unowned pack asset: " + path);
+        else throw new BridgePathConflictException("Unowned pack asset: " + path);
     }
 
-    internal static bool Persist(AssetPackPrefab pack, string icon, out string error, IEnumerable<string>? inspectionPaths = null)
+    internal static bool Persist(AssetPackPrefab pack, string icon, out string error, IEnumerable<string>? inspectionPaths = null, bool creating = false)
     {
         error = string.Empty;
         if (!IsLocal(pack))
@@ -97,7 +97,7 @@ internal static class BridgePackIcon
                 using var stream = new FileStream(BridgeFileAccess.Native(saved), FileMode.CreateNew, FileAccess.Write);
                 stream.Write(bytes, 0, bytes.Length);
             }
-            catch (UnauthorizedAccessException denied)
+            catch (UnauthorizedAccessException denied) when (!creating)
             { error = "Pack icon backup unavailable: " + denied.Message; return false; }
             changes.Add((full, bytes, new UTF8Encoding(false).GetBytes(updated)));
         }

@@ -107,6 +107,9 @@ namespace Game.Prefabs
             copy._parts = new Dictionary<Type, object>(_parts);
             if (TryGet<NetPieceObjects>(out var data)) copy.Set(new NetPieceObjects { m_PieceObjects = data.m_PieceObjects });
             if (TryGet<ObjectSubObjects>(out var children)) copy.Set(new ObjectSubObjects { m_SubObjects = children.m_SubObjects });
+            if (TryGet<Effects.EffectColor>(out var tint)) copy.Set(new Effects.EffectColor { m_Source = tint.m_Source });
+            if (TryGet<Effects.RandomTransform>(out var shift)) copy.Set(new Effects.RandomTransform
+            { m_MinPosition = shift.m_MinPosition, m_MaxPosition = shift.m_MaxPosition });
             if (TryGet<EffectSource>(out var effects)) copy.Set(new EffectSource { m_Effects = effects.m_Effects });
             if (TryGet<SpawnableObject>(out var spawn)) copy.Set(new SpawnableObject
             { m_Placeholders = spawn.m_Placeholders, m_Probability = spawn.m_Probability, m_RandomizationGroup = spawn.m_RandomizationGroup });

@@ -35,7 +35,10 @@ namespace BridgeBuilder.Systems;
 public partial class BridgeGenerationSystem : GameSystemBase
 {
     private const int PageRefreshCooldownFrames = 60;
-    private readonly BridgePrototypeMaterialAudit _prototypeMaterialAudit = new();
+#if DEBUG
+    private bool _readCaptureRequests;
+#endif
+    private bool _reportedDiscoveryFailure;
     private const int PageOnScreenGraceFrames = 30;
 
     private PrefabSystem _prefabSystem = null!;
@@ -73,7 +76,10 @@ public partial class BridgeGenerationSystem : GameSystemBase
         base.OnGamePreload(purpose,mode);
         Enabled = false;
         BridgeZipExport.InvalidateAll();
+#if DEBUG
         CancelRoadBufferDiagnostics();
+        CancelPlacementDiagnostics();
+#endif
         BridgeBulkRemoval.WorldChanging();
         _batchRefreshPending = false;
         BridgeRuntimeRequests.WorldChanging();
@@ -91,14 +97,11 @@ public partial class BridgeGenerationSystem : GameSystemBase
         CancelMaterialPreparation();
         base.OnGameLoadingComplete(purpose, mode);
         QueueNativeNames();
-        _motionSnapshots.Clear();
-        _collisionSnapshots.Clear();
-        _nextCollisionInspection = 0;
-        _lift03Snapshots.Clear();
-        _lift03Reports.Clear();
-        _nextLift03Inspection = 0;
-        _motionReports = 0;
-        _nextMotionInspection = 0;
+        _reportedDiscoveryFailure = false;
+#if DEBUG
+        _readCaptureRequests = true;
+        CancelPlacementDiagnostics();
+#endif
         _settings = ExportSettings.Load();
         _gameMode = mode;
         _waitFrames = 0;
@@ -125,14 +128,16 @@ public partial class BridgeGenerationSystem : GameSystemBase
         BridgePreviewState.Clear();
         BridgeRuntimeRequests.BeginCatalogLoad(worldLoaded: true);
         Enabled = true;
-        ModHost.Log.Info($"Waiting for prefabs to settle ({mode})");
     }
 
     protected override void OnDestroy()
     {
         ReleaseNativeNames();
         CancelMaterialPreparation();
+#if DEBUG
         CancelRoadBufferDiagnostics();
+        CancelPlacementDiagnostics();
+#endif
         ClearPreview();
         BridgePreviewState.Clear();
         RoadSelectionModel.ReleaseIfOwner(this, UiStringCatalog.Current.StateNoWorld);
@@ -142,7 +147,10 @@ public partial class BridgeGenerationSystem : GameSystemBase
 
     protected override void OnStopRunning()
     {
+#if DEBUG
         CancelRoadBufferDiagnostics();
+        CancelPlacementDiagnostics();
+#endif
         CancelMaterialPreparation();
         BridgeRuntimeRequests.BeginCatalogLoad();
         _pendingRemoval = null;
@@ -158,10 +166,19 @@ public partial class BridgeGenerationSystem : GameSystemBase
         if (BridgeBulkRemoval.ActiveBatch != 0) _batchRefreshPending = true;
         MovableRoadGpu.RetryCleanup(wait: false);
         RefreshNativeNames();
-        if (UpdatePreviewWork()) return;
-        InspectPlacedRoadMaterials();
-        InspectPlacedMotion();
-        InspectBridgeCollision();
+        if (YieldPreviewToCreation() || UpdatePreviewWork()) return;
+#if DEBUG
+        // Only load and explicit refresh events admit new developer requests.
+        // Existing requests can finish without polling for other files.
+        var requested = !_settling && _readCaptureRequests;
+        if (requested)
+        {
+            _readCaptureRequests = false;
+            BridgeCatalogCapture.TryWrite(_prefabSystem, refresh: false);
+        }
+        InspectPlacedRoadMaterials(requested);
+        if (!_settling) CaptureRequestedPlacement(requested);
+#endif
         // A queued update may need the next outer PrefabSystem pass. Do not process another
         // create/delete request until its scheduled publication callback has finished.
         if (World.GetOrCreateSystemManaged<BridgePublicationSystem>().IsPending) return;
@@ -199,7 +216,6 @@ public partial class BridgeGenerationSystem : GameSystemBase
                 Refresh();
                 return;
             }
-            BridgeCatalogCapture.TryWrite(_prefabSystem, refresh: false);
             if (BridgeRuntimeRequests.TryTake(out var runtimeRequest, !BridgeDeferredRemoval.Saving) && runtimeRequest != null)
             {
                 HandleRuntimeRequest(runtimeRequest);
@@ -210,6 +226,9 @@ public partial class BridgeGenerationSystem : GameSystemBase
             switch (RoadSelectionModel.TakeRequest())
             {
                 case ExporterRequest.Refresh:
+#if DEBUG
+                    _readCaptureRequests = true;
+#endif
                     _pageRefreshCooldown = PageRefreshCooldownFrames;
                     Refresh();
                     return;
@@ -223,7 +242,7 @@ public partial class BridgeGenerationSystem : GameSystemBase
                     catch (Exception error)
                     {
                         Mod.Log.Error(error, "Could not prepare bridge removal from settings.");
-                        BridgeRuntimeRequests.Complete(error is System.IO.IOException or System.IO.InvalidDataException
+                        BridgeRuntimeRequests.CompleteReportedFailure(error is System.IO.IOException or System.IO.InvalidDataException
                             or UnauthorizedAccessException or System.Text.DecoderFallbackException
                             ? "ExportStateUnavailable" : "DeleteDialogFailed");
                     }
@@ -247,10 +266,13 @@ public partial class BridgeGenerationSystem : GameSystemBase
             RecolorPreviewIfNeeded();
             if (_previewWork == null) _previewRenderer?.Tick();
         }
-        catch (Exception)
+        catch (Exception error)
         {
-            if (BridgePreviewState.Selection != null)
+            if (CurrentPreview(_previewRevision))
+            {
+                BridgePreviewCleanup.Warn(error, $"Preview update failed for {BridgePreviewState.Key}, revision {_previewRevision}.");
                 FailPreview(_previewRevision, "RenderFailed");
+            }
         }
         if (_settling)
         {
@@ -283,7 +305,11 @@ public partial class BridgeGenerationSystem : GameSystemBase
         catch (Exception exception)
         {
             count = 0;
-            ModHost.Log.Warn(exception, "Optional Road Builder discovery failed; other networks remain available.");
+            if (!_reportedDiscoveryFailure)
+            {
+                _reportedDiscoveryFailure = true;
+                ModHost.Log.Warn(exception, "Optional Road Builder discovery failed; other networks remain available.");
+            }
         }
 
         if (count != _lastCandidateCount)
@@ -348,13 +374,11 @@ public partial class BridgeGenerationSystem : GameSystemBase
             generated.UnionWith(BridgeAssetCatalog.Load().Select(entry => entry.PrefabName));
             BridgeAssetPack.RefreshExisting(_prefabSystem, EntityManager, generated);
             BridgeStyleCatalog.Rebuild(_prefabSystem, generated);
-            _prototypeMaterialAudit.Inspect(_prefabSystem);
             DeckCatalog.Rebuild(_prefabSystem, roads);
         }
         catch (Exception exception)
         {
-            ModHost.Log.Error(exception, "Could not read the available bridge styles and decks");
-            RoadSelectionModel.PublishMessage(this, "Could not read the bridge styles: " + exception.Message);
+            ModHost.Log.Warn(exception, "Could not read the available bridge styles and decks");
             return;
         }
 
@@ -438,6 +462,9 @@ public partial class BridgeGenerationSystem : GameSystemBase
                 CommitAppearance(request);
                 return;
             case BridgeRuntimeAction.Refresh:
+#if DEBUG
+                _readCaptureRequests = true;
+#endif
                 Refresh();
                 BridgeRuntimeRequests.Complete(string.Empty);
                 return;
@@ -457,26 +484,49 @@ public partial class BridgeGenerationSystem : GameSystemBase
         }
     }
 
+    internal static void WarnCreationIO(ExportReport report)
+    {
+        if (report.FileError == null || report.FileWarningShown) return;
+        report.FileWarningShown = true;
+        ShowFileWarning(report.FileError);
+    }
+
+    private static void ShowFileWarning(Exception file)
+    {
+        Mod.ShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get("CreationFileWarning", file.Message));
+    }
+
     private void Finish(
         ExportReport report, ExportStateStore? state, string operation, bool showMessage = true, bool refreshBindings = true)
     {
+        bool creating = operation == "Create runtime bridge";
+        void WarnOrError(Exception error, string message)
+        {
+            if (!creating) { Mod.Log.Error(error, message); return; }
+            report.Observe(error);
+            report.Defect(message + " " + ExportReport.Reason(error));
+        }
+        if (creating) report.Stage("save-state");
         try { state?.Save(); }
         catch (Exception exception)
         {
-            Mod.Log.Error(exception, $"{operation}: could not save the bridge export state.");
+            WarnOrError(exception, $"{operation}: could not save the bridge export state.");
         }
-        try { report.Save(_gameMode.ToString(), operation); }
-        catch (Exception exception)
+        if (creating) report.EndCreation();
+        report.Save(_gameMode.ToString(), operation);
+
+        if (creating)
         {
-            Mod.Log.Error(exception, $"{operation}: could not save operation diagnostics.");
+            if (report.DiagnosticContext.Length != 0 || report.FailureDetails.Length != 0)
+            {
+                var message = $"{operation}: {report.DiagnosticContext} {report.FailureDetails}";
+                if (report.FailureCause is { } cause) Mod.Log.Warn(cause, message);
+                else Mod.Log.Warn(message);
+            }
+            WarnCreationIO(report);
+            if (refreshBindings) BridgeBuilderUISystem.RequestRefresh();
+            return;
         }
-
-        if (report.FailedRoads != 0 || report.FailureDetails.Length != 0)
-            Mod.Log.Error($"{operation} failed. {report.FailureDetails}\nSee ModsData/BridgeBuilder/last-export-report.txt.");
-
-        ModHost.Log.Info(
-            $"{operation}: {report.ExportedRoads} exported, {report.RemovedRoads} removed, "
-            + $"{report.SkippedRoads} skipped, {report.FailedRoads} failed");
 
         UiStrings text = UiStringCatalog.Current;
         var summary = string.Format(

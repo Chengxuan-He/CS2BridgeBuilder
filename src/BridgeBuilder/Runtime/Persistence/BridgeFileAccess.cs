@@ -82,7 +82,7 @@ internal static class BridgeFileAccess
     {
         lock (Blocked) if (Retained.Count == 0) return;
         if (OverlapsRetained(Physical(path)))
-            throw new IOException("Payload overlaps an unresolved owner mapping: " + path);
+            throw new BridgePathConflictException("Payload overlaps an unresolved owner mapping: " + path);
     }
 
     private static bool AssetRoot(string root)
@@ -110,17 +110,17 @@ internal static class BridgeFileAccess
                 : name.Length != 37 || name[0] != 'b' || !Guid.TryParseExact(name.Substring(1), "D", out _)) continue;
             var parent = Path.GetDirectoryName(current);
             if (parent == null || !AssetRoot(parent)) continue;
-            if (BlockedOwner(name)) throw new IOException("Unresolved bridge directory mapping: " + name);
+            if (BlockedOwner(name)) throw new BridgePathConflictException("Unresolved bridge directory mapping: " + name);
             while (directories.Count != 0)
             {
                 var folder = directories.Pop();
                 if (checkedPaths != null && !checkedPaths.Add(folder)) continue;
                 if (!Exists(folder)) return;
                 if ((File.GetAttributes(Native(folder)) & FileAttributes.ReparsePoint) != 0)
-                    throw new IOException("Bridge mapping requires self-check: " + folder);
+                    throw new BridgePathConflictException("Bridge mapping requires self-check: " + folder);
             }
             if (tree && Directory.Exists(Native(path)) && HasNestedLinks(path, new HashSet<string>(PathComparer)))
-                throw new IOException("Bridge mapping requires self-check: " + path);
+                throw new BridgePathConflictException("Bridge mapping requires self-check: " + path);
             return;
         }
     }
@@ -130,18 +130,31 @@ internal static class BridgeFileAccess
         try { File.GetAttributes(Native(path)); return true; }
         catch (FileNotFoundException) { return false; }
         catch (DirectoryNotFoundException) { return false; }
-        catch (UnauthorizedAccessException error) { throw new BridgeRequiredFilePermissionException("read", path, error); }
+        catch (Exception error) when (error is UnauthorizedAccessException or System.Security.SecurityException)
+        { throw new BridgeRequiredFilePermissionException("read", path, error); }
         catch { ReadFailures++; throw; }
     }
     internal static string ReadText(string path)
-    { try { return File.ReadAllText(Native(path)); } catch (UnauthorizedAccessException error) { throw new BridgeRequiredFilePermissionException("read", path, error); }
-        catch { ReadFailures++; throw; } }
+    {
+        try { return File.ReadAllText(Native(path)); }
+        catch (Exception error) when (error is UnauthorizedAccessException or System.Security.SecurityException)
+        { throw new BridgeRequiredFilePermissionException("read", path, error); }
+        catch { ReadFailures++; throw; }
+    }
     internal static byte[] ReadBytes(string path)
-    { try { return File.ReadAllBytes(Native(path)); } catch (UnauthorizedAccessException error) { throw new BridgeRequiredFilePermissionException("read", path, error); }
-        catch { ReadFailures++; throw; } }
+    {
+        try { return File.ReadAllBytes(Native(path)); }
+        catch (Exception error) when (error is UnauthorizedAccessException or System.Security.SecurityException)
+        { throw new BridgeRequiredFilePermissionException("read", path, error); }
+        catch { ReadFailures++; throw; }
+    }
     internal static FileStream OpenRead(string path)
-    { try { return File.OpenRead(Native(path)); } catch (UnauthorizedAccessException error) { throw new BridgeRequiredFilePermissionException("read", path, error); }
-        catch { ReadFailures++; throw; } }
+    {
+        try { return File.OpenRead(Native(path)); }
+        catch (Exception error) when (error is UnauthorizedAccessException or System.Security.SecurityException)
+        { throw new BridgeRequiredFilePermissionException("read", path, error); }
+        catch { ReadFailures++; throw; }
+    }
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     internal static extern SafeFileHandle CreateFileW(string path, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);
@@ -204,9 +217,9 @@ internal static class BridgeFileAccess
 
     private static void RequireOwnerPaths(string gameRoot, string owner, IEnumerable<string> paths, bool remove)
     {
-        if (BlockedOwner(owner)) throw new IOException("Unresolved bridge directory mapping: " + owner);
+        if (BlockedOwner(owner)) throw new BridgePathConflictException("Unresolved bridge directory mapping: " + owner);
         if (string.IsNullOrEmpty(owner) || owner.Length != 37 || owner[0] != 'b' || !Guid.TryParseExact(owner.Substring(1), "D", out _))
-            throw new IOException("Invalid bridge owner.");
+            throw new BridgePathConflictException("Invalid bridge owner.");
         string game = Path.GetFullPath(Logical(gameRoot)).TrimEnd('\\', '/');
         var roots = new[] { Path.Combine(game, "ImportedData"), Path.Combine(game, "BridgeBuilder"),
             Path.Combine(game, "StreamingData~", "VT") };
@@ -218,26 +231,26 @@ internal static class BridgeFileAccess
             string full = Path.GetFullPath(Logical(path)).TrimEnd('\\', '/');
             if (!Inside(full, game)) full = LogicalUnder(full, game);
             string? root = roots.FirstOrDefault(r => full.StartsWith(r + Path.DirectorySeparatorChar, PathComparison));
-            if (root == null) throw new IOException("Asset is outside bridge storage: " + path);
+            if (root == null) throw new BridgePathConflictException("Asset is outside bridge storage: " + path);
             // Historical layouts use UUID-bearing top-level filenames or directories.
             // A matching filename inside another road's directory never grants ownership.
             string entry = full.Substring(root.Length + 1).Split(Path.DirectorySeparatorChar)[0];
             if (entry.IndexOf(owner, StringComparison.OrdinalIgnoreCase) < 0)
-                throw new IOException("Asset is outside the selected owner: " + path);
+                throw new BridgePathConflictException("Asset is outside the selected owner: " + path);
             // A legacy name may include an embedded UUID. Two different owner
             // tokens in that same top-level entry do not grant either one a write.
             for (int i = 0; i <= entry.Length - owner.Length; i++)
                 if ((entry[i] == 'b' || entry[i] == 'B')
                     && Guid.TryParseExact(entry.Substring(i + 1, 36), "D", out _)
                     && string.Compare(entry, i, owner, 0, owner.Length, StringComparison.OrdinalIgnoreCase) != 0)
-                    throw new IOException("Conflicting bridge owners in asset name: " + entry);
+                    throw new BridgePathConflictException("Conflicting bridge owners in asset name: " + entry);
             string first = Path.Combine(root, entry);
             // UUID-bearing legacy entries are not self-check conversion roots.
             // Their links likewise confer no ownership of the external payload.
             RequireOrdinaryOwner(full, remove, first, checkedParents);
             if (selected.Add(first)) scopes.Add(Physical(first));
             if (!remove && Directory.Exists(Native(full)))
-                throw new IOException("Asset write target is a directory: " + path);
+                throw new BridgePathConflictException("Asset write target is a directory: " + path);
         }
         if (selected.Count != 0) RequireIsolated(game, selected, scopes);
     }
@@ -245,13 +258,13 @@ internal static class BridgeFileAccess
     internal static void RequirePackWrite(string gameRoot, string packName)
     {
         if (string.IsNullOrEmpty(packName) || Path.GetFileName(packName) != packName || packName == "." || packName == "..")
-            throw new IOException("Invalid asset pack name.");
+            throw new BridgePathConflictException("Invalid asset pack name.");
         var game = Path.GetFullPath(Logical(gameRoot)).TrimEnd('\\', '/');
         var folder = Path.Combine(game, "ImportedData", packName);
         var payload = Path.Combine(folder, packName + ".Prefab");
         foreach (var file in new[] { payload, payload + ".cid" })
             if (Exists(file) && (File.GetAttributes(Native(file)) & (FileAttributes.ReparsePoint | FileAttributes.Directory)) != 0)
-                throw new IOException("Pack asset is not a regular file: " + file);
+                throw new BridgePathConflictException("Pack asset is not a regular file: " + file);
         RequireIsolated(game, new HashSet<string>(PathComparer) { folder }, new[] { Physical(folder) });
     }
 
@@ -261,7 +274,7 @@ internal static class BridgeFileAccess
         string folder = Path.GetFullPath(Logical(ledger));
         for (string? dir = folder; dir != null && Inside(dir, game); dir = Path.GetDirectoryName(dir))
             if (Exists(dir) && !Directory.Exists(Native(dir)))
-                throw new IOException("Deletion ledger path is blocked by a file: " + dir);
+                throw new BridgePathConflictException("Deletion ledger path is blocked by a file: " + dir);
         RequireIsolated(game, new HashSet<string>(PathComparer) { folder }, new[] { Physical(folder) });
     }
 
@@ -275,12 +288,12 @@ internal static class BridgeFileAccess
     {
         var scopes = physicalPaths.Select(p => p.TrimEnd('\\', '/')).Distinct(PathComparer).ToArray();
         if (scopes.Any(OverlapsRetained))
-            throw new IOException("Bridge payload overlaps an unresolved owner mapping.");
+            throw new BridgePathConflictException("Bridge payload overlaps an unresolved owner mapping.");
         void RejectOverlap(string boundary, bool ancestor)
         {
             string other = boundary.TrimEnd('\\', '/');
             if (scopes.Any(p => Inside(other, p) || (!ancestor && Inside(p, other))))
-                throw new IOException("Bridge payload overlaps protected storage: " + boundary);
+                throw new BridgePathConflictException("Bridge payload overlaps protected storage: " + boundary);
         }
         void Check(string parent)
         {
@@ -334,7 +347,7 @@ internal static class BridgeFileAccess
                 if (!physical.Equals(target, PathComparison) && !physical.StartsWith(target + Path.DirectorySeparatorChar, PathComparison)) continue;
                 string candidate = directory + physical.Substring(target.Length);
                 if (match != null && !match.Equals(candidate, PathComparison))
-                    throw new IOException("Ambiguous mapped asset path: " + path);
+                    throw new BridgePathConflictException("Ambiguous mapped asset path: " + path);
                 match = candidate;
             }
             if (match != null) return match;
@@ -412,7 +425,7 @@ internal static class BridgeFileAccess
     private static bool MissingTarget(IOException error) => error.InnerException is Win32Exception native && (native.NativeErrorCode == 2 || native.NativeErrorCode == 3);
     private static void Enter(string directory, HashSet<string> ancestors)
     {
-        if (!ancestors.Add(Physical(directory))) throw new IOException("Directory mapping cycle: " + directory);
+        if (!ancestors.Add(Physical(directory))) throw new BridgePathConflictException("Directory mapping cycle: " + directory);
     }
     // Optional roots can be absent. Once enumeration starts, propagate access errors
     // and disappearing descendants instead of silently building a partial snapshot.
@@ -422,7 +435,7 @@ internal static class BridgeFileAccess
     {
         if (BlockedDirectory(directory)) yield break;
         string physical = Physical(directory);
-        if (!ancestors.Add(physical)) throw new IOException("Directory mapping cycle: " + directory);
+        if (!ancestors.Add(physical)) throw new BridgePathConflictException("Directory mapping cycle: " + directory);
         try
         {
             foreach (var child in Directory.EnumerateFileSystemEntries(Native(directory)))
@@ -491,8 +504,8 @@ internal static class BridgeFileAccess
         RequireIndependent(destination);
         if (SamePath(source, destination)) return;
         if (Directory.Exists(Native(source)) && WithinTree(destination, source))
-            throw new IOException("Move destination is inside the source payload: " + destination);
-        if (Exists(destination)) throw new IOException("Move destination already exists: " + destination);
+            throw new BridgePathConflictException("Move destination is inside the source payload: " + destination);
+        if (Exists(destination)) throw new BridgePathConflictException("Move destination already exists: " + destination);
         Directory.CreateDirectory(Native(Path.GetDirectoryName(destination)!));
         string from = Physical(source), to = Physical(destination);
         bool directory = Directory.Exists(Native(source));
@@ -543,6 +556,13 @@ internal static class BridgeFileAccess
         finally { ancestors.Remove(physical); }
     }
 
+}
+
+// A rejected path cannot authorize a mutation or prove that its contents are corrupt.
+// Keep these checks distinct from system I/O failures and malformed asset data.
+internal sealed class BridgePathConflictException : InvalidOperationException
+{
+    internal BridgePathConflictException(string message) : base(message) { }
 }
 
 internal sealed class BridgeRequiredFilePermissionException : UnauthorizedAccessException

@@ -1,9 +1,11 @@
 # Saved owner material measurement
 
-The runtime `BridgeDependencyPersistence.Save` observes the actual serialized
-dependency traversal and writes a report only after saving succeeds. Reports live
-at `ModsData/BridgeBuilder/material-footprints/<owner>.tsv` in the game data folder.
-They record the generator assembly MVID, material roots, owner-local payloads and
+This offline tool checks historical receipts and isolated fixtures. Bridge generation no
+longer builds a diagnostic graph, revisits saved payloads or writes footprint receipts.
+Older reports live at `ModsData/BridgeBuilder/material-footprints/<owner>.tsv` in the game
+data folder. Without matching evidence, the measurement is unavailable.
+
+The receipts record the generator assembly MVID, material roots, owner-local payloads and
 CID sidecars, deduplicated bytes, builtin boundaries and unresolved dependencies.
 Unexpanded external VT dependencies explicitly prevent a complete-graph result.
 Prepared-directory totals are not a replacement for this persisted graph.

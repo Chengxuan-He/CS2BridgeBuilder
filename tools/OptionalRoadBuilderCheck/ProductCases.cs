@@ -44,7 +44,15 @@ internal static class ProductCases
             main.components.Add(original);
             Reject(() => BridgeDeckProducts.Create(nodes, id, main, other));
             main.components.Remove(original);
+            // An unrelated root flag cannot appoint a third product. Leave the
+            // borrowed road untouched and reject its registration at the writer.
+            var unrelated = new PrefabCloneNode(reader, reader, true, true, null);
+            nodes.Insert(0, unrelated);
             var plan = BridgeDeckProducts.Create(nodes, id, main, other);
+            check(nodes[0] == unrelated && original.prefab == reader && reader.components.Single() == original,
+                "adopted an unrelated network while transferring the selected decks");
+            Reject(() => BridgeDeckProducts.RequireBoundNetworks(nodes, plan));
+            nodes.RemoveAt(0);
             var result = plan.Main;
             var products = nodes.Where(n => n.NeedsSave).Select(n => n.Target).ToList();
             check(products.Count == (two ? 2 : 1) && products.Contains(result) && result.name == id &&
@@ -54,6 +62,7 @@ internal static class ProductCases
             check(aux[0].m_Prefab == external && (!two || (aux[1].m_Prefab == products[1] &&
                 aux[1].Offset == 3 && link.m_Prefab == other)), "incorrect carried or inherited link");
             BridgeDeckProducts.RequireBoundNetworks(nodes, plan);
+            Reject(() => BridgeDeckProducts.RequireBoundNetworks(nodes.Append(nodes[0]).ToArray(), plan));
             Reject(() => BridgeDeckProducts.RequireBoundNetworks(nodes, null));
             Reject(() => BridgeDeckProducts.RequireBoundNetworks(cloner.Nodes, plan));
             Reject(() => BridgeDeckProducts.RequireBoundNetworks(nodes.Skip(1).ToArray(), plan));

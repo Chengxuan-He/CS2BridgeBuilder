@@ -7,5 +7,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../../src/BridgeBuilder/Bridges/Types/Lift01/Lift01NativeMaterials.cs" Link="Lift01NativeMaterials.cs" />
+    <Compile Include="../../../../src/BridgeBuilder/Runtime/Infrastructure/BridgeCreationDiagnostics.cs" />
+    <Compile Include="../../../../vendor/CS2ModShared/src/Infrastructure/ExportReport.cs" />
+    <Compile Include="../../../DependencySourceCheck/ExportReportHost.cs" />
   </ItemGroup>
 </Project>

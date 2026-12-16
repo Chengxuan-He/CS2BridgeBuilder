@@ -303,6 +303,8 @@ in development tests; it is not a runtime structural rejection gate.
 
 ## Runtime error boundaries
 
+Apply [creation warnings and defaults](../specs/generation-spec.md#creation-warnings-and-defaults) to preview and creation. Preserve original file exceptions across worker, converter and commit boundaries. Drop recovered input failures on successful fallback. If the history format is unreadable, keep it untouched and use the loaded catalogue and physical UUID reservations. Keep internal failure counts for cleanup and write warnings to the operation report.
+
 Follow [trusted internal execution](../constitution.md#repository-trusted-internal-execution). Validate external
 file/network data once at its IO boundary; trust subsequent owned data and in-memory computation.
 Do not introduce or retain internal invariant assertions, numerical/structural result gates or

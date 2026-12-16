@@ -27,6 +27,28 @@ internal static class MovableStreetLights
     internal static void Bind(string owner, StaticObjectPrefab mechanism,
         ObjectSubObjectInfo[] placements, List<PrefabBase> created)
     {
+        // Preserve any existing root light conditions. An incompatible mechanism keeps
+        // its authored effects and the lamp visuals without adding another controller.
+        bool preserveRoot = false;
+        if (mechanism.TryGet<EffectSource>(out var rootEffects) && rootEffects.m_Effects != null)
+        {
+            RemoveEmptyEffects(rootEffects);
+            preserveRoot = rootEffects.m_Effects.Exists(effect =>
+                ((effect.m_Effect.m_Conditions.m_RequiredFlags | effect.m_Effect.m_Conditions.m_ForbiddenFlags)
+                    & EffectConditionFlags.LightsOff) != 0);
+        }
+        var defaults = new Dictionary<PrefabBase, PrefabBase>();
+        var warned = new HashSet<ObjectPrefab>();
+        T DefaultEffect<T>(T original) where T : PrefabBase
+        {
+            if (defaults.TryGetValue(original, out var existing)) return (T)existing;
+            var copy = (T)Clone(owner, original, "Lamp Effect", created);
+            if (copy.TryGet<EffectColor>(out var tint)) tint.m_Source = EffectColorSource.Effect;
+            if (copy.TryGet<RandomTransform>(out var offset))
+                offset.m_MinPosition = offset.m_MaxPosition = default;
+            defaults.Add(original, copy);
+            return copy;
+        }
         var visuals = new Dictionary<ObjectPrefab, ObjectPrefab>();
         var effects = new List<EffectSource.EffectSettings>();
         StreetLightObject? firstLight = null;
@@ -37,7 +59,8 @@ internal static class MovableStreetLights
             var source = placement.m_Object;
             if (!source.TryGet<StreetLightObject>(out var light)) continue;
             firstLight ??= light;
-            if (source.Has<ObjectSubObjects>())
+            // The hierarchy planner omits empty child lists and creates no carrier for them.
+            if (MovableNestedRoadObjects.ResolvedChildren(source).Length != 0)
                 continue; // Retained hierarchy owns its native effects; do not duplicate them on the mechanism.
             if (!source.TryGet<EffectSource>(out var lighting) || lighting.m_Effects == null) continue;
             foreach (var effect in lighting.m_Effects)
@@ -45,16 +68,17 @@ internal static class MovableStreetLights
                 // EffectSource.LateInitialize omits unresolved effects before
                 // inspecting their settings. They impose no mounting constraints.
                 if (effect?.m_Effect == null) continue;
-                if (effect.m_ParentMesh != 0 || effect.m_AnimationIndex != -1)
-                    throw new NotSupportedException("Moving streetlight requires its own effect parent or animation mapping: " + source.name);
-                if (effect.m_Effect.TryGet<EffectColor>(out var color) && color.m_Source != EffectColorSource.Effect)
-                    throw new NotSupportedException("Moving streetlight effect reads lamp mesh colors: " + source.name);
-                if (effect.m_Effect.TryGet<RandomTransform>(out var random) &&
-                    (math.any(random.m_MinPosition != 0f) || math.any(random.m_MaxPosition != 0f)))
-                    throw new NotSupportedException("Moving streetlight effect has an owner-local random position: " + source.name);
+                bool localColor = effect.m_Effect.TryGet<EffectColor>(out var color)
+                    && color.m_Source != EffectColorSource.Effect;
+                bool randomPosition = effect.m_Effect.TryGet<RandomTransform>(out var random)
+                    && (math.any(random.m_MinPosition != 0f) || math.any(random.m_MaxPosition != 0f));
+                if ((localColor || randomPosition || effect.m_ParentMesh != 0 || effect.m_AnimationIndex != -1)
+                    && warned.Add(source))
+                    Mod.Log.Warn("Using default moving lamp attachment for " + source.name);
+                if (preserveRoot) continue;
                 effects.Add(new EffectSource.EffectSettings
                 {
-                    m_Effect = effect.m_Effect,
+                    m_Effect = localColor || randomPosition ? DefaultEffect(effect.m_Effect) : effect.m_Effect,
                     m_PositionOffset = placement.m_Position + math.rotate(placement.m_Rotation, effect.m_PositionOffset),
                     m_Rotation = math.mul(placement.m_Rotation, effect.m_Rotation),
                     m_Scale = effect.m_Scale, m_Intensity = effect.m_Intensity,
@@ -78,17 +102,7 @@ internal static class MovableStreetLights
             }
             placement.m_Object = visual;
         }
-        if (firstLight == null) return;
-        // Audited B&P mechanism roots have no EffectSource/StreetLightObject. Preserve any
-        // unrelated root effects, but do not silently change an existing LightsOff condition.
-        if (mechanism.TryGet<EffectSource>(out var rootEffects) && rootEffects.m_Effects != null)
-        {
-            RemoveEmptyEffects(rootEffects);
-            foreach (var effect in rootEffects.m_Effects)
-                if (((effect.m_Effect.m_Conditions.m_RequiredFlags | effect.m_Effect.m_Conditions.m_ForbiddenFlags) &
-                    EffectConditionFlags.LightsOff) != 0)
-                    throw new NotSupportedException("Mechanism already has owner-sensitive lighting effects: " + mechanism.name);
-        }
+        if (firstLight == null || preserveRoot) return;
         if (!mechanism.Has<StreetLightObject>())
             mechanism.AddComponent<StreetLightObject>().m_Layer = firstLight.m_Layer;
         if (effects.Count != 0)
@@ -111,9 +125,11 @@ internal static class MovableStreetLights
 
     private static PrefabBase Clone(string owner, PrefabBase source, string role, List<PrefabBase> created)
     {
-        var result = source.Clone(owner + " " + role + " " + created.Count);
+        var result = MovableSectionObjects.Derive(source, owner + " " + role + " " + created.Count);
         created.Add(result);
         foreach (var component in result.components) component.prefab = result;
+        if (result is ObjectPrefab lamp && lamp.TryGet<ObjectSubObjects>(out var children))
+            children.m_SubObjects = MovableNestedRoadObjects.ResolvedChildren(lamp);
         result.isDirty = true;
         return result;
     }

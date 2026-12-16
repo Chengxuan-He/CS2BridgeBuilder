@@ -120,13 +120,12 @@ internal sealed class MovableSurfaceAtlas
                 output.Triangles=indices.Select(index=>result[index]).ToArray();
                 var distinctMaterials=output.Materials;
                 output.Materials=indices.Select(index=>distinctMaterials[index]).ToArray();
-                Mod.Log.Info($"Selected-road appearance stages: inputs={inputs.Length}; executions={unique.Count}; hits={inputs.Length-unique.Count}; classification/projection/materialization/final-output shared.");
             }
             else output.Materials = Array.Empty<SurfaceAsset[]>();
         }
         catch (OperationCanceledException) { throw; }
         catch (Exception exception)
-        { owner.Fail("appearance-assembly", exception.ToString()); output.Materials = Array.Empty<SurfaceAsset[]>(); }
+        {BridgeCreationDiagnostics.Capture(exception);  owner.Fail("appearance-assembly", null, exception); output.Materials = Array.Empty<SurfaceAsset[]>(); }
         return output;
     }
 
@@ -138,7 +137,6 @@ internal sealed class MovableSurfaceAtlas
         try
         {
         Triangle[][]? Reject(string message){owner.Fail("appearance-assembly",message);return null;}
-        var clock = System.Diagnostics.Stopwatch.StartNew();
         var charts = new List<Chart>();
         var routeSources=new Dictionary<SurfaceAsset,MovableRoadRoute.Source>();
         var panels = new List<(Triangle Source, Vertex[] Vertices, Chart? Chart, uint Domain, MovableRoadRoute.Kind Route, MovableRoadAppearance.Type Receiver, bool MeasuredBase)>[inputs.Length];
@@ -243,7 +241,8 @@ internal sealed class MovableSurfaceAtlas
                 // Retain its already-selected material even when this receiver collapses;
                 // otherwise an object road silently regains an incompatible network slot.
                 var geometricCross = Vector3.Cross(t.B.Position-t.A.Position,t.C.Position-t.A.Position);
-                if(geometricCross.x==0f && geometricCross.y==0f && geometricCross.z==0f)
+                if((geometricCross.x==0f && geometricCross.y==0f && geometricCross.z==0f) ||
+                    !TryPlaneNormal(t,out var normal,out _))
                 {
                     var directPatch = nativeRoad ? roadPatch : input.Patches[domain];
                     var directSource = directPatch.Surface ?? native;
@@ -277,7 +276,6 @@ internal sealed class MovableSurfaceAtlas
                         patch, t.A.Position, t.B.Position, t.C.Position, out var unit))
                         patch = unit;
                 }
-                if(!TryPlaneNormal(t,out var normal,out var planeError))return planeError!;
                 // A triangle edge is not a texture coordinate system: its arbitrary
                 // diagonal duplicates charts across pieces/LODs and wastes huge rectangles.
                 // Use one deterministic frame per plane; appearance remains in Patch U/V.
@@ -491,7 +489,6 @@ internal sealed class MovableSurfaceAtlas
                     await classifierLease.Read(resultBuffer, pure);
                 }
                 var repeating=new Dictionary<Chart,Chart>();
-                int tiled=0;
                 for(int ci=0;ci<candidates.Length;ci++)if(pure[footprintIds[ci]]!=0 || complete[ci])
                 {
                     var item=candidates[ci];var c=item.Panel.Chart!;
@@ -509,9 +506,8 @@ internal sealed class MovableSurfaceAtlas
                         repeating.Add(c,tile);charts.Add(tile);
                     }
                     panels[item.Level][item.Index]=(item.Panel.Source,item.Panel.Vertices,tile,
-                        item.Panel.Domain,item.Panel.Route,item.Panel.Receiver,item.Panel.MeasuredBase);tiled++;
+                        item.Panel.Domain,item.Panel.Route,item.Panel.Receiver,item.Panel.MeasuredBase);
                 }
-                Mod.Log.Info($"Prototype-supported appearance: source={group.Key.name}; tiled triangles={tiled}/{candidates.Length}; unique footprints={unique.Count}; sampler={mask?.wrapModeU}/{mask?.wrapModeV}; complete supported receivers={complete.Count(value=>value)}; homogeneous surfaces bypass atlas downscaling.");
             }
             // Remove vacated charts and recompute mixed-domain bounds after routing.
             // A pure triangle cannot make an unrelated curb allocate a full road span.
@@ -542,9 +538,7 @@ internal sealed class MovableSurfaceAtlas
                 if(!prepared.Success)return Reject(prepared.Error!);
                 c.Prepared=prepared.Value;
             }
-            int preparedCharts=charts.Count(c=>c.Prepared!=null);
             charts.RemoveAll(c=>c.Prepared!=null);
-            Mod.Log.Info($"Prepared road repeats: style={owner.StyleId}; preparedCharts={preparedCharts}; remainingCharts={charts.Count}.");
             // Native object groups partition material batches. A batch budget must
             // never reduce source resolution or force all receivers onto one page.
             foreach (var asset in charts.SelectMany(c => c.RoadSource == null
@@ -554,10 +548,22 @@ internal sealed class MovableSurfaceAtlas
                 if (!TryPaintSource(yellow,out var paintSource) || !TryLoad(paintSource)) return null;
             var pageSize=charts.SelectMany(c=>SampledChannels.Select(p=>Load(c.Source).GetTexture(p)))
                 .Where(t=>t!=null).Select(t=>Math.Max(t.width,t.height)).DefaultIfEmpty(32).Max();
-            if(charts.Count != 0 && pageSize>SystemInfo.maxTextureSize)
+            int pageLimit = SystemInfo.maxTextureSize;
+            if(charts.Count != 0 && pageSize>pageLimit)
             {
-                foreach(var c in charts) { c.Prepared=c.Source;c.PreserveInput=true;c.Repeat=true; }
-                charts.Clear();
+                Mod.Log.Warn($"Moving-road texture page constrained: style={styleId}; requested={pageSize}; limit={pageLimit}.");
+                pageSize=pageLimit;
+            }
+            bool reportedOversize = false;
+            Vector2Int FitPage(Chart c, float w, float h, int border=0)
+            {
+                var size = MovableTextureFootprint.FitPage(w, h, pageLimit, out bool fitted, border);
+                if (fitted && !reportedOversize)
+                {
+                    reportedOversize = true;
+                    Mod.Log.Warn($"Moving road style={styleId}; first oversized source={c.Source.id}; requested={w:R}x{h:R}; border={border}; limit={pageLimit}; output={size.x}x{size.y}.");
+                }
+                return size;
             }
             var aliases=new Dictionary<Chart,Chart>();
             var desired=new Dictionary<Chart,Vector2>();
@@ -608,17 +614,14 @@ internal sealed class MovableSurfaceAtlas
                     }
                 }
                 c.Density=footprint.Density;
-                float period=paint.Count==0?MovableTextureFootprint.Period(cycles,span.y,SystemInfo.maxTextureSize/c.Density.y):0;
+                float period=paint.Count==0?MovableTextureFootprint.Period(cycles,span.y,span.y):0;
                 if(period>0 && period<span.y)
                 {
                     c.Periodic=true;c.Max=new Vector2(c.Max.x,c.Min.y+period);
-                    c.W=Math.Max(4,4*Mathf.CeilToInt(span.x*c.Density.x/4))+2*padding;
-                    c.H=Math.Max(4,4*Mathf.CeilToInt(period*c.Density.y/4));
+                    var size=FitPage(c,span.x*c.Density.x,period*c.Density.y,2*padding);
+                    c.W=size.x;c.H=size.y;
                     c.Width=c.W;c.Height=c.H;c.X=c.Y=0;
-                    c.Density=new Vector2((c.W-2*padding)/span.x,c.H/period);
-                    if(c.W>SystemInfo.maxTextureSize || c.H>SystemInfo.maxTextureSize)
-                    { c.Periodic=false;c.Prepared=c.Source;c.PreserveInput=true;c.Repeat=true;continue; }
-                    Mod.Log.Info($"Native periodic composite: source={c.Source.name}; period={period:R}; pixels={c.W}x{c.H}; density={c.Density}; receiver span={span}; no downsampling.");
+                    c.Density=new Vector2(span.x>0?(c.W-2*padding)/span.x:c.Density.x,c.H/period);
                     continue;
                 }
                 // These bounds were measured from receiver vertices, not from an
@@ -633,7 +636,6 @@ internal sealed class MovableSurfaceAtlas
             }
             charts.RemoveAll(c=>c.Prepared!=null);
             var pages=new List<List<Chart>>();
-            var packingClock=System.Diagnostics.Stopwatch.StartNew();
             {
                 foreach(var item in desired)
                 {
@@ -685,7 +687,6 @@ internal sealed class MovableSurfaceAtlas
                     free[selected]=remaining;
                 }
             }
-            Mod.Log.Info($"Moving-road atlas packing completed: elapsedMs={packingClock.ElapsedMilliseconds}; pages={pages.Count}; native density retained; shrink attempts=0.");
             foreach(var alias in aliases)
             {
                 var c=alias.Key;var shared=alias.Value;
@@ -734,7 +735,6 @@ internal sealed class MovableSurfaceAtlas
                 if(periodicUnits.TryGetValue(key,out var shared))c.Page=shared.Page;
                 else {c.Page=pages.Count;pages.Add(new List<Chart>{c});periodicUnits.Add(key,c);}
             }
-            Mod.Log.Info($"Moving-road periodic reuse: style={owner.StyleId}; charts={charts.Count(c=>c.Periodic)}; units={periodicUnits.Count}; scope=current generation; resultCache=false.");
             // Extract one native atlas asphalt unit. Continuous receiver UVs repeat
             // this unit; no road triangle is cut and no whole-span paint overlay remains.
             var repeatPages=new Dictionary<(SurfaceAsset Source,Vector2 Min,Vector2 Max,bool Cutout,MovableExistingRoadSurface.RepeatBand[]? Bands,bool Rows),int>();
@@ -745,28 +745,34 @@ internal sealed class MovableSurfaceAtlas
                 {
                     var channelTextures=SampledChannels.Select(p=>Load(c.Source).GetTexture(p)).Where(t=>t!=null).ToArray();
                     int nativeWidth=channelTextures.Max(t=>t.width),nativeHeight=channelTextures.Max(t=>t.height);
-                    var width=4*Mathf.CeilToInt((c.Patch.Max.x-c.Patch.Min.x)*nativeWidth/4f);
-                    var height=4*Mathf.CeilToInt((c.Patch.Max.y-c.Patch.Min.y)*nativeHeight/4f);
+                    float requiredWidth=(c.Patch.Max.x-c.Patch.Min.x)*nativeWidth;
+                    float requiredHeight=(c.Patch.Max.y-c.Patch.Min.y)*nativeHeight;
                     var bands=c.Patch.Bands;
                     if(bands!=null)
                     {
-                        float requiredWidth=0f,requiredHeight=0f;
+                        requiredWidth=requiredHeight=0f;
                         foreach(var band in bands)
                         {
                             requiredWidth=Mathf.Max(requiredWidth,(band.Max.x-band.Min.x)*nativeWidth/(c.Patch.BandRows?1f:band.End-band.Start));
                             requiredHeight=Mathf.Max(requiredHeight,(band.Max.y-band.Min.y)*band.RepeatY*nativeHeight/(c.Patch.BandRows?band.End-band.Start:1f));
-
                         }
-
-                        width=4*Mathf.CeilToInt(requiredWidth/4f);
-                        height=4*Mathf.CeilToInt(requiredHeight/4f);
                     }
-
+                    var size=FitPage(c,requiredWidth,requiredHeight);
+                    int width=size.x,height=size.y;
+                    int bandPixels=c.Patch.BandRows?height:width;
+                    if(bands!=null && (bands.Length==0 || bands.Length>bandPixels))
+                    {
+                        if(!MovableSurfaceAssets.TryDefaultRoad(c.Source,styleId,
+                            "repeat bands cannot occupy distinct texels",out var fallback,out var fallbackError))
+                            return Reject(fallbackError!);
+                        c.Prepared=fallback;c.PreserveInput=true;
+                        continue;
+                    }
                     tilePage=pages.Count;repeatPages.Add(key,tilePage);
                     var tile=new List<Chart>();
                     bool AddBand(int x,int end,Vector2 min,Vector2 max,float repeatY=1f)
                     {
-                        if(end<=x) { if(c.Patch.BandRows)return true; return owner.Fail("repeat-band","A repeating surface band has no output pixels."); }
+                        if(end<=x)return owner.Fail("repeat-band","A repeating surface band has no output pixels.");
                         tile.Add(new Chart {
                             Source=c.Source,Repeat=true,Origin=Vector3.zero,
                             U=Vector3.right,V=Vector3.forward,Normal=Vector3.up,Min=Vector2.zero,Max=Vector2.one,
@@ -777,16 +783,22 @@ internal sealed class MovableSurfaceAtlas
                                 new Vector4(1,0,0,0),new Vector4(0,0,repeatY,0),repeat:c.RepeatCutout)});return true;
                     }
                     if(bands==null){if(!AddBand(0,width,c.Patch.Min,c.Patch.Max))return null;}
-                    else foreach(var band in bands)
-                        if(!AddBand(Mathf.RoundToInt(band.Start*(c.Patch.BandRows?height:width)),Mathf.RoundToInt(band.End*(c.Patch.BandRows?height:width)),band.Min,band.Max,band.RepeatY))return null;
+                    else
+                    {
+                        int start=0;
+                        for(int index=0;index<bands.Length;index++)
+                        {
+                            var band=bands[index];
+                            start=Math.Max(start,Math.Min(bandPixels-bands.Length+index,Mathf.RoundToInt(band.Start*bandPixels)));
+                            int end=MovableTextureFootprint.BandEnd(band.End,start,bands.Length-index-1,bandPixels);
+                            if(!AddBand(start,end,band.Min,band.Max,band.RepeatY))return null;
+                            start=end;
+                        }
+                    }
                     pages.Add(tile);
-                    Mod.Log.Info($"Native repeating unit: {width}x{height}; cutout/double-sided={c.RepeatCutout}; source={c.Source.name}; no span atlas scaling.");
                 }
                 c.Page=tilePage;
             }
-            foreach(var c in desired.Keys)
-                Mod.Log.Info($"Moving-road chart density: source={c.Source.name}; span={c.Max-c.Min}; pixels={c.W-2*padding}x{c.H-2*padding}; texels/metre={c.Density}; page={c.Page}.");
-            Mod.Log.Info($"Moving-road packed VT: domains={charts.Count}; unique={desired.Count}; pages={pages.Count}; pageSize={pageSize}; packingScale=1; max LOD-group batches=16.");
             // Crop only unused allocation; chart coordinates and pixel density stay fixed.
             // Keep at least 1024 for the native tile/mid-mip layout, or the smaller
             // authored page size. Repeat units retain their exact measured dimensions.
@@ -803,15 +815,9 @@ internal sealed class MovableSurfaceAtlas
             // They must use the same new UV denominator as their representative chart.
             foreach(var c in charts.Where(c=>!c.Repeat))
             {c.Width=pageWidths[c.Page];c.Height=pageHeights[c.Page];}
-            long pixelCount=0;
-            for(int page=0;page<pages.Count;page++)pixelCount+=(long)pageWidths[page]*pageHeights[page];
-            Mod.Log.Info($"Moving-road VT composition: panels={panels.Sum(p=>p.Count)}; shared charts={charts.Count}; pages={pages.Count}; pixels={pixelCount}; receiver topology unchanged; prototype asphalt repeats; paint uses native decals.");
             var composites=new List<SurfaceAsset>();
-            int savedTextures=0,sharedControls=0;
             for(int page=0;page<pages.Count;page++)
             {
-                var pageClock=System.Diagnostics.Stopwatch.StartNew();
-                long readbackMs=0,textureSaveMs=0;
                 bool tiled=pages[page][0].Repeat || pages[page][0].Periodic;
                 int width=pageWidths[page];
                 int height=pageHeights[page];
@@ -921,38 +927,28 @@ internal sealed class MovableSurfaceAtlas
                 {
                     if(!BridgePreparedMaterials.TryZeroControl(owner.StyleId,out var control,out var controlError))return Reject(controlError!);
                     textures.Add("_ControlMask",control);
-                    sharedControls++;
                 }
                 var pending=new Queue<MovableAtlasChannel>();
-                long submitMs=0;
-                int nextChannel=0,peakChannels=0;
+                int nextChannel=0;
                 try
                 {
                     while(nextChannel<channelCount || pending.Count>0)
                     {
                         while(nextChannel<channelCount && pending.Count<2)
                         {
-                            var submitClock=System.Diagnostics.Stopwatch.StartNew();
                             if(!MovableAtlasChannel.TryCreate(Program(),targets[nextChannel],nextChannel,tiled,out var submitted,out var submitError,
                                 deferred: GenerationWork.Current != null))return Reject(submitError!);
                             pending.Enqueue(submitted);
-                            submitMs+=submitClock.ElapsedMilliseconds;
                             nextChannel++;
-                            peakChannels=Math.Max(peakChannels,pending.Count);
                         }
                         var channel=pending.Dequeue();
                         try
                         {
-                            var readbackClock=System.Diagnostics.Stopwatch.StartNew();
                             while (!channel.Ready) await GenerationWork.NextFrame("atlas channel GPU readback");
                             if(!channel.TryRead(out var readError))return Reject(readError!);
-                            readbackMs+=readbackClock.ElapsedMilliseconds;
                             // The next channel is already submitted while this native save runs.
-                            var saveClock=System.Diagnostics.Stopwatch.StartNew();
                             if (!owner.TrySaveTexture(channel.Texture, channel.Channel, page, out var saved)) return null;
                             textures.Add(new[]{"_BaseColorMap","_NormalMap","_MaskMap","_ControlMask"}[channel.Channel], saved);
-                            savedTextures++;
-                            textureSaveMs+=saveClock.ElapsedMilliseconds;
                         }
                         finally{if(!channel.TryDispose(out var cleanup))owner.Fail("atlas-channel-cleanup",cleanup);}
                         if(owner.Failure!=null)return null;
@@ -962,20 +958,18 @@ internal sealed class MovableSurfaceAtlas
                 {
                     while(pending.Count>0)if(!pending.Dequeue().TryDispose(out var cleanup))owner.Fail("atlas-channel-cleanup",cleanup);
                 }
-                Mod.Log.Info($"Moving-road channel pipeline: page={page}; peakChannels={peakChannels}; submitMs={submitMs}; readbackMs={readbackMs}; saveMs={textureSaveMs}; preparedZeroControl={zeroControl}; resultCache=false.");
                 SurfaceAsset composite;
                 if (!(tiled
                     ? owner.TrySaveRepeat(textures,page,pages[page][0].Periodic || pages[page][0].Patch.Repeat, out composite)
                     : owner.TrySaveComposite(textures,page, out composite))) return null;
                 composites.Add(composite);
                 if (!MovableAtlasChannel.ReleasePage(targets, null, out var pageError)) return Reject(pageError!);
-                Mod.Log.Info($"Moving-road appearance VT page {page}: size={width}x{height}; charts={pages[page].Count}; totalMs={pageClock.ElapsedMilliseconds}; GPU-readbackMs={readbackMs}; texture-saveMs={textureSaveMs}.");
             }
             if (!owner.TryCompleteComposites(composites.Where(surface=>surface.hasVTSurfaceAsset).ToArray())) return null;
             var result=new Triangle[inputs.Length][];materials=new SurfaceAsset[inputs.Length][];
             for(int level=0;level<inputs.Length;level++)
             {
-                var slots=new List<SurfaceAsset>(composites);var output=new List<Triangle>();int wrapAdded=0;
+                var slots=new List<SurfaceAsset>(composites);var output=new List<Triangle>();
 
                 var bindings = captureAppearance == null ? null : new List<MovableRoadAppearanceBinding>();
                 var outputError=await GenerationWork.Background<string?>("appearance final UV and triangle output",()=>
@@ -1025,7 +1019,7 @@ internal sealed class MovableSurfaceAtlas
                     {
 
                         if(!MovableRoadAtlasWrap.TryApply(new Triangle(v[0],v[1],v[2],material,t.Occurrence,t.SourceTriangle),c.Patch,out var wrapped,out var wrapError))return wrapError!;
-                        foreach(var triangle in wrapped) AddOutput(triangle);wrapAdded+=wrapped.Length-1;
+                        foreach(var triangle in wrapped) AddOutput(triangle);
                         continue;
                     }
                     if(c?.Repeat==true)
@@ -1052,15 +1046,14 @@ internal sealed class MovableSurfaceAtlas
                                 return new Vertex(vertex.Position,vertex.Normal,projected,uv,c.Patch.SourceUv?vertex.Color:Color.white);
                             }
                             var normal=vertex.Normal;
-                            var tangent=Vector3.Cross((Vector3)c.Patch.V,normal);
                             var determinant=ProjectionDeterminant(c.Patch,normal);
                             if(Mathf.Abs(determinant)<1e-10f)
                             {
                                 return new Vertex(vertex.Position,normal,vertex.Tangent,uv,c.Patch.SourceUv?vertex.Color:Color.white);
                             }
-                            tangent=(tangent/determinant).normalized;
-                            return new Vertex(vertex.Position,normal,
-                                new Vector4(tangent.x,tangent.y,tangent.z,determinant>0?1:-1),uv,c.Patch.SourceUv?vertex.Color:Color.white);
+                            if(!MovableRoadProjection.TryTangent(normal,c.Patch.U,c.Patch.V,out var tangent,out var tangentError,vertex.Tangent))
+                            {projectionError=tangentError;return default;}
+                            return new Vertex(vertex.Position,normal,tangent,uv,c.Patch.SourceUv?vertex.Color:Color.white);
                         }
                         var a=Asphalt(v[0]);var b=Asphalt(v[1]);var d=Asphalt(v[2]);
                         if(projectionError!=null)return projectionError;
@@ -1074,9 +1067,7 @@ internal sealed class MovableSurfaceAtlas
                 if(outputError!=null)return Reject(outputError);
                 result[level]=output.ToArray();materials[level]=slots.ToArray();
                 if (bindings != null) captureAppearance!(level, bindings.AsReadOnly());
-                Mod.Log.Info($"Moving-road atlas LOD{level+1}: input={inputs[level].Faces.Length}; output={output.Count}; skinned paint is separate; coalescing=0; atlas-wrap added triangles={wrapAdded}; prototype asphalt UV gradients retained.");
             }
-            Mod.Log.Info($"Moving-road GPU appearance units: charts={charts.Count}; packed pages={pages.Count}; native-sized atlas pages; textures={savedTextures} shared across LODs; preparedControls={sharedControls}; ms={clock.ElapsedMilliseconds}.");
             return result;
         }
         finally
@@ -1094,7 +1085,7 @@ internal sealed class MovableSurfaceAtlas
         result=default;error=null;
         var a=triangle.A.Position; var b=triangle.B.Position; var c=triangle.C.Position;
         var normal=Vector3.Cross(b-a,c-a).normalized;
-        if(normal != Vector3.zero){result=normal;return true;}
+        if(normal.sqrMagnitude>0f){result=normal;return true;}
         // Unity Normalize deliberately returns zero below its magnitude cutoff.
         // A construction fragment can be smaller while retaining nonzero area.
         // Normalize its actual plane, without deleting it or relaxing UV tests.
@@ -1102,6 +1093,7 @@ internal sealed class MovableSurfaceAtlas
         double fx=(double)c.x-a.x, fy=(double)c.y-a.y, fz=(double)c.z-a.z;
         double x=ey*fz-ez*fy, y=ez*fx-ex*fz, z=ex*fy-ey*fx;
         double length=Math.Sqrt(x*x+y*y+z*z);
+        if(length==0){error="Collapsed road projection plane.";return false;}
         result=new Vector3((float)(x/length),(float)(y/length),(float)(z/length));return true;
     }
 

@@ -43,6 +43,7 @@ internal sealed class BridgePreviewRenderResources : IDisposable
     internal BridgePreviewRenderResources(BridgePreviewSession session, BridgeAppearanceProfile? appearance = null)
     { _session = session; _appearance = appearance; }
 
+#if DEBUG
     internal void WriteDiagnosticSources(System.IO.TextWriter text)
     {
         foreach (var pair in _surfaceMaterials)
@@ -55,6 +56,7 @@ internal sealed class BridgePreviewRenderResources : IDisposable
                 text.WriteLine($"surfaceStack={i} global={atlases[i].stackGlobalIndex} index={atlases[i].indexInStack}");
         }
     }
+#endif
 
     internal MaterialPropertyBlock Properties(RenderPrefab prefab)
     {
@@ -131,6 +133,7 @@ internal sealed class BridgePreviewRenderResources : IDisposable
 
         var data = default(GeometryAsset.Data);
         var loading = default(GeometryAsset.Loading);
+        Mesh[]? meshes = null;
         try
         {
             // ObtainMeshes uses the asset's shared streaming buffers. A live
@@ -139,19 +142,24 @@ internal sealed class BridgePreviewRenderResources : IDisposable
             // reset the shared asset nor release the city's mesh references.
             var descriptor = asset.database.GetAsyncReadDescriptor(asset.id);
             GeometryAsset.LoadSync(descriptor, GeometryAsset.Attribute.All, ref data, ref loading);
-            var meshes = CreateMeshes(_session.Name + "_" + prefab.name, ref data);
+            meshes = CreateMeshes(_session.Name + "_" + prefab.name, ref data);
             foreach (var mesh in meshes)
                 if (mesh != null) mesh.hideFlags = HideFlags.HideAndDontSave;
             return meshes;
         }
         catch (Exception exception)
         {
+            // The caller has not yet cached these private meshes.
+            if (meshes != null)
+                foreach (var mesh in meshes) BridgePreviewCleanup.Destroy(mesh);
             throw new InvalidOperationException($"Preview geometry load failed: {prefab.name} ({asset.id}).", exception);
         }
         finally
         {
             try { loading.Dispose(); }
-            finally { data.Dispose(); }
+            catch (Exception error) { BridgePreviewCleanup.Warn(error, "Could not release the preview geometry loader."); }
+            try { data.Dispose(); }
+            catch (Exception error) { BridgePreviewCleanup.Warn(error, "Could not release preview geometry data."); }
         }
     }
 
@@ -217,28 +225,14 @@ internal sealed class BridgePreviewRenderResources : IDisposable
             // Native SurfaceAsset.Load deliberately skips those TextureAsset.Load
             // calls and binds their atlas parameters instead. Do not disable VT
             // or replace missing source files with blank textures in the preview.
-            var material = new Material(source)
-            {
-                name = _session.Name + "_" + surface.name,
-                hideFlags = HideFlags.HideAndDontSave,
-                enableInstancing = false
-            };
+            var material = new Material(source);
             _ownedMaterials.Add(material);
+            material.name = _session.Name + "_" + surface.name;
+            material.hideFlags = HideFlags.HideAndDontSave;
+            material.enableInstancing = false;
             HDMaterial.ValidateMaterial(material);
             ConfigurePreviewDepth(material, network, packed, lane, nativeLane);
             BindVirtualTextures(surface, material, true);
-            if(surface.name.Contains(" Road Surface", StringComparison.Ordinal))
-            {
-                var bindings = new System.Text.StringBuilder();
-                foreach(var property in new[]{"_BaseColorMap","_NormalMap","_MaskMap","_ControlMask"})
-                {
-                    var texture=material.GetTexture(property);
-                    bindings.Append($" {property}={texture?.name}/{texture?.width}x{texture?.height}/{texture?.graphicsFormat}/wrap={texture?.wrapMode};");
-                }
-                foreach(var property in new[]{"_BaseColorMap_ST","_BaseColor","_DoubleSidedConstants","colossal_ColorMask0","colossal_ColorMask1","colossal_ColorMask2"})
-                    if(material.HasProperty(property))bindings.Append($" {property}={material.GetVector(property)};");
-                Mod.Log.Info($"Composite preview binding: surface={surface.id}; VT={surface.isVTMaterial}; shader={material.shader.name}; keywords={string.Join(",",material.shaderKeywords)};{bindings}");
-            }
             _surfaceMaterials.Add(key, material);
             return material;
         }
@@ -371,16 +365,16 @@ internal sealed class BridgePreviewRenderResources : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        _textureRequests?.Dispose();
+        BridgePreviewCleanup.Run(() => _textureRequests?.Dispose(), "Could not release preview texture requests.");
         _requestedTextures.Clear();
         foreach (var material in _ownedMaterials)
-            if (material != null) UnityEngine.Object.DestroyImmediate(material);
+            BridgePreviewCleanup.Destroy(material);
         foreach (var surface in _sourceMaterials.Keys)
             try { BridgePreviewSurfaceLease.ReleaseMaterial(surface); }
-            catch (Exception) {  }
+            catch (Exception error) { BridgePreviewCleanup.Warn(error, "Could not release preview Surface material."); }
         foreach (var meshes in _sourceMeshes.Values)
             foreach (var mesh in meshes)
-                if (mesh != null) UnityEngine.Object.DestroyImmediate(mesh);
+                BridgePreviewCleanup.Destroy(mesh);
         _materials.Clear();
         _properties.Clear();
         _surfaceMaterials.Clear();

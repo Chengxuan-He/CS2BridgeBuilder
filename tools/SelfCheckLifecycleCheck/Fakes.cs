@@ -115,7 +115,17 @@ namespace BridgeBuilder
     {
         public static List<string> Messages = new(); public static List<bool> Restarts = new(); public static Logger Log = new();
         public static void ShowMessage(string title, string message) => Messages.Add(message);
-        public static bool ShowRecoveryMessage(string message,bool requiresRestart) { Messages.Add(message); Restarts.Add(requiresRestart); return true; }
+        public static bool RejectNotice, ThrowNotice;
+        public static int Attempts;
+        public static bool ShowRecoveryMessage(string message, bool requiresRestart, out Exception? failure)
+        {
+            Attempts++;
+            if (ThrowNotice) throw new InvalidOperationException("fixture dialog threw");
+            failure = RejectNotice ? new InvalidOperationException("fixture dialog failed") : null;
+            if (failure != null) return false;
+            Messages.Add(message); Restarts.Add(requiresRestart);
+            return true;
+        }
     }
     public class Logger { public void Info(string s) { if(!s.StartsWith("Bridge self-check result:"))return; var fields=System.Text.RegularExpressions.Regex.Matches(s,@"(\w+Ms)=(\d+)").ToDictionary(m=>m.Groups[1].Value,m=>long.Parse(m.Groups[2].Value)); if(fields.Count!=9 || fields.Where(p=>p.Key!="elapsedMs").Sum(p=>p.Value)!=fields["elapsedMs"])throw new Exception("Self-check stages do not partition total: "+s); } public void Warn(string s) { } public void Warn(Exception e, string s) { } public void Error(string s) { } }
 }
@@ -225,7 +235,11 @@ namespace BridgeBuilder.Runtime { internal static class BridgeDeferredRemoval { 
 
 // Only lifecycle adapters: these do not establish byte-level asset idempotence.
 namespace BridgeBuilder.Runtime {
- internal static class BridgeCatalogCapture { internal static void TryWrite(Game.Prefabs.PrefabSystem system,bool refresh){} }
+ internal static class BridgeCatalogCapture
+ {
+     internal static int Requests;
+     internal static void TryWrite(Game.Prefabs.PrefabSystem system, bool refresh) => Requests++;
+ }
  internal static class BridgeRenderDiagnosticSession { internal static bool ReadOnlyAssets; }
  internal static class BridgeReceiverMigration { internal static bool Changed; internal static bool Run(string owner,IEnumerable<string> paths,string backup,out bool changed,out string error){changed=Changed;error="";return true;} }
 }
@@ -236,7 +250,15 @@ namespace BridgeBuilder.Runtime { internal static class BridgeCustomShaderRestor
 
 namespace BridgeBuilder.Runtime {
  internal static class BridgeInspectionPermissions { internal static bool Ready => true; internal static bool Check(IEnumerable<string> roots)=>true; }
- internal static class BridgeInspectionLog { internal static void Info(object value){} internal static void Warn(object value){} internal static void Error(object value){} internal static void Run(string stage,Action action){try{action();}catch(Exception e) when(e is not UnauthorizedAccessException){}} }
+ internal static class BridgeInspectionLog
+ {
+     internal static List<string> Events = new();
+     internal static void Info(string value) { Events.Add(value); Mod.Log.Info(value); }
+     internal static void Warn(string value) => Events.Add(value);
+     internal static void Error(Exception cause, string message) => Events.Add(message + " " + cause.Message);
+     internal static void Error(string value) => Events.Add(value);
+     internal static void Run(string stage,Action action){try{action();}catch(Exception e) when(e is not UnauthorizedAccessException){}}
+ }
  internal static class BridgeGameRestart { internal static int Calls; internal static void Run(){Calls++;} }
 }
 

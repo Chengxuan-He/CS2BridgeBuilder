@@ -30,12 +30,13 @@ internal sealed partial class BridgePreviewNetMesh : IDisposable
     internal bool Build(BridgePreviewComposition.Piece[] pieces, NetCompositionData data,
         BridgePreviewRenderResources resources, float length, out Mesh mesh,
         out Material[] materials, out MaterialPropertyBlock properties,
-        List<SurfaceAsset>? resolvedSurfaces = null, List<SourceFace>? resolvedFaces = null, int lod = 0)
+        List<SurfaceAsset>? resolvedSurfaces = null, List<SourceFace>? resolvedFaces = null, int lod = 0,
+        bool sampleOnly = false)
     {
         mesh = null!;
         materials = Array.Empty<Material>();
         properties = new MaterialPropertyBlock();
-        if (_disposed)
+        if (_disposed || (sampleOnly && resolvedSurfaces == null))
         {
             return false;
         }
@@ -59,7 +60,9 @@ internal sealed partial class BridgePreviewNetMesh : IDisposable
                 if (!Visible(piece)) continue;
                 var materialIndex = 0;
                 var render = BridgeLodSources.SelectNative(entry.Prefab, lod);
-                var partMaterials = resources.Materials(render, true);
+                // Closed-road sampling consumes the native composition mesh and its
+                // original descriptors. It never draws the source preview shader.
+                var partMaterials = sampleOnly ? Array.Empty<Material>() : resources.Materials(render, true);
                 var partSurfaces = resolvedSurfaces == null ? Array.Empty<SurfaceAsset>()
                     : render.surfaceAssets?.ToArray() ?? Array.Empty<SurfaceAsset>();
                 var partMeshes = resources.Meshes(render);
@@ -69,12 +72,20 @@ internal sealed partial class BridgePreviewNetMesh : IDisposable
                     if (source == null) continue;
                     var entity = manager.CreateEntity();
                     sources.Add(entity);
-                    Cache(source, entity, manager, sourceMaterials.Count);
+                    Cache(source, entity, manager, sampleOnly ? sourceSurfaces.Count : sourceMaterials.Count);
                     if (resolvedFaces != null) origins.Add((entity, pieceIndex, meshIndex));
                     for (var sub = 0; sub < source.subMeshCount; sub++)
                     {
-                        sourceMaterials.Add(partMaterials[materialIndex]);
-                        if (resolvedSurfaces != null) sourceSurfaces.Add(partSurfaces[materialIndex]);
+                        if (!sampleOnly)
+                        {
+                            if (materialIndex >= partMaterials.Length || partMaterials[materialIndex] == null) return false;
+                            sourceMaterials.Add(partMaterials[materialIndex]);
+                        }
+                        if (resolvedSurfaces != null)
+                        {
+                            if (materialIndex >= partSurfaces.Length || partSurfaces[materialIndex] == null) return false;
+                            sourceSurfaces.Add(partSurfaces[materialIndex]);
+                        }
                         materialIndex++;
                     }
                     piece.m_Piece = entity;
@@ -95,9 +106,16 @@ internal sealed partial class BridgePreviewNetMesh : IDisposable
             if (!_world.GetOrCreateSystemManaged<MeshSystem>().Generate(nativeData, target, pending[0]))
                 return false;
             var materialBuffer = manager.GetBuffer<MeshMaterial>(target);
-            materials = new Material[materialBuffer.Length];
-            for (var i = 0; i < materials.Length; i++)
-                materials[i] = sourceMaterials[materialBuffer[i].m_MaterialIndex];
+            if (!sampleOnly)
+            {
+                materials = new Material[materialBuffer.Length];
+                for (var i = 0; i < materials.Length; i++)
+                {
+                    int slot = materialBuffer[i].m_MaterialIndex;
+                    if ((uint)slot >= (uint)sourceMaterials.Count) return false;
+                    materials[i] = sourceMaterials[slot];
+                }
+            }
             mesh = new Mesh { name = "tmp_native_bridge_edge", hideFlags = HideFlags.HideAndDontSave };
             _meshes.Add(mesh);
             Mesh.ApplyAndDisposeWritableMeshData(pending, mesh, MeshUpdateFlags.DontRecalculateBounds);
@@ -135,11 +153,15 @@ internal sealed partial class BridgePreviewNetMesh : IDisposable
             properties.SetMatrix("colossal_CompositionMatrix2", parameters.m_CompositionMatrix2);
             properties.SetMatrix("colossal_CompositionMatrix3", parameters.m_CompositionMatrix3);
             properties.SetFloat("colossal_LodFade", 1f);
-            if (mesh.vertexCount != 0 && materials.Length != 0)
+            if (mesh.vertexCount != 0 && materialBuffer.Length != 0)
             {
                 if (resolvedSurfaces != null)
                     for (var i = 0; i < materialBuffer.Length; i++)
-                        resolvedSurfaces.Add(sourceSurfaces[materialBuffer[i].m_MaterialIndex]);
+                    {
+                        int slot = materialBuffer[i].m_MaterialIndex;
+                        if ((uint)slot >= (uint)sourceSurfaces.Count) return false;
+                        resolvedSurfaces.Add(sourceSurfaces[slot]);
+                    }
                 return true;
             }
 
@@ -229,9 +251,9 @@ internal sealed partial class BridgePreviewNetMesh : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        foreach (var mesh in _meshes) UnityEngine.Object.DestroyImmediate(mesh);
+        foreach (var mesh in _meshes) BridgePreviewCleanup.Destroy(mesh);
         _meshes.Clear();
-        _world.Dispose();
+        BridgePreviewCleanup.Dispose(_world);
     }
 
     [DisableAutoCreation]
