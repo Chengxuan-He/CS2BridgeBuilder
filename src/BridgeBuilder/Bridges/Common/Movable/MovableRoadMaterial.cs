@@ -177,9 +177,9 @@ internal sealed class MovableRoadMaterial : IDisposable
             }
             grouper.ResolveDuplicates(references, references.Length);
             grouper.GroupEntries(config, pixels, references);
-            var cache = Database.AddAsset<MidMipCacheAsset>(AssetDataPath.Create(
+            var cache = Database.AddAsset<MidMipCacheAsset>(BridgeBuilder.Runtime.BridgePrefabPersistence.CachePath(
                 BridgeBuilder.Runtime.BridgeAssetInfo.OwnedDirectory(_owner, "Appearance/MidMips"),
-                AtlasMaterialsGrouper.GetAssetName(config.tileSize, RequestedMidMipLevels), EscapeStrategy.None));
+                AtlasMaterialsGrouper.GetAssetName(config.tileSize, RequestedMidMipLevels)));
             _composed.Add(cache);
             using (var writer = new BinaryWriter(cache.GetWriteStream())) grouper.Write(writer);
             foreach (var surface in surfaces)

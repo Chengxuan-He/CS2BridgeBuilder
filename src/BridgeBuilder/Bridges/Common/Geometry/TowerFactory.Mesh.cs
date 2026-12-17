@@ -21,7 +21,7 @@ internal sealed partial class TowerFactory
 {
     private static GeometryAsset SaveLevelGeometry(string name, Geometry geometry)
     {
-        var asset = AssetDatabase.user.AddAsset(BridgePrefabPersistence.ResourcePath(name, "Geometry"), geometry)
+        var asset = AssetDatabase.user.AddAsset(BridgePrefabPersistence.ResourcePath(name, "Geometry", ".Geometry"), geometry)
             ?? throw new InvalidOperationException("GeometryAsset registration failed for " + name);
         // SetData copies the models. Release that separate native copy after the
         // write, including on failure. A later load must read the saved header.

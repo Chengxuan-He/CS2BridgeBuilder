@@ -100,7 +100,7 @@ internal static class MovableMaterialConversion
             stage = "descriptor-registration";
             var database = preview?.NativeAssets ?? AssetDatabase.user;
             var result = database.AddAsset<SurfaceAsset>(BridgePrefabPersistence.ResourcePath(
-                owner + " Native Lane " + source.id, "Appearance"));
+                owner + " Native Lane " + source.id, "Appearance", ".Surface"));
             assets.Add(result);
             // Copy the full native descriptor, not CopyFrom: CopyFrom omits the VT
             // header and VTSurface reference and would silently lose atlas bindings.

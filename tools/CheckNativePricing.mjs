@@ -25,7 +25,7 @@ for (const file of files(resolve(root, 'src/BridgeBuilder'))) {
 }
 const generation = read('src/BridgeBuilder/Systems/BridgeGenerationSystem.Composition.cs');
 assert(read('src/BridgeBuilder/Bridges/Common/BridgeGeneratorBase.cs').includes('BridgeUnlockPolicy.Apply(') && generation.includes('composer.ApplyUnlocks('), 'Independent unlocking must remain');
-assert(/BridgeDeckProducts\.Create\(nodes,[\s\S]*BridgeNativePresentation\.Prepare\(node\.Target\);[\s\S]*BridgePrefabPersistence\.Save\(nodes, products\)/.test(generation),
+assert(/BridgeDeckProducts\.Create\(nodes,[\s\S]*BridgeNativePresentation\.Prepare\(node\.Target\);[\s\S]*BridgePrefabPersistence\.PlanNew\(nodes, products,[\s\S]*plan\.Save\(_prefabSystem\)/.test(generation),
     'Prepare the generated native nodes before saving');
 const migration = read('src/BridgeBuilder/Runtime/Inspection/BridgePortableMigration.cs');
 assert(!migration.includes('m_BaseConstructionCost') && !migration.includes('PlaceableNetData'),

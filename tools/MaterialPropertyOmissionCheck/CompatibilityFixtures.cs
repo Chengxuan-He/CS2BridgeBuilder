@@ -91,7 +91,7 @@ namespace BridgeBuilder.Runtime
     {
         public static (bool Success, SurfaceAsset Value, string? Error) Road(string style) => (true, new(), null);
     }
-    internal static class BridgePrefabPersistence { public static string ResourcePath(string key, string kind) => key; }
+    internal static class BridgePrefabPersistence { public static string ResourcePath(string key, string kind, string extension) => key; }
 }
 
 namespace BridgeBuilder.Bridges

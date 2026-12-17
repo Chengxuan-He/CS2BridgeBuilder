@@ -8,8 +8,8 @@ for an authorized release. Use the user-selected version and the release owner's
 postprocessed candidate. Record its exact DLL and package hashes and retain the SDK receipts.
 Use the verified published download for the installation step.
 
-The [26.12.16 record](release-26-12-16.md) documents revision 29 and its
-[English changelog](Changelog-26.12.16.txt). That release used the game range `1.7.*` based on
+The [26.12.17 record](release-26-12-17.md) documents revision 30 and its
+[English changelog](Changelog-26.12.17.txt). That release used the game range `1.7.*` based on
 the native log version `1.7.0f1 (1452.d68f) [6384.36357]`. Check the game version again
 when preparing a release. An existing candidate directory or version in the
 [SDK draft](PublishConfiguration.draft.xml) cannot establish the next release inputs.

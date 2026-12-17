@@ -49,8 +49,9 @@ internal static class BridgeNativePresentation
     }
 
     internal static bool Save(BridgeAssetInfo entry, out string error, Func<bool>? commitMetadata = null,
-        string? previousName = null, bool propagate = false)
-        => Save(entry, false, out _, out error, commitMetadata: commitMetadata, previousName: previousName, propagate: propagate);
+        string? previousName = null, bool propagate = false, IReadOnlyDictionary<string, string>? plannedLocales = null)
+        => Save(entry, false, out _, out error, commitMetadata: commitMetadata, previousName: previousName, propagate: propagate,
+            plannedLocales: plannedLocales);
 
     internal static bool EnsureDescriptions(BridgeAssetInfo entry, out bool changed, out string error,
         IEnumerable<PrefabBase>? knownPrefabs = null, ISet<string>? paths = null)
@@ -58,7 +59,7 @@ internal static class BridgeNativePresentation
 
     private static bool Save(BridgeAssetInfo entry, bool missingOnly, out bool changed, out string error,
         IEnumerable<PrefabBase>? knownPrefabs = null, ISet<string>? paths = null, Func<bool>? commitMetadata = null,
-        string? previousName = null, bool propagate = false)
+        string? previousName = null, bool propagate = false, IReadOnlyDictionary<string, string>? plannedLocales = null)
     {
         changed = false;
         error = "";
@@ -96,9 +97,18 @@ internal static class BridgeNativePresentation
                 .Concat(prefabs.Select(p => p!.uiTag)).Distinct().ToArray();
             // Preflight all intended write paths together, including destinations that
             // native AddAsset may rediscover. Do not traverse the map on a healthy no-op.
+            if (plannedLocales != null && plannedLocales.Count != locales.Length)
+                throw new IOException("The planned locale set changed before publication.");
             var plans = locales.Select(locale =>
             {
                 var name = owner + "-" + locale.Id;
+                if (plannedLocales != null)
+                {
+                    if (!plannedLocales.TryGetValue(locale.Id, out var planned) ||
+                        BridgeFileAccess.Exists(planned) || BridgeFileAccess.Exists(planned + ".cid"))
+                        throw new IOException("Missing or occupied planned locale: " + locale.Id);
+                    return (locale, name, asset: (LocaleAsset?)null, path: planned);
+                }
                 var shortName = BridgeAssetInfo.FileStem(name, owner);
                 var asset = paths != null ? FindLocale(paths, owner, name, shortName, locale.Id)
                     : AssetDatabase.user.GetAssets(SearchFilter<LocaleAsset>.ByCondition(a => (a.name == name || a.name == shortName || a.name == locale.Id || a.name == "-" + locale.Id)

@@ -17,6 +17,7 @@ internal static class BridgeAssetCatalog
         internal PrefabBase? Prefab;
         internal BridgeSavedDeck? Main;
         internal BridgeSavedDeck? Carried;
+        internal IReadOnlyDictionary<string, string>? Locales;
         internal Creation(BridgeAssetInfo pending) => Pending = pending;
     }
     private static readonly ConcurrentDictionary<string, Creation> Creating = new(StringComparer.Ordinal);
@@ -77,9 +78,11 @@ internal static class BridgeAssetCatalog
     }
 
     // Capture the saved identity before the native update, independently of later registration changes.
-    internal static void SavedRoot(string owner, string cid, string? carriedName, string? carriedCid)
+    internal static void SavedRoot(string owner, string cid, string? carriedName, string? carriedCid,
+        IReadOnlyDictionary<string, string>? locales = null)
     {
         if (!Creating.TryGetValue(owner, out var creation)) return;
+        creation.Locales = locales;
         creation.Main = new BridgeSavedDeck(PathFor(owner), cid);
         creation.Main.Capture();
         if (!creation.Pending.IsDoubleDeck && carriedName == null) return;
@@ -100,7 +103,7 @@ internal static class BridgeAssetCatalog
         using (creation.Main.PinCid())
         using (creation.Carried?.PinCid())
         using (creation.Carried?.PinPayload())
-            if (!Persist(entry, expected: pending, saved: creation.Main)) return false;
+            if (!Persist(entry, expected: pending, saved: creation.Main, locales: creation.Locales)) return false;
         // Persistent metadata is now authoritative. An optional UI refresh cannot retire it.
         try
         {
@@ -121,7 +124,8 @@ internal static class BridgeAssetCatalog
     }
 
     private static bool Persist(BridgeAssetInfo entry, string? previousName = null,
-        BridgeAssetInfo? expected = null, BridgeSavedDeck? saved = null)
+        BridgeAssetInfo? expected = null, BridgeSavedDeck? saved = null,
+        IReadOnlyDictionary<string, string>? locales = null)
     {
         bool propagate = expected != null;
         var owner = entry.PrefabName;
@@ -132,7 +136,7 @@ internal static class BridgeAssetCatalog
         try
         {
             if (BridgeNativePresentation.Save(entry, out var error,
-                () => BridgeAssetMetadata.Write(PathFor(owner), entry, propagate, expected, saved), previousName, propagate)) return true;
+                () => BridgeAssetMetadata.Write(PathFor(owner), entry, propagate, expected, saved), previousName, propagate, locales)) return true;
             Mod.Log.Warn("Could not persist native bridge names for " + owner + ": " + error);
         }
         catch (Exception error) when (!propagate) { Mod.Log.Warn(error, "Could not persist native bridge names for " + owner); }

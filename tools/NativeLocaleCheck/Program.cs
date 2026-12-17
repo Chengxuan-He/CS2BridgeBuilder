@@ -35,6 +35,12 @@ var cancelled = "b" + Guid.NewGuid();
 var orphan = BridgePrefabPersistence.ResourcePath(cancelled + "-en-US", "Locales").Path + ".cid";
 Directory.CreateDirectory(Path.GetDirectoryName(orphan)!);
 File.WriteAllText(orphan, "original cid");
+var reservations = BridgeBuilder.Settings.UiStringCatalog.LocaleIds.ToDictionary(x=>x,
+    x=>BridgePrefabPersistence.ResourcePath(cancelled+"-"+x,"Locales").Path);
+Check(!BridgeNativePresentation.Save(new(cancelled, "Cancelled"), out _, plannedLocales:reservations)
+    && File.ReadAllText(orphan) == "original cid" && reservations.Values.All(p=>!File.Exists(p)),
+    "new creation must reject a late locale sidecar before writing any dictionary");
+Console.WriteLine("PASS planned locale batch rejects a late orphan before the first write.");
 Check(!BridgeNativePresentation.Save(new(cancelled, "Cancelled"), out _, () => false)
     && !AssetDatabase.user.Items.Any(a => a.path.Contains(cancelled))
     && Directory.GetFiles(Path.GetDirectoryName(orphan)!).Single() == orphan && File.ReadAllText(orphan) == "original cid",

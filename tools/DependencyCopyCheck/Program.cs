@@ -20,7 +20,18 @@ foreach (var bytes in new[] {
  Encoding.Unicode.GetBytes("CID:"+empty+" CID:"+b),
  new byte[]{0x7f}.Concat(Encoding.Unicode.GetBytes("CID:"+empty+" CID:"+b)).ToArray()
 }) Check(BridgeDependencyCopies.References(bytes).SequenceEqual(new[]{b}), "UTF-8/UTF-16/unaligned empty references excluded while real dependencies remain");
-Check(BridgeDependencyCopies.Save(root,owner,new[]{a},Resolve,out var count,out var err,out var written)&&count==2&&written==4, "recursive binary references, cycle termination, native boundary, per-CID dedup: "+err);
+var reservationFailure = new IOException("reservation failure");
+Exception? observedFailure = null;
+Check(!BridgeDependencyCopies.Save(root,owner,new[]{a},Resolve,out _,out _,out var beforeCopy,
+    failed: ex => observedFailure=ex, reserve: _ => throw reservationFailure) && beforeCopy==0 &&
+    ReferenceEquals(observedFailure,reservationFailure), "failed reservation preserves the original IOException before copying");
+var planned = new List<string>();
+Check(BridgeDependencyCopies.Save(root,owner,new[]{a},Resolve,out var count,out var err,out var written,
+    reserve: path => {
+        planned.Add(path);
+        if (planned.Any(p => File.Exists(p) || File.Exists(p+".cid"))) throw new Exception("copy before complete batch");
+    })&&count==2&&written==4, "recursive binary references, cycle termination, native boundary, per-CID dedup: "+err);
+Check(planned.Count == 2 && planned.All(p => File.Exists(p) && File.Exists(p+".cid")), "all external pairs reserved before first copy");
 var metadataOwner="b33333333-3333-3333-3333-333333333333";
 var metadataCid=new string('e',32); var texturePayloadCid=new string('f',32);
 sources[metadataCid]=new(){Owned=true,Extension=".json",Bytes=Encoding.UTF8.GetBytes("{\"TextureReference\":\"CID:"+texturePayloadCid+"\"}")};

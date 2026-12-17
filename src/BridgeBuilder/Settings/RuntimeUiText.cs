@@ -396,21 +396,6 @@ internal static class RuntimeUiText
             "O processamento de {0} pontes permanece incompleto. Consulte o registro do Bridge Builder.",
             "Обработка мостов не завершена: {0}. Подробности в журнале Bridge Builder."
         },
-        ["BridgeSelfCheckInterrupted"] = new[]
-        {
-            "Self-check was interrupted. Additional results could not be determined; see the Bridge Builder log.",
-            "自检已中断，无法确定其余结果。请查看 Bridge Builder 日志。",
-            "自檢已中斷，無法確定其餘結果。請查看 Bridge Builder 日誌。",
-            "Die Selbstprüfung wurde unterbrochen. Weitere Ergebnisse konnten nicht ermittelt werden; siehe Bridge Builder-Protokoll.",
-            "La comprobación se interrumpió. No se pudieron determinar los demás resultados; consulta el registro de Bridge Builder.",
-            "La vérification a été interrompue. Les autres résultats sont indéterminés ; consultez le journal de Bridge Builder.",
-            "Il controllo è stato interrotto. Non è stato possibile determinare gli altri risultati; consulta il registro di Bridge Builder.",
-            "自己診断が中断され、残りの結果を確認できませんでした。Bridge Builder のログを確認してください。",
-            "자가 진단이 중단되어 나머지 결과를 확인할 수 없습니다. Bridge Builder 로그를 확인하세요.",
-            "Kontrola została przerwana. Nie można ustalić pozostałych wyników; sprawdź dziennik Bridge Builder.",
-            "A verificação foi interrompida. Não foi possível determinar os demais resultados; consulte o registro do Bridge Builder.",
-            "Проверка прервана. Остальные результаты не определены; см. журнал Bridge Builder."
-        },
         ["BridgeSelfCheckRestart"] = new[]
         {
             "The game will restart shortly.",
@@ -1606,66 +1591,6 @@ internal static class RuntimeUiText
             "Falha ao criar: rede superior indisponível.",
             "Ошибка создания: верхняя сеть недоступна."
         },
-        ["StyleUnavailable"] = new[]
-        {
-            "Creation failed: bridge prototype or required content is unavailable.",
-            "创建失败：所选桥梁原型或前置内容已不可用。",
-            "建立失敗：所選橋梁原型或前置內容已不可用。",
-            "Erstellen fehlgeschlagen: Brückenvorlage oder Voraussetzung fehlt.",
-            "Error al crear: faltan el prototipo o sus requisitos.",
-            "Création impossible : modèle ou dépendance indisponible.",
-            "Creazione fallita: prototipo o contenuto richiesto non disponibile.",
-            "作成失敗：橋の原型または必要なコンテンツが利用できません。",
-            "생성 실패: 교량 원형 또는 필수 콘텐츠를 사용할 수 없습니다.",
-            "Tworzenie nie powiodło się: brak pierwowzoru lub wymaganej zawartości.",
-            "Falha ao criar: protótipo ou conteúdo necessário indisponível.",
-            "Ошибка создания: прототип или зависимость недоступны."
-        },
-        ["LowerUnavailable"] = new[]
-        {
-            "Creation failed: selected lower network is unavailable.",
-            "创建失败：所选下层道路或轨道已不可用。",
-            "建立失敗：所選下層道路或軌道已不可用。",
-            "Erstellen fehlgeschlagen: Unteres Netz nicht verfügbar.",
-            "Error al crear: la red inferior no está disponible.",
-            "Création impossible : réseau inférieur indisponible.",
-            "Creazione fallita: rete inferiore non disponibile.",
-            "作成失敗：選択した下層ネットワークが利用できません。",
-            "생성 실패: 선택한 하층 네트워크를 사용할 수 없습니다.",
-            "Tworzenie nie powiodło się: dolna sieć niedostępna.",
-            "Falha ao criar: rede inferior indisponível.",
-            "Ошибка создания: нижняя сеть недоступна."
-        },
-        ["NoDoublePrototype"] = new[]
-        {
-            "Creation failed: this style has no double-deck prototype.",
-            "创建失败：该桥型没有双层原型。",
-            "建立失敗：該橋型沒有雙層原型。",
-            "Erstellen fehlgeschlagen: Keine zweistöckige Vorlage.",
-            "Error al crear: no hay prototipo de dos niveles.",
-            "Création impossible : aucun modèle à deux niveaux.",
-            "Creazione fallita: nessun prototipo a due livelli.",
-            "作成失敗：この種類に二層の原型はありません。",
-            "생성 실패: 이 유형에는 복층 원형이 없습니다.",
-            "Tworzenie nie powiodło się: brak pierwowzoru dwupoziomowego.",
-            "Falha ao criar: sem protótipo de dois níveis.",
-            "Ошибка создания: нет двухъярусного прототипа."
-        },
-        ["NoSinglePrototype"] = new[]
-        {
-            "Creation failed: this style has no single-deck prototype.",
-            "创建失败：该桥型没有单层原型。",
-            "建立失敗：該橋型沒有單層原型。",
-            "Erstellen fehlgeschlagen: Keine einstöckige Vorlage.",
-            "Error al crear: no hay prototipo de un nivel.",
-            "Création impossible : aucun modèle à un niveau.",
-            "Creazione fallita: nessun prototipo a un livello.",
-            "作成失敗：この種類に単層の原型はありません。",
-            "생성 실패: 이 유형에는 단층 원형이 없습니다.",
-            "Tworzenie nie powiodło się: brak pierwowzoru jednopoziomowego.",
-            "Falha ao criar: sem protótipo de um nível.",
-            "Ошибка создания: нет одноярусного прототипа."
-        },
         ["ExportStateUnavailable"] = new[]
         {
             "Could not read export-state.tsv. No bridge was changed. See the Bridge Builder log.",
@@ -1680,21 +1605,6 @@ internal static class RuntimeUiText
             "Nie można odczytać pliku export-state.tsv. Nie zmieniono żadnego mostu. Sprawdź dziennik Bridge Builder.",
             "Não foi possível ler export-state.tsv. Nenhuma ponte foi alterada. Consulte o registro do Bridge Builder.",
             "Не удалось прочитать файл export-state.tsv. Мосты не изменены. См. журнал Bridge Builder."
-        },
-        ["UuidFailed"] = new[]
-        {
-            "Creation failed: could not reserve the bridge directory. See the Bridge Builder log.",
-            "创建失败：无法预留桥梁目录。请查看 Bridge Builder 日志。",
-            "建立失敗：無法保留橋梁目錄。請查看 Bridge Builder 記錄。",
-            "Erstellen fehlgeschlagen: Das Brückenverzeichnis konnte nicht reserviert werden. Siehe Bridge-Builder-Protokoll.",
-            "Error al crear: no se pudo reservar el directorio del puente. Consulta el registro de Bridge Builder.",
-            "Échec de création : impossible de réserver le dossier du pont. Consultez le journal de Bridge Builder.",
-            "Creazione fallita: impossibile riservare la cartella del ponte. Consulta il registro di Bridge Builder.",
-            "作成失敗：橋のディレクトリを確保できませんでした。Bridge Builder のログを確認してください。",
-            "생성 실패: 교량 디렉터리를 확보할 수 없습니다. Bridge Builder 로그를 확인하세요.",
-            "Tworzenie nie powiodło się: nie można zarezerwować katalogu mostu. Sprawdź dziennik Bridge Builder.",
-            "Falha ao criar: não foi possível reservar a pasta da ponte. Consulte o registro do Bridge Builder.",
-            "Ошибка создания: не удалось зарезервировать папку моста. См. журнал Bridge Builder."
         },
         ["CreatedActive"] = new[]
         {

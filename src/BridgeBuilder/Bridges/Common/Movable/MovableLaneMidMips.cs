@@ -113,8 +113,8 @@ internal static class MovableLaneMidMips
         }
         if (payload == null) { error = "Missing native lane MidMips membership: " + source.id; return false; }
         var database = preview?.NativeAssets ?? AssetDatabase.user;
-        var result = database.AddAsset<MidMipCacheAsset>(AssetDataPath.Create(
-            BridgeAssetInfo.OwnedDirectory(owner, "Appearance/MidMips/" + target.id.guid), tag, EscapeStrategy.None));
+        var result = database.AddAsset<MidMipCacheAsset>(BridgeBuilder.Runtime.BridgePrefabPersistence.CachePath(
+            BridgeAssetInfo.OwnedDirectory(owner, "Appearance/MidMips/" + target.id.guid), tag));
         assets.Add(result);
         using (var output = result.GetWriteStream()) output.Write(payload, 0, payload.Length);
         // The provisional Surface-ID folder isolates the native write; persisted

@@ -75,7 +75,8 @@ internal static class BridgeDependencyCopies
 
     internal static bool Save(string gameRoot, string owner, IEnumerable<string> seeds,
         Func<string, Source?> resolve, out int count, out string error, out int writtenFiles,
-        Action<string, Source>? observed = null, Action<Exception>? failed = null, DependencySaveTimings? timing = null)
+        Action<string, Source>? observed = null, Action<Exception>? failed = null, DependencySaveTimings? timing = null,
+        Action<string>? reserve = null)
     {
         writtenFiles = 0;
         count = 0;
@@ -126,6 +127,7 @@ internal static class BridgeDependencyCopies
                 {
                     activeCid = copy.Key; phase = "verify/copy destination";
                     if(!TryDestination(gameRoot,owner,copy.Key,copy.Value,out var path,out var destinationError)){error=destinationError!;return false;}
+                    reserve?.Invoke(path);
                     destinations.Add(copy.Key, path);
                     targets.Add(path);
                     targets.Add(path + ".cid");
@@ -191,7 +193,7 @@ internal static class BridgeDependencyCopies
         catch (Exception exception) when (exception is not UnauthorizedAccessException)
         {
             error = $"Dependency persistence failed: owner={owner}; CID={activeCid}; phase={phase}; {exception.GetType().Name}: {exception.Message}";
-            failed?.Invoke(new InvalidOperationException(error, exception));
+            failed?.Invoke(exception is IOException ? exception : new InvalidOperationException(error, exception));
             return false;
         }
     }

@@ -43,6 +43,12 @@ try {
     var carried=Child(new PrefabBase(),"Upper");
     carried.Target.name=owner+"_Upper";
     var products=new BridgeDeckProducts { Main=deck.Target, Carried=carried.Target };
+    BridgePrefabPersistence.CreationPlan Plan(List<PrefabCloneNode> nodes)
+    {
+        using var scope = BridgeDirectoryPlan.Current == null
+            ? new BridgeDirectoryPlan(sandbox, owner, Array.Empty<string>()) : null;
+        return BridgePrefabPersistence.PlanNew(nodes, products, BridgeDirectoryPlan.Current!);
+    }
     void ResetBindings() {
         foreach(var target in written.Keys) target.asset=null;
         written.Clear();
@@ -61,7 +67,7 @@ try {
         var unique=Child(new NetSectionPrefab(),"Unique");
         var entries=new List<PrefabCloneNode>{section,piece,lane,displaced,again,same,rootCollision,deck,carriedCollision,carried,unique};
         if(reverse) entries.Reverse();
-        var plan=BridgePrefabPersistence.PlanNew(entries,products,sandbox,owner);
+        var plan=Plan(entries);
         Check(written.Count==0 && section.Target.name==owner+"-RB_2.5","planning has no registration or rename side effects");
         plan.Save(registry);
         Check(written.Count==10 && entries.Count==10 && written.Values.Distinct(BridgeFileAccess.PathComparer).Count()==10,
@@ -74,6 +80,67 @@ try {
               section.Target.name==owner+"-RB_2.5_2","zero-based PrefabID order independent of input order");
         Check(Leaf(displaced)=="RB_2_5_0_0.Prefab" && Leaf(again)=="RB_2_5_0_0_0.Prefab","secondary conflicts cascade");
     }
+    foreach (var reverse in new[] { false, true })
+    {
+        ResetBindings();
+        using var tree = new BridgeDirectoryPlan(sandbox, owner, new[] { "en-US", "zh-HANS" });
+        var path = Path.Combine(sandbox, "ImportedData", owner);
+        var chain = new[] { "A", "A", "A_0", "A_0_0", "A_0_0_0" }
+            .Select(name => Child(new NetSectionPrefab(), name)).ToArray();
+        var entries = chain.Concat(new[] { deck, carried }).ToList();
+        if (reverse) entries.Reverse();
+        var plan = Plan(entries);
+        var expected = new[] { "A_0", "A_1", "A_0_0", "A_0_0_0", "A_0_0_0_0" };
+        if (reverse) (expected[0], expected[1]) = (expected[1], expected[0]);
+        Check(written.Count == 0 && chain[0].Target.name == owner+"-A", "preflight");
+        plan.Save(registry);
+        for (int i = 0; i < expected.Length; i++)
+        {
+            var file = Path.Combine(path, "Prefabs", expected[i] + ".Prefab");
+            var leaf = tree.Lookup(file);
+            Check(leaf.Reserved && leaf.Pending == null && ReferenceEquals(leaf.Target, chain[i].Target) &&
+                tree.Lookup(file + ".cid").Reserved && Leaf(chain[i]) == expected[i] + ".Prefab" &&
+                chain[i].Target.name == owner + "-" + expected[i], "cascade assignment " + expected[i]);
+        }
+        var geometry = BridgePrefabPersistence.ResourcePath(owner+" A", "Geometry", ".Geometry");
+        var surface = BridgePrefabPersistence.ResourcePath(owner+" A", "Appearance", ".Surface");
+        var texture = BridgePrefabPersistence.ResourcePath(owner+" A", "Appearance", ".Texture");
+        var cache = BridgePrefabPersistence.CachePath(BridgeAssetInfo.OwnedDirectory(owner,"Appearance/MidMips/cache"),"TS1_MB2");
+        var vt = tree.Resource(BridgeAssetInfo.OwnedDirectory(owner,"Appearance/VT"),"A",".VTSurface");
+        var dependency = Path.Combine(path,"Dependencies","cache","TS1_MB2.MidMips");
+        tree.Reserve(dependency);
+        foreach (var file in new[] { dependency, Path.Combine(path,"Locales","en-US.loc"),
+            Path.Combine(path,"Locales","zh-HANS.loc"), Path.Combine(sandbox, geometry.ToPath(new()) + ".Geometry"),
+            Path.Combine(sandbox, surface.ToPath(new()) + ".Surface"), Path.Combine(sandbox, texture.ToPath(new()) + ".Texture"),
+            Path.Combine(sandbox, cache.ToPath(new()) + ".MidMips"), Path.Combine(sandbox, vt.ToPath(new()) + ".VTSurface") })
+            Check(tree.Lookup(file).Reserved && tree.Lookup(file + ".cid").Reserved, "planned pair " + Path.GetFileName(file));
+        foreach (var file in new[]{dependency,dependency+".cid",Path.GetDirectoryName(dependency)!,Path.Combine(dependency,"nested"),Path.Combine(sandbox,"other")})
+        {
+            try { tree.Reserve(file); throw new Exception("invalid destination accepted: " + file); }
+            catch (IOException) {}
+        }
+        BridgePrefabPersistence.ResourcePath(owner+" A_0","Geometry",".Geometry");
+        for (int i=1;i<=1000;i++)
+        {
+            var next = BridgePrefabPersistence.ResourcePath(owner+" A","Geometry",".Geometry");
+            if (Path.GetFileName(next.ToPath(new())) != "A_"+i) throw new Exception("resource rank "+i);
+        }
+        Check(true, "1000 repeated geometry claims skip reserved suffixes");
+    }
+    ResetBindings();
+    using (var tree = new BridgeDirectoryPlan(sandbox, owner, new[]{"en-US"}))
+    {
+        var path = Path.Combine(sandbox, "ImportedData", owner, "Prefabs");
+        foreach (var stem in new[]{"A_0","A_0_0","A_0_0_0"}) tree.Reserve(Path.Combine(path,stem+".Prefab"));
+        var a=Child(new NetLanePrefab(),"A");
+        var b=Child(new NetLanePrefab(),"A");
+        Plan(new(){a,b,deck,carried}).Save(registry);
+        Check(Leaf(a)=="A_0_0_0_0.Prefab" && Leaf(b)=="A_1.Prefab" && a.Target.name==owner+"-A_0_0_0_0",
+            "three already assigned leaves force three retries without changing rank one");
+        Check(tree.LocalePaths["en-US"] == Path.Combine(sandbox,"ImportedData",owner,"Locales","en-US.loc"),
+            "publication receives the reserved locale path");
+    }
+    Check(BridgeDirectoryPlan.Current == null, "owner scope released");
     ResetBindings();
     var x=Child(new NetSectionPrefab(),"x");
     var y=Child(new NetSectionPrefab(),"y");
@@ -82,7 +149,7 @@ try {
     x.Target.Hash="bb"; y.Target.Hash=z.Target.Hash="aa";
     var dot=Child(new NetPiecePrefab(),"Part.2");
     var colon=Child(new NetPiecePrefab(),"Part:2");
-    BridgePrefabPersistence.PlanNew(new(){x,y,z,colon,dot,deck,carried},products,sandbox,owner).Save(registry);
+    Plan(new(){x,y,z,colon,dot,deck,carried}).Save(registry);
     Check(Leaf(y)=="Part_0.Prefab" && Leaf(z)=="Part_1.Prefab" && Leaf(x)=="Part_2.Prefab" &&
           y.Target.name=="Part-"+owner+"_0","hash ordering, stable exact ties and trailing owner suffix");
     Check(Leaf(dot)=="Part_2_0.Prefab" && Leaf(colon)=="Part_2_1.Prefab","ordinal name ordering");
@@ -93,7 +160,7 @@ try {
         var left=Child(new NetLanePrefab(),"Part");
         var right=Child(new NetLanePrefab(),"Part");
         File.WriteAllText(file,"original");
-        try { BridgePrefabPersistence.PlanNew(new(){left,right,deck,carried},products,sandbox,owner); throw new Exception("expected conflict"); }
+        try { Plan(new(){left,right,deck,carried}); throw new Exception("expected conflict"); }
         catch(IOException e) when(e.GetType()==typeof(IOException) && e.InnerException==null && e.Message.StartsWith("Prefab destination already exists:")) { }
         Check(written.Count==0 && left.Target.name==owner+"-Part" && File.ReadAllText(file)=="original","occupied file aborts before rename or registration");
         File.Delete(file);
@@ -102,7 +169,7 @@ try {
         ResetBindings();
         var upper=Child(new NetPiecePrefab(),"Side");
         var lower=Child(new NetPiecePrefab(),"side");
-        BridgePrefabPersistence.PlanNew(new(){lower,upper,deck,carried},products,sandbox,owner).Save(registry);
+        Plan(new(){lower,upper,deck,carried}).Save(registry);
         Check(Leaf(upper)=="Side_0.Prefab" && Leaf(lower)=="side_1.Prefab","filesystem case aliases share one ordinal ranking");
     }
     ResetBindings();
@@ -113,7 +180,7 @@ try {
         if(t is NetPiecePrefab) t.BoundId=new PrefabID("NetPiecePrefab","duplicate","same");
     };
     try {
-        BridgePrefabPersistence.PlanNew(new(){boundA,boundB,deck,carried},products,sandbox,owner).Save(registry);
+        Plan(new(){boundA,boundB,deck,carried}).Save(registry);
         throw new Exception("duplicate bound ID accepted");
     }
     catch(InvalidOperationException e) when(e.Message.StartsWith("Duplicate registered PrefabID:")) {}
@@ -124,7 +191,7 @@ try {
     var missing=Child(new NetLanePrefab(),"Missing");
     PrefabAssetExtensions.OnBind=t=> { if(ReferenceEquals(t,missing.Target)) t.asset=null; };
     try {
-        BridgePrefabPersistence.PlanNew(new(){missing,deck,carried},products,sandbox,owner).Save(registry);
+        Plan(new(){missing,deck,carried}).Save(registry);
         throw new Exception("missing binding accepted");
     }
     catch(InvalidOperationException e) when(e.Message.StartsWith("Prefab did not retain its planned binding:")) {}
@@ -136,7 +203,7 @@ try {
     registry.Registered.Add(foreign.GetPrefabID(),foreign);
     PrefabAssetExtensions.OnBind=t=> { if(ReferenceEquals(t,active.Target)) t.Hash="bound"; };
     try {
-        BridgePrefabPersistence.PlanNew(new(){active,deck,carried},products,sandbox,owner).Save(registry);
+        Plan(new(){active,deck,carried}).Save(registry);
         throw new Exception("occupied native ID accepted");
     }
     catch(InvalidOperationException e) when(e.Message.StartsWith("PrefabID already registered to another object:")) {}
@@ -148,7 +215,7 @@ try {
     registry.Registered.Add(foreign.GetPrefabID(),foreign);
     var different=Child(new NetLanePrefab(),"Live");
     different.Target.Hash="other";
-    BridgePrefabPersistence.PlanNew(new(){different,deck,carried},products,sandbox,owner).Save(registry);
+    Plan(new(){different,deck,carried}).Save(registry);
     Check(saves+1==CS2Mods.Shared.Export.PrefabAssetWriter.Saves,
         "same registry object and equal names with different hashes remain valid");
     var db=new FakeDatabase(sandbox);

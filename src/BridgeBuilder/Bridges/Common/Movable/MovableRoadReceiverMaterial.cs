@@ -34,7 +34,7 @@ internal static class MovableRoadReceiverMaterial
                 using (var bytes = new MemoryStream()) { input.CopyTo(bytes); data = bytes.ToArray(); }
                 var database = preview?.NativeAssets ?? AssetDatabase.user;
                 result = database.AddAsset<SurfaceAsset>(BridgePrefabPersistence.ResourcePath(
-                    owner + " Road Receiver " + source.id, "Appearance"));
+                    owner + " Road Receiver " + source.id, "Appearance", ".Surface"));
                 assets.Add(result);
                 if (!MovableMaterialConversion.TryWriteDescriptor(data, source.materialTemplateHash, result, out error)) return false;
             }
