@@ -39,10 +39,10 @@ the direct source first and an empty array for base-game styles. Every listed so
 available; missing content does not trigger a fallback to another owner. See the
 [source availability rules](docs/specs/cross-environment-spec.md#dlc-and-mod-compatibility).
 The V-pylon double-deck cable-stayed bridge (`Extradosed01`) accepts base-game variants only,
-never the duplicate Bridge Expansion Pack version. Existing bridge assets are unchanged.
+never the duplicate Bridge Expansion Pack Updated version. Existing bridge assets are unchanged.
 
 The DLC landmark `GoldenGate` supports **single-deck generation only**. The separate Bridge Expansion
-Pack style `GoldenGateDouble` uses its own double-deck archetype. Preview/export/create requests must
+Pack Updated style `GoldenGateDouble` uses its own double-deck archetype. Preview/export/create requests must
 respect each style's supported arrangement. Existing saved bridges are not reconstructed by this rule.
 
 Road Builder is **optional compatibility, not a required dependency**. Without it installed and
@@ -79,6 +79,8 @@ Optional integrations are described in the [publishing description](docs/publish
 changes made in the Bridge Builder management panel. Names remain available after cold loading;
 renaming does not change UUID identity or player-assigned names of placed city objects.
 
+[Placemaker](https://mods.paradoxplaza.com/mods/163638/Windows) supports road coloring on bridges created with Bridge Builder.
+
 [The Curbside Mod](https://mods.paradoxplaza.com/mods/165355/Windows) can draw markings on
 Bridge Builder bridges. It cannot change markings on the movable sections of movable bridges.
 
@@ -109,8 +111,8 @@ The [generator router](src/BridgeBuilder/Bridges/BridgeGeneratorRouter.cs) lists
 | Base game (no external source entry) | ArcPedestrian, CoveredPedestrian, WoodenCovered, Suspension, Extradosed01, ExtradosedLarge, CableStayed, TrussArch01, TrussArch, TiedArch, Grand |
 | Bridges & Ports DLC | PedestrianDraw01, PedestrianDraw02, Draw01, Draw02, Draw03, Lift01, Lift02, Lift03, Lift04, Lift05, CoveredWood, Suspension01, Suspension02, SuspensionGolden, Extradosed02, Extradosed03, TrussArch02, TrussArch03 |
 | San Francisco Set DLC | GoldenGate |
-| [Bridge Expansion Pack Updated](https://mods.paradoxplaza.com/mods/172705/Windows) or [[Deprecated] Bridge Expansion Pack](https://mods.paradoxplaza.com/mods/92245/Windows) | TrussViaduct, SuspensionDouble |
-| Either edition of Bridge Expansion Pack and San Francisco Set DLC | ArtDecoViaduct, GoldenGateDouble |
+| [Bridge Expansion Pack Updated](https://mods.paradoxplaza.com/mods/172705/Windows) | TrussViaduct, SuspensionDouble |
+| Bridge Expansion Pack Updated and San Francisco Set DLC | ArtDecoViaduct, GoldenGateDouble |
 | [GO 224m Viaduct Bridge](https://mods.paradoxplaza.com/mods/166012/Windows) | GOViaduct |
 | [上海南浦大桥](https://mods.paradoxplaza.com/mods/162995/Windows) | Nanpu |
 | [卢浦大桥](https://mods.paradoxplaza.com/mods/151335/Windows) | Lupu |

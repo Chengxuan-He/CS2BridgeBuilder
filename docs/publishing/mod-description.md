@@ -24,8 +24,6 @@ Bridge Builder combines available roads or tracks with supported bridge styles i
 * Bridge assets
   * [Bridge Expansion Pack Updated](https://mods.paradoxplaza.com/mods/172705/Windows)
   * [Bridge Expansion Pack: B&P Updated](https://mods.paradoxplaza.com/mods/172706/Windows)
-  * [[Deprecated] Bridge Expansion Pack](https://mods.paradoxplaza.com/mods/92245/Windows)
-  * [[Deprecated] Bridge Expansion Pack: B&P](https://mods.paradoxplaza.com/mods/124160/Windows)
   * [GO 224m Viaduct Bridge](https://mods.paradoxplaza.com/mods/166012/Windows)
   * [上海南浦大桥](https://mods.paradoxplaza.com/mods/162995/Windows)
   * [卢浦大桥](https://mods.paradoxplaza.com/mods/151335/Windows)
@@ -46,26 +44,29 @@ Bridge Builder combines available roads or tracks with supported bridge styles i
 * Asset importing
   * [ExtraAssetsImporter](https://mods.paradoxplaza.com/mods/80529/Windows)
 
-* Road markings
+* Road markings and coloring
+  * [Placemaker](https://mods.paradoxplaza.com/mods/163638/Windows)
   * [The Curbside Mod](https://mods.paradoxplaza.com/mods/165355/Windows)
 
 ### Notes
 
-Install and enable the required content for each style. For styles from Bridge Expansion Pack, use Bridge Expansion Pack Updated or the original pack. Both B&P editions are optional. Missing required content hides only the affected styles.
+Install and enable the required content for each style. Missing required content hides only the affected styles.
 
 Bridges &amp; Ports DLC is not required to use Bridge Builder. Only bridge styles that use its content require it.
 
 These integrations are optional; select only content you use. Generic truss styles also require DIY Truss Bridge Kit. The swing bridge style requires Bridges &amp; Ports in addition to its source mod.
 
-Art Deco Viaduct and double-deck Golden Gate from Bridge Expansion Pack also require San Francisco Set DLC. Bridge Expansion Pack: B&P remains optional compatible content, not a registered prerequisite for the current styles.
+Art Deco Viaduct and double-deck Golden Gate from Bridge Expansion Pack Updated also require San Francisco Set DLC. Bridge Expansion Pack: B&P Updated remains optional compatible content, not a registered prerequisite for the current styles.
 
 Find It displays saved bridge names, including changes made in Bridge Builder’s management panel.
+
+You can use Placemaker’s road coloring tool to recolor roads on bridges created with Bridge Builder.
 
 The Curbside Mod can draw markings on Bridge Builder bridges. It cannot change markings on the movable sections of movable bridges.
 
 Follow Street Studio’s own guidance: disable Road Builder when using its independent fork.
 
-Install the game/DLC and optional mod content required by the roads or supported bridge styles you select. The double-deck Golden Gate style comes from Bridge Expansion Pack, not the base single-deck Golden Gate prototype.
+Install the game/DLC and optional mod content required by the roads or supported bridge styles you select. The double-deck Golden Gate style comes from Bridge Expansion Pack Updated, not the base single-deck Golden Gate prototype.
 
 Keep Bridge Builder installed and enabled. Mod-owned precompiled material programs require its startup registration; operation after disabling or uninstalling the mod is not supported. Required game/DLC resources remain prerequisites. Saved bridges have their own dependency snapshots; updating the mod does not regenerate their geometry.
 
@@ -102,8 +103,6 @@ Bridge Builder 可在《城市：天际线 II》中将可用道路或轨道与�
 * 桥梁资产
   * [Bridge Expansion Pack Updated](https://mods.paradoxplaza.com/mods/172705/Windows)
   * [Bridge Expansion Pack: B&P Updated](https://mods.paradoxplaza.com/mods/172706/Windows)
-  * [[Deprecated] Bridge Expansion Pack](https://mods.paradoxplaza.com/mods/92245/Windows)
-  * [[Deprecated] Bridge Expansion Pack: B&P](https://mods.paradoxplaza.com/mods/124160/Windows)
   * [GO 224m Viaduct Bridge](https://mods.paradoxplaza.com/mods/166012/Windows)
   * [上海南浦大桥](https://mods.paradoxplaza.com/mods/162995/Windows)
   * [卢浦大桥](https://mods.paradoxplaza.com/mods/151335/Windows)
@@ -124,26 +123,29 @@ Bridge Builder 可在《城市：天际线 II》中将可用道路或轨道与�
 * 资产导入
   * [ExtraAssetsImporter](https://mods.paradoxplaza.com/mods/80529/Windows)
 
-* 道路标线
+* 道路标线与染色
+  * [Placemaker](https://mods.paradoxplaza.com/mods/163638/Windows)
   * [The Curbside Mod](https://mods.paradoxplaza.com/mods/165355/Windows)
 
 ### 注意事项
 
-请安装并启用桥型所需的内容。使用 Bridge Expansion Pack 系列桥型时，建议切换到 Bridge Expansion Pack Updated，原版仍受支持。两个 B&P 版本均为可选内容。缺失所需内容只会隐藏相关桥型。
+请安装并启用桥型所需的内容。缺失所需内容只会隐藏相关桥型。
 
 使用 Bridge Builder 不需要 Bridges &amp; Ports DLC；只有使用该 DLC 内容的桥梁样式才需要安装它。
 
 上述模组为可选兼容内容，按所需内容选择。通用桁架桥型还需要 DIY Truss Bridge Kit；平转桥型除来源模组外还需要 Bridges &amp; Ports。
 
-Bridge Expansion Pack 的 Art Deco 高架桥和双层金门大桥还需要 San Francisco Set DLC。Bridge Expansion Pack: B&P 仍为可选兼容内容，不是当前桥型登记的前置要求。
+Bridge Expansion Pack Updated 的 Art Deco 高架桥和双层金门大桥还需要 San Francisco Set DLC。Bridge Expansion Pack: B&P Updated 仍为可选兼容内容，不是当前桥型登记的前置要求。
 
 Find It 显示已保存的桥梁名称，包括在 Bridge Builder 管理面板中修改后的名称。
+
+可以使用 Placemaker 的道路染色功能，为 Bridge Builder 生成的桥梁路面改色。
 
 The Curbside Mod 可以在 Bridge Builder 桥梁上绘制标线，但不能更改活动桥可活动部分的标线。
 
 请遵循 Street Studio 的官方说明：使用其独立分支时停用 Road Builder。
 
-使用特定道路或受支持的桥型时，需要对应的游戏、DLC 或可选模组内容。双层金门桥来自 Bridge Expansion Pack，不是原版单层金门桥的双层模式。
+使用特定道路或受支持的桥型时，需要对应的游戏、DLC 或可选模组内容。双层金门桥来自 Bridge Expansion Pack Updated，不是原版单层金门桥的双层模式。
 
 请保持 Bridge Builder 安装并启用。模组预编译材质程序需要它在启动时注册，不支持停用或卸载后的正常使用。仍须保留必要的游戏和 DLC 资源。已保存桥梁拥有独立依赖副本，但更新模组不会重新生成其几何结构。
 
@@ -180,8 +182,6 @@ Bridge Builder 可在《Cities: Skylines II》中將可用道路或軌道與已�
 * 橋梁資產
   * [Bridge Expansion Pack Updated](https://mods.paradoxplaza.com/mods/172705/Windows)
   * [Bridge Expansion Pack: B&P Updated](https://mods.paradoxplaza.com/mods/172706/Windows)
-  * [[Deprecated] Bridge Expansion Pack](https://mods.paradoxplaza.com/mods/92245/Windows)
-  * [[Deprecated] Bridge Expansion Pack: B&P](https://mods.paradoxplaza.com/mods/124160/Windows)
   * [GO 224m Viaduct Bridge](https://mods.paradoxplaza.com/mods/166012/Windows)
   * [上海南浦大桥](https://mods.paradoxplaza.com/mods/162995/Windows)
   * [卢浦大桥](https://mods.paradoxplaza.com/mods/151335/Windows)
@@ -202,26 +202,29 @@ Bridge Builder 可在《Cities: Skylines II》中將可用道路或軌道與已�
 * 資產匯入
   * [ExtraAssetsImporter](https://mods.paradoxplaza.com/mods/80529/Windows)
 
-* 道路標線
+* 道路標線與染色
+  * [Placemaker](https://mods.paradoxplaza.com/mods/163638/Windows)
   * [The Curbside Mod](https://mods.paradoxplaza.com/mods/165355/Windows)
 
 ### 注意事項
 
-請安裝並啟用橋型所需的內容。使用 Bridge Expansion Pack 系列橋型時，建議切換至 Bridge Expansion Pack Updated，原版仍受支援。兩個 B&P 版本均為選用內容。缺少所需內容只會隱藏相關橋型。
+請安裝並啟用橋型所需的內容。缺少所需內容只會隱藏相關橋型。
 
 使用 Bridge Builder 不需要 Bridges &amp; Ports DLC；只有使用該 DLC 內容的橋梁樣式才需要安裝它。
 
 上述模組為選用相容內容，依所需內容選擇。通用桁架橋型還需要 DIY Truss Bridge Kit；平轉橋型除來源模組外還需要 Bridges &amp; Ports。
 
-Bridge Expansion Pack 的 Art Deco 高架橋和雙層金門大橋還需要 San Francisco Set DLC。Bridge Expansion Pack: B&P 仍為選用相容內容，不是目前橋型登記的前置要求。
+Bridge Expansion Pack Updated 的 Art Deco 高架橋和雙層金門大橋還需要 San Francisco Set DLC。Bridge Expansion Pack: B&P Updated 仍為選用相容內容，不是目前橋型登記的前置要求。
 
 Find It 顯示已儲存的橋梁名稱，包括在 Bridge Builder 管理面板中修改後的名稱。
+
+可以使用 Placemaker 的道路染色功能，為 Bridge Builder 產生的橋梁路面改色。
 
 The Curbside Mod 可以在 Bridge Builder 橋梁上繪製標線，但不能更改活動橋可活動部分的標線。
 
 請遵循 Street Studio 的官方說明：使用其獨立分支時停用 Road Builder。
 
-使用特定道路或受支援的橋型時，需要對應的遊戲、DLC 或選用模組內容。雙層金門橋來自 Bridge Expansion Pack，不是原版單層金門橋的雙層模式。
+使用特定道路或受支援的橋型時，需要對應的遊戲、DLC 或選用模組內容。雙層金門橋來自 Bridge Expansion Pack Updated，不是原版單層金門橋的雙層模式。
 
 請保持 Bridge Builder 安裝並啟用。模組預編譯材質程式需要它在啟動時註冊，不支援停用或解除安裝後的正常使用。仍須保留必要的遊戲和 DLC 資源。已儲存橋梁擁有獨立相依副本，但更新模組不會重新生成其幾何結構。
 

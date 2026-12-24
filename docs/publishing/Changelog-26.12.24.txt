@@ -1,4 +1,4 @@
-- Added support for Bridge Expansion Pack Updated. Please switch to the updated pack if you use the original. Both remain supported.
+- Added support for Bridge Expansion Pack Updated. Please switch to the updated pack if you use the original.
 - Create piers, quays and dams with compatible roads or tracks and the required source content.
 - Click the 3D preview to rotate, pan and switch between parallel and perspective views. Adjust the field of view and antialiasing quality in the mod settings.
 - Fixed missing preview surfaces, misaligned pier ends and flickering road markings when switching views.
