@@ -95,7 +95,7 @@ connections at every LOD; these are distinct structural roles.
 Lift01 and Lift02 central-truss memberships follow the explicit complete-assembly rule in
 [bridge generation contract section 8](generation-spec.md#generation-8-stretch-or-translate-is-decided-by-one-thing-does-the-part-cross-the-bridges-centre), overriding default own-span stretching,
 side-part translation and base mapping for those measured members. Internal
-braces and narrow connectors share their complete assembly's `x -> k*x`; only the outermost
+braces and narrow connectors share their complete assembly's $x\mapsto kx$; only the outermost
 edge trusses retain their original mapping. Record assembly spans and connection
 residuals offline, apply the rule at every LOD including far supplements, and
 preserve bones/material modes with the corresponding affine normal/tangent frame.
@@ -108,13 +108,13 @@ connector's thickness or another style's span as its scale denominator.
 
 Related requirements: [Movable Spec](movable-spec.md#movable-3-archetype-evidence-and-immutable-mechanism-data), [Movable Contract](../contracts/movable-contract.md#movable-3-archetype-evidence-and-immutable-mechanism-data-part-2).
 
-The existing `x = 0` stretch/translate rule, tower-height/depth constraints and binary32 width audit
+The existing $x=0$ stretch/translate rule, tower-height/depth constraints and binary32 width audit
 remain in force, with the user-approved central railing post exception in [bridge generation contract section 8](generation-spec.md#generation-8-stretch-or-translate-is-decided-by-one-thing-does-the-part-cross-the-bridges-centre).
 The Draw03 complete moving/fixed truss and deck-adjacent base rules in that section also apply.
 The measured Draw02 central longitudinal girder retains its original narrow transverse
 section under general [section 8](generation-spec.md#generation-8-stretch-or-translate-is-decided-by-one-thing-does-the-part-cross-the-bridges-centre); it is not a transverse width member. Preserve original
 coordinates of that girder and its recorded adjoining horizontal closure-panel anchors.
-Its independent transverse moving-base supports follow `x -> x + sign(x) * d`, like
+Its independent transverse moving-base supports follow $x\mapsto x+\operatorname{sign}(x)d$, like
 the longitudinal side blocks, rather than proportional own-span widening; preserve
 the far merged shell's existing signed mapping. Hinge axles and unrelated mechanism
 parts retain their distinct measured transforms. Preserve the central hinge-plate
@@ -1051,7 +1051,7 @@ and the accepted prototype-derived path must be measured on its own inputs.
 
 Verify the complete source-to-output texel Jacobian, including its maximum singular value for
 oblique projections; checking two column lengths alone is insufficient. For each physical unit
-direction d, verify density using the final texture dimensions and UV Jacobian: sqrt((width * du/dm)^2 + (height * dv/dm)^2). Check both longitudinal and transverse
+direction d, verify density using the final texture dimensions and UV Jacobian: $\sqrt{\left(\mathrm{width}\cdot\frac{du}{dm}\right)^2+\left(\mathrm{height}\cdot\frac{dv}{dm}\right)^2}$. Check both longitudinal and transverse
 axes, including mirrored leaves, after cropping, packing and persistence. Preserve native scale
 within necessary block-alignment rounding; document rounding rather than claiming bit-exact density.
 Do not add triangles at Repeat boundaries or expand units to 16384-square full-span images.
@@ -1134,8 +1134,8 @@ LOD, through the shared preview, creation and persistence path. This authorized 
 replacement does not alter the general underside rule for other styles.
 
 The SwingBridge operator house, its platform and connected railing/support vertices
-use `x' = x + sign(x) * d` in the closed bridge frame, where `d` is the selected-road
-half-width difference and `sign(0) = 0`. Apply the mapping to vertices, not just the
+use $x'=x+\operatorname{sign}(x)d$ in the closed bridge frame, where `d` is the selected-road
+half-width difference and $\operatorname{sign}(0)=0$. Apply the mapping to vertices, not just the
 object origin; retain their original vertical coordinates and motion ownership.
 Use the corresponding measured membership at every LOD, including platforms joined
 into another source mesh. Preserve original material and UV mapping semantics.

@@ -7,6 +7,16 @@ using Unity.Mathematics;
 using UnityEngine;
 using BridgeBuilder.Runtime;
 
+if (args.Length == 2 && args[0] == "--culling")
+{
+    CullingCheck.Run(args[1]);
+    return;
+}
+if (args.Length == 2 && args[0] == "--waterfront")
+{
+    WaterfrontCheck.Run(args[1]);
+    return;
+}
 var folder=args[0];
 var lines=File.ReadAllLines(Path.Combine(folder,"bindings.txt"));
 int meshId=args.Length>1?int.Parse(args[1]):1;

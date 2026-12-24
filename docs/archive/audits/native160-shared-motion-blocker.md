@@ -41,7 +41,7 @@ This conditional failure is not established for the reported instance. `SubObjec
 
 ## Read-only saved-instance and numerical evidence
 
-The existing Draw01 owner `b8a014179-776d-42f9-a415-ad477f0370cf` was inspected without mutation. Its mechanism has moving connections 100/101, hinge positions Z = -81.3/+81.3 m, type 33 and speeds -0.015/+0.015. Saved decal projection volumes have height approximately 1.0000002 m. Attachment parent values include 0, 100 and 101; the files do not simply omit all moving parent bindings.
+The existing Draw01 owner `b8a014179-776d-42f9-a415-ad477f0370cf` was inspected without mutation. Its mechanism has moving connections 100/101, hinge positions $Z=-81.3,+ 81.3$ m, type 33 and speeds -0.015/+0.015. Saved decal projection volumes have height approximately 1.0000002 m. Attachment parent values include 0, 100 and 101; the files do not simply omit all moving parent bindings.
 
 `work/decal160/motion-evidence.py` reproduces the distance-dependent projection failure numerically using explicit synthetic angular differences and these measured volume heights. An 80 m radius with 0.5 degree sample difference produces 0.698 m receiver displacement in the old projector frame, outside a roughly 0.5 m half-height; the hinge remains coincident. These angle differences are test inputs, **not measured game frame differences or observed animation speeds**. Same-sample transforms eliminate this geometric difference by construction, but this numerical control does not implement a native same-sample binding.
 

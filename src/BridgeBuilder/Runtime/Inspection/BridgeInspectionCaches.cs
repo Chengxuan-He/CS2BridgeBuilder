@@ -24,8 +24,9 @@ internal sealed class BridgeInspectionCaches
         _ownerPaths.TryGetValue(owner + "/" + cid, out var path) ? path : null;
     private bool _built;
     private string? _error;
+#if DEBUG && BRIDGE_PROFILING
     internal int Traversals { get; private set; }
-    internal int Headers { get; private set; }
+#endif
     internal BridgeInspectionCaches(Func<IEnumerable<MidMipCacheAsset>> registered,Func<IEnumerable<string>> paths)
     { _registered=registered;_paths=paths; }
 
@@ -47,7 +48,10 @@ internal sealed class BridgeInspectionCaches
 
     private void Build()
     {
-        _built=true;Traversals++;
+        _built=true;
+#if DEBUG && BRIDGE_PROFILING
+        Traversals++;
+#endif
         var readPaths=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var missing = new List<string>();
         bool Accept(string path)
@@ -71,7 +75,7 @@ internal sealed class BridgeInspectionCaches
         {
             try
             {
-                using var stream=open();Headers++;
+                using var stream=open();
                 if(!BridgeMidMipReferences.TryRead(stream,out var surfaces,out var failure))
                 { _error??="Native cache membership unavailable: "+entry.Cid+"; "+failure;return; }
                 if (BridgeDependencyPersistence.TryPathOwner(entry.Path, out var owner))

@@ -17,7 +17,7 @@ Three template-1 descriptors totaling 639 bytes are now active structural-region
 | Fixed sidewalk | 545 by 752 | 10 | approximately 2.9000245 by 4 metres |
 | Three-band moving carriageway | 311 by 827 | 10 | approximately 1.5 by 4 metres |
 
-All four channels, including real authored Control, retain the corrected full-mip source extraction. The VTSurface tail correction is `498 + high`. Original source chains contain 13 levels; each smaller unit retains its complete 10-level chain. No mip-zero-only chain regeneration was used.
+All four channels, including real authored Control, retain the corrected full-mip source extraction. The VTSurface tail correction is $498+\mathrm{high}$. Original source chains contain 13 levels; each smaller unit retains its complete 10-level chain. No mip-zero-only chain regeneration was used.
 
 The carriageway's three bands exactly match the measured original recipe and continuously cover normalized x from zero to one. The maximum required normalized-unit source span is 310.9127673744429 by 827 pixels; 311 by 827 therefore retains at least the original density (ratios 1.00028056945 and 1). Its physical texel density is approximately 207.33334 by 206.75 pixels per metre.
 

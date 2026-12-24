@@ -2,7 +2,7 @@
 
 Reviewed against the actual native main mesh projections at all three LODs. The positive-X
 control buildings at both fixed ends include their platforms, rails, stairs and support feet.
-They do not reach X = 0 and must move rigidly by the positive half-width displacement.
+They do not reach $X=0$ and must move rigidly by the positive half-width displacement.
 No building dimension, window spacing or column thickness may scale with the road.
 
 | LOD | Main-mesh faces | Independent glass faces |

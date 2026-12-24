@@ -53,7 +53,7 @@ Requirement values in this direct extraction are native numeric enum values, not
 
 `Sidewalk Piece 3.5 - NoTram` contains both `Boarding Lane 0` and `Pedestrian Lane 3`. The former has a `ParkingLane` component with slot size (0, 0). Native `NetInitializeSystem` lines 1582–1624 adds `LaneFlags.Parking`, then `LaneFlags.Virtual` when slot width is zero. Therefore the presence of `ParkingLane` alone is not evidence of physical parking spaces. A blanket rejection of pieces containing parking metadata would reject the native sidewalk itself. This does not establish support for actual parking or stops on a moving leaf.
 
-`Median Intersection Piece 0` has declared width 0 but 53 vertices and 189 indices, with bounds spanning X=-1 to X=1. It has no `NetPieceLanes`. Zero allocation width and absent lanes must not discard its geometry or assign a road role by default. Its conditional selection still belongs to the native composition path.
+`Median Intersection Piece 0` has declared width 0 but 53 vertices and 189 indices, with bounds spanning $X=-1$ to $X=1$. It has no `NetPieceLanes`. Zero allocation width and absent lanes must not discard its geometry or assign a road role by default. Its conditional selection still belongs to the native composition path.
 
 `Car Drive Piece 3`, `Sidewalk Piece 3.5 - NoTram` and `Median Intersection Piece 0` reference the same surface GUID fields: (-103098415, 1441766470, -2145415030, 700421056). Surface identity cannot distinguish their motion partitions.
 

@@ -75,7 +75,7 @@ Check(!stale.DeletedEntities.Contains(retained) && !stale.DeletedEntities.Contai
 manager.AddComponent<Deleted>(realSurvivor);
 Check(!stale.CanApply(manager, out _), "a vanished replacement edge blocks the map phase");
 bool began = false;
-try { stale.Apply(manager, () => began = true); throw new Exception("unsafe plan applied"); } catch (InvalidOperationException) { }
+if (stale.Apply(manager, () => began = true)) throw new Exception("unsafe plan applied");
 Check(!began, "rejected map validation never commits deletion intent");
 Check(!manager.HasComponent<Deleted>(targetEdge) && manager.GetComponentData<PrefabRef>(shared).m_Prefab == upper,
     "failed validation leaves original map untouched");
@@ -91,6 +91,8 @@ Check(manager.GetComponentData<PrefabRef>(shared).m_Prefab == foreign && !manage
 Check(BridgeInstanceRemoval.PlacedPrefabs(manager).SetEquals(new[]{foreign}),
     "map-only snapshot ignores deleted edges and non-network records");
 
+DamRemovalChecks.Run(Check);
+AttachmentRemovalChecks.Run(Check);
 OwnedObjectChecks.Run(Check);
 PillarOwnershipChecks.Run(Check);
 SharedNodeChecks.Run(Check);

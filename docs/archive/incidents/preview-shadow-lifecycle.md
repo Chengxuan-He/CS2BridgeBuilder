@@ -6,7 +6,7 @@ The lifecycle-only change did not resolve the user's reproduction. Further shipp
 IL inspection found that `HDRPDotsInputs.FillVisibleLights` merges Unity and ECS
 lights. Sort keys put Point before ProjectorBox, but
 `HDGpuLightsBuilder.CalculateAllLightDataTextureInfo` processes only
-`min(sortedLightCounts, HDRPDotsInputs.s_NumUnityLights)` entries of that sorted
+$\min(\mathrm{sortedLightCounts},\mathrm{HDRPDotsInputs.s\_NumUnityLights})$ entries of that sorted
 list. A preview box shadow owner can fall beyond that prefix after ECS points are
 merged, leaving its reservation unpopulated. This explains a concrete route to
 the null request; the exact runtime list was not captured.
@@ -14,7 +14,7 @@ the null request; the exact runtime list was not captured.
 The preview shadow owner now uses a Unity Point light: Unity source indices precede
 the appended ECS point indices within that type's sort key. Box fills do not cast
 shadows. The point is placed remotely relative to the model bounds, with centre
-illuminance maintained using candela = lux * distance squared. Shadow range and
+illuminance maintained using $\mathrm{candela}=\mathrm{lux}\cdot\mathrm{distance}^2$. Shadow range and
 fade include that position. No city-light global switch, exception suppression or
 shadow-manager patch is used. Build/install passed; Golden Gate preview and its
 lighting still require in-game acceptance.

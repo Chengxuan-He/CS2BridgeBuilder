@@ -93,7 +93,7 @@ Do not synthesize missing registrations or suppress initialization failures. The
 registry must remain usable by tools, rendering, simulation and serialization, including
 when multiple owners resolve an identical CID to the same object.
 
-At a safe phase, [release target tool references and hide native UI entries](../specs/deletion-spec.md#tool-reference-release-and-native-visibility).
+At a safe phase, [release target tool references and hide native UI entries](../specs/deletion-spec.md#tool-reference-release).
 Apply this rule to single deletion, bulk deletion, failed creation and startup tombstones.
 Keep intent and diagnostics pending if release or hiding cannot finish. Logical completion
 requires verified removal of the confirmed map instances and their owned structures,

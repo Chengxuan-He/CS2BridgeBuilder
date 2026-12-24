@@ -3,7 +3,7 @@
 ## Diagnosis
 
 The inspected current saved bridge contains the native carriageway bottom on both leaves at
-near and middle detail. The far native mesh has no independent central slab at Y = 9.5 after
+near and middle detail. The far native mesh has no independent central slab at $Y=9.5$ after
 the selected-road replacement. Its merged truss/atlas representation does not supply that slab.
 This explains an LOD-dependent missing underside; the screenshots' exact active LODs were not
 captured, so human visual confirmation remains required.
@@ -26,7 +26,7 @@ carriageway and independent sidewalk spans used by the other LODs. Road paint ne
 structural subset. Keep the native far truss geometry and its material unchanged.
 
 Both leaves are covered: 176 and 160 carriageway faces plus 80 sidewalk faces on each leaf when
-both sidewalks exist. The source carriageway spans Y = 9.5 through 9.800049 and absolute Z =
+both sidewalks exist. The source carriageway spans $Y=9.5$ through 9.800049 and absolute Z =
 0.052679062 through 83.84961. The maximum subset is 496 triangles and 1,018 referenced vertices.
 Compact unused vertices from the 18,772-vertex source by exact raw-channel copying and index
 remapping. No extra Prefab, texture or material is created; one batch is appended to the far render.

@@ -22,7 +22,7 @@ internal static class BridgeAssetLayout
             gameRoot = Path.GetFullPath(BridgeFileAccess.Logical(gameRoot)).TrimEnd(Path.DirectorySeparatorChar);
             var backupRoot = Path.GetFullPath(Path.Combine(backup, "Layout"));
             if (BridgeFileAccess.WithinAssetStorage(backupRoot, gameRoot))
-                throw new IOException("Layout backup must be outside game data");
+                throw new BridgePathConflictException("Layout backup must be outside game data");
             var selected = new HashSet<string>(owners, StringComparer.OrdinalIgnoreCase);
             var plan = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var targets = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -39,7 +39,7 @@ internal static class BridgeAssetLayout
             foreach (var source in files)
             {
                 if (!source.StartsWith(gameRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-                    throw new IOException("Layout source is outside game data: " + source);
+                    throw new BridgePathConflictException("Layout source is outside game data: " + source);
                 var relative = source.Substring(gameRoot.Length + 1);
                 if (source.EndsWith(".cid", StringComparison.OrdinalIgnoreCase)
                     || !BridgeAssetInfo.TryFileOwner(relative, out var owner) || !selected.Contains(owner)) continue;
@@ -67,7 +67,7 @@ internal static class BridgeAssetLayout
                     var stem = Path.GetFileNameWithoutExtension(source);
                     var shortName = category == "Prefabs" && stem.Equals(owner, StringComparison.OrdinalIgnoreCase)
                         ? "Bridge" : category == "Appearance/MidMips" ? stem : BridgeAssetInfo.FileStem(stem, owner);
-                    if (shortName.Length == 0) throw new IOException("Empty filename after UUID removal: " + source);
+                    if (shortName.Length == 0) throw new BridgePathConflictException("Empty filename after UUID removal: " + source);
                     var folder = BridgeAssetInfo.OwnedDirectory(owner, category);
                     if (category == "Appearance/MidMips")
                     {
@@ -78,13 +78,13 @@ internal static class BridgeAssetLayout
                 destination = Path.GetFullPath(destination);
                 if (!destination.StartsWith(gameRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
                     || !BridgeAssetInfo.MatchesOwner(destination.Substring(gameRoot.Length), owner))
-                    throw new IOException("Unowned layout destination: " + destination);
+                    throw new BridgePathConflictException("Unowned layout destination: " + destination);
                 if (!BridgeFileAccess.Exists(source + ".cid")) throw new IOException("Missing CID sidecar: " + source);
                 // Current paths need only a readability check. Do not compare a payload to itself.
                 if (BridgeFileAccess.SamePath(source, destination))
                 {
                     if (!BridgeFileAccess.SamePath(source + ".cid", destination + ".cid"))
-                        throw new IOException("Aliased layout payload has a different sidecar path: " + source);
+                        throw new BridgePathConflictException("Aliased layout payload has a different sidecar path: " + source);
                     using var payload = BridgeFileAccess.OpenRead(source);
                     continue;
                 }
@@ -102,8 +102,8 @@ internal static class BridgeAssetLayout
             foreach (var source in plan.Keys)
             {
                 var copy = Path.Combine(backupRoot, source.Substring(gameRoot.Length + 1));
-                if (BridgeFileAccess.WithinAssetStorage(copy, gameRoot)) throw new IOException("Backup aliases asset storage: " + copy);
-                if (BridgeFileAccess.SamePath(source, copy)) throw new IOException("Backup aliases source: " + copy);
+                if (BridgeFileAccess.WithinAssetStorage(copy, gameRoot)) throw new BridgePathConflictException("Backup aliases asset storage: " + copy);
+                if (BridgeFileAccess.SamePath(source, copy)) throw new BridgePathConflictException("Backup aliases source: " + copy);
                 Directory.CreateDirectory(BridgeFileAccess.Native(Path.GetDirectoryName(copy)!));
                 if (BridgeFileAccess.Exists(copy))
                 {
@@ -174,7 +174,11 @@ internal static class BridgeAssetLayout
                     restored = false;
                     error += "; cleanup failed: " + rollback.Message;
                 }
-            if (denied != null) throw new BridgeRequiredFilePermissionException("migrate bridge layout", gameRoot, denied);
+            if (denied != null)
+            {
+                BridgeFileAccess.MarkPermission(denied, "migrate bridge layout", gameRoot);
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(denied).Throw();
+            }
             if (restored) changed.Clear();
             // Only explicit content evidence may select an owner for recovery. A lock, failed
             // backup, incomplete pair or partial rollback leaves it available for a later check.

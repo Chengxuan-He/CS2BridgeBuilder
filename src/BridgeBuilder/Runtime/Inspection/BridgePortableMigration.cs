@@ -70,7 +70,7 @@ internal static class BridgePortableMigration
                     return false;
                 }
                 if (source.asset == null || !BridgeAssetInfo.MatchesOwner(source.asset.path, owner))
-                    throw new IOException("Unowned migration target: " + source.name);
+                    throw new BridgePathConflictException("Unowned migration target: " + source.name);
                 var target = (NetGeometryPrefab)(PrefabGraphCloner.CopyProviderForEdit(source) ?? source.Clone(source.name));
                 target.asset = source.asset;
                 instances[source.asset] = source;
@@ -121,7 +121,7 @@ internal static class BridgePortableMigration
                     return false;
                 }
                 if (source.asset == null || !BridgeAssetInfo.MatchesOwner(source.asset.path, owner))
-                    throw new IOException("Unowned migration target: " + source.name);
+                    throw new BridgePathConflictException("Unowned migration target: " + source.name);
                 var target = PrefabGraphCloner.CopyProviderForEdit(source) ?? source.Clone(source.name);
                 target.asset = source.asset;
                 instances[source.asset] = source;
@@ -147,7 +147,7 @@ internal static class BridgePortableMigration
                 var assetPath = node.ReplacementAsset?.path ?? node.Target.asset?.path
                     ?? Path.Combine(Application.persistentDataPath, BridgePrefabPersistence.RelativePathFor(node.Target.name));
                 assetPath = BridgeFileAccess.LogicalUnder(assetPath, Path.Combine(Application.persistentDataPath,"ImportedData",owner));
-                if (!BridgeAssetInfo.MatchesOwner(assetPath, owner)) throw new IOException("Unowned migration target: " + assetPath);
+                if (!BridgeAssetInfo.MatchesOwner(assetPath, owner)) throw new BridgePathConflictException("Unowned migration target: " + assetPath);
                 foreach (var path in new[] { assetPath, assetPath + ".cid" })
                 {
                     if (!BridgeFileAccess.Exists(path)) { newFiles.Add(path); continue; }
@@ -155,7 +155,7 @@ internal static class BridgePortableMigration
                     var bytes = BridgeFileAccess.ReadBytes(path); originals[path] = bytes;
                     var relative = BridgeFileAccess.Logical(path).Substring(BridgeFileAccess.Logical(Application.persistentDataPath).Length).TrimStart('\\', '/');
                     var saved = Path.Combine(backup, "Portable", relative);
-                    if (BridgeFileAccess.WithinAssetStorage(saved, Application.persistentDataPath)) throw new IOException("Backup aliases asset storage: " + saved);
+                    if (BridgeFileAccess.WithinAssetStorage(saved, Application.persistentDataPath)) throw new BridgePathConflictException("Backup aliases asset storage: " + saved);
                     Directory.CreateDirectory(BridgeFileAccess.Native(Path.GetDirectoryName(saved)!));
                     File.WriteAllBytes(BridgeFileAccess.Native(saved), bytes);
                 }

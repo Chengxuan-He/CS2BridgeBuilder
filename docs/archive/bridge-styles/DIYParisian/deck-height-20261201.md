@@ -6,8 +6,8 @@ The requested road-to-structure change is -0.5 m. The selected native road and i
 connection height remain unchanged. Offline authoring translates every structural
 origin by +0.5 m, including the continuous arch and both rigid endpoints at all
 three LODs. This is a relative adjustment, not a translation of the entire bridge.
-The measured original slab remains source Y = 20; the requested construction datum
-is Y = 19.5. The generator retains its original selected-road LowerHeight placement.
+The measured original slab remains source $Y=20$; the requested construction datum
+is $Y=19.5$. The generator retains its original selected-road LowerHeight placement.
 The derived arch HeightRange is [-7.391249179840088, 0.5].
 
 The nine Origins resources and the Parameters resource contain the adjustment.

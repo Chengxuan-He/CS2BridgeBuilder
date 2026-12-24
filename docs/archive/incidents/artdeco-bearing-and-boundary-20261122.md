@@ -37,7 +37,7 @@ face as the selected road's running surface.
 
 ## Height diagnosis and implementation
 
-Both old generators placed the normalized structural bearing at network Y=0,
+Both old generators placed the normalized structural bearing at network $Y=0$,
 instead of the selected road's lower envelope. For these actual inputs this
 placed the bearing 2 m above the road bottom. They also declared a positive
 `NetPiecePrefab.m_HeightRange` despite their arch vertices occupying a negative
@@ -147,7 +147,7 @@ executed the game's actual `UpdateSubObjectsJob.CreateSubObjects` and command-bu
 playback in a separate Unity 2022.3.62f2 project. Three node calls with three roles
 created nine objects, and three node calls with four roles created twelve. Two
 edge calls per role count created none. Reading the 21 resulting ECS transforms
-confirmed owner Y=30 plus local Y=-2 yields Y=28 exactly once. All retained the
+confirmed owner $Y=30$ plus local $Y=-2$ yields $Y=28$ exactly once. All retained the
 same yaw-pi rotation; no terminal reversal was introduced by ordinary Node flags.
 The native summary (`artifacts/arch-assembly-20261122/artdeco/native-node-summary.json`)
 records all ten calls and the limits of this result.

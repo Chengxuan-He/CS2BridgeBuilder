@@ -15,6 +15,7 @@
     <Compile Include="../../src/BridgeBuilder/Runtime/Catalog/BridgeAssetInfo.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Persistence/BridgeFileAccess.cs" />
     <Compile Include="../../src/BridgeBuilder/Runtime/Preview/BridgePreviewState.cs" />
+    <Compile Include="../../src/BridgeBuilder/Runtime/Preview/BridgePreviewProjection.cs" />
     <Compile Include="../../src/BridgeBuilder/Bridges/BridgeStyleDefinitions.cs" />
   <Compile Include="../../src/BridgeBuilder/Bridges/BridgeStyleSources.cs" Link="BridgeStyleSources.cs" /></ItemGroup>
 </Project>

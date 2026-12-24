@@ -13,6 +13,9 @@ internal static partial class BridgePreviewScene
     // Presentation-only test course: deck at y=0, flat ground at y=-30.
     // Do not clamp this to a selected road's construction-tool elevation range.
     private const float PreviewElevation = 30f;
+    // Encoded by tools/CheckPreviewCourses.mjs from the preview specification.
+    private enum CourseKind { Ordinary = 0, Fixed = 1, Approach = 2 }
+
     private readonly struct Span
     {
         internal Span(float start, float length, int fixedIndex, CompositionFlags flags)
@@ -29,6 +32,8 @@ internal static partial class BridgePreviewScene
     internal static async System.Threading.Tasks.Task<bool> BuildAsync(BridgePreviewSession session, BridgePreviewDrawList draws)
     {
         if (!await BuildSceneAsync(session, draws)) return false;
+        await draws.CompleteGeometryAsync();
+        if (draws.Draws.Count == 0) return false;
         await draws.CompleteFramingAsync();
         return true;
     }
@@ -37,6 +42,12 @@ internal static partial class BridgePreviewScene
     {
         if (session.Root == null || !session.Root.TryGet<Bridge>(out var bridge))
             return false;
+        var course = PreviewCourses.Load(session.StyleId);
+        var lengths = course.F32;
+        if (course.I32.Length != 6 || course.I32[0] < 0 || course.I32[0] > (int)CourseKind.Approach ||
+            lengths.Length == 0 || lengths.Any(length => !(length > 0f && length <= float.MaxValue)))
+            throw new InvalidOperationException($"Invalid preview course for {session.StyleId}.");
+        var kind = (CourseKind)course.I32[0];
         // A waterway mechanism is placed at a fixed-size crossing NODE, not on an
         // ordinary elevated edge. Its object already contains the converted deck.
         // Drawing the ordinary edge instead hides the entire mechanism and inserts
@@ -45,95 +56,64 @@ internal static partial class BridgePreviewScene
             .Where(item => item?.m_Object is ObjectGeometryPrefab geometry &&
                 geometry.TryGet<MoveableBridge>(out var movable) && movable.active).ToArray()
             ?? Array.Empty<NetSubObjectInfo>();
-        if (mechanisms.Length != 0)
-        {
-            foreach (var item in mechanisms)
-            {
-                await GenerationWork.Next("preview mechanism object");
-                var geometry = (ObjectGeometryPrefab)item.m_Object;
-                if (!draws.TryObjectLayout(geometry, out var layout)) return false;
-                var position = (Vector3)item.m_Position;
-                var pillar = geometry.GetComponent<PillarObject>();
-                var onGround = pillar != null && (pillar.m_Type == PillarType.Standalone ||
-                    pillar.m_Type == PillarType.Vertical || pillar.m_Type == PillarType.Base);
-                var anchorTop = item.m_AnchorTop || pillar != null &&
-                    (pillar.m_Type == PillarType.Standalone || pillar.m_Type == PillarType.Vertical);
-                var stack = layout.Align(ref position, anchorTop, item.m_AnchorCenter, onGround, -PreviewElevation);
-                if (!await draws.AddObjectAsync(geometry, Matrix4x4.TRS(position, item.m_Rotation, Vector3.one),
-                    stack, onGround ? 0f : BridgePreviewObjectLayout.ChildElevation(PreviewElevation, position.y)))
-                    return false;
-            }
-            // The mechanism occupies a fixed-size crossing node. Its two adjacent
-            // ordinary edges are separate from the opened object and retain native
-            // road composition and supports. NodeOffset is the native endpoint extent.
-            var extent = mechanisms.Max(item =>
-                ((ObjectGeometryPrefab)item.m_Object).GetComponent<NetObject>().m_NodeOffset);
-            NetCompositionHelpers.GetRequirementFlags(
-                new[] { NetPieceRequirements.Edge, NetPieceRequirements.Elevated }, out var approachFlags, out _);
-            var approaches = new List<Span>
-            {
-                new(-extent - bridge.m_SegmentLength, bridge.m_SegmentLength, -1, approachFlags),
-                new(extent, bridge.m_SegmentLength, -1, approachFlags)
-            };
-            using var approachComposition = new BridgePreviewComposition();
-            return await AddDeckAsync(session.Root, Matrix4x4.identity, approaches, session, draws,
-                approachComposition, new HashSet<NetGeometryPrefab>(), PreviewElevation,
-                new HashSet<float> { -extent, extent }) && draws.Draws.Count != 0;
-        }
+        if ((kind == CourseKind.Approach) != (mechanisms.Length != 0) ||
+            (kind == CourseKind.Approach && lengths.Length != 2))
+            throw new InvalidOperationException($"Preview crossing mismatch for {session.StyleId}.");
+        var ends = new BridgePreviewEnds(course.I32);
+        // The opening is a gap in the same span plan. The crossing object is collected
+        // once by the ordinary object pass, with motion restricted to its animated members.
+        float extent = mechanisms.Length == 0 ? 0 : mechanisms.Max(item =>
+            ((ObjectGeometryPrefab)item.m_Object).GetComponent<NetObject>().m_NodeOffset);
+        var crossingEnds = mechanisms.Length == 0 ? null : new HashSet<float> { -extent, extent };
         // This scene consists of ordinary elevated EDGES. Elevated alone does
         // not match pieces requiring Edge (including the road surface and many
         // cable spans); native composition would then leave only the towers.
         NetCompositionHelpers.GetRequirementFlags(
             new[] { NetPieceRequirements.Edge, NetPieceRequirements.Elevated }, out var baseFlags, out _);
-        var spans = new List<Span>();
-        var cursor = 0f;
-        var fixedSegments = bridge.m_FixedSegments ?? Array.Empty<FixedNetSegmentInfo>();
-        for (var index = 0; index < fixedSegments.Length; index++)
+        // Preview both walls while keeping placement terrain-dependent.
+        if (ends.Section == PreviewSection.RaisedSides)
         {
-            var segment = fixedSegments[index];
-            if (segment == null) continue;
-            // Native NetInitializeSystem gives <= 0.1 m entries the ordinary
-            // bridge edge range. Show its nominal length, not an omitted span.
-            var length = segment.m_Length > 0.1f ? segment.m_Length : bridge.m_SegmentLength;
-            NetCompositionHelpers.GetRequirementFlags(segment.m_SetState, out var set, out _);
-            NetCompositionHelpers.GetRequirementFlags(segment.m_UnsetState, out var unset, out _);
-            // CompositionSelectSystem.GetEdgeFlags starts fresh for EACH edge.
-            // Fixed-segment states are not a running course state. In particular,
-            // carrying Front/Opening into a Back segment selects both mirrored
-            // cable sections and leaves middle cables on the final approach.
-            var flags = new CompositionFlags
-            {
-                m_General = (baseFlags.m_General & ~unset.m_General) | set.m_General,
-                m_Left = (baseFlags.m_Left & ~unset.m_Left) | set.m_Left,
-                m_Right = (baseFlags.m_Right & ~unset.m_Right) | set.m_Right
-            };
-            // A preview has no user-drawn course length: show one occurrence of
-            // optional span kinds, and every mandatory occurrence of each kind.
-            var count = Math.Max(1, segment.m_CountRange.x);
-            for (var i = 0; i < count; i++)
-            {
-                spans.Add(new Span(cursor, length, index, flags));
-                cursor += length;
-            }
+            baseFlags.m_Left |= CompositionFlags.Side.Raised;
+            baseFlags.m_Right |= CompositionFlags.Side.Raised;
         }
-        if (spans.Count == 0)
+        var spans = new List<Span>(lengths.Length);
+        var cursor = crossingEnds == null ? 0f : -extent - lengths[0];
+        for (var index = 0; index < lengths.Length; index++)
         {
-            spans.Add(new Span(0f, bridge.m_SegmentLength, -1, baseFlags));
+            if (crossingEnds != null && index == 1) cursor = extent;
+            var flags = baseFlags;
+            var fixedIndex = -1;
+            if (kind == CourseKind.Fixed)
+            {
+                // Only state and object placement come from the generated network.
+                var segments = bridge.m_FixedSegments;
+                if (segments == null || index >= segments.Length || segments[index] == null)
+                    throw new InvalidOperationException($"Missing fixed state {index} for {session.StyleId}.");
+                var segment = segments[index];
+                fixedIndex = index;
+                NetCompositionHelpers.GetRequirementFlags(segment.m_SetState, out var set, out _);
+                NetCompositionHelpers.GetRequirementFlags(segment.m_UnsetState, out var unset, out _);
+                flags.m_General = (baseFlags.m_General & ~unset.m_General) | set.m_General;
+                flags.m_Left = (baseFlags.m_Left & ~unset.m_Left) | set.m_Left;
+                flags.m_Right = (baseFlags.m_Right & ~unset.m_Right) | set.m_Right;
+            }
+            spans.Add(new Span(cursor, lengths[index], fixedIndex, flags));
+            cursor += lengths[index];
         }
         using var composition = new BridgePreviewComposition();
         var path = new HashSet<NetGeometryPrefab>();
         // Main deck height is identical for every preview. Auxiliary decks
         // retain their authored offset relative to that main deck.
-        return await AddDeckAsync(session.Root, Matrix4x4.identity, spans, session, draws, composition, path, PreviewElevation)
-            && draws.Draws.Count != 0;
+        return await AddDeckAsync(session.Root, Matrix4x4.identity, spans, session, draws, composition, path, PreviewElevation, ends, crossingEnds);
     }
 
     private static async System.Threading.Tasks.Task<bool> AddDeckAsync(NetGeometryPrefab deck, Matrix4x4 transform, List<Span> spans,
         BridgePreviewSession session, BridgePreviewDrawList draws,
         BridgePreviewComposition composition, HashSet<NetGeometryPrefab> path, float elevation,
-        HashSet<float>? crossingEnds = null)
+        BridgePreviewEnds ends, HashSet<float>? crossingEnds)
     {
         if (!path.Add(deck)) return false;
+        var previousReceiver = draws.Receiver;
         try
         {
             var deckWidth = 0f;
@@ -150,19 +130,29 @@ internal static partial class BridgePreviewScene
                 var packed = composition.Compose(deck, span.Flags | handedness, out var packedData,
                     selectedRoad: roadContext);
                 courseSpans.Add(objectCourse.Add(deck, roadContext, packed, packedData,
-                    span.Start, span.Length, elevation));
+                    span.Start, span.Length, elevation, ends.Section));
             }
+            var start = spans[0].Start;
+            var endStation = spans[spans.Count-1].Start + spans[spans.Count-1].Length;
             if (deck.TryGet<NetSubObjects>(out var nodeObjects))
                 foreach (var item in nodeObjects.m_SubObjects ?? Array.Empty<NetSubObjectInfo>())
                 {
                     if (item?.m_Object is not StaticObjectPrefab prefab || !prefab.TryGet<NetObject>(out var netObject)
-                        || item.m_RequireOutsideConnection || item.m_RequireOrphan || item.m_RequireDeadEnd
+                        || item.m_RequireOutsideConnection || item.m_RequireOrphan || (item.m_RequireDeadEnd && !ends.HasHead)
                         || !HasNodePlacement(item.m_Placement)) continue;
+                    if (crossingEnds != null && prefab.Has<MoveableBridge>()) continue;
                     NetCompositionHelpers.GetRequirementFlags(netObject.m_SetCompositionState, out var flags, out _);
                     if ((flags & CompositionFlags.nodeMask) == default(CompositionFlags)) continue;
-                    foreach (var position in Positions(item, spans)) objectCourse.StageNodeObject(position, prefab);
+                    foreach (var position in Positions(item, spans, ends)) objectCourse.StageNodeObject(position, prefab);
                 }
-            await objectCourse.CalculateAsync(deck);
+            await objectCourse.CalculateAsync(deck, ends);
+            var receiver = new BridgePreviewDrawList.DeckSurfaces(start, endStation, ends.Section)
+            {
+                Deck = transform,
+                Intervals = spans.Select(s => (s.Start, s.Start+s.Length)).ToArray()
+            };
+            draws.Receiver = receiver;
+            var waterfront = ends.Start.Solid || ends.End.Solid ? receiver : null;
             for (var spanIndex = 0; spanIndex < spans.Count; spanIndex++)
             {
                 await GenerationWork.Next("preview approach composition");
@@ -173,27 +163,32 @@ internal static partial class BridgePreviewScene
                 deckWidth = course.Network.m_ElevatedWidth;
                 // The visible network and its piece objects share the same native trimmed course.
                 Game.Rendering.BatchDataHelpers.CalculateEdgeParameters(course.Edge, false, out var edgeParameters);
-                if (!await draws.AddNativeCompositionAsync(pieces, data, edgeParameters, course.Edge.m_Bounds, transform, elevation)) return false;
+                var left = spanIndex == 0 ? ends.Start : PreviewEnd.Join;
+                var right = spanIndex == spans.Count-1 ? ends.End : PreviewEnd.Join;
+                if (!draws.AddNativeComposition(pieces, data, edgeParameters, course.Edge.m_Bounds, transform, elevation,
+                    waterfront: left.Solid || right.Solid ? waterfront : null, first: left.Solid, last: right.Solid)) return false;
                 Game.Rendering.BatchDataHelpers.CalculateNodeParameters(course.Start, course.StartData, out var startParameters);
-                if (!await draws.AddNativeCompositionAsync(course.StartPieces, course.StartData, startParameters, course.Start.m_Bounds, transform, elevation,
-                    spanIndex == 0 ? spans[spanIndex].Start : (float?)null, reverseCap: true)) return false;
+                if (!draws.AddNativeComposition(course.StartPieces, course.StartData, startParameters, course.Start.m_Bounds, transform, elevation,
+                    left.Closure == PreviewClosure.Beam ? start : (float?)null, reverseCap: true,
+                    waterfront: left.Solid ? waterfront : null, first: true, nodeCut: true)) return false;
                 Game.Rendering.BatchDataHelpers.CalculateNodeParameters(course.End, course.EndData, out var endParameters);
-                if (!await draws.AddNativeCompositionAsync(course.EndPieces, course.EndData, endParameters, course.End.m_Bounds, transform, elevation,
-                    spanIndex == spans.Count-1 ? spans[spanIndex].Start+spans[spanIndex].Length : (float?)null)) return false;
+                if (!draws.AddNativeComposition(course.EndPieces, course.EndData, endParameters, course.End.m_Bounds, transform, elevation,
+                    right.Closure == PreviewClosure.Beam ? endStation : (float?)null,
+                    waterfront: right.Solid ? waterfront : null, last: true, nodeCut: true)) return false;
             }
             await GenerationWork.Next("preview native course lanes");
             if (!await draws.AddLanesAsync(objectCourse.Lanes(leftHandTraffic), leftHandTraffic, transform, elevation,
                 new Unity.Mathematics.float2(spans.Min(s=>s.Start),spans.Max(s=>s.Start+s.Length)))) return false;
             if (!await AddPieceObjectsAsync(objectCourse, transform, elevation, draws)) return false;
+            var headPlaced = false;
             if (deck.TryGet<NetSubObjects>(out var objects))
             {
                 foreach (var item in objects.m_SubObjects ?? Array.Empty<NetSubObjectInfo>())
                 {
                     if (item?.m_Object is not ObjectGeometryPrefab geometry) continue;
-                    // All presentation boundaries have connected continuation context.
-                    // Native SubObjectSystem excludes dead-end-only objects here too.
-                    if (item.m_RequireOutsideConnection || item.m_RequireOrphan || item.m_RequireDeadEnd) continue;
-                    if (crossingEnds != null && geometry.Has<MoveableBridge>()) continue;
+                    if (item.m_RequireOutsideConnection || item.m_RequireOrphan || (item.m_RequireDeadEnd && !ends.HasHead)) continue;
+                    bool crossing = crossingEnds != null && geometry.TryGet<MoveableBridge>(out var motion) && motion.active;
+                    if (crossing && deck != session.Root) continue;
                     if (IsNodeMetadataOnly(geometry)) continue;
                     var replacements = Resolve(geometry, session, draws, deckWidth, elevation + item.m_Position.y);
                     if (replacements.Count == 0)
@@ -212,21 +207,32 @@ internal static partial class BridgePreviewScene
                         }
                         if (!draws.TryObjectLayout(concrete, out var layout))
                             return false;
-                        foreach (var z in Positions(item, spans).Where(z => crossingEnds == null || !crossingEnds.Contains(z)))
+                        var stations = crossing ? new[] { 0f } : Positions(item, spans, ends)
+                            .Where(z => crossingEnds == null || !crossingEnds.Contains(z));
+                        foreach (var z in stations)
                         {
                             var position = (Vector3)item.m_Position;
                             position.x += replacement.Offset;
                             var stack = layout.Align(ref position, anchorTop, item.m_AnchorCenter, onGround, -elevation);
+                            if (deck == session.Root && item.m_RequireDeadEnd &&
+                                (z == start ? ends.Start : ends.End).Closure == PreviewClosure.Native)
+                                position.y = roadContext?.SurfaceHeight ?? SavedHeadSurface(deck);
                             var objectElevation = onGround ? 0f :
                                 BridgePreviewObjectLayout.ChildElevation(elevation, position.y);
                             position.z += z;
-                            if (!await draws.AddObjectAsync(concrete, transform * Matrix4x4.TRS(position, item.m_Rotation, Vector3.one),
-                                    stack, objectElevation))
+                            Quaternion rotation = item.m_Rotation;
+                            if (item.m_RequireDeadEnd && z != start)
+                                rotation = Quaternion.Euler(0f, 180f, 0f) * rotation;
+                            var placement = transform * Matrix4x4.TRS(position, rotation, Vector3.one);
+                            var before = draws.Draws.Count;
+                            if (!await draws.AddObjectAsync(concrete, placement, stack, objectElevation))
                                 return false;
+                            if (item.m_RequireDeadEnd && draws.Draws.Count > before) headPlaced = true;
                         }
                     }
                 }
             }
+            if (deck == session.Root && ends.HasHead && !headPlaced) return false;
             if (deck.TryGet<AuxiliaryNets>(out var auxiliary))
                 foreach (var item in auxiliary.m_AuxiliaryNets ?? Array.Empty<AuxiliaryNetInfo>())
                 {
@@ -234,6 +240,7 @@ internal static partial class BridgePreviewScene
                     if (item?.m_Prefab is not NetGeometryPrefab other || other is WaterwayPrefab) continue;
                     var local = Matrix4x4.Translate(item.m_Position);
                     var childSpans = spans;
+                    var childEnds = ends;
                     var childCrossingEnds = crossingEnds;
                     if (Game.Net.NetUtils.ShouldInvert(item.m_InvertWhen, leftHandTraffic))
                     {
@@ -243,6 +250,7 @@ internal static partial class BridgePreviewScene
                         var end = spans.Min(span => span.Start) + spans.Max(span => span.Start + span.Length);
                         local *= Matrix4x4.Translate(new Vector3(0f, 0f, end)) *
                             Matrix4x4.Rotate(Quaternion.Euler(0f, 180f, 0f));
+                        childEnds = ends.Reverse();
                         childSpans = spans.AsEnumerable().Reverse().Select(span => new Span(
                             end - span.Start - span.Length, span.Length, span.FixedIndex,
                             NetCompositionHelpers.InvertCompositionFlags(span.Flags))).ToList();
@@ -250,11 +258,11 @@ internal static partial class BridgePreviewScene
                             new HashSet<float>(crossingEnds.Select(z => end - z));
                     }
                     if (!await AddDeckAsync(other, transform * local, childSpans,
-                            session, draws, composition, path, elevation + item.m_Position.y, childCrossingEnds)) return false;
+                            session, draws, composition, path, elevation + item.m_Position.y, childEnds, childCrossingEnds)) return false;
                 }
             return true;
         }
-        finally { path.Remove(deck); }
+        finally { draws.Receiver = previousReceiver; path.Remove(deck); }
     }
 
     private static bool IsNodeMetadataOnly(ObjectGeometryPrefab prefab)
@@ -335,10 +343,38 @@ internal static partial class BridgePreviewScene
         return result;
     }
 
-    private static IEnumerable<float> Positions(NetSubObjectInfo item, List<Span> spans)
+    private static float SavedHeadSurface(NetGeometryPrefab deck)
     {
-        var positions = new HashSet<float>();
+        // WithNativeSides stores the road datum on both outer sections. Head pavement
+        // and pipe sockets already use this datum, without construction anchor offsets.
+        var sides = deck.m_Sections;
+        if (sides == null || sides.Length < 2 || sides[0] == null || sides[sides.Length - 1] == null ||
+            sides[0].m_Offset.y != sides[sides.Length - 1].m_Offset.y)
+            throw new InvalidOperationException("Missing matching terminal side heights for the saved deck.");
+        return sides[0].m_Offset.y;
+    }
+
+    private static IEnumerable<float> Positions(NetSubObjectInfo item, List<Span> spans, BridgePreviewEnds ends)
+    {
         var end = spans[spans.Count - 1].Start + spans[spans.Count - 1].Length;
+        if (item.m_RequireDeadEnd)
+        {
+            var terminals = new List<float>(2);
+            if (ends.Start.Free) terminals.Add(spans[0].Start);
+            if (ends.End.Free) terminals.Add(end);
+            return terminals;
+        }
+        // A large berth occupies several display edges. Centre its repeats on the
+        // whole pier so that adding an internal node cannot duplicate the berth.
+        if (spans.Count > 1 && spans.All(s => s.FixedIndex < 0) && spans.All(s => s.Length == spans[0].Length) &&
+            end - spans[0].Start == spans.Count * spans[0].Length &&
+            item.m_Placement == NetObjectPlacement.EdgeMiddle && item.m_Spacing > spans[0].Length)
+        {
+            var count = Math.Max(1, (int)((end - spans[0].Start) / item.m_Spacing));
+            var first = (spans[0].Start + end - (count - 1) * item.m_Spacing) * 0.5f;
+            return Enumerable.Range(0, count).Select(i => first + i * item.m_Spacing);
+        }
+        var positions = new HashSet<float>();
         foreach (var span in spans)
         {
             var fixedMatch = item.m_FixedIndex == span.FixedIndex;

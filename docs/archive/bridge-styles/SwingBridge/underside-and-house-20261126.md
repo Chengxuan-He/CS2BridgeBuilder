@@ -36,7 +36,7 @@ pending; source diagnosis and the caller change do not establish their visual re
 The old offline width recipe left the operator-house role at zero displacement.
 Its platform and walls therefore did not follow the widened side structure. Measured
 closed-frame membership now applies the user-authorized per-vertex mapping
-`x' = x + sign(x) * d`, including the platform and associated railing/support vertices,
+$x'=x+\operatorname{sign}(x)d$, including the platform and associated railing/support vertices,
 with unchanged Y/Z and original bone ownership. The LOD2 platform is joined to the
 main frame, so its vertices are included even though it has no separate part ID.
 Unrelated upper truss brackets formerly sharing the broad role label remain unchanged.

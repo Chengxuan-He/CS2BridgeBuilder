@@ -25,13 +25,14 @@ namespace BridgeBuilder.Settings;
 /// </summary>
 [FileLocation("ModsSettings/BridgeBuilder/BridgeBuilder")]
 [SettingsUITabOrder(OptionsTab)]
-[SettingsUIGroupOrder(GeneralGroup, RecoveryGroup, DangerGroup)]
-[SettingsUIShowGroupName(GeneralGroup, RecoveryGroup, DangerGroup)]
+[SettingsUIGroupOrder(GeneralGroup, PreviewGroup, RecoveryGroup, DangerGroup)]
+[SettingsUIShowGroupName(GeneralGroup, PreviewGroup, RecoveryGroup, DangerGroup)]
 public sealed class BridgeSetting : ModSetting
 {
     internal const string BridgeTab = "Bridge";
     internal const string OptionsTab = "Options";
     internal const string GeneralGroup = "General";
+    internal const string PreviewGroup = "Preview";
     internal const string RecoveryGroup = "Recovery";
     internal const string DangerGroup = "Danger";
 
@@ -63,6 +64,37 @@ public sealed class BridgeSetting : ModSetting
     [SettingsUISection(OptionsTab, GeneralGroup)]
     [SettingsUIDirectoryPicker]
     public string DefaultExportDirectory { get; set; } = BridgeBuilder.Runtime.BridgeZipExport.DefaultDirectory;
+
+    [SettingsUISection(OptionsTab, PreviewGroup)]
+    [SettingsUISlider(min = 50, max = 100, step = 5, updateOnDragEnd = true)]
+    public int PreviewScale { get; set; } = 100;
+
+    private string _smaaQuality = "High";
+
+    [SettingsUISection(OptionsTab, PreviewGroup)]
+    [SettingsUIDropdown(typeof(BridgeSetting), nameof(GetSmaaQualities))]
+    public string PreviewSmaaQuality
+    {
+        get => _smaaQuality;
+        set => _smaaQuality = value is "Off" or "Low" or "Medium" or "High" or "Ultra" ? value : "High";
+    }
+
+    public static DropdownItem<string>[] GetSmaaQualities() =>
+        new[] { "Off", "Low", "Medium", "High", "Ultra" }.Select(level => new DropdownItem<string>
+        {
+            value = level,
+            displayName = LocalizedString.Value(RuntimeUiText.Format(UiStringCatalog.Current.LocaleId, "PreviewAa" + level))
+        }).ToArray();
+
+    [SettingsUISection(OptionsTab, PreviewGroup)]
+    [SettingsUISlider(min = 0, max = 120, step = 5, updateOnDragEnd = true)]
+    public int PreviewFps { get; set; }
+
+    [SettingsUISection(OptionsTab, PreviewGroup)]
+    [SettingsUISlider(min = 30, max = 120, step = 1, updateOnDragEnd = true)]
+    public int PreviewFov { get; set; } = 72;
+
+    internal static readonly string[] PreviewOptions = { nameof(PreviewScale), nameof(PreviewSmaaQuality), nameof(PreviewFps), nameof(PreviewFov) };
 
     private string? _recoveryCopyLocation;
 
@@ -263,9 +295,17 @@ public sealed class BridgeSetting : ModSetting
     [SettingsUIHidden]
     public bool RemoveUnusedDependencies { get; set; } = true;
 
+    // Shared by all cities. Resetting gameplay options must not replay old announcements.
+    [SettingsUIHidden]
+    public string LastAcknowledgedNoticeVersion { get; set; } = string.Empty;
+
     public override void SetDefaults()
     {
         ResetKeyBindings();
+        PreviewScale = 100;
+        PreviewSmaaQuality = "High";
+        PreviewFps = 0;
+        PreviewFov = 72;
         RemoveDevelopmentRestrictions = false;
         _recoveryCopyLocation = null;
         DefaultExportDirectory = BridgeBuilder.Runtime.BridgeZipExport.DefaultDirectory;
@@ -441,6 +481,12 @@ public sealed class BridgeSetting : ModSetting
         {
             foreach (var item in tab.items)
             {
+                if (item.property?.name is string name && PreviewOptions.Contains(name))
+                {
+                    item.displayName = LocalizedString.Value(RuntimeUiText.Format(text.LocaleId, name));
+                    item.description = LocalizedString.Value(RuntimeUiText.Format(text.LocaleId, name + "Description"));
+                    continue;
+                }
                 if (!text.TryGetOption(item.property?.name, out var option)) continue;
                 item.displayName = LocalizedString.Value(option.Label);
                 item.description = LocalizedString.Value(option.Description);

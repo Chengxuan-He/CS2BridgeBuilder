@@ -56,7 +56,7 @@ the retained fixture bundle.
 `NativeRealBatchProbe.cs` loaded that exact shader (95 properties) and registered the
 actual production properties `_BridgeBuilderInstanceColor0`, `1`, and `2` as float4.
 Native group property indices were 0, 1 and 2. Independent instance RGB values, each
-channel's default w=0, enabled w=1, reset w=0, and retention after instance-capacity growth
+channel's default $w=0$, enabled $w=1$, reset $w=0$, and retention after instance-capacity growth
 all passed. See `real-native-batch-report.txt` and `real-native-batch-unity.log` in the same
 artifact directory. Here w is an override flag, not source alpha; preservation of source
 alpha belongs to the shader's appearance logic and was not tested by this CPU fixture.

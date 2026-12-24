@@ -113,6 +113,9 @@ if(selectedText.style.transform || !centered())throw Error('Long to short replac
 for(let i=0;i<10;i++)advance(20000+i*16);
 if(queued.size)throw Error('Selected short replacement retained animation');
 ReactDOM.flushSync(()=>root.render(h(ScrollArea,{filterKey:'selected-title'},h(CardGrid,{items:[{...items[0],name:'A'}],selectedId:'',onSelect:()=>{},emptyText:'empty'}))));
+// CardGrid schedules bounded layout checks on every render, including deselection.
+if(selectedText.style.transform || !centered())throw Error('Deselect displaced title');
+for(let i=0;i<10;i++)advance(21000+i*16);
 if(selectedText.style.transform || queued.size || !centered())throw Error('Deselect did not preserve static centered baseline');
 window.requestAnimationFrame=realRAF;window.cancelAnimationFrame=realCancel;
 const beforeFrame=[...document.querySelectorAll('.bb-card')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height];});
@@ -150,6 +153,78 @@ requestAnimationFrame(()=>{
   dropdownCases++;
  }
  ReactDOM.flushSync(()=>menuRoot.unmount());menuHost.remove();
+ // Measure the real CSS in the same coordinate space as the two main panes.
+ const mainPanel=document.createElement('div');mainPanel.className='bb-panel';
+ mainPanel.innerHTML='<div class="bb-header"></div><section class="bb-right"></section>';
+ const detail=document.createElement('div');detail.className='bb-detail-anchor';
+ detail.innerHTML='<div class="bb-detail-box" style="top:0;width:100%;height:100%"><div class="bb-detail-controls"></div></div>';
+ document.body.append(mainPanel,detail);
+ const l=mainPanel.firstChild.getBoundingClientRect(),r=mainPanel.lastChild.getBoundingClientRect();
+ const v=detail.getBoundingClientRect(),c=detail.firstChild.firstChild.getBoundingClientRect();
+ if(Math.abs(c.top-l.top)>1 || Math.abs(r.bottom-v.bottom)>1 ||
+    Math.abs(c.left+c.right-l.left-r.right)>1 || Math.abs(v.left+v.right-l.left-r.right)>1 ||
+    Math.abs(v.top-c.bottom-10*parseFloat(getComputedStyle(document.documentElement).fontSize))>1)
+    throw Error('Preview bounds incorrect '+JSON.stringify({l,r,v,c}));
+ const preview=document.createElement('div');
+ preview.className='bb-model-preview';
+ preview.innerHTML='<div class="bb-preview-image" style="width:400px;height:200px"><img><div class="bb-preview-highlight"></div></div>';
+ mainPanel.appendChild(preview);
+ const ring=preview.querySelector('.bb-preview-highlight');
+ if(getComputedStyle(ring).opacity!=='0')throw Error('Preview highlight visible at rest');
+ ring.classList.add('bb-highlight-on');
+ const ringStyle=getComputedStyle(ring), bounds=ring.getBoundingClientRect();
+ if(ringStyle.opacity!=='1'||ringStyle.pointerEvents!=='none'||ringStyle.backgroundColor==='rgba(0, 0, 0, 0)'||
+    ['Top','Right','Bottom','Left'].some(side=>parseFloat(ringStyle['border'+side+'Width'])!==0)||
+    bounds.width!==400||bounds.height!==200)throw Error('Preview hover does not cover the full frame');
+ preview.remove();
+ const nav=document.createElement('div');
+ nav.className='bb-detail-navigator';
+ detail.firstChild.appendChild(nav);
+ const navStyle=getComputedStyle(nav);
+ if(navStyle.backgroundColor!=='rgba(0, 0, 0, 0)' || navStyle.boxShadow!=='none' || navStyle.backgroundImage!=='none')
+    throw Error('Unexpected navigator backdrop');
+ const n=nav.getBoundingClientRect(),rem=parseFloat(getComputedStyle(document.documentElement).fontSize);
+ if(Math.abs(n.top-v.top-12*rem)>1 || Math.abs(v.right-n.right-12*rem)>1 ||
+    Math.abs(n.width-156*rem)>1 || Math.abs(n.height-136*rem)>1)
+    throw Error('Floating navigator bounds incorrect '+JSON.stringify({n,v,rem}));
+ const axes=document.createElement('div');
+ axes.className='bb-detail-axes';
+ detail.firstChild.appendChild(axes);
+ const a=axes.getBoundingClientRect();
+ if(Math.abs(v.bottom-a.bottom-12*rem)>1 || Math.abs(v.right-a.right-12*rem)>1 ||
+    Math.abs(a.width-156*rem)>1 || Math.abs(a.height-156*rem)>1 || getComputedStyle(axes).pointerEvents!=='none')
+    throw Error('Axis overlay bounds incorrect');
+ const header=document.createElement('div');
+ header.className='bb-detail-header';
+ header.style.cssText='--selectedColor:#0088cc;--hoverColorBright:#aaaaaa;--sectionBackgroundColor:#111111';
+ header.innerHTML='<div class="bb-white-icon"></div><span>Preview - '+'Long bridge name '.repeat(30)+'</span>'+['Parallel','Perspective','Reset camera'].map(label=>
+  '<button class="bb-camera-button bb-camera-enabled"><span class="bb-camera-label">'+label+'</span></button>').join('');
+ detail.firstChild.firstChild.appendChild(header);
+ const buttons=[...header.querySelectorAll('button')];
+ const logo=header.firstElementChild.getBoundingClientRect();
+ const caption=header.querySelector('span').getBoundingClientRect();
+ if(!logo.width || logo.width!==logo.height || logo.right>=caption.left || caption.right>buttons[0].getBoundingClientRect().left+0.1)
+  throw Error('Preview icon or title overlaps controls');
+ const widths=buttons.map(b=>b.getBoundingClientRect().width);
+ if(!widths[0] || new Set(widths).size!==1)throw Error('Unequal preview buttons '+widths);
+ // Exercise the same cascade with a simulated pointer in the offline DOM.
+ const hover=document.createElement('style');
+ hover.textContent=[...document.querySelector('style').sheet.cssRules]
+  .filter(rule=>rule.selectorText?.includes('.bb-detail-header'))
+  .map(rule=>rule.cssText.replaceAll(':hover','.test-hover')).join(' ');
+ document.head.appendChild(hover);
+ for(const selected of buttons.slice(0,2)){
+  selected.classList.add('bb-camera-selected');
+  for(const b of buttons){
+   b.classList.add('test-hover');
+   const color=getComputedStyle(b).backgroundColor;
+   if(color!==(b===selected?'rgb(40, 165, 206)':'rgb(70, 101, 130)'))throw Error('Preview hover '+color);
+   b.classList.remove('test-hover');
+  }
+  selected.classList.remove('bb-camera-selected');
+ }
+ hover.remove();
+ mainPanel.remove();detail.remove();
  let appearanceCases=0;
  const host=document.createElement('div');host.className='bb-panel';document.body.appendChild(host);
  for(const kind of ['bb-right','bb-manage-right'])for(const width of [320,480.5,600])for(const padding of [0,12,24])for(const border of [0,3])for(const scale of [.75,1,1.5]) {
@@ -160,7 +235,7 @@ requestAnimationFrame(()=>{
   for(const entering of [false,true]) {
    panel.style.transform=entering?'scale(.95)':'';
    const p=parent.getBoundingClientRect(),a=panel.getBoundingClientRect();
-   if(Math.abs((p.left-a.right)-p.width*.05)>scale || Math.abs(p.top-a.top)>scale)throw Error('Appearance outer anchor incorrect '+JSON.stringify({kind,width,padding,border,scale,p,a}));
+   if(Math.abs((a.left+a.right-host.getBoundingClientRect().left-p.right)/2)>scale || Math.abs(p.top-a.top)>scale)throw Error('Appearance outer anchor incorrect '+JSON.stringify({kind,width,padding,border,scale,p,a}));
    appearanceCases++;
   }
   parent.remove();
@@ -177,7 +252,7 @@ for(const [name,code] of [['after',source]]){
  fs.writeFileSync(path.join(out,name+'-browser.log'),run.stderr||'');
  const match=run.stdout?.match(/<pre id="result">(.*?)<\/pre>/s);if(!match)throw Error('Missing result: '+run.status);
  const result=JSON.parse(match[1].replaceAll('&quot;','"').replaceAll('&amp;','&'));
- fs.writeFileSync(path.join(out,name+'.json'),JSON.stringify(result,null,2));console.log(name,JSON.stringify({cases:result.cases,dropdownCases:result.dropdownCases,failures:result.failures.length,firstFailure:result.failures[0]}));
+ fs.writeFileSync(path.join(out,name+'.json'),JSON.stringify(result,null,2));console.log(name,JSON.stringify({cases:result.cases,dropdownCases:result.dropdownCases,appearanceCases:result.appearanceCases,failures:result.failures.length,firstFailure:result.failures[0]}));
  if(name==='after'&&result.failures.length)process.exitCode=1;
 
 }

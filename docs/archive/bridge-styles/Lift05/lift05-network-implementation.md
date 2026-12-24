@@ -15,7 +15,7 @@ conditions. The built-in pillar placeholder retains native reverse references.
 The measured road width is 8 m: two 3 m tram strips and two 1 m shoulders. The old
 30 m entry counted incompatible branches and is corrected in the shared table and
 generator constant. Evidence: native section IDs 121114/121115 and the fixed
-carriageway X=-4..4; zero-width side sections and intersection median add no width.
+carriageway $X=-4\ldots 4$; zero-width side sections and intersection median add no width.
 
 There are now six routed movable styles (Draw01, Draw02, Draw03, Lift01, Lift05,
 PedestrianDraw02), but only Draw01 is user-accepted. Release compilation, 26 exact
@@ -240,7 +240,7 @@ Research reproduction: `lift05_map_coverage.py` and
 ## Tower-top ring plans (2026-10-20)
 
 `Lift05RoofRings.py` records the two native ring components independently at every
-LOD. The measured inner corner interfaces are X=-11.25/+11.25 m. Side bands and
+LOD. The measured inner corner interfaces are $X=-11.25,+ 11.25$ m. Side bands and
 bevelled corners translate rigidly; the straight transverse spans between those
 interfaces stretch. Native bone 0, Y/Z, original vertices and source material
 ownership remain. Runtime uses immutable vertex weights, edge interpolation
@@ -309,7 +309,7 @@ displacements; the centre-pane boundaries agree with the existing glass mapping.
 Near/middle keep their original 6,616/5,842 tower triangles.
 
 The far room merges the side panels into full-width faces. Its measured detailed
-interfaces at X=-5.75/+5.75 separate rigid outer panels from the central span;
+interfaces at $X=-5.75,+ 5.75$ separate rigid outer panels from the central span;
 offline subdivision adds 112 edge vertices, changing 312 tower triangles to 424.
 No runtime source classification is used. Source hashes, indices, four-width
 winding, original area, Y/Z preservation and rigid-side translations pass.

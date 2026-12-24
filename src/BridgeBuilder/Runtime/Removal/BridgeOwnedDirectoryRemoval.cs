@@ -26,13 +26,22 @@ internal static class BridgeOwnedDirectoryRemoval
         // The native database also contains transient/dummy entries without files.
         // They have no physical owner and must not enter filesystem normalization.
         if (string.IsNullOrWhiteSpace(path) || !BridgeAssetInfo.IsPrefabName(owner)) return null;
-        var directory = Path.GetFullPath(Path.Combine(gameRoot, "ImportedData", owner))
-            + Path.DirectorySeparatorChar;
-        if (path.StartsWith("ImportedData/", StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith("ImportedData\\", StringComparison.OrdinalIgnoreCase))
-            path = Path.Combine(gameRoot, path);
-        var full = BridgeFileAccess.LogicalUnder(path, directory.TrimEnd(Path.DirectorySeparatorChar));
-        return full.StartsWith(directory, StringComparison.OrdinalIgnoreCase) ? full : null;
+        // ECS classification uses only the registered logical path. Physical mapping
+        // and write authority are verified separately by the deletion journal.
+        if (string.IsNullOrWhiteSpace(gameRoot)) return null;
+        try
+        {
+            var directory = Path.GetFullPath(Path.Combine(BridgeFileAccess.Logical(gameRoot), "ImportedData", owner))
+                + Path.DirectorySeparatorChar;
+            path = BridgeFileAccess.Logical(path);
+            if (path.StartsWith("ImportedData/", StringComparison.OrdinalIgnoreCase)
+                || path.StartsWith("ImportedData\\", StringComparison.OrdinalIgnoreCase))
+                path = Path.Combine(gameRoot, path);
+            else if (!Path.IsPathRooted(path)) return null;
+            var full = Path.GetFullPath(path);
+            return full.StartsWith(directory, BridgeFileAccess.PathComparison) ? full : null;
+        }
+        catch (Exception) { return null; }
     }
 
     internal static IEnumerable<string> Owners(string gameRoot)

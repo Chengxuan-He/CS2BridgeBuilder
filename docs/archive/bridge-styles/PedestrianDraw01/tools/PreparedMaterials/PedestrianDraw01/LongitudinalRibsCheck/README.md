@@ -1,14 +1,14 @@
 # PedestrianDraw01 underside rib verification
 
 The native detailed and middle mechanisms each have seven independent longitudinal
-ribs per leaf, centred at X = -3, -2, -1, 0, 1, 2, 3 metres. Each member has 120
+ribs per leaf, centred at $X\in\{-3,-2,-1,0,1,2,3\}$ metres. Each member has 120
 vertices and 60 triangles. Exact component membership and original Geometry hashes
 are recorded by `tools/GeometryMetaprogram/PedestrianDraw01LongitudinalRibs.py`.
 The producer verifies the NPZ against the native OBJ indices/positions and original
 leaf bones before emitting the checksum-protected embedded resource.
 
-Each original member moves rigidly by `centre / 4 * halfWidthDelta`. Internal
-centre intervals become `1 + halfWidthDelta / 4`; the central member stays fixed.
+Each original member moves rigidly by $\frac{\mathrm{centre}}{4}\cdot\mathrm{halfWidthDelta}$. Internal
+centre intervals become $1+\frac{\mathrm{halfWidthDelta}}{4}$; the central member stays fixed.
 This preserves its approximately 0.20836 metre section. The original outer support
 inner edge is at approximately 3.68646 metres, not 4 metres. The mapping preserves
 the original unequal edge offset instead of claiming equal boundary clearance.

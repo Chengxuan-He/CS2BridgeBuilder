@@ -10,11 +10,11 @@ internal static class Lift02StructurePlan
         var plan = Lift02StructureWidthPlan.Create(lod, source, indices, delta);
         if (lod == Numeric_Types_Lift02_Lift02StructurePlan_cs.Values.I32[0])
         {
-            Lift02FarRoadTops.Remove(indices, plan.RemoveTriangles[Numeric_Types_Lift02_Lift02StructurePlan_cs.Values.I32[1]]);
+            Lift02FarRoadTops.Remove(plan.RemoveTriangles[Numeric_Types_Lift02_Lift02StructurePlan_cs.Values.I32[1]]);
             plan = Lift02FarRoadBoundary.Apply(plan);
         }
         else
-            Lift02TrackRemoval.RemoveDetailed(lod, indices, plan.RemoveTriangles[Numeric_Types_Lift02_Lift02StructurePlan_cs.Values.I32[2]]);
+            Lift02TrackRemoval.RemoveDetailed(lod, plan.RemoveTriangles[Numeric_Types_Lift02_Lift02StructurePlan_cs.Values.I32[2]]);
         return Lift02CentralTrusses.Complete(plan, lod, delta);
     }
 }

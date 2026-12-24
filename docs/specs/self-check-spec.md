@@ -6,6 +6,19 @@ This document is normative within its stated scope. Responsibility-based placeme
 change requirement strength, existing specialist exceptions or explicit user authorizations.
 Specifications are equally normative; this separation introduces no new precedence hierarchy.
 
+## Migration eligibility
+
+Only features shipped to players in an official public release are eligible for
+self-check migration. Add a migration only when data produced by that released
+feature needs conversion. Identify the release and the affected persisted format
+before adding an adapter. A published version number on a development build does
+not establish that the feature shipped.
+
+Fix unreleased features in the generator or writer. Do not add startup migrations
+for intermediate assets from development branches, local builds or private tests.
+This boundary applies to compatibility migrations. Existing integrity checks and
+recovery of interrupted operations remain in effect.
+
 <a id="self-check-startup-permissions-and-readiness"></a>
 
 ## Startup permissions and readiness

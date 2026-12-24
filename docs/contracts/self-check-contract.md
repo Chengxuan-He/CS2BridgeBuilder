@@ -141,7 +141,9 @@ A positive classification directly enters the existing owner-scoped backup/move 
 
 ## Additive migration and owner-scoped recovery
 
-Self-check exclusively owns Bridge Builder old-version compatibility. Maintain only adapters
+Self-check exclusively owns Bridge Builder old-version compatibility. Apply the
+[migration eligibility rule](../specs/self-check-spec.md#migration-eligibility) to each
+feature before adding a migration. Maintain only adapters
 needed to migrate formats from previously published releases into the current format. Discovery
 and native deserialization needed to reach that migration boundary may retain passive historical
 schema types; they must not provide old-format behavior to normal runtime consumers. Reusable

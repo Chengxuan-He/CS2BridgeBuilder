@@ -117,7 +117,7 @@ try {
         foreach (var file in new[]{dependency,dependency+".cid",Path.GetDirectoryName(dependency)!,Path.Combine(dependency,"nested"),Path.Combine(sandbox,"other")})
         {
             try { tree.Reserve(file); throw new Exception("invalid destination accepted: " + file); }
-            catch (IOException) {}
+            catch (BridgePathConflictException) {}
         }
         BridgePrefabPersistence.ResourcePath(owner+" A_0","Geometry",".Geometry");
         for (int i=1;i<=1000;i++)
@@ -126,6 +126,11 @@ try {
             if (Path.GetFileName(next.ToPath(new())) != "A_"+i) throw new Exception("resource rank "+i);
         }
         Check(true, "1000 repeated geometry claims skip reserved suffixes");
+        string claim = owner + " " + new string('A', 310);
+        var longA = BridgePrefabPersistence.ResourcePath(claim,"Geometry",".Geometry").ToPath(new());
+        var longB = BridgePrefabPersistence.ResourcePath(claim,"Geometry",".Geometry").ToPath(new());
+        Check(longA != longB && Path.GetFileName(longA + ".Geometry.cid").Length <= 255
+            && Path.GetFileName(longB + ".Geometry.cid").Length <= 255,"long resource names keep distinct sidecar slots");
     }
     ResetBindings();
     using (var tree = new BridgeDirectoryPlan(sandbox, owner, new[]{"en-US"}))
@@ -141,6 +146,12 @@ try {
             "publication receives the reserved locale path");
     }
     Check(BridgeDirectoryPlan.Current == null, "owner scope released");
+    ResetBindings();
+    var wideA=Child(new NetLanePrefab(),new string('Z', 320));
+    var wideB=Child(new NetLanePrefab(),new string('Z', 320));
+    Plan(new(){wideA,wideB,deck,carried}).Save(registry);
+    Check(Leaf(wideA) != Leaf(wideB) && Leaf(wideA).Length + 4 <= 255 && Leaf(wideB).Length + 4 <= 255,
+        "ranked prefab names fit both payload and sidecar");
     ResetBindings();
     var x=Child(new NetSectionPrefab(),"x");
     var y=Child(new NetSectionPrefab(),"y");

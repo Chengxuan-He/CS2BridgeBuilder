@@ -17,8 +17,8 @@ and all LOD links existed. Native decoding of the actual saved Geometry files pr
 | 1 | 4536 | 1512 |
 | 2 | 396 | 132 |
 
-Each geometry bound is X=[-19.902588,19.902588], Y=[-48,107],
-Z=[-6.812744,6.8599854]. This excludes empty tower geometry and absent LOD payloads;
+Each geometry bound is $X\in [-19.902588,19.902588]$, $Y\in [-48,107]$,
+$Z\in [-6.812744,6.8599854]$. This excludes empty tower geometry and absent LOD payloads;
 it does not establish a live spawned entity, renderer readiness or visible material.
 
 ## Historical initial correction attempt
@@ -33,7 +33,7 @@ UnderwaterObject alone changes water placement eligibility; it is not pillar col
 
 The initial correction declared PillarType.None. This still enters the non-horizontal PillarData collision
 branch, while avoiding SubObjectSystem's Standalone/Vertical AnchorTop and OnGround
-adjustments. Those adjustments would shift the measured Y=-48..107 tower away from its
+adjustments. Those adjustments would shift the measured $Y=-48\ldots 107$ tower away from its
 cable-foot datum. No collider dimensions or source geometry are fabricated.
 
 StandingObject preserves the opening below the first crossbeam instead of treating the

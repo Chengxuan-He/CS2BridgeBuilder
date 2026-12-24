@@ -25,6 +25,7 @@ public partial class BridgePublicationSystem : GameSystemBase
     private ExportReport? _report;
     private Action<bool>? _completed;
     private bool _awaitedReplacementPass;
+    private bool _registrationUnavailable;
 
     internal bool IsPending => _completed != null;
 
@@ -46,6 +47,7 @@ public partial class BridgePublicationSystem : GameSystemBase
     private void ResetPublication()
     {
         _completed = null;
+        _registrationUnavailable = false;
         _report = null;
         _targets = Array.Empty<PrefabBase>();
         _replaced.Clear();
@@ -78,15 +80,17 @@ public partial class BridgePublicationSystem : GameSystemBase
                 // AddOrUpdatePrefab returns void and AddPrefab may reject without throwing.
                 if (!_prefabs.TryGetEntity(target, out _))
                 {
-                    report.Failed(target.name, new InvalidOperationException("Prefab assetInfo was rejected."));
-                    return false;
+                    report.Warning("Saved prefab is unavailable for immediate placement: " + target.name);
+                    _registrationUnavailable = true;
+                    break;
                 }
             }
         }
         catch (Exception exception)
         {
-            report.Failed("Bridge publication", exception);
-            return false;
+            report.Observe(exception);
+            report.Warning("Could not register the saved bridge for immediate placement: " + exception.Message);
+            _registrationUnavailable = true;
         }
 
         _targets = targets;
@@ -103,6 +107,10 @@ public partial class BridgePublicationSystem : GameSystemBase
         var report = _report;
         if (completed == null || report == null) { Enabled = false; return; }
 
+        // Metadata needs the native language mapping. Keep the saved graph pending
+        // through transient startup gaps rather than discarding its owned files.
+        if (Game.SceneFlow.GameManager.instance?.localizationManager == null) return;
+
         // UpdatePrefab is applied by the outer PrefabSystem at the start of the NEXT main loop.
         // Never force it here: a newly added prefab has already run the native pipeline once.
         var ready = false;
@@ -115,13 +123,14 @@ public partial class BridgePublicationSystem : GameSystemBase
                 _awaitedReplacementPass = true;
                 return;
             }
-            ready = waiting == null
+            ready = !_registrationUnavailable && (waiting == null
                 ? RegistrationAvailable(report)
-                : NotReady(waiting, "the native prefab update did not replace its old entity", report);
+                : NotReady(waiting, "the native prefab update did not replace its old entity", report));
         }
         catch (Exception exception)
         {
-            report.Failed("Bridge initialization", exception);
+            report.Observe(exception);
+            report.Warning("Immediate placement unavailable: " + exception.Message);
         }
 
         // Clear before calling user code. Success, failure and UI refresh each happen only once.
@@ -155,8 +164,7 @@ public partial class BridgePublicationSystem : GameSystemBase
 
     private static bool NotReady(PrefabBase target, string reason, ExportReport report)
     {
-        report.Failed(target.name, new InvalidOperationException(
-            $"Bridge placement was not activated because {reason}. Existing assets were retained."));
+        report.Warning($"Immediate placement unavailable for {target.name}: {reason}.");
         return false;
     }
 

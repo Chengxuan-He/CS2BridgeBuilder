@@ -9,13 +9,17 @@ Specifications are equally normative; this separation introduces no new preceden
 
 ## Native game UI windows
 
+See the [update notice specification](update-notice-spec.md) for the save-load dialog.
+
 All UI windows must be created through Cities: Skylines II native UI APIs and components.
 This includes panels, modal dialogs, confirmation/message windows and file/directory pickers.
 Do not substitute custom HTML/CSS window shells or operating-system dialogs for native game
 windows. Mod-specific content, localized labels and bindings may be composed inside native
 containers; styling alone does not make a custom window native.
 
-Use the native window lifecycle, focus, input handling and modal backdrop. File or directory
+Use the native window lifecycle, focus and input handling. Use native backdrops for modal
+dialogs only. Bridge preview detail uses two fixed native panels and the
+[preview window input rules](preview-spec.md#preview-2-preview-identity-and-entry-points). File or directory
 selection must use the game's native picker interface rather than only a text field. Inspect
 the installed game's API and existing native usage before choosing an interface; do not invent
 unsupported calls. For example, the export flow uses `cs2/ui.ConfirmationDialog`, native input
@@ -68,13 +72,14 @@ access to its full localized label.
 ## Full published source mod names
 
 Retain the style's complete [ordered required-source array](cross-environment-spec.md#dlc-and-mod-compatibility),
-with the direct source first. Every UI source annotation displays only that first source,
+with both dimensions in declaration order. Every UI source annotation displays only
+the primary dependency `dependencies[0][0]`, even when using an alternative donor,
 including catalogue cards, tooltips, details/settings and saved-bridge source presentation.
 Do not append later dependencies or move them into a source tooltip. An empty array displays
 the localized base-game label. The first source retains its complete official title and localized
 prefix, with full-text access when its compact label is truncated.
 This presentation choice never removes, reorders or bypasses prerequisites: catalogue admission
-and preview/creation eligibility require every declared source. Search and filters retain their
+and preview/creation eligibility require a matching donor and one active member of each group. Search and filters retain their
 documented name/identity semantics; a hidden dependency is not an additional displayed source.
 
 Every user-visible source-mod label must use the full official title published on Paradox Mods.
@@ -129,6 +134,14 @@ completeness. This requirement applies to fixed and movable styles.
 
 ## New style integration
 
+Adding a bridge prototype authorizes only its entry in the existing interface.
+Register its catalogue data, localized names, icon, source and route using the
+existing controls. All other UI changes are prohibited unless the user explicitly
+requests the additional functionality. This includes new filters, selectors,
+panels, layout or styling changes, interaction changes and changes to the UI
+request format. Limit any exception to the explicitly requested feature.
+Resolve sizes and implementation variants in the generator or catalogue.
+
 New bridge styles must follow bridge generation contract section 22: immediately synchronize the UI and
 connect the new bridge style to the generator router. Update the creation catalogue, preview,
 both creation actions and management labels in the same implementation increment, and provide
@@ -142,6 +155,26 @@ preview on that basis. Dispatch requests normally; a missing generator route mus
 ERROR with the style ID through ordinary operation-failure handling. See contract section 22.
 
 ## Search, filters and text-free preview
+
+Use the same exit sequence for the close button, toolbar, shortcuts, Road Builder handoff
+and successful build. Keep the last displayed image registered throughout the native
+exit (150 ms in creation, immediate in management). Disable input, new requests and
+loading indicators during exit. Detail entry merely hides the main view.
+
+```mermaid
+flowchart TD
+    A[Open with a fresh panel visit] --> B[Request close and stop interaction]
+    B --> C[Keep the displayed frame until native exit unmounts the panel]
+    C --> D{Still closed with the same visit?}
+    D -->|Yes| E[Clear selection and retire preview resources]
+    D -->|No| F[Ignore stale completion]
+    B -->|Reopened during exit| A
+```
+
+World teardown still disposes unconditionally. Check rapid reopen, closing during
+loading and closing after a successful preview. Use a full-width 2:1 preview in creation and management.
+Keep the enlarged viewport centered at 16:9 as specified in [preview](preview-spec.md).
+
 
 Keep the operation-status footer and its subscription out of both views. Preview
 status and the backend loading flag control the spinner. A failed preview stops
@@ -209,13 +242,11 @@ Material eligibility and native color semantics are owned by the
 [native color specification](material-spec.md#native-bridge-instance-colors); committed asset
 state follows [asset color persistence](persistence-spec.md#generated-asset-colors).
 
-Creation exposes a dependent palette panel attached to the **left edge of the right-hand creation
-pane**, between the road-selection pane and the bridge-preview pane. It follows the right-hand
-pane as its parent, rather than appearing to the right of the overall interface. Align its top with
-the parent pane; the gap between its right edge and the parent pane is exactly 5% of the parent
-pane's complete outer width. Measure the two outer boundaries rather than the parent's content
-box or the palette's width; panel padding and native transition transforms must not change the
-resting anchor. Size its height to its content, capped by available parent height with native scrolling,
+Creation keeps the palette panel as a child of the right-hand pane. Align its top with
+the pane's outer top. Center it horizontally at the midpoint between the left pane's outer
+left edge and the right pane's outer right edge. Keep this center during entrance and exit
+scaling and recompute it after resizing. Ignore parent padding and account for borders.
+Size its height to its content, capped by available parent height with native scrolling,
 rather than filling the parent height. Use layout expressions supported by the game UI engine.
 It opens, closes and follows selection with its parent; it is neither an independent operating
 system window nor an unrelated floating tool. Management embeds its single color area inside the
@@ -497,7 +528,7 @@ D --> E[Complete native initialization and display-name registration]
 E --> F[Activate formal construction prefab]
 G[Manage Build existing UUID] --> F
 F --> H{Activation succeeds?}
-H -->|Yes| I[Close panel idempotently and clear preview]
+H -->|Yes| I[Request panel exit and release preview after unmount]
 H -->|No| J[Keep the bridge available in management and retain the UI]
 ```
 
@@ -508,7 +539,7 @@ H -->|No| J[Keep the bridge available in management and retain the UI]
 - `CreateBridge` creates and registers the formal bridge only; the panel and current tool remain unchanged. `CreateAndBuildBridge` carries explicit `BuildAfterCreate` intent through the queue and native publication callback. Both use the same selected networks, style and custom display name.
 - Create-and-build activates the formal prefab only after native initialization and
   display-name registration succeed. Successful native tool activation closes the panel
-  idempotently and clears its preview. Validation, publication or tool activation
+  idempotently and releases its preview after exit. Validation, publication or tool activation
   failure keeps the UI open. Create-only reports success with the localized
   `CreatedManage` dialog. Successful renames update the saved label silently.
 - Management opens in single-selection mode. The multi-select toggle sits to the right of search.

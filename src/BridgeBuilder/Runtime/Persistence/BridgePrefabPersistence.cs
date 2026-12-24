@@ -20,7 +20,7 @@ internal static class BridgePrefabPersistence
     {
         if (BridgeAssetInfo.TryFileOwner(name, out var owner))
             return AssetDataPath.Create(BridgeAssetInfo.OwnedDirectory(owner, "Prefabs"),
-                name.Equals(owner, StringComparison.OrdinalIgnoreCase) ? "Bridge" : BridgeAssetInfo.FileStem(name, owner), EscapeStrategy.None);
+                name.Equals(owner, StringComparison.OrdinalIgnoreCase) ? "Bridge" : BridgeDirectoryPlan.Stem(BridgeAssetInfo.FileStem(name, owner), ".Prefab"), EscapeStrategy.None);
         return AssetImportPipeline.GetPath(null, name, name, DataType.Prefab, AssetDatabase.user, false);
     }
 
@@ -224,7 +224,7 @@ internal static class BridgePrefabPersistence
                 ? "Bridge" : BridgeAssetInfo.FileStem(original, owner);
             while (true)
             {
-                var path = AssetDataPath.Create(folder, stem + suffix, EscapeStrategy.None);
+                var path = AssetDataPath.Create(folder, BridgeDirectoryPlan.Stem(stem + suffix, ".Prefab"), EscapeStrategy.None);
                 var destination = Destination(path);
                 if (!destination.Reserved && !assignedNames.Contains(original + suffix))
                 {
@@ -237,7 +237,7 @@ internal static class BridgePrefabPersistence
         }
 
         BridgeFileAccess.RequireOwnerWrite(directory.GameRoot, owner, files);
-        if (entries.Count != seen.Count) throw new IOException("Incomplete Prefab directory plan.");
+        if (entries.Count != seen.Count) throw new InvalidOperationException("Incomplete Prefab directory plan.");
         return new CreationPlan(nodes, entries);
     }
 

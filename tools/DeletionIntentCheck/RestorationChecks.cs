@@ -14,7 +14,8 @@ internal static class RestorationChecks
         void Reject(Action action, string message)
         {
             try { action(); }
-            catch (IOException) { check(true, message); return; }
+            catch (BridgePathConflictException) when (BridgeDeletionIntent.Unavailable(owner)) { check(true, message); return; }
+            catch (IOException) when (!BridgeDeletionIntent.Unavailable(owner)) { check(true, message); return; }
             throw new Exception(message);
         }
         Directory.CreateDirectory(Path.GetDirectoryName(prefab)!);
@@ -29,6 +30,7 @@ internal static class RestorationChecks
                 "the blocked network cannot be placed while the mapping is unconfirmed");
             bridge.name = "source " + owner;
             check(!BridgeDeferredRemoval.ExcludedPrefab(bridge), "a blocked UUID in an unrelated name cannot hide a source road");
+            check(!BridgeDeferredRemoval.Prepare(owner) && !BridgeDeferredRemoval.Verify(owner) && !BridgeDeferredRemoval.Schedule(owner), "blocked removal returns failure without scheduling");
             Reject(() => BridgeDeletionIntent.Accept(root, owner, reconfirm: true), "a blocked mapping cannot receive a marker");
             Reject(() => BridgeDeletionIntent.CommitLedger(root, owner), "a blocked mapping cannot receive an outside record");
             check(!File.Exists(marker) && !File.Exists(identity) && !BridgeDeletionIntent.Contains(root, owner),

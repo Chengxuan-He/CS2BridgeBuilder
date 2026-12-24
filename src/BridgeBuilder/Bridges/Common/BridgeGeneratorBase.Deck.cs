@@ -149,9 +149,10 @@ internal abstract partial class BridgeGeneratorBase
             OutermostSidewalkOf(counted, outerBoundary, positive: true));
     }
 
-    private void RemoveDeckRailings(RoadPrefab target, string? styleId)
+    protected void RemoveDeckRailings(NetGeometryPrefab target, string? styleId)
     {
-        if (BridgeStyleDefinitions.RoadRailingsOf(styleId) != RoadRailingPolicy.EndsAndNodesOnly)
+        var policy = BridgeStyleDefinitions.RoadRailingsOf(styleId);
+        if (policy == RoadRailingPolicy.KeepOnRun)
             return;
 
         // Nothing to derive a copy with, so nothing to take off: the shared section is left alone
@@ -172,7 +173,7 @@ internal abstract partial class BridgeGeneratorBase
             if (!derived.TryGetValue(section, out var without))
             {
                 without = _towers.WithoutDeckPieces(section,
-                    BridgeNaming.SectionName(target.name, section.name), DeckSurface);
+                    BridgeNaming.SectionName(target.name, section.name), DeckSurface, policy);
                 derived.Add(section, without);
             }
             if (without != null) info.m_Section = without;

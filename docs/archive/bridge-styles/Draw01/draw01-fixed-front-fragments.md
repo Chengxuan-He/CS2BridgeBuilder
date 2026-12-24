@@ -4,12 +4,12 @@
 
 Draw01FixedFrontFragmentData replaces far main-mesh faces 116/117/276/277 and
 442/443/600/601. The corresponding high/middle-detail center support meets the carriageway
-underside at Y=9.5. The far mesh aggregates the old road into its pier caps up to
-Y=9.800048828125. Retain the native cap below the measured underside boundary and replace
+underside at $Y=9.5$. The far mesh aggregates the old road into its pier caps up to
+$Y=9.800048828125$. Retain the native cap below the measured underside boundary and replace
 the upper road portion with the selected-road construction.
 
 Sixteen edge vertices create twelve retained triangles. The far native Z planes remain
-+/-83.708984375; this does not move the coarse pier to the high-detail Z=85.892578125 plane.
++/-83.708984375; this does not move the coarse pier to the high-detail $Z=85.892578125$ plane.
 Original vertices are unchanged. Near and middle LODs require no fragments from this table,
 as their road slab and underside are already covered by whole-face removal data.
 

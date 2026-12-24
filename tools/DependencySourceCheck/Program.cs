@@ -62,8 +62,8 @@ Check(!FixturePersistence.Save("b"+Guid.NewGuid(),new[]{new string('9',32)},out 
 Exception? diagnostic=null;
 Check(!BridgeDependencyCopies.Save(UnityEngine.Application.persistentDataPath,"b"+Guid.NewGuid(),new[]{a},
  _=>throw new NullReferenceException("original inner failure"),out _,out error,out _,null,e=>diagnostic=e)
- && error.Contains(a) && error.Contains("resolve source") && diagnostic is not IOException && diagnostic?.InnerException is NullReferenceException
- && diagnostic.ToString().Contains("original inner failure"),"failure callback retains inner type/stack and current CID/phase");
+ && error.Contains(a) && error.Contains("resolve source") && diagnostic is NullReferenceException && diagnostic.StackTrace != null
+ && diagnostic.ToString().Contains("original inner failure"),"failure callback retains original type/stack and current CID/phase");
 if(args.Length==2 && args[0]=="--retired-owner-replay"){OwnerSnapshotReplay.Run(args[1]);return;}
 if(args.Length==3 && args[0]=="--saved-materials"){SavedMaterialReplay.Run(args[1],args[2]);return;}
 CreationIoCheck.Run(imported);

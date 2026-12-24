@@ -82,6 +82,8 @@ namespace Game.Common
 namespace Game.Buildings
 {
     public struct Building { }
+    public struct WaterPowered { }
+    public struct InstalledUpgrade { public Unity.Entities.Entity m_Upgrade; }
     public struct ServiceUpgrade { }
 }
 namespace Game.Objects
@@ -98,6 +100,8 @@ namespace Game.Objects
 namespace Game.Tools { public struct Temp { } }
 namespace Game.Prefabs
 {
+    [Flags] public enum SubObjectFlags { StartPlacement = 1, EndPlacement = 2, MakeOwner = 4 }
+    public struct SubObject { public Unity.Entities.Entity m_Prefab; public SubObjectFlags m_Flags; }
     public struct PrefabRef { public Unity.Entities.Entity m_Prefab; }
     public struct PrefabData { public int m_Index; public bool Disabled; }
     public struct NetData { public Unity.Entities.EntityArchetype m_NodeArchetype; public float m_NodePriority; }

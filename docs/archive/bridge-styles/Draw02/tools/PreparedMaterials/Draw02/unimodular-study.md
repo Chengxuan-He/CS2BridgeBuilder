@@ -40,13 +40,13 @@ Gauss-reduced basis. It does not claim a global minimum over every integer matri
 For source atlas coordinates A, B and C, let J have columns B-A and C-A. Scaling
 each row by its source channel's pixel dimensions gives the source-pixel Jacobian
 D. The current allocator uses both column lengths multiplied by
-`sqrt(1 + abs(cos(angle)))`, then rounds each result upward to a BC7 block boundary.
+$\sqrt{1+\lvert\cos(\mathrm{angle})\rvert}$, then rounds each result upward to a BC7 block boundary.
 This conservatively bounds all directional gradients, including oblique axes.
 
 Nearly parallel columns increase that bound, while their parallelogram area stays
 small. The largest Draw02 sample uses a 4096-square source and source points
-A=(0.81396484375, 0.71923828125), B=(0.9560546875, 0.72119140625),
-C=(0.9560546875, 0.8427734375). Its native repeat occupies 776x1028 pixels. Its
+$A=(0.81396484375, 0.71923828125)$, $B=(0.9560546875, 0.72119140625)$,
+$C=(0.9560546875, 0.8427734375)$. Its native repeat occupies 776x1028 pixels. Its
 source-pixel parallelogram area is 289,836, versus 797,728 allocated pixels. A
 reduced basis can nearly remove the oblique-axis allocation overhead.
 
@@ -58,39 +58,39 @@ a whole-mod or complete-generated-bridge size reduction.
 
 | Current sampler key prefix | Native source size | Current unit | Candidate local-density unit | Pixel reduction | Integer matrix M, rows |
 | --- | --- | --- | --- | --- | --- |
-| a693a81f02de | 4096x4096 | 776x1028 | 504x588 | 62.85% | (-1,-1); (1,0) |
-| b5b5e3db2489 | 4096x4096 | 776x1028 | 500x592 | 62.89% | (-1,-1); (1,0) |
-| e7afb4ab5c22 | 4096x4096 | 776x1028 | 500x592 | 62.89% | (-1,-1); (1,0) |
-| 2d65a01a8e7b | 512x512 | 12x308 | 12x208 | 32.47% | (-1,16); (0,-1) |
-| 224e4dd60e16 | 4096x4096 | 24x688 | 20x524 | 36.53% | (-1,12); (0,-1) |
-| 35fc2722b432 | 4096x4096 | 24x688 | 20x524 | 36.53% | (-1,12); (0,-1) |
+| a693a81f02de | 4096x4096 | 776x1028 | 504x588 | 62.85% | $\begin{bmatrix}-1&-1\\1&0\end{bmatrix}$ |
+| b5b5e3db2489 | 4096x4096 | 776x1028 | 500x592 | 62.89% | $\begin{bmatrix}-1&-1\\1&0\end{bmatrix}$ |
+| e7afb4ab5c22 | 4096x4096 | 776x1028 | 500x592 | 62.89% | $\begin{bmatrix}-1&-1\\1&0\end{bmatrix}$ |
+| 2d65a01a8e7b | 512x512 | 12x308 | 12x208 | 32.47% | $\begin{bmatrix}-1&16\\0&-1\end{bmatrix}$ |
+| 224e4dd60e16 | 4096x4096 | 24x688 | 20x524 | 36.53% | $\begin{bmatrix}-1&12\\0&-1\end{bmatrix}$ |
+| 35fc2722b432 | 4096x4096 | 24x688 | 20x524 | 36.53% | $\begin{bmatrix}-1&12\\0&-1\end{bmatrix}$ |
 
-The candidate sizes apply the unchanged local gradient bound to D*M and round
+The candidate sizes apply the unchanged local gradient bound to $DM$ and round
 upward. They preserve that local bound; they do not prove sufficient representation
 of relocated discontinuities or unchanged filtered pixels. The quoted reduction
 is pixel allocation only, not measured compressed bytes.
 
 ## Ideal function and triangle folding
 
-Define p=frac(q) and F(p)=p for p.x+p.y<=1, otherwise F(p)=1-p. The old color
-function is `T(q)=S(A+J*F(frac(q)))`, including the original source sampler S.
+Define $p=\operatorname{frac}(q)$ and $F(p)=p$ for $p_x+p_y\le1$, otherwise $F(p)=1-p$. The old color
+function is $T(q)=S(A+JF(\operatorname{frac}(q)))$, including the original source sampler S.
 The normal channel additionally contains the original fold-dependent 180-degree
 tangent-space rotation.
 
-For an integer M with determinant +1 or -1, its inverse is integer. The function
-`Tnew(q')=T(M*q')` is periodic on the unit square, and evaluating it at
-`q'=inverse(M)*q` gives exactly T(q) in real arithmetic. More generally a phase
-phi requires `Tnew(q')=T(M*q'+phi)` and `q'=inverse(M)*(q-phi)` together.
+For an integer matrix $M$ with $\det\left(M\right)=\pm1$, its inverse is integer. The function
+$T_{\mathrm{new}}(q')=T(Mq')$ is periodic on the unit square, and evaluating it at
+$q'=M^{-1}q$ gives exactly T(q) in real arithmetic. More generally a phase
+phi requires $T_{\mathrm{new}}(q')=T(Mq'+\phi)$ and $q'=M^{-1}(q-\phi)$ together.
 The phase is part of the sampling recipe, not a disposable vertex offset.
 
-This does not permit replacing J by J*M and continuing to fold q' on its own
+This does not permit replacing J by $JM$ and continuing to fold q' on its own
 diagonal. Folding and integer shearing do not commute. On the first actual sampler,
-at q'=(0.2,0.3), the selected M gives the correct source UV
+at $q'=(0.2,0.3)$, the selected M gives the correct source UV
 (0.913427734375,0.744921875), while that naive triangle construction gives
 (0.771337890625,0.74296875), a 582.05-source-pixel displacement. This is a concrete
 source-coordinate counterexample, independent of texture colors.
 
-The exact transformed implementation must apply frac and reflection to M*q',
+The exact transformed implementation must apply frac and reflection to $Mq'$,
 retain the old half-pixel sampling convention and fold parity, and carry every
 original wrap/fold boundary into the new domain. Some formerly external tile seams
 become internal oblique seams. This is a new periodic parameterization, not the
@@ -105,11 +105,11 @@ axis-aligned footprint. Original grid knot lines and periodic seam lines can bec
 oblique inside the new texture; a smaller axis-aligned grid cannot generally
 represent that same piecewise reconstruction exactly.
 
-A simple periodic-channel counterexample is `T(q)=cos(2*pi*q.x)`. It is compatible
+A simple periodic-channel counterexample is $T(q)=\cos(2\pi q_x)$. It is compatible
 with the triangle reflection because cosine is unchanged by q.x -> 1-q.x. Under
-M=((1,-1),(0,1)), its frequency becomes (1,-1). For a 4x4 unit, the current centered
-2x2 mip average attenuates the old channel by cos(pi/4)=0.70710678 but the transformed
-channel by cos(pi/4)^2=0.5. No encoding error is needed to produce the difference.
+$M=\begin{bmatrix}1&-1\\0&1\end{bmatrix}$, its frequency becomes (1,-1). For a 4x4 unit, the current centered
+2x2 mip average attenuates the old channel by $\cos\left(\frac{\pi}{4}\right)\approx0.70710678$ but the transformed
+channel by $\cos^2\left(\frac{\pi}{4}\right)=0.5$. No encoding error is needed to produce the difference.
 This analytical channel is not claimed to be a measured Draw02 pixel pattern; it
 disproves the general assertion that unchanged mip generation preserves T.
 
@@ -124,10 +124,10 @@ review, and new mip evidence. A shear is not an orthogonal normal rotation.
 Float32 storage breaks exact cancellation even for small integer matrices. The CPU
 study deliberately stress-tests synthetic coordinates rather than claiming they
 are measured bridge vertices. For the skinny 512-square-source sampler, the
-coefficient-16 matrix maps q=(1,0.20000000298) back to
+coefficient-16 matrix maps $q=(1,0.20000000298)$ back to
 (0.99999976158,0.20000000298). That tiny error crosses the old periodic seam,
 changes fold parity, and moves the source lookup by 148.39 pixels. The coefficient-12
-case has a similar 344.57-pixel seam displacement at q=(8,0.20000000298).
+case has a similar 344.57-pixel seam displacement at $q=(8,0.20000000298)$.
 Away from seams, the coefficient-1 maximum-size cases showed only about 0.00112
 source-pixel displacement in this finite stress sample; that is not a universal
 bound. The production shader's exact operation order and FMA behavior remain to

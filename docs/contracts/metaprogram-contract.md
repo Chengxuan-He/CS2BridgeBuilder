@@ -11,7 +11,7 @@ Specifications are equally normative; this separation introduces no new preceden
 Lift01 and Lift02 central-truss memberships follow the explicit complete-assembly rule in
 [bridge generation contract section 8](../specs/generation-spec.md#generation-8-stretch-or-translate-is-decided-by-one-thing-does-the-part-cross-the-bridges-centre), overriding default own-span stretching,
 side-part translation and base mapping for those measured members. Internal
-braces and narrow connectors share their complete assembly's `x -> k*x`; only the outermost
+braces and narrow connectors share their complete assembly's $x\mapsto kx$; only the outermost
 edge trusses retain their original mapping. Record assembly spans and connection
 residuals offline, apply the rule at every LOD including far supplements, and
 preserve bones/material modes with the corresponding affine normal/tangent frame.
@@ -58,7 +58,7 @@ does not prove a loop is safe to parallelize or replace geometric equivalence ch
   guessing.
 - Derive every LOD from the highest-detail part classification. Coarse welding must not change a
   side part into a centre-crossing part or vice versa.
-- A base adjustment emits `x -> x + sign(x) * delta`, except the user-approved Lift01/Lift02 complete-assembly mapping and Draw03
+- A base adjustment emits $x\mapsto x+\operatorname{sign}(x)\Delta$, except the user-approved Lift01/Lift02 complete-assembly mapping and Draw03
   complete moving and fixed truss stretch in the bridge contract's deck-adjacent base section
   and the measured Draw02 central-girder/panel-join rule in section 8. Record the adjoining
   panel boundary separately: its fixed inner edge must remain connected to the original

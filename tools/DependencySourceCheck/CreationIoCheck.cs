@@ -82,7 +82,7 @@ internal static class CreationIoCheck
         var refused = new System.Security.SecurityException("stream access");
         assets.Add(new AssetData(cid, () => throw refused));
         try { Save(out _); throw new Exception("Explicit package access refusal was silent"); }
-        catch (BridgeRequiredFilePermissionException error) when (ReferenceEquals(error.InnerException, refused)) { }
+        catch (System.Security.SecurityException error) when (ReferenceEquals(error, refused) && BridgeFileAccess.IsPermission(error)) { }
         assets.Clear();
         assets.Add(texture);
         var fresh = "b" + Guid.NewGuid();

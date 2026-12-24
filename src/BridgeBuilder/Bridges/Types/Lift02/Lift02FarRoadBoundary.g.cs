@@ -10,7 +10,6 @@ internal static class Lift02FarRoadBoundary
         var positions = (Vector3[])plan.Positions.Clone();
         foreach (var row in Vertices)
         {
-            var source = plan.SourcePositions[row.Index];
             positions[row.Index].y = row.Y;
             positions[row.Index].z = row.Z;
         }

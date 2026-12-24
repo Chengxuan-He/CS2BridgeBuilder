@@ -88,7 +88,7 @@ internal static class OwnerMappingCases
         Check(BridgeFileAccess.LogicalUnder(lockedFile, imported)==lockedFile,
             "reverse lookup never re-enters failed owner");
         bool refused=false;
-        try { BridgeDeletionIntent.Accept(game,bad); } catch (IOException) { refused=true; }
+        try { BridgeDeletionIntent.Accept(game,bad); } catch (BridgePathConflictException) { refused=true; }
         Check(refused && !File.Exists(Path.Combine(locked,BridgeDeletionIntent.Marker)),
             "blocked owner cannot authorize deletion into original target");
         BridgeFileAccess.ResetBlockedOwners();

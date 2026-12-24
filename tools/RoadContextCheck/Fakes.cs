@@ -113,11 +113,12 @@ namespace BridgeBuilder.Systems
             return handedness;
         }
         internal float Read(NetGeometryPrefab p, object? breakdown, List<(string Name, float Width)>? sections = null,
-            bool extensions = false, CompositionFlags? selectedFlags = null, Action<float>? lowerHeight = null)
+            bool extensions = false, CompositionFlags? selectedFlags = null, Action<float>? lowerHeight = null, Action<float>? surfaceHeight = null)
         {
             Reads++;
             sections?.Add(("native section", p.Width));
             lowerHeight?.Invoke(-1);
+            surfaceHeight?.Invoke(-0.2f);
             return extensions ? 1 : p.Width;
         }
     }

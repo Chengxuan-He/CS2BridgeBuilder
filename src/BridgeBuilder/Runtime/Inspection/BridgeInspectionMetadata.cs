@@ -22,7 +22,7 @@ internal static class BridgeInspectionMetadata
         BridgeFileAccess.RequireOwnerWrite(gameRoot, owner, new[] { path, path + ".cid" });
         var saved = Path.Combine(backup, "Pending", relative);
         if (BridgeFileAccess.WithinAssetStorage(saved, gameRoot))
-            throw new IOException("Pending bridge backup aliases asset storage: " + saved);
+            throw new BridgePathConflictException("Pending bridge backup aliases asset storage: " + saved);
         try
         {
             Directory.CreateDirectory(BridgeFileAccess.Native(Path.GetDirectoryName(saved)!));
@@ -30,7 +30,7 @@ internal static class BridgeInspectionMetadata
             stream.Write(bytes, 0, bytes.Length);
         }
         catch (UnauthorizedAccessException denied)
-        { throw new IOException("Pending bridge backup unavailable: " + saved, denied); }
+        { BridgeFileAccess.MarkPermission(denied, "backup", saved); throw; }
         var committed = new BridgeAssetInfo(owner, entry.DisplayName, entry.UpperDeckId,
             entry.LowerDeckId, entry.StyleId, entry.CreatedUtc);
         if (!BridgeAssetMetadata.Write(path, committed))

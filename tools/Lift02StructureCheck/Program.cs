@@ -42,10 +42,12 @@ for (var lod = 0; lod < 3; lod++)
         if (!replacement.ReconstructsAuthoredPositions) throw new Exception("Far alignment lost reconstruction metadata.");
         var changed = 0;
         var widthOnly = Lift02StructureWidthPlan.Create(lod, source, indices, 2f);
+        var boundary = Lift02FarRoadBoundary.Apply(widthOnly);
+        var withTrusses = Lift02CentralTrusses.Complete(widthOnly, lod, 2f);
         for (var i = 0; i < count; i++)
         {
             var p = replacement.Positions[i];
-            if (p.x != widthOnly.Positions[i].x) throw new Exception("Boundary alignment changed width.");
+            if (boundary.Positions[i].x != widthOnly.Positions[i].x || p.x != withTrusses.Positions[i].x) throw new Exception("Boundary alignment changed width.");
             if (p.y == source[i].y && p.z == source[i].z) continue;
             changed++;
             if (!(i >= 610 && i <= 661 || i >= 1814 && i <= 1865 || i >= 2508 && i <= 2531))
@@ -59,18 +61,50 @@ for (var lod = 0; lod < 3; lod++)
         for (var i = 0; i < removed.Length; i++)
             if (removed[i] != expected.Contains(i)) throw new Exception("Far underside/sidewall was removed.");
     }
+    VerifyTopology(lod, indices);
     var damaged = (int[])indices.Clone();
     var firstRemoved = Array.FindIndex(removed, x => x);
     damaged[firstRemoved * 3] = (damaged[firstRemoved * 3] + 1) % count;
     var rejected = false;
-    try { Lift02StructurePlan.Create(lod, source, damaged, 2f); }
+    try { VerifyTopology(lod, damaged); }
     catch (InvalidOperationException) { rejected = true; }
     if (!rejected) throw new Exception("Changed native topology was accepted.");
     Console.WriteLine($"PASS LOD{lod}: {expectedRemoved} replacement faces; changed topology rejected.");
 }
 
+// Check the input fixture against the recorded removal masks outside the game.
+static void VerifyTopology(int lod, int[] indices)
+{
+    if (lod == 2)
+    {
+        foreach (var face in Lift02FarRoadTops.Faces)
+        {
+            int offset = 3 * face.Triangle;
+            if (indices[offset] != face.A || indices[offset + 1] != face.B || indices[offset + 2] != face.C)
+                throw new InvalidOperationException($"Unexpected far road face {face.Triangle}.");
+        }
+        return;
+    }
+
+    foreach (var range in Lift02TrackRemoval.Ranges(lod))
+    {
+        uint hash = 2166136261u;
+        for (int i = range.First * 3; i < (range.Last + 1) * 3; i++)
+            hash = unchecked((hash ^ (uint)indices[i]) * 16777619u);
+        if (hash != range.Hash)
+            throw new InvalidOperationException($"LOD {lod} track faces {range.First}–{range.Last} changed.");
+    }
+}
+
 namespace UnityEngine
 {
+    // The transverse truss pass only needs the X scale of each frame.
+    internal struct Matrix4x4
+    {
+        public float m00;
+        public static Matrix4x4 identity => new() { m00 = 1f };
+    }
+
     internal struct Vector3
     {
         public float x, y, z;
@@ -88,8 +122,30 @@ namespace BridgeBuilder.Bridges
             internal readonly bool ReconstructsAuthoredPositions;
             internal readonly int[][] SourceIndices;
             internal readonly bool[][] RemoveTriangles;
-            internal Plan(Vector3[] source, Vector3[] positions, int[][] indices, bool[][] removed, bool reconstructsAuthoredPositions = false)
-            { SourcePositions = source; Positions = positions; SourceIndices = indices; RemoveTriangles = removed; ReconstructsAuthoredPositions = reconstructsAuthoredPositions; }
+            internal readonly KeyValuePair<int, Matrix4x4>[] FrameTransforms;
+            internal readonly int[] SourceCopies;
+            // These optional mesh channels are absent from the width fixtures.
+            internal readonly Array? AddedVertices, Fragments, InteriorVertices, UvCorrections, PreparedDomains;
+            internal Plan(Vector3[] source, Vector3[] positions, int[][] indices, bool[][] removed,
+                Array? addedVertices = null, Array? fragments = null, Array? interiorVertices = null,
+                float[]? constructedX = null, bool reconstructsAuthoredPositions = false,
+                Array? uvCorrections = null, Array? preparedDomains = null,
+                KeyValuePair<int, Matrix4x4>[]? frameTransforms = null, int[]? sourceCopies = null)
+            {
+                if (constructedX is { Length: > 0 }) throw new NotSupportedException("Unexpected constructed vertices.");
+                SourcePositions = source;
+                Positions = positions;
+                SourceIndices = indices;
+                RemoveTriangles = removed;
+                ReconstructsAuthoredPositions = reconstructsAuthoredPositions;
+                AddedVertices = addedVertices;
+                Fragments = fragments;
+                InteriorVertices = interiorVertices;
+                UvCorrections = uvCorrections;
+                PreparedDomains = preparedDomains;
+                FrameTransforms = frameTransforms ?? Array.Empty<KeyValuePair<int, Matrix4x4>>();
+                SourceCopies = sourceCopies ?? Array.Empty<int>();
+            }
         }
     }
 }

@@ -10,7 +10,7 @@ using UnityEngine;
 using State = Game.Prefabs.NetPieceRequirements;
 
 namespace BridgeBuilder.Bridges;
-internal sealed class DamBridgeGenerator : BridgeGeneratorBase
+internal sealed partial class DamBridgeGenerator : BridgeGeneratorBase
 {
     internal DamBridgeGenerator(ExportReport report, TowerFactory? towers) : base(report, towers)
     {
@@ -27,9 +27,43 @@ internal sealed class DamBridgeGenerator : BridgeGeneratorBase
         yield return new BridgeStyleVariant("Hydroelectric_Power_Plant_01 Dam", true, "Media/Game/Icons/Dam.svg", BridgePrototypeSource.RecordedBaseGame, data[Numeric_Types_Dam_DamBridgeGenerator_cs.Values.I32[0]], data[Numeric_Types_Dam_DamBridgeGenerator_cs.Values.I32[1]]);
     }
 
-    internal override bool ApplyUnlocks(NetGeometryPrefab target, BridgeStyleVariant variant, List<PrefabBase> created) => MovableUnlockInputs.Apply(target, _report, created, new[] { new PrefabID("NetSectionPrefab", "Road Side 0"), new PrefabID("NetSectionPrefab", "Sidewalk 3.5"), new PrefabID("NetSectionPrefab", "Car Drive Section 3 - Transport Tram Option"), new PrefabID("NetSectionPrefab", "Road Median 2"), new PrefabID("AggregateNetPrefab", "Dam"), new PrefabID("ServicePrefab", "Electricity"), new PrefabID("UIAssetCategoryPrefab", "Electricity"), new PrefabID("NetSectionPrefab", "Ground Cable Section 1"), new PrefabID("NetSectionPrefab", "Hydroelectric_Power_Plant_01 Dam Section"), new PrefabID("BuildingPrefab", "HydroelectricPowerPlant01"), new PrefabID("BuildingExtensionPrefab", "HydroelectricPowerPlant01_End") }, new[] { new PrefabID("DevTreeNodePrefab", "HydroelectricPowerPlantNode") }, Array.Empty<PrefabID>(), false);
+    internal override bool ApplyUnlocks(NetGeometryPrefab target, BridgeStyleVariant variant, List<PrefabBase> created)
+    {
+        return MovableUnlockInputs.Apply(target, _report, created, new[] { new PrefabID("NetSectionPrefab", "Road Side 0"), new PrefabID("NetSectionPrefab", "Sidewalk 3.5"), new PrefabID("NetSectionPrefab", "Car Drive Section 3 - Transport Tram Option"), new PrefabID("NetSectionPrefab", "Road Median 2"), new PrefabID("AggregateNetPrefab", "Dam"), new PrefabID("ServicePrefab", "Electricity"), new PrefabID("UIAssetCategoryPrefab", "Electricity"), new PrefabID("NetSectionPrefab", "Ground Cable Section 1"), new PrefabID("NetSectionPrefab", "Hydroelectric_Power_Plant_01 Dam Section"), new PrefabID("BuildingPrefab", "HydroelectricPowerPlant01"), new PrefabID("BuildingExtensionPrefab", "HydroelectricPowerPlant01_End") }, new[] { new PrefabID("DevTreeNodePrefab", "HydroelectricPowerPlantNode") }, Array.Empty<PrefabID>(), false);
+    }
+
+    // ServiceUpgrade.LateInitialize registers the extension on its host. The plant
+    // needs that registration to receive InstalledUpgrade before placement.
+    private static void BindPlant(NetSubObjectInfo[] objects, string name, List<PrefabBase> created)
+    {
+        var start = objects.Single(item => item.m_Placement == NetObjectPlacement.CourseStart
+            && item.m_Object is BuildingPrefab && item.m_Object.name == "HydroelectricPowerPlant01");
+        var end = objects.Single(item => item.m_Placement == NetObjectPlacement.CourseEnd
+            && item.m_Object is BuildingExtensionPrefab && item.m_Object.name == "HydroelectricPowerPlant01_End");
+        var plant = (BuildingPrefab)start.m_Object.Clone(name);
+        created.Add(plant);
+        var extension = (BuildingExtensionPrefab)end.m_Object.Clone(name + "_End");
+        created.Add(extension);
+        // Icon providers can decorate the live donor. UIObject would advertise
+        // this mandatory endpoint as a separately selectable service upgrade.
+        extension.Remove<UIObject>();
+        var upgrade = extension.GetComponent<ServiceUpgrade>();
+        if (upgrade == null || !upgrade.active || upgrade.m_Buildings == null
+            || upgrade.m_Buildings.Length != 1 || upgrade.m_Buildings[0] != start.m_Object)
+            throw new InvalidOperationException("Dam extension does not belong to its course-start power plant.");
+        upgrade.m_Buildings = new[] { plant };
+        start.m_Object = plant;
+        end.m_Object = extension;
+    }
+
     protected override async Task ConstructRecordedAsync(NetGeometryPrefab target, BridgeStyleVariant variant, TowerFactory factory, float targetWidth, RoadEdge left, RoadEdge right)
     {
+        // The dam belongs to the electricity category even when its crest came from a road.
+        // Keep the selected network's priority and the generated owner's localized identity.
+        var ui = target.AddOrGetComponent<UIObject>();
+        ui.active = true;
+        ui.m_IsDebugObject = false;
+        ui.m_Group = BridgeRecordedPrefabs.Require<UIAssetCategoryPrefab>("3e272309249a8204b8f2964c1fa13ebf");
         var data = Network;
         var delta = targetWidth - variant.RoadWidth;
         using var source = new DamRenders();
@@ -75,8 +109,18 @@ internal sealed class DamBridgeGenerator : BridgeGeneratorBase
                 }
             }
         };
+        RestrictTerrainSides(target.m_Sections);
         ConfigureCourse(target, data.F32, left, right);
         ConfigurePlant(target, data, delta / Numeric_Types_Dam_DamBridgeGenerator_cs.Values.F32[0]);
+        var pair = new List<PrefabBase>();
+        BindPlant(target.GetComponent<NetSubObjects>().m_SubObjects,
+            Runtime.BridgeNativePresentation.DamPlantName(target.name), pair);
+        factory.AdoptMovableSections(pair);
+        if (delta != 0f)
+        {
+            await MoveBankAsync(factory, (BuildingPrefab)pair[0], delta, true);
+            await MoveBankAsync(factory, (BuildingExtensionPrefab)pair[1], delta, false);
+        }
     }
 
     private static NetPieceInfo Piece(NetPiecePrefab piece, State[] all, State[] any, State[] none) => new()
@@ -143,7 +187,9 @@ internal sealed class DamBridgeGenerator : BridgeGeneratorBase
         objects.active = true;
         var existing = (objects.m_SubObjects ?? Array.Empty<NetSubObjectInfo>()).Where(o => !o.m_RequireElevated);
         objects.m_SubObjects = existing.Concat(new[] { new NetSubObjectInfo { m_Object = BridgeRecordedPrefabs.Require<BuildingPrefab>("0ff187df5960bdc4aa2bccdab86ae618"), m_Placement = NetObjectPlacement.CourseStart, m_Position = new float3(f[Numeric_Types_Dam_DamBridgeGenerator_cs.Values.I32[13]] + halfDelta, Numeric_Types_Dam_DamBridgeGenerator_cs.Values.I32[14], f[Numeric_Types_Dam_DamBridgeGenerator_cs.Values.I32[15]]), m_Rotation = new quaternion(Numeric_Types_Dam_DamBridgeGenerator_cs.Values.I32[16], Numeric_Types_Dam_DamBridgeGenerator_cs.Values.I32[17], Numeric_Types_Dam_DamBridgeGenerator_cs.Values.I32[18], Numeric_Types_Dam_DamBridgeGenerator_cs.Values.I32[19]) }, new NetSubObjectInfo { m_Object = BridgeRecordedPrefabs.Require<BuildingExtensionPrefab>("a484accd0779b894aaa47dc5907d08c5"), m_Placement = NetObjectPlacement.CourseEnd, m_Position = new float3(f[Numeric_Types_Dam_DamBridgeGenerator_cs.Values.I32[20]] + halfDelta, Numeric_Types_Dam_DamBridgeGenerator_cs.Values.I32[21], -f[Numeric_Types_Dam_DamBridgeGenerator_cs.Values.I32[22]]), m_Rotation = quaternion.identity } }).ToArray();
-        target.AddOrGetComponent<ServiceObject>().m_Service = BridgeRecordedPrefabs.Require<ServicePrefab>("a534d6be94fb0cb4eb683f62412d0b1a");
+        var service = target.AddOrGetComponent<ServiceObject>();
+        service.active = true;
+        service.m_Service = BridgeRecordedPrefabs.Require<ServicePrefab>("a534d6be94fb0cb4eb683f62412d0b1a");
         var connection = target.AddOrGetComponent<ElectricityConnection>();
         connection.active = true;
         connection.m_Capacity = data.I32[Numeric_Types_Dam_DamBridgeGenerator_cs.Values.I32[23]];

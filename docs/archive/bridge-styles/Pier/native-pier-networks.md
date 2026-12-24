@@ -31,6 +31,14 @@ found no additional providers. It stopped at host buildings, unlock and presenta
 groups, aggregate and service roots. EditorAssetCategoryOverride and some SeasonColorFilter
 records could not be decoded. Package-level texture and cache closure remains unverified.
 
+## LeisurePier04 side placement
+
+The straight, fence and ending models in BridgesAndPorts/Blob.cok span
+[-1, 1] m for Pier04Side 200 cm and [-1.5, 1.5] m for 300 cm. Mirror their
+centres at half the elevated deck width plus the measured half-side width.
+On a 22.5 m deck the large side centres are at +/-12.75 m and their inner
+faces are at +/-11.25 m. The two original side sections bring the full network width to 28.5 m.
+
 ## Attachments and placement
 
 LeisurePier04 uses Raised with an elevated dead-end BuildingExtensionPrefab and no pillar.
@@ -49,6 +57,72 @@ Functional medians reference Pedestrian Fishing Lane 9. Fishing and oil roots ca
 ResourceConnection and require IntroListCompleted. Oil also carries Oil Pipe Section at Y -1.5 m.
 The waterway pair uses opposite traffic inversion modes. Its original lateral offsets are
 +/-28.5 m for boatways and +/-108.5 m for seaways.
+
+## Oil pipe alignment
+
+Native 123058 orders sections 123057, 123056, 123055, 123056, 123057 with
+the first two inverted. Pavement 123056 supplies both straight and intersection
+pipe layers. The native network composer takes the maximum of road, overhead
+and underground widths. Generated oil pier structural layers use private
+zero-width overhead pieces. Their offsets do not expand the road. The native head spans
+-5.5 to +5.5 m. Use $d=\max\left(0,\frac{\text{deck width}-11\,\mathrm{m}}{2}\right)$. A 22.5 m deck gives
+$d=5.75$ m. The previous 3 m reference displaced each side 4 m too far,
+placing the straight mesh between 11.35 and 14.85 m on a deck with 11.25 m
+half-width. The corrected interval is 7.35 to 10.85 m.
+
+At the end rings of both straight and intersection meshes, native pipe axes
+are −1.5, −0.7, 0.1 and 0.9 m. The head sockets are at absolute X distances
+2.1, 2.9, 3.7 and 4.5 m before widening. Translate each pipe mesh by +0.3 m
+in local X, then place mirrored bundles at $\pm(3.3+d)$ m. Reversing a centred
+bundle preserves all four axes. The generator combines the two translations in
+mesh space and uses a centred carrier for both orientations. The runs ignore the
+pavement median exclusion. The native dead-end mask stops them at the head. The service strip and pavement stay at $\pm(3+d)$ m.
+
+[OilPier.py](../../../../tools/GeometryMetaprogram/OilPier.py) replays the
+BridgesAndPorts/Blob.cok models at ten widths. The berth's ±90° placement
+and −90° slot rotation give deck $x=\pm(26.5-11.2+\text{mesh }x)$.
+The origin already travels outward by d. Subtract that movement from the
+recorded mesh displacement, leaving zero locally on the near side and −2d
+on the opposite elbows. The centred head uses sign(mesh x) directly.
+Both objects have one slot and one model per level. Triangle counts are unchanged.
+
+| Native object | Path ID | Root | LOD1 | LOD2 |
+| --- | --- | --- | --- | --- |
+| IndustrialOilOffshorePierPipes300cm | 82461 | 3526 | 2016 | 470 |
+| IndustrialOilOffshorePierPipesIntersection300cm | See pavement 123056 | 1616 | 1072 | 268 |
+| IndustrialOilOffshorePierHead01 | 123054 | 8770 | 5941 | 497 |
+| IndustrialOilOffshorePierBerth01 | 123053 | 64456 | 8769 | 497 |
+
+## Support geometry
+
+[The offline replay](../../../../tools/GeometryMetaprogram/PierSupports.py) reads
+Game/Blob_BridgesAndPorts.cok and BridgesAndPorts/Blob.cok. The rows below give
+native triangle counts for one support, using root / LOD1 per mesh slot. Each
+slot has one model. The displacement maps change positions only and retain
+the same triangle counts and material partitions. The table excludes heads,
+roads, service objects and repeated placements.
+
+| Support | Footing | Shaft | Cap |
+| --- | --- | --- | --- |
+| Pier01Pillar01 | 140 / 140 | 48 / 48 | 142 / 142 |
+| Pier01Pillar02 | 140 / 140 | 48 / 48 | 216 / 152 |
+| Pier02Pillar01 | 16 / 16 | 8 / 8 | 24 / 24 |
+| Pier02Pillar02 | 44 / 44 | 32 / 32 | 52 / 52 |
+| Pier03Pillar01 | 10 / 10 | 36 / 36 | 100 / 100 |
+| Pier03Pillar02 | 268 / 268 | 476 / 433 | 252 / 215 |
+
+For a 22.5 m deck the previous 3 m reference gave the 10 m Pier02Pillar02
+assembly a 29.5 m span. The measured 5 m half-span gives a 6.25 m shift
+and a 22.5 m result. Pier01Pillar02 spans 8.482 m. Pier03Pillar02 has a
+10.243 m footing below its 9.376 m cap. Use the widest part as the limit.
+Service decks below 7 m use small native supports. Large Pier03 decks below
+9 m use paired round posts to keep the base joints from crossing.
+
+The small Pier02 cap has a transverse plate over a fixed post. The small Pier03
+round post has no spanning member. Medium 02 and 03 use two complete small
+supports that move apart or together. The other assemblies carry both sides
+within one object. The centre joints remain in place. Run the replay with
+`--write` to regenerate the embedded maps or without arguments to check them.
 
 ## Implementation and evidence limits
 

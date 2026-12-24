@@ -20,7 +20,7 @@ All three column LODs and both footing LODs were read directly from their native
 
 Each footing is a continuous centre-crossing block. Native vertices lie on its centre line or lateral boundary. Below the top bevel the half-span is 7.8511962890625 m; at the top it is 7.7149658203125 m. The near geometry establishes the same centre-crossing block and lateral displacement at every level. Centre vertices stay at zero; each lateral boundary moves by the corresponding signed half-width change, stretching the intervening faces without opening a centre seam. This is the measured boundary result of stretching the spanning block, not a per-vertex classifier for arbitrary geometry.
 
-LOD1 includes a bevel vertex at X=7.7830810546875, Y=1.93182373046875. It lies halfway along the near bevel between Y=1.863677978515625 and Y=1.999969482421875. It inherits the same lateral boundary displacement; the simplified mesh does not establish a different part or transform. Other original Y/Z coordinates, raw attributes, index buffers and surface references remain unchanged.
+LOD1 includes a bevel vertex at $X=7.7830810546875$, $Y=1.93182373046875$. It lies halfway along the near bevel between $Y=1.863677978515625$ and $Y=1.999969482421875$. It inherits the same lateral boundary displacement; the simplified mesh does not establish a different part or transform. Other original Y/Z coordinates, raw attributes, index buffers and surface references remain unchanged.
 
 This footing is below the pier and is not the road-adjacent base defined by the project contract. The implementation does not apply the separate base rule merely because its native name contains `Base`.
 

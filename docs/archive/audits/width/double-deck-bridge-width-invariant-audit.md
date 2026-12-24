@@ -8,7 +8,7 @@
   [`double-deck-bridge-width-invariant-measurements.tsv`](double-deck-bridge-width-invariant-measurements.tsv).
 - Reproducible command: `tools\AuditBridgeWidths.ps1 -DoubleDeck -AnatomyPath <retained-capture>`.
 
-Every bridge width is the complete `maxX - minX` span of the union of the explicitly named structural
+Every bridge width is the complete $\mathrm{maxX}-\mathrm{minX}$ span of the union of the explicitly named structural
 object and structural overhead sections. Road and track section geometry is excluded from those
 bounds. Road/deck width is measured separately from the root network's active sections and is used
 only as the road-width operand.
@@ -28,7 +28,7 @@ The root ownership role follows the archetype's `AuxiliaryNets` arrangement:
 | Suspension | `37.500008 / 24` | `53.5 / 40` | `7.6293945E-06` (`0x37000000`) | `53.500008` (`0x42560002`) | Apply |
 
 No result exceeds the `1.0f` limit. The two applicable results are folded into the immutable
-archetype road-width parameters and the ordinary `target root deck - prototype root deck` generation
+archetype road-width parameters and the ordinary $\text{target root deck}-\text{prototype root deck}$ generation
 formula. No runtime audit delta or post-generation geometry correction is retained.
 
 ## Rail-node turnout

@@ -6,7 +6,7 @@ The user supplied the intended source view `codex-clipboard-7617f61e-8651-447d-b
 
 The old recipe placed the original off-centre portal mesh at phase0/1 with local offsets0.64990234375 and8.599998474121094 m. Those offsets reproduced the completed static root's object pivots, not the visible portal centres at the truss endpoints. The previous finite-span fixture checked the pivot relation and therefore did not establish the requested visible-axis placement.
 
-The LOD0 portal's road-height column front/back planes are sourceZ=-8.97998046875 and-1.10003662109375 m. Their midpoint is-5.040008544921875 m. The correction records that measured origin in the producer and translates the complete portal at every LOD; it changes neither column shape, width mapping, Y datum nor rotation. Both native piece-object endpoint rules now use zero local offset. The user's explicit endpoint requirement supersedes the earlier completed-root pivot-offset arrangement.
+The LOD0 portal's road-height column front/back planes are $\mathrm{sourceZ}=-8.97998046875$ and-1.10003662109375 m. Their midpoint is-5.040008544921875 m. The correction records that measured origin in the producer and translates the complete portal at every LOD; it changes neither column shape, width mapping, Y datum nor rotation. Both native piece-object endpoint rules now use zero local offset. The user's explicit endpoint requirement supersedes the earlier completed-root pivot-offset arrangement.
 
 ## Native and geometry scope
 

@@ -182,6 +182,17 @@ var freeEntity = Add(803, freeAux, false);
 var freeState = manager.All[freeEntity];
 links.m_AuxiliaryNets = [originalLinks[0], new() { m_Prefab = freeAux }];
 Check(CanBuild(true, manager) == null, "missing shared gate cannot bypass native lock data");
+freeState.Requirements = [Edge(milestone)];
+freeState.Locked = true;
+Check(CanBuild(false, manager) == false && CanBuild(true, manager) == true && freeState.Locked,
+    "implicit service dependency respects progression and read-only local bypass");
+freeState.Requirements = [Edge(Add(804, new PrefabBase { name = "Transport" }, false))];
+Check(CanBuild(false, manager) == true, "available transport service permits auxiliary waterway");
+freeState.Requirements = [Edge(new(999999))];
+Check(CanBuild(true, manager) == null, "missing implicit service entity defers activation");
+freeState.Locked = false;
+freeState.Requirements = [Edge(milestone)];
+Check(CanBuild(false, manager) == true, "native unlocked waterway stays available");
 freeState.HasLocked = false;
 Check(CanBuild(true, manager) == null, "an orphaned native requirements buffer still prevents placement");
 freeState.Requirements = null;

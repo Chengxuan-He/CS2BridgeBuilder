@@ -1,4 +1,6 @@
 using BridgeBuilder.Bridges;
+using HarmonyLib;
+using Unity.Collections;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -18,13 +20,56 @@ internal sealed class BridgePreviewStage : IDisposable
 {
     internal const int Layer = 31;
     private const uint LightingLayer = 128;
-    private const float AmbientFillLux = 120f;
+    // Fixed studio daylight for the EV11 GPU resolve, including the underside.
+    private const float AmbientFillLux = 1350f;
+    private const string FilterOwner = "BridgeBuilder.PreviewLighting";
+    private static readonly Dictionary<Camera, BridgePreviewStage> Stages = new();
+    private static bool _installed;
+    private Camera? _camera;
+
+    private void RegisterLighting(Camera camera)
+    {
+        if (!_installed)
+        {
+            var builder = typeof(HDRPDotsInputs).Assembly.GetType(
+                "UnityEngine.Rendering.HighDefinition.HDProcessedVisibleLightsBuilder", true);
+            var method = AccessTools.DeclaredMethod(builder, "StartProcessVisibleLightJob")
+                ?? throw new MissingMethodException(builder.FullName, "StartProcessVisibleLightJob");
+            new Harmony(FilterOwner).Patch(method,
+                prefix: new HarmonyMethod(typeof(BridgePreviewStage), nameof(FilterLights)));
+            _installed = true;
+        }
+        Stages.Add(camera, this);
+        _camera = camera;
+    }
+
+    // HDRP rebuilds these indices for each camera, then applies its own AOV filter.
+    // Use the same negative-index rejection before scheduling the light job. The
+    // suffix after the Unity lights contains the city's appended ECS lights.
+    private static void FilterLights(HDCamera hdCamera, NativeArray<VisibleLight> visibleLights,
+        NativeArray<int> ___m_VisibleLightEntityDataIndices, int ___m_Size)
+    {
+        if (Stages.Count == 0 || !Stages.TryGetValue(hdCamera.camera, out var stage)) return;
+        for (int i = 0; i < ___m_Size; i++)
+        {
+            if (i >= visibleLights.Length || !stage._lights.Contains(visibleLights[i].light))
+                ___m_VisibleLightEntityDataIndices[i] = -1;
+        }
+    }
+
+    internal static void StopLighting()
+    {
+        Stages.Clear();
+        if (_installed) new Harmony(FilterOwner).UnpatchAll(FilterOwner);
+        _installed = false;
+    }
+
     private Scene _scene;
     private GameObject _root = null!;
     private readonly List<Renderer> _renderers = new();
     private readonly Dictionary<(Mesh, Matrix4x4), Renderer> _drawRenderers = new();
     private readonly List<Light> _lights = new();
-    private bool _disposed;
+    private bool _disposed, _visible;
     internal Vector3 Origin => _root.transform.position;
 
     internal void Initialize(string prefix, Camera camera, BridgePreviewDrawList draws) =>
@@ -99,8 +144,8 @@ internal sealed class BridgePreviewStage : IDisposable
         // No cast shadows: a private directional key must not claim the city's
         // single sun cascade atlas. Surface normals retain relief and contrast.
         // None of these lights references or mutates the city's sun.
-        AddLight(prefix + "_key", new Vector3(45f, 35f, 0f), 4000f, true, draws.Bounds);
-        AddLight(prefix + "_fill", new Vector3(35f, 145f, 0f), 1000f, false, draws.Bounds);
+        AddLight(prefix + "_key", new Vector3(45f, 35f, 0f), 36000f, true, draws.Bounds);
+        AddLight(prefix + "_fill", new Vector3(35f, 145f, 0f), 9000f, false, draws.Bounds);
         // A weak neutral diffuse environment approximation, including the underside.
         // Opposing parallel lights avoid a completely unlit normal without changing material
         // colours, exposure, city RenderSettings or the transparent background. Each
@@ -111,6 +156,7 @@ internal sealed class BridgePreviewStage : IDisposable
         AddLight(prefix + "_ambient_right", new Vector3(0f, -90f, 0f), AmbientFillLux, false, draws.Bounds);
         AddLight(prefix + "_ambient_top", new Vector3(90f, 0f, 0f), AmbientFillLux, false, draws.Bounds);
         AddLight(prefix + "_ambient_bottom", new Vector3(-90f, 0f, 0f), AmbientFillLux, false, draws.Bounds);
+        RegisterLighting(camera);
         SetVisible(true);
     }
 
@@ -165,7 +211,7 @@ internal sealed class BridgePreviewStage : IDisposable
         hd.affectSpecular = key;
         hd.affectsVolumetric = false;
         // Directional illuminance is uniform across the bridge, independent of
-        // distance/size. Preserve the key's previous centre illuminance.
+        // distance/size.
         hd.SetIntensity(lux, LightUnit.Lux);
         _lights.Add(light);
     }
@@ -174,6 +220,8 @@ internal sealed class BridgePreviewStage : IDisposable
     {
         // Called only during stage setup or completion on a later engine frame,
         // never from camera callbacks while HDRP holds queued culling results.
+        if (_visible == visible) return;
+        _visible = visible;
         foreach (var renderer in _renderers) renderer.enabled = visible;
         foreach (var light in _lights) light.enabled = visible;
     }
@@ -182,6 +230,8 @@ internal sealed class BridgePreviewStage : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        if (_camera is not null) Stages.Remove(_camera);
+        _camera = null;
         BridgePreviewCleanup.Destroy(_root);
         // The caller disposes camera/pass first, so only an empty scene remains.
         BridgePreviewCleanup.Run(() =>

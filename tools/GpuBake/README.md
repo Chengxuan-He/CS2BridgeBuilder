@@ -45,7 +45,7 @@ must not grow with a generated receiver's road length.
   a repeating unit uses native Repeat and guards its finite axis.
 - `finiteSourceGrid: true` locks finite axes of one affine source region to original
   mip-zero texel centres, including the guard region. `finiteGridMip: N` additionally
-  aligns the origin and dimensions to `2^N`, preserving that finite-axis grid through
+  aligns the origin and dimensions to $2^N$, preserving that finite-axis grid through
   mip N. This may increase the unit footprint and must pass the owner budget. It does not round repeat boundaries or
   change physical periods. Fractional repeat regions retain their exact source bounds
   and use the reported unit sampling density. Multiple bands currently require the
@@ -176,7 +176,7 @@ must still address the evidenced source atlas domain. This is not a quality waiv
 When authored panels already include the complete finite texture guards, provide
 `panelContentMin` and `panelContentMax`. Panel targets then address final texture
 coordinates directly: the producer does not add another finite-axis doubling or
-q=saturate(2u-.5) remapping. The content window is reported exactly as authored;
+$q=\operatorname{saturate}(2u-0.5)$ remapping. The content window is reported exactly as authored;
 output density is computed from the full panel gradients and full mip processing
 is unchanged. Omitting these two fields preserves existing recipes and padding.
 This option removes accidental double padding, not measured guard pixels.

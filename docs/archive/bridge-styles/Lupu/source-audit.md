@@ -24,9 +24,9 @@ bridge-network behavior and are not copied to the generated selected network.
 
 The native decoded mesh uses X longitudinally, Y transversely and Z vertically. The source root
 rotation maps these to an upright world bridge. All structural roles now share the frame
-`(sourceY - 0.04015827178955078, sourceZ - 37.2265625, sourceX - 0.01171875)`.
+$(\mathrm{sourceY}-0.04015827178955078,\mathrm{sourceZ}-37.2265625,\mathrm{sourceX}-0.01171875)$.
 The vertical origin is the bottom of the lower inward terminal slab. The current recipe fixes
-that bottom and all support cap tops at construction Y=-0.5 through offline coordinates,
+that bottom and all support cap tops at construction $Y=-0.5$ through offline coordinates,
 without sampling or moving the road. The complete balcony assembly is lowered by 0.5 m.
 This is right handed. Native composition reverses its local X/Z; rigid support placement uses
 Y-axis half-turn rotation to match that native world orientation.
@@ -76,7 +76,7 @@ selection excludes empty slots from continuous structure, without mixing Surface
 Source original UVs and exact attribute-index provenance remain attached to their source corners.
 Normal/tangent affine frames follow each measured displacement differential.
 
-Every source vertex uses `x + sign(x) * halfWidthDifference` in the unified construction frame,
+Every source vertex uses $x+\operatorname{sign}(x)\cdot\mathrm{halfWidthDifference}$ in the unified construction frame,
 including transverse upper connectors. Center-line vertices stay fixed. Shared original positions
 receive identical coefficients; original triangles and all material/UV corners remain intact.
 The connector rule supersedes the former independent-span scaling and follows the explicit
@@ -279,7 +279,7 @@ Raising whole source columns would disconnect some feet from the arches. Instead
 bottom vertices remain fixed and measured cap vertices move together. Existing source triangles
 connect those domains without new cuts or topology. Offline face gradients describe that exact
 piecewise affine displacement; the runtime normal/tangent Jacobian is composed as
-`widthJacobian * columnJacobian * sourceFrame`. Source UVs, materials and vertex attributes stay
+$\mathrm{widthJacobian}\cdot\mathrm{columnJacobian}\cdot\mathrm{sourceFrame}$. Source UVs, materials and vertex attributes stay
 attached to their original corners. Near and middle each retain 24 independent source-column domains plus four integral terminal
 bearing domains. The far source omits the independent columns but retains all four terminal
 bearings; these receive the same contact adaptation without fabricating detail. The former inward column offsets
@@ -304,7 +304,7 @@ they do not by themselves prove the player's reported appearance is resolved.
 
 The first unified-frame review exposed an omitted bearing class: the blocks below each terminal
 tower belong to the continuous arch shell (near components 43/45, middle/far 1/3), not to the
-rigid tower objects or their decoration. Their authored tops are also at source Z=34.6201171875.
+rigid tower objects or their decoration. Their authored tops are also at source $Z=34.6201171875$.
 Four measured cap vertex sets and their incident original triangles now receive the same support
 profile correction in every LOD. All non-cap vertices remain fixed, preserving the shell joint;
 no separate collision object or artificial geometry is introduced. The updated section plot at
@@ -357,7 +357,7 @@ point contact on its sloping underside. No additional triangles are introduced.
 The four inward balcony assemblies include their lower slab, intermediate rails and upper slab.
 Move each complete assembly down by common-plane minus its original road-skin reference;
 do not move the tower body, windows or unrelated ornaments. Near and middle source lower slabs
-have 18 faces each; their source bottom is Z=37.2265625. The far source omits lower slabs and
+have 18 faces each; their source bottom is $Z=37.2265625$. The far source omits lower slabs and
 rails and retains the 16-face upper slabs. Those surviving far parts receive the same assembly
 translation; no lower slab is fabricated and no missing far bottom is falsely reported as tested.
 The original tower wall still overlaps the rear of the translated assembly.
@@ -378,13 +378,13 @@ all source faces/LODs, four terminal collision identities, selected-road rules, 
 width mapping and native persistence. No player asset was modified. New-candidate native
 preview, placed near/far and sloped-course appearance, and cold loading remain unverified.
 
-### Superseded fixed construction plane Y=0 (2026-11-17)
+### Superseded fixed construction plane $Y=0$ (2026-11-17)
 
 The subsequent user adjustment lowers the common plane by exactly 0.5 m. The zero-plane
 results below retain their historical scope and do not describe the current coordinates.
 
 The latest explicit user instruction replaces all runtime road-height lookup with one hardcoded
-horizontal plane, Y=0. The source lower balcony slab bottom Z=37.2265625 maps directly to it.
+horizontal plane, $Y=0$. The source lower balcony slab bottom $Z=37.2265625$ maps directly to it.
 All measured independent-column and integral-terminal cap vertices are baked offline onto the
 same plane. The original foot vertices remain unchanged and original incident faces connect
 the feet to the higher, now flat caps. No extra faces, generated supports or runtime height
@@ -418,9 +418,9 @@ new-candidate acceptance result. This revision has no new player-created owner y
 appearance, placed slopes and cold loading remain unverified. Source materials, four independent
 tower collision objects, water-placement policy, UUID ownership and existing assets are unchanged.
 
-### Current fixed construction plane Y=-0.5 (2026-11-17)
+### Current fixed construction plane $Y=-0.5$ (2026-11-17)
 
-The user's latest height adjustment sets the shared plane to exactly Y=-0.5 m. This is baked
+The user's latest height adjustment sets the shared plane to exactly $Y=-0.5$ m. This is baked
 into the immutable geometry, not obtained from road meshes or calculated as a runtime correction.
 Every measured cap top is flat at -0.5 m. Feet remain fixed; the original connecting faces and
 static affine normal/tangent frames are regenerated from the source coordinates.
@@ -458,7 +458,7 @@ inward-leaning arch and therefore lie inward of the complete road's horizontal p
 
 The current offline recipe places each lower shoe at the selected road's complete outer
 edge, including shoulders and sidewalks, using the existing signed half-width displacement.
-Its bottom meets the already requested fixed plane Y=-0.5. The shoe's original inward wall
+Its bottom meets the already requested fixed plane $Y=-0.5$. The shoe's original inward wall
 leans slightly; the measured two end rings define a small transverse shear that makes that
 wall vertical against the road edge. The shoe rises by 2.065430–2.070313 m; its top remains
 approximately Y0.989258–0.999023. These are recorded source-specific adjustments, not runtime
@@ -472,7 +472,7 @@ Jacobian increments. The common factory composes these with the source and width
 Coordinates remain offline Origins followed by the ordinary shared width executor. There is
 no per-style runtime coordinate correction, part discovery, road-height query or new cache.
 Source UVs, materials, glass, source corners and every triangle retain their provenance.
-The four terminal towers, support feet, signed upper crossbeams and Y=-0.5 cap/balcony plane
+The four terminal towers, support feet, signed upper crossbeams and $Y=-0.5$ cap/balcony plane
 remain unchanged from the preceding increment. Resource count remains 204.
 
 [Complete geometry checks](hanger-geometry-check.json) cover source-face ownership, unchanged
@@ -480,8 +480,8 @@ upper hanger attachment positions, original unrelated coordinates, all cap/balco
 and analytical triangle Jacobians. [Independent contact checks](hanger-contact-check.json)
 exercise 416 hanger/width cases at 12, 22.5, 30.5 and 40 m using actual recorded-output triangles.
 Every tested member of that incomplete 52-hanger selection remains outside the road
-through construction Y=1 m; this did not cover the two omitted assemblies. Shoe-wall contact at
-Y=-0.2, 0 and 0.8 has a maximum measured gap of 0.0000476837 m. Upper attachments have zero
+through construction $Y=1$ m; this did not cover the two omitted assemblies. Shoe-wall contact at
+$Y=-0.2$, 0 and 0.8 has a maximum measured gap of 0.0000476837 m. Upper attachments have zero
 displacement relative to their source-plus-width position. Original face totals remain
 46,789 / 15,138 / 1,510. [Output sections](hanger-contact.png) show the short and central
 hangers and their road-edge contact; the observed road skin is reference context only.
@@ -519,7 +519,7 @@ fails against the old 52-member recipe and passes against the regenerated resour
 hanger/width cases and 300 support-cap cases, original upper anchors, face provenance and
 triangle Jacobians. [Independent contacts](hanger-inventory-contact-check.json) cover 432
 cases at widths 12, 22.5, 30.5 and 40 m. All tested hanger triangles through construction
-Y=1 m remain outside the complete road, lower shoes reach Y=-0.5, and maximum measured
+$Y=1$ m remain outside the complete road, lower shoes reach $Y=-0.5$, and maximum measured
 wall-contact discrepancy is 0.000047684 m. [Sections of the two repaired members](hanger-inventory-contact.png)
 show their upper connections and lower road-edge contacts. This is an offline construction
 view; the road skin is reference context, not runtime height sampling.

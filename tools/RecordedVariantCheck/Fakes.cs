@@ -31,7 +31,7 @@ namespace BridgeBuilder.Bridges
         internal bool IsAvailable = true;
         internal string Label => "Test DLC";
         internal string Key = "content:BridgesAndPorts";
-        internal string LocalizedLabel => Label;
+        internal string LocalizedLabel => Key;
         internal static readonly Dictionary<string, BridgePrototypeSource> Requirements = new();
         internal static BridgePrototypeSource Required(string key, Game.Prefabs.PrefabBase[] resources) => Requirements.GetValueOrDefault(key) ?? new();
         internal int Priority => 1;
@@ -44,7 +44,7 @@ namespace BridgeBuilder.Bridges
     }
     internal static class BridgeStyleDefinitions
     {
-        internal static bool IsQuasi(string? id) => id is "Quay" or "Pier" or "Dam";
+        internal static bool IsQuasi(string? id) => id is "Quay" or "QuayShallow" or "QuayDeep" or "Dam" or "Pier" or "LeisurePier02" or "LeisurePier03" or "LeisurePier04" or "FerryPier" or "FishingPier" or "OilPier";
         internal static bool SupportsDeckMode(string id, bool doubleDeck) => id is "Lift03" or "ArchedTrussDouble" or "ArchedTrussHollow" ? doubleDeck : !doubleDeck;
     }
     internal static class BridgeTowers

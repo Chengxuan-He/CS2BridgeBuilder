@@ -6,6 +6,19 @@ This document is normative within its stated scope. Responsibility-based placeme
 change requirement strength, existing specialist exceptions or explicit user authorizations.
 Specifications are equally normative; this separation introduces no new precedence hierarchy.
 
+## Persistence failure contract
+
+Only IOException from an actual I/O failure may escape bridge persistence.
+Only a real file access denial or read/write failure can produce a creation failure
+notice. Every valid, supported request must otherwise create a complete asset.
+Keep other exceptions with their original type and stack for diagnostics. Missing
+required output is an implementation defect, never an ordinary rejection or success.
+
+Path planning must produce a conflict-free assignment before writing. Allocate the
+payload and sidecar together, resolve repeated generated names deterministically and
+reuse shared identities. Keep fixed roles unique by construction. An occupied
+physical file is a separate storage condition. Never overwrite another owner.
+
 ## Persistent data destinations
 
 Apply [city-save isolation](../constitution.md#city-save-isolation) to every persistent Bridge Builder
@@ -399,8 +412,10 @@ extends the plan in native production order. Reserve locales up front. Register 
 resources only after reserving their destinations, since native streaming and graph
 construction require their bindings. For independent generated resources that share
 a path, retain the first assignment and try successive decimal suffixes from `_0`
-until free. Preserve fixed locale IDs, dependency CIDs and native cache tags. Reject
-a conflicting fixed destination. Finish the entire Prefab batch before binding it.
+until free. Compact an oversized generated stem using a prefix and the first 12 bytes
+of SHA-256 of the complete ranked UTF-8 stem. Leave room for the extension and CID.
+Preserve fixed locale IDs, dependency CIDs and native cache tags. Deduplicate fixed
+identities at their producer. Finish the entire Prefab batch before binding it.
 Reserve the complete external copy batch after discovering serialized references and
 before copying. Publication writes the reserved locales and updates the bound root.
 Preview, shared packs, existing asset edits and migration retain their own rules.
@@ -485,21 +500,21 @@ directly with rank zero. Only groups of two or more need a stable sort.
 
 #### Complexity and verification
 
-Count `n` input claims including repeated references, `b = 256` buckets, `r` additional
-candidate probes and `kᵢ` pending members in each sorted leaf. With bounded path
+Count $n$ input claims including repeated references, $b=256$ buckets, $r$ additional
+candidate probes and $k_i$ pending members in each sorted leaf. With bounded path
 and ID lengths and expected constant-time dictionary operations, the in-memory
 cost is as follows.
 
 | Operation | Expected time |
 | --- | --- |
-| Insert claims, collapse references and drain buckets | `O(n + b)` |
-| Stable ordering of conflicting groups | `O(Σ kᵢ log kᵢ)` |
-| Assign paths, check internal names and retry occupied candidates | `O(n + r)` |
-| Total | `O(n + b + r + Σ kᵢ log kᵢ)` |
+| Insert claims, collapse references and drain buckets | $O(n+b)$ |
+| Stable ordering of conflicting groups | $O\left(\sum_i k_i\log k_i\right)$ |
+| Assign paths, check internal names and retry occupied candidates | $O(n+r)$ |
+| Total | $O\left(n+b+r+\sum_i k_i\log k_i\right)$ |
 
-Space is `O(n + b)` for bounded directory depth, including sidecars, pending
+Space is $O(n+b)$ for bounded directory depth, including sidecars, pending
 references and sort buffers. A conflict-free batch is linear. If all targets
-share one natural path, sorting costs `O(n log n)` plus the cost of probing.
+share one natural path, sorting costs $O(n\log n)$ plus the cost of probing.
 The resource cursor remembers the next decimal suffix to try for each natural
 leaf. Prefab retries preserve the assigned rank and grow by two characters per
 retry. Reject a component over 255 characters, including the sidecar suffix.
@@ -1270,6 +1285,13 @@ current `Locked` bits. Do not use portable snapshot capture as a current-state q
 readiness and cycle rules are intentionally stricter. Native self/cyclic locked requirements remain
 locked, and are not evidence of unavailable data. Publication completion follows the scheduled
 native unlock pass rather than preceding it at the end of prefab initialization.
+For a registered shared auxiliary without an explicit unlock component, verify
+the native prefab round trip and initialization first. Native service dependencies
+can supply both a Locked component and an UnlockRequirement buffer. Require
+native unlockability and a nonempty buffer for this implicit gate. Respect the
+unlocked state or evaluate its live requirements when locked. Reject incomplete
+pairs. This does not relax the required snapshots on owned networks.
+
 Missing or unavailable requirements are a readiness failure;
 they must not silently unlock the bridge. Editor placement is outside this game-mode guard.
 

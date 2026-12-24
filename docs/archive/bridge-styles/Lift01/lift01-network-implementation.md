@@ -39,7 +39,7 @@ from the matching near/middle road boundary, then apply the existing base width
 displacement. This deliberately reconstructs coarse X/Y/Z profile coordinates;
 it is not a claim that ordinary width deformation may change Y or Z.
 
-Both detailed levels independently establish X = +/-3 m, Y = 9.800048828125 m,
+Both detailed levels independently establish $X=\pm 3$ m, $Y=9.800048828125$ m,
 fixed intervals +/-[80.02734375, 95.99609375] m and moving interval
 [-79.9921875, 79.9921875] m. Attribute-duplicate cap/inner-wall corners receive
 the same recorded profile. The source far caps, outer walls and simplified
@@ -155,9 +155,9 @@ The native `Train Shoulder 2` section (path ID 121088) selects `Train Shoulder P
 (121071) when Elevated is active and SidePlatform is absent. Its 2 m piece excludes
 Elevated and therefore must not contribute to this measurement. Count the two shoulder
 occurrences once across their conditional branches, together with the 4 m centre track:
-`1 + 4 + 1 = 6`. Outer side structure and bottom layers do not add road-surface width.
-The native near and middle bone-4 horizontal road surfaces independently span X=-3 to
-3 m at Y=9.800048828125, with Z endpoints +/-79.9921875. The far proxy has different
+$1+4+1=6$. Outer side structure and bottom layers do not add road-surface width.
+The native near and middle bone-4 horizontal road surfaces independently span $X=-3$ to
+3 m at $Y=9.800048828125$, with Z endpoints +/-79.9921875. The far proxy has different
 geometry and must not redefine this high-detail baseline. `BridgeMeasurements.Lift01RoadWidth`
 is the shared recorded value for the forthcoming generator and existing catalogue consumers.
 
@@ -175,7 +175,7 @@ is the shared recorded value for the forthcoming generator and existing catalogu
 
 Outside these intervals is not mechanism-owned road. Binary geometry decoding confirms
 64/32 fixed-top triangles and 320/160 moving-top triangles at near/middle LOD, respectively,
-all at Y=9.800048828125. Fixed projected area is 191.625 square metres and moving area is
+all at $Y=9.800048828125$. Fixed projected area is 191.625 square metres and moving area is
 959.90625 square metres in both levels. The two motion gaps are each 0.03515625 m.
 All generated LODs must use these physical boundaries; the original far proxy's different
 height and extents are not a new road datum. Bone 3 is a counterweight, not the moving road.
@@ -190,14 +190,14 @@ surface height, width, interval endpoints and projected area before emission. Ru
 the recorded triangle indices and changes only the caller-owned removal mask. It does not
 classify by height, remove undersides/side walls, change UVs or cut triangles. The far fixed
 sheet consists of faces 320/321/708/709; the moving sheet is 342/343/730/731. Moving sheets
-slope from Y=10.240234375 near the centre to 10.2001953125 at the ends and therefore cannot
+slope from $Y=10.240234375$ near the centre to 10.2001953125 at the ends and therefore cannot
 be identified by the horizontal-plane audit. The far moving underside faces 338/339/726/727
-remain intact, as do the high side caps at Y=12.8779296875. The far inner rim is above the
+remain intact, as do the high side caps at $Y=12.8779296875$. The far inner rim is above the
 near road datum and is wider/longer than its physical boundary, so removing these sheets
 alone is not a complete far replacement. Side/end closure must be reconciled with the
 near geometry before the complete assembler uses this stage; no visual acceptance is claimed.
 
-No extra edge/node states exist on the audited native network, so no Draw01/02/03 state list is appended. Bridge segment length is 168 and water elevation is 10. Native pillar placements are Y=-2.75 with Z=13.5 and Z=0. The mechanism placement is Y=77.87999725341797, and the outside connection is Y=8. All other placement fields are retained. The caller supplies the generated pillar/mechanism and the selected network's appropriate outside connection.
+No extra edge/node states exist on the audited native network, so no Draw01/02/03 state list is appended. Bridge segment length is 168 and water elevation is 10. Native pillar placements are $Y=-2.75$ with $Z=13.5$ and $Z=0$. The mechanism placement is $Y=77.87999725341797$, and the outside connection is $Y=8$. All other placement fields are retained. The caller supplies the generated pillar/mechanism and the selected network's appropriate outside connection.
 
 The original records were authored on isolated branch `bridge/lift-01`. `Lift01NetworkAssembly` now composes these records on the private selected-network clone, adopts every generated section/piece into the factory persistence graph and installs the owned ordinary pillar and mechanism. Structure placements are separate from the retained native outside-connection evidence: assembly preserves the selected network's complete outside-connection rules instead of imposing the prototype train connection's 8 m anchor. No additional bascule state rules are introduced. Callers still must provide resolved occurrence roles and completed appearance objects.
 
@@ -207,12 +207,12 @@ This is measured network data and an explicit conversion entry point, not a comp
 
 `Lift01TransverseParts.g.cs` records 132 complete transverse members at near and middle LOD.
 The offline review separates these solid web plates from the joined U frames with side
-uprights. Forty-eight plates span X=+/-3.62957763671875 m; the two wider moving end plates
-span X=+/-5.593505859375 m. The latter are crossing groups 492 and 639. Thirty complete
-upper transverse beams additionally span X=+/-6.1463623046875 m, with 2,656 vertices
+uprights. Forty-eight plates span $X=\pm 3.62957763671875$ m; the two wider moving end plates
+span $X=\pm 5.593505859375$ m. The latter are crossing groups 492 and 639. Thirty complete
+upper transverse beams additionally span $X=\pm 6.1463623046875$ m, with 2,656 vertices
 in each LOD and identical member bounds. Their explicit ordinals are recorded separately
 from joined vertical/horizontal assemblies. Another 52 transverse tie plates span
-X=+/-5.9893798828125 m: 26 shaped plates and 26 flat horizontal sheets, together adding
+$X=\pm 5.9893798828125$ m: 26 shaped plates and 26 flat horizontal sheets, together adding
 1,264 vertices per LOD. Their exact envelopes correspond across levels and their complete
 faces are exclusive to those parts. Each member uses
 its own original span for horizontal affine widening, with Y/Z unchanged. No triangle is
@@ -228,7 +228,7 @@ members and the final render assembler still need completion. This is not visual
 ## Joined transverse U frames
 
 `Lift01JoinedFrames.py` identifies 52 fixed/moving U frames from the detailed prototype,
-with exactly matching middle-LOD bounds. The inner upright faces lie at X=+/-3.39190673828125 m;
+with exactly matching middle-LOD bounds. The inner upright faces lie at $X=\pm 3.39190673828125$ m;
 ten frames use the quantized value +/-3.3919677734375 m in both levels. Those measured
 surfaces separate the rigid side uprights from the two crossing beams. Side vertices translate
 by +/-half-width delta; the beams stretch over their own interval between the inner faces.
@@ -253,7 +253,7 @@ The base displacement also covers the six measured end lips (crossing groups 30,
 32, 33, 493 and 640). They directly adjoin the fixed/moving road shells, with identical
 near/middle bounds, and retain the original stepped side profile. Their additional
 512 / 504 vertices bring `Lift01Bases` to 4,240 / 4,026 vertices. The mapping remains
-`x + sign(x) * delta`, with recorded centre vertices stationary; it is not uniform scaling.
+$x+\operatorname{sign}(x)\Delta$, with recorded centre vertices stationary; it is not uniform scaling.
 Whole-face membership, winding and four-width checks still pass, and the minimum noncentre
 base distance remains 2 m. The transverse/frame emitters verify disjointness against these
 additional base groups. Road/sidewalk integration and far-shell closure remain unfinished.
@@ -278,7 +278,7 @@ The stage does not classify or stretch joined tower uprights.
 All 152 near/middle bounds agree exactly. The offline checks verify exclusive whole-face
 ownership, exclusion of side/base groups and transverse/frame ordinals, unchanged Y/Z,
 expected span, and positive winding at three nonnegative half-width deltas (0, 2, 8 m)
-and a narrowing sample of max(-0.5 m, -quarter original span). The narrower web parts
+and a narrowing sample of $\max\left(-0.5\,\mathrm{m},-\frac{\text{original span}}{4}\right)$. The narrower web parts
 therefore use a valid shrinking sample, not the collapsing -0.5 m displacement. No new vertices,
 indices, material or skinning assignments are produced. A narrower width that collapses a
 member fails explicitly; full selected-road width compatibility is not established by these
@@ -345,7 +345,7 @@ for narrow selected roads remains unresolved and must not be inferred from valid
 
 Joined groups 29 and 343 are continuous roof grids, not solid transverse plates. Their
 outer grid bars retain their widths under rigid +/-delta translation; only the central
-connecting strips widen. Group 29's inner boundaries are X=-0.8794708251953125 and
+connecting strips widen. Group 29's inner boundaries are $X=-0.8794708251953125$ and
 +0.879486083984375 m. Group 343 uses +/-0.879486083984375 m. Both detailed LODs
 have the same boundary coordinates and 1,112 original vertices per grid.
 
@@ -409,12 +409,12 @@ pending. No persisted asset, shared generator or existing Draw01 route changes i
 ## Rounded end-platform construction
 
 Joined groups 20 and 21 contain the two fixed rounded platforms, at Z approximately
-+/-80.31 m and Y=4.6015625..7.15576171875 m. The innermost perimeter tangent
-lies at X=+/-9.082763671875 m in both detailed LODs. Other beveled perimeter rings
++/-80.31 m and $Y=4.6015625\ldots 7.15576171875$ m. The innermost perimeter tangent
+lies at $X=\pm 9.082763671875$ m in both detailed LODs. Other beveled perimeter rings
 start farther out (+/-9.0859375 and +/-9.101318359375 m). Preserve every curved
 ring by translating the portions outside the innermost tangent rigidly. Widen the
 central connecting portion between those measured boundaries. The near-only fan
-vertices at X=+/-8.6328125 m are interior triangulation, not perimeter landmarks.
+vertices at $X=\pm 8.6328125$ m are interior triangulation, not perimeter landmarks.
 
 Both platforms now participate in `Lift01JoinedFrames.Complete`, using original
 attributes and offline edge subdivision. They add 1,168 / 946 original vertices,
@@ -433,7 +433,7 @@ complete the far platform, support-column, sidewalk or final generator work.
 All three native pillar LODs contain two complete capsule-shaped columns at the
 positive and negative longitudinal ends. Offline welded-position connectivity finds
 480+480 near vertices, 690+684 middle vertices and 110+114 far vertices. Each
-column extends across X=0; these are not a left/right pair of independently placed
+column extends across $X=0$; these are not a left/right pair of independently placed
 columns. Their authored lateral placement is centred, so the column-translation rule
 leaves them in place rather than widening their bodies or splitting them into halves.
 Small native far-LOD quantization asymmetries remain unchanged.
@@ -509,7 +509,7 @@ vertices and fragment recipes when removing road facilities. Glass remains a sep
 mesh handled by `Lift01Glass`; the new entry point accepts main-mesh LOD0/1 only.
 
 The body table additionally covers small fixed plates 22 and 336, whose bounds
-cross X=0 and are identical in both LODs. Under the crossing-part rule they use their
+cross $X=0$ and are identical in both LODs. Under the crossing-part rule they use their
 own measured spans, not a global bridge span. Total body coverage is now 26 parts /
 1,708 near and 1,400 middle vertices. These small spans further constrain narrowing;
 four-width checks use a noncollapsing negative sample for each member. This is not
@@ -565,7 +565,7 @@ No materials, bone indices, source topology or user-visible text change in this 
 
 `Lift01FarJoinedParts.Complete` now includes both fixed rounded platforms, adding
 118 original vertices to measured far coverage. The far tangent-ring boundary is
-X=+/-9.111083984375 m; the original outer envelope remains +/-16.85595703125 m
+$X=\pm 9.111083984375$ m; the original outer envelope remains +/-16.85595703125 m
 at zero width delta. These native simplified coordinates correspond to the detailed
 platform's tangent rings; they are not replaced with high-detail positions.
 
@@ -624,9 +624,9 @@ interface; no other style or asset lifecycle path changes.
 
 Further inspection of the remaining tower component confirms that its 72 vertices
 form 36 triangles spanning both end towers and the upper longitudinal truss.
-The native upper panels extend from Z=0 to +/-82.88671875 m, with lower panel
-edges near Y=67.41 m and upper edges at Y=80.578125 m. Lower end panels cover
-Y=12.73681640625..67.51171875 m. These are merged representations of multiple
+The native upper panels extend from $Z=0$ to +/-82.88671875 m, with lower panel
+edges near $Y=67.41$ m and upper edges at $Y=80.578125$ m. Lower end panels cover
+$Y=12.73681640625\ldots 67.51171875$ m. These are merged representations of multiple
 authored parts, not one crossing beam. A whole-component affine stretch would
 also stretch tower columns and is not an acceptable implementation. Its measured
 part correspondence or permitted derived LOD representation remains outstanding.
@@ -709,7 +709,7 @@ The near and middle top each contain forty separately identified lateral
 braces/connection plates; each is translated rigidly on its original side.
 The coarse cap's thirty triangles crossing the centre are subdivided at the
 recorded centre seam. Its added vertices interpolate native attributes, keep
-original Y/Z and stay at X=0, matching the detailed cap's existing centre seam.
+original Y/Z and stay at $X=0$, matching the detailed cap's existing centre seam.
 No geometry classification or prototype intersection runs during generation.
 
 | Ordinary support part | LOD0 triangles | LOD1 triangles | LOD2 triangles |
@@ -737,7 +737,7 @@ The actual fixed-span source is `LiftBridge01Net Mesh` (79466), referenced by
 `LiftBridge01 Section` (118601) through native `OverheadNetSections` (11942).
 It is not a Draw02-style bottom-piece family. Its native layer value 2 is
 `NetPieceLayer.Top`; the layer-mask value for Top is 4, not 2. The source section
-places it at Y=-10 with RequireAny Edge/Elevated and RequireNone Node. The two
+places it at $Y=-10$ with RequireAny Edge/Elevated and RequireNone Node. The two
 overhead occurrences retain median placement: the ordinary occurrence excludes
 FixedNodeSize, while the FixedNodeSize occurrence uses HalfLength. These rules
 must remain separate from the selected-road section conversion.
@@ -769,7 +769,7 @@ sixteen complete transverse web plates at each detailed level. Offline native
 Geometry hash checks and whole-face ownership checks precede emission. The
 lateral groups number 1,542 / 742 / 30; they include their own connector and
 rivet geometry and move rigidly by the corresponding signed half-width delta.
-Each complete transverse plate spans X=+/-3.62957763671875 m and stretches over
+Each complete transverse plate spans $X=\pm 3.62957763671875$ m and stretches over
 that measured span. This stage covers 70,522 / 31,282 / 780 original vertices
 and 66,696 / 19,336 / 420 original triangles, with no topology changes.
 
@@ -801,8 +801,8 @@ The detailed joined base/end component is now separated offline using the actual
 native base cross-section and its two authored end caps. `Lift01ApproachBaseParts.py`
 records 864 base faces and 312 end-frame faces per level. Their vertex indices are
 disjoint: 1,060 base vertices at each level, plus 636 / 460 end-frame vertices.
-The six coincident contact positions are at X=0 or +/-3.39190673828125 m,
-Y=9.61572265625 m, Z=+/-32 m. Both mappings give the same displacement there.
+The six coincident contact positions are at $X=0$ or +/-3.39190673828125 m,
+$Y=9.61572265625$ m, $Z=\pm 32$ m. Both mappings give the same displacement there.
 
 `Lift01ApproachBases` applies signed half-width displacement, retaining stationary
 centre residues without modifying their original coordinates. The end frames join
@@ -823,7 +823,7 @@ adds no user-visible strings; existing localization remains applicable.
 The far native shell contains 704 vertices and 600 triangles, accompanied by
 780 lateral-detail vertices / 420 triangles already handled by the side-part
 stage. Its original vertices all lie on the two side profiles. The bottom
-profile's inner edges are X=+/-2.12420654296875 m at Y=5.862548828125 m.
+profile's inner edges are $X=\pm 2.12420654296875$ m at $Y=5.862548828125$ m.
 The simplified end panels span several detailed parts; scaling the complete
 shell would change upright thickness and the sloping side profile.
 
@@ -855,9 +855,9 @@ upper top, lower outer end and lower inner end. The mirrored pairs are
 vertex indices; together they cover exactly the 40 vertices excluded from the
 existing lateral mapping, without sharing indices with its 32 vertices.
 
-The upper top/bottom proxies span Z=0 to approximately +/-82.9 m, whereas
+The upper top/bottom proxies span $Z=0$ to approximately +/-82.9 m, whereas
 the detailed roof grids (parts 29/343) occupy only the tower-end interval
-abs(Z)=71.904296875..82.697265625 m. Therefore assigning the detailed roof
+$\lvert Z\rvert\in[71.904296875,82.697265625]$ m. Therefore assigning the detailed roof
 grid's entire width rule to a coarse panel based only on its label would be
 unsupported. The original far atlas combines structural features in these
 proxies. The audit retains their native UV mapping for the next feature-level
@@ -923,7 +923,7 @@ material replacements or bone changes.
 
 Seven deltas (-2.99, -2.75, -2, -0.5, 0, 2, 8 metres) pass source-area, winding,
 rigid-side and stationary-centre checks where applicable. Lift01's selected road
-has a 6 m native baseline, so positive selected widths require delta > -3 m.
+has a 6 m native baseline, so positive selected widths require $\Delta>-3$ m.
 These four families retain positive spans throughout that domain. Far-platform
 reference arithmetic uses float64 multiplication to avoid float32 intermediate
 roundoff in the strict extent comparison; emitted float weights are unchanged.

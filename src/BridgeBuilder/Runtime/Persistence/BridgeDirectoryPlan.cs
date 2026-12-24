@@ -22,6 +22,20 @@ internal sealed class BridgeDirectoryPlan : IDisposable
     internal IReadOnlyDictionary<string, string> LocalePaths => _locales;
     internal const int MaxLeafLength = 255;
 
+    // Leave room for the real extension and the longer member of the pair.
+    // Hash the entire label, including any rank, before testing availability.
+    internal static string Stem(string stem, string extension)
+    {
+        int limit = MaxLeafLength - extension.Length - ".cid".Length;
+        if (stem.Length <= limit) return stem;
+        using var hash = System.Security.Cryptography.SHA256.Create();
+        var digest = hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(stem));
+        var tail = "_" + BitConverter.ToString(digest, 0, 12).Replace("-", "");
+        int keep = limit - tail.Length;
+        if (char.IsHighSurrogate(stem[keep - 1])) keep--;
+        return stem.Substring(0, keep) + tail;
+    }
+
     internal sealed class Branch
     {
         internal readonly Dictionary<string, Branch> Folders = new(BridgeFileAccess.PathComparer);
@@ -53,6 +67,7 @@ internal sealed class BridgeDirectoryPlan : IDisposable
         var paths = new List<string>();
         foreach (var locale in locales)
         {
+            if (_locales.ContainsKey(locale)) continue;
             var file = Physical(BridgePrefabPersistence.ResourcePath(owner + "-" + locale, "Locales"), ".loc");
             Reserve(file);
             _locales.Add(locale, file);
@@ -75,20 +90,20 @@ internal sealed class BridgeDirectoryPlan : IDisposable
     {
         file = Path.GetFullPath(BridgeFileAccess.Logical(file));
         if (!file.StartsWith(_root + Path.DirectorySeparatorChar, BridgeFileAccess.PathComparison))
-            throw new IOException("Destination outside planned bridge directory: " + file);
+            throw new BridgePathConflictException("Destination outside planned bridge directory: " + file);
         var parts = file.Substring(_root.Length + 1).Split(Path.DirectorySeparatorChar);
         var branch = _tree;
         for (int i = 0; i < parts.Length - 1; i++)
         {
             var part = parts[i];
-            if (branch.Files.ContainsKey(part)) throw new IOException("File blocks planned directory: " + file);
+            if (branch.Files.ContainsKey(part)) throw new BridgePathConflictException("File blocks planned directory: " + file);
             if (!branch.Folders.TryGetValue(part, out var next))
                 branch.Folders.Add(part, next = new Branch());
             branch = next;
         }
         var name = parts[parts.Length - 1];
-        if (name.Length > MaxLeafLength) throw new PathTooLongException(file);
-        if (branch.Folders.ContainsKey(name)) throw new IOException("Directory blocks planned file: " + file);
+        if (name.Length > MaxLeafLength) throw new BridgePathConflictException("Planned filename exceeds the leaf limit: " + file);
+        if (branch.Folders.ContainsKey(name)) throw new BridgePathConflictException("Directory blocks planned file: " + file);
         if (!branch.Files.TryGetValue(name, out var leaf))
             branch.Files.Add(name, leaf = new Leaf(file, branch));
         return leaf;
@@ -100,7 +115,7 @@ internal sealed class BridgeDirectoryPlan : IDisposable
     {
         var file = leaf.File;
         var sidecar = Lookup(file + ".cid");
-        if (leaf.Reserved || sidecar.Reserved) throw new IOException("Duplicate bridge destination: " + file);
+        if (leaf.Reserved || sidecar.Reserved) throw new BridgePathConflictException("Duplicate bridge destination: " + file);
         if (BridgeFileAccess.Exists(file) || BridgeFileAccess.Exists(sidecar.File))
             throw new IOException((target == null ? "Bridge" : "Prefab") + " destination already exists: " + file);
         leaf.Target = target;
@@ -109,13 +124,13 @@ internal sealed class BridgeDirectoryPlan : IDisposable
 
     internal AssetDataPath Resource(string folder, string stem, string extension, bool fixedName = false)
     {
-        var path = AssetDataPath.Create(folder, stem, EscapeStrategy.None);
+        var path = AssetDataPath.Create(folder, fixedName ? stem : Stem(stem, extension), EscapeStrategy.None);
         var natural = Lookup(Physical(path, extension));
         var leaf = natural;
         while (!fixedName && leaf.Reserved)
         {
             var suffix = (natural.NextSuffix++).ToString(CultureInfo.InvariantCulture);
-            path = AssetDataPath.Create(folder, stem + "_" + suffix, EscapeStrategy.None);
+            path = AssetDataPath.Create(folder, Stem(stem + "_" + suffix, extension), EscapeStrategy.None);
             leaf = Lookup(Physical(path, extension));
         }
         // Check new parents without enumerating all sibling owners per asset.

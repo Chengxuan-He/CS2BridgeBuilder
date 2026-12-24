@@ -124,10 +124,10 @@ internal static class BridgePackIcon
                 catch (Exception rollback) { errors.Add(rollback); }
             }
             if (errors.Count == 1) throw;
-            var denied = errors.OfType<UnauthorizedAccessException>().FirstOrDefault();
-            if (denied != null)
-                throw new BridgeRequiredFilePermissionException("restore pack icon", root, new AggregateException(errors));
-            throw new AggregateException("Could not restore all pack copies. Originals in " + backup, errors);
+            failure.Data["RollbackFailures"] = errors.Skip(1).ToArray();
+            if (errors.Any(BridgeFileAccess.IsPermission))
+                BridgeFileAccess.MarkPermission(failure, "restore", backup);
+            throw;
         }
     }
 

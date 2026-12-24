@@ -30,9 +30,9 @@ same source anchor and boundary position. Restore the original wall faces up to
 their authored rail contact, replacing the old road-height fragments; retain the
 wall's lower edge, lower beam section, transverse base supports and central ribs.
 Adapt only the original upper closure faces between those two anchors. At the
-measured original under-road base top, Y=9.699951171875, use the necessary original
+measured original under-road base top, $Y=9.699951171875$, use the necessary original
 face subdivision: the lower closure joins the actual rail position and the upper
-strip remains vertical there up to its original Y=10 contact. This existing
+strip remains vertical there up to its original $Y=10$ contact. This existing
 structural boundary is below the actual road surface; do not run a diagonal wall
 through the car space above the road or hide the discrepancy with a height epsilon.
 Transform the lower domain's normal/tangent frame, retaining the upper domain's
@@ -40,7 +40,7 @@ original frame, UV interpolation and bones. Keep the slab's other existing joint
 The complete adjoining upper-beam section must follow that same displacement:
 carry its original inner upper wall and the horizontal panel's outer contact with
 the outer upper wall, preserving their original transverse offsets. The lower
-anchor at Y=7.935546875 remains unchanged. Preserve the central girder, internal
+anchor at $Y=7.935546875$ remains unchanged. Preserve the central girder, internal
 rib centres and signed transverse supports. A merged middle-LOD face crossing
 that lower anchor uses only the necessary original-source subdivision; keep its
 lower domain unchanged. Do not move just one wall through the other wall or
@@ -59,7 +59,7 @@ make an almost vertical end plate replaceable road. Preserve the complete plate,
 its underside contacts and its own side's measured allocation.
 The far merged end cap retains its native source geometry: keep the lower car
 closure and, only on an actual Sidewalk side, its measured original upper band
-from Y=9.800048828125 to the original sidewalk contact Y=10. Separate those actual
+from $Y=9.800048828125$ to the original sidewalk contact $Y=10$. Separate those actual
 physical domains with the minimum original-source subdivision and interpolate
 all native attributes. Map the band's inner edge to that side's sidewalk inner
 boundary and preserve its original outer-body contact. No sidewalk means no

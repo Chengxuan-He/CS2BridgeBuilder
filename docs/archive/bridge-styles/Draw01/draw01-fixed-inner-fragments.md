@@ -2,20 +2,20 @@
 
 ## Measured profile
 
-High/middle inner approach walls end at Y=9.800048828125, along X=+/-3.4000244140625.
+High/middle inner approach walls end at $Y=9.800048828125$, along $X=\pm 3.4000244140625$.
 Far faces 119/282/447/606 instead rise to the simplified sidewalk top at their outer end.
 Draw01FixedInnerFragmentData replaces each with one retained triangle, appending a vertex
 on its recorded original vertical edge at the high-detail wall-top elevation. The other two
 original corners remain unchanged. Both bridge ends and both transverse sides are recorded.
 
 All four edge fractions are 0.9680927991867065. The resulting vertices are at
-X=+/-3.4000244140625, Y=9.800048828125, Z=+/-78. Original Y/Z coordinates are not rewritten.
+$X=\pm 3.4000244140625$, $Y=9.800048828125$, $Z=\pm 78$. Original Y/Z coordinates are not rewritten.
 Native normal/tangent/bone bytes agree at every contributing edge; UVs interpolate in their
 original Float16 channel. Native winding, bone 0 and material slot 0 are retained.
 
 The adjoining lower faces 118/281/446/605 already end at the retained elevation and remain
 unchanged. Separate curb triangles above this level belong to Draw01FixedRoadData's whole-face
-removal set. These side walls are higher than the center front support at Y=9.5; do not reuse
+removal set. These side walls are higher than the center front support at $Y=9.5$; do not reuse
 its ceiling for these different authored surfaces. Outer walls/railings remain separate.
 
 ## Assembly and status

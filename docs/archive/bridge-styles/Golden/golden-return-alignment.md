@@ -7,8 +7,8 @@ was retained by ownership-scoped cleanup in
 `C:/Users/admin/Downloads/BridgeBuilder-yoz-clean-20260922-223418`.
 Its `Piece 1.Geometry` is the 198956-vertex Middle support mesh.
 
-Native Middle vertices 5676–5679 all have x=8.963135. The generated lower
-vertices have x=12.702166 while the upper vertices have x=12.963135.
+Native Middle vertices 5676–5679 all have $x=8.963135$. The generated lower
+vertices have $x=12.702166$ while the upper vertices have $x=12.963135$.
 Y and Z match the original. Thus the defect is a sheared originally vertical
 return surface, not a missing Z displacement or an ornament issue.
 
@@ -41,7 +41,7 @@ triangles with inconsistent displacement coefficients. After regeneration:
 | Middle LOD2 | 1508 | 0 |
 
 Inspection uses the real native mesh indices and positions (below-deck triangles,
-X spread <=0.001 m, Y spread >=0.05 m). These are offline diagnostic criteria,
+$X$ spread $\le 0.001$ m, $Y$ spread $\ge 0.05$ m). These are offline diagnostic criteria,
 not runtime geometry-selection rules and not synthetic unit tests. Native small
 coordinate differences are retained, not snapped away.
 

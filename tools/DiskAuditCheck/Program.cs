@@ -60,7 +60,7 @@ void Deny(string path,FileSystemRights rights,Action body) {
  try{info.SetAccessControl(denied);body();}finally{var restored=new DirectorySecurity();restored.SetSecurityDescriptorSddlForm(original,AccessControlSections.Access);info.SetAccessControl(restored);if(info.GetAccessControl().GetAccessRules(true,false,typeof(SecurityIdentifier)).Cast<FileSystemAccessRule>().Any(r=>r.AccessControlType==AccessControlType.Deny && r.IdentityReference.Equals(sid)))throw new Exception("Deny rule remains after restoration");var probe=Path.Combine(path,"restoration-"+Guid.NewGuid());File.WriteAllText(probe,"restored");if(File.ReadAllText(probe)!="restored")throw new Exception("Restored read failed");File.Delete(probe);}
 }
 Deny(permissionRoot,FileSystemRights.WriteData,()=>{
- bool raised=false;try{BridgeInspectionPermissions.Check(new[]{permissionRoot});}catch(BridgeRequiredFilePermissionException){raised=true;}
+ bool raised=false;try{BridgeInspectionPermissions.Check(new[]{permissionRoot});}catch(UnauthorizedAccessException e) when(BridgeFileAccess.RequiredPermission(e)){raised=true;}
  Check(raised,"required startup write permission denial propagates");
 });
 var deniedBackup=root+"-denied";Directory.CreateDirectory(deniedBackup);
@@ -71,6 +71,6 @@ Deny(deniedBackup,FileSystemRights.WriteData,()=>{
 });
 var permissionFile=Path.Combine(permissionRoot,"owned");File.WriteAllText(permissionFile,"owner");
 Deny(permissionRoot,FileSystemRights.ReadData,()=>{
- bool raised=false;try{BridgeFileAccess.ReadText(permissionFile);}catch(BridgeRequiredFilePermissionException){raised=true;}
+ bool raised=false;try{BridgeFileAccess.ReadText(permissionFile);}catch(UnauthorizedAccessException e) when(BridgeFileAccess.RequiredPermission(e)){raised=true;}
  Check(raised,"actual owner read permission denial propagates");
 });

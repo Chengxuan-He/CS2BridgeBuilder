@@ -13,12 +13,12 @@ Required companion: [Geometry metaprogram contract](../contracts/metaprogram-con
   connector, side structure, centre-crossing member, base, bridge-pier column and decoration required
   by the contract.
 - Decide stretch versus rigid translation only from whether the complete authored part reaches or
-  crosses `x = 0`, subject to contract section 8's explicit base, centred-post, Lift01/Lift02 complete-assembly and Draw03
+  crosses $x=0$, subject to contract section 8's explicit base, centred-post, Lift01/Lift02 complete-assembly and Draw03
   complete-truss rules, the measured Draw02 central hinge plates and central longitudinal girder's original-section
   exception and internal rib distribution, and section 5's measured Golden mappings. Metaprogramming records membership;
   it may not invent exceptions.
 - The base is the complete structure immediately adjacent to and directly below the road deck.
-  Identify the assembly offline; its individual side blocks need not cross `x = 0`.
+  Identify the assembly offline; its individual side blocks need not cross $x=0$.
   Do not substitute a pier, footing, foundation or similarly named prefab.
 
 The hardcoding requirement is retained because other players may lack the original prototype files.

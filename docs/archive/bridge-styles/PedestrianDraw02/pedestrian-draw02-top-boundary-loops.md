@@ -2,7 +2,7 @@
 
 ## Extraction and coverage
 
-Boundary edges were extracted from the exact-position welded edges of the previously inspected Y=10 upward candidates. All six bone/LOD groups have boundary vertex degree two and no edge incident to more than two candidate triangles. These are boundaries of the selected candidate faces, not a classification of excluded sloped faces or all authored structure.
+Boundary edges were extracted from the exact-position welded edges of the previously inspected $Y=10$ upward candidates. All six bone/LOD groups have boundary vertex degree two and no edge incident to more than two candidate triangles. These are boundaries of the selected candidate faces, not a classification of excluded sloped faces or all authored structure.
 
 | LOD | Bone | Boundary edges | Closed loop lengths, excluding repeated endpoint |
 | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ Near LOD has one 32-edge loop per moving leaf. Fixed candidates form four loops:
 
 ## Near moving leaf outlines
 
-All coordinates below have Y=10. Each list closes back to its first point. Decimal values preserve the decoded source positions; no tolerance-based simplification or symmetry replacement was applied.
+All coordinates below have $Y=10$. Each list closes back to its first point. Decimal values preserve the decoded source positions; no tolerance-based simplification or symmetry replacement was applied.
 
 ### Bone 1
 

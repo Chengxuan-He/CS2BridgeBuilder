@@ -65,8 +65,7 @@ internal static class SharedNodeChecks
         m.Set(track, new PrefabData());
         m.RemoveComponent<NetData>(track);
         bool began = false;
-        try { plan.Apply(m, () => began = true); throw new Exception("missing network accepted"); }
-        catch (InvalidOperationException) { }
+        if (plan.Apply(m, () => began = true)) throw new Exception("missing network accepted");
         check(!began && plan.DeletedEntities.All(e => !m.HasComponent<Deleted>(e)) && m.HasComponent<Road>(waterNode)
             && m.GetComponentData<PrefabRef>(waterNode).m_Prefab == bridge, "one incomplete network prevents partial mutation");
         m.Set(track, native);

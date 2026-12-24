@@ -20,7 +20,9 @@ foreach ($marker in @(
     'Road GPU: input=', 'Prepared material IO:', 'Rail seam post-lane audit:',
     'Placed composite binding:', 'PreviewMaterialCapture.request', 'CatalogCapture.request',
     'PlacementDiagnostics', 'RenderDiagnostics', 'capture.once', 'source-colors.json',
-    'Keeping existing mechanism lighting for '
+    'cacheTraversals=', 'cacheHeaders=',
+    'Game restart scheduled after normal process exit.',
+    'Moving-road texture page constrained:', 'Keeping existing mechanism lighting for '
 )) {
     $pattern = $bytes.GetString([Text.Encoding]::Unicode.GetBytes($marker))
     if ($image.Contains($pattern)) {

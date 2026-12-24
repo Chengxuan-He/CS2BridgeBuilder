@@ -3,8 +3,8 @@
 ## Native comparison
 
 The inspected native far mesh contains 656 triangles in total. Its moving top surfaces use long
-panels: for example faces 18, 20 and 22 cover the interval Z = 0.02999878 through 68.16016;
-faces 16, 17, 19 and 21 continue to Z = 77.94141. Their UV islands cover long strips rather
+panels: for example faces 18, 20 and 22 cover the interval $Z=0.02999878$ through 68.16016;
+faces 16, 17, 19 and 21 continue to $Z=77.94141$. Their UV islands cover long strips rather
 than repeating the near road's four-metre atlas tiling. Other sides and leaves have separate
 measured islands. This is evidence for continuous panel topology, not permission to substitute
 the prototype's road layout for the selected road.

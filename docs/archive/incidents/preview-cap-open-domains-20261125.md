@@ -18,7 +18,7 @@ initial report that the capture contained no caps was incorrect and was withdraw
 ## Cause and correction
 
 At the presentation cut, the native RB Empty Piece 2.5 surface and bottom end at
-x=0; the opposite Highway Drive Piece 4 and bottom end at x=-0.5. Their respective
+$x=0$; the opposite Highway Drive Piece 4 and bottom end at $x=-0.5$. Their respective
 heights are approximately -0.20000076 and -2. The 0.5 m interval has neither
 surface nor bottom cut edges. The previous face walker traversed each open beam
 chain in both directions. Single-precision signed-area cancellation left a tiny

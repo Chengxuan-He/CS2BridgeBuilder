@@ -32,8 +32,8 @@ reference from its running surface and upper collision allowance.
 
 The source-linked native piece evidence in
 selected-native-heights.json (`artifacts/truss-followup-20261121/shared/selected-native-heights.json`)
-identifies the actual Highway drive and shoulder meshes near Y=-0.2 and the elevated
-bottom mesh at Y=-2. This agrees with the live compositions for the selected road.
+identifies the actual Highway drive and shoulder meshes near $Y=-0.2$ and the elevated
+bottom mesh at $Y=-2$. This agrees with the live compositions for the selected road.
 It is not a universal road-height constant.
 
 `BridgeRoadContext.LowerHeight` captures the selected road-only elevated composition's
@@ -52,7 +52,7 @@ These are not evidence that unrelated ordinary-road connections all fail in the 
 For example, Fourth Street portal `Entity(74612:31)` and adjacent portal
 `Entity(112183:57)` have different edge owners and opposing yaw frames. Their positions
 are approximately four metres apart. The first portal's local indexed bounds span only
-X=[-13.5400391,-11], while its native `m_Size.x` is 27.0800781. The separate indexed
+$X\in [-13.5400391,-11]$, while its native `m_Size.x` is 27.0800781. The separate indexed
 bounds, native symmetric size, transform and actual collision consumer must not be
 conflated. Native `ObjectUtils.CalculateBounds` uses the actual `m_Bounds` for the non-circular branch; the symmetric size is not evidence of a shifted mesh. The inspected consumer is retained in ObjectUtils.cs (`artifacts/arch-assembly-20261122/native/ObjectUtils.cs`).
 
@@ -96,8 +96,8 @@ It replays the captured original composition, not a newly initialized candidate 
 
 For Fourth Street, the three actual node headings are nearly equal, including both terminal
 nodes. A node's opposite-terminal rotation cannot be assumed from its position in a course.
-With the proposed local Y=-2 and 180-degree yaw, the actual cut endpoints transform to the
-support's local Z=0 plane within 0.000365 m at the tested transverse samples. The source
+With the proposed local $Y=-2$ and 180-degree yaw, the actual cut endpoints transform to the
+support's local $Z=0$ plane within 0.000365 m at the tested transverse samples. The source
 wall contains that plane. See actual node pose output (`artifacts/arch-assembly-20261122/shared/fourth-native-node-poses.json`).
 This verifies those native transformations on captured data only. It does not execute
 SubObjectSystem object creation, establish a new support count or test an ordinary-road

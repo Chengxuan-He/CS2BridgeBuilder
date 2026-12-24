@@ -43,7 +43,7 @@ appear in metadata. Decompile the game and read it. What that has settled here:
   been read as values, giving `Base` where `Standalone` was meant.
 - `StackProperties` → `ObjectInitializeSystem.UpdateStackBounds` → `StackData` →
   `SubObjectSystem.CreateSubObject` adds `Game.Objects.Stack` with
-  `m_Range.min = m_FirstBounds.min − Elevation.m_Elevation`. That is the whole mechanism by which a
+  $\mathrm{m\_Range.min}=\mathrm{m\_FirstBounds.min}-\mathrm{Elevation.m\_Elevation}$. That is the whole mechanism by which a
   tower reaches the ground, and it is not guessable from any field name.
 - `NetPieceTiling.m_DisableTextureTiling` → `NetPieceFlags.DisableTiling` (16) →
   `CalculateCompositionPieceOffsets`, which lays a composition's pieces out in separate groups chosen

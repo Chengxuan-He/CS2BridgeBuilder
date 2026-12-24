@@ -231,14 +231,14 @@ Review geometry, material/UV ownership, vertical edges and fixed/moving interfac
 
 ## Observations that change the replacement plan
 
-Lift03 has large moving-bone-3 candidates at both Y=19.7998046875 and
-Y=9.800048828125 in the near/middle meshes. They must remain separate inputs when
+Lift03 has large moving-bone-3 candidates at both $Y=19.7998046875$ and
+$Y=9.800048828125$ in the near/middle meshes. They must remain separate inputs when
 reviewing the measured main/auxiliary arrangement; a single road-height mask would lose
 one layer. Far geometry uses different proxy levels and does not redefine traffic height.
 
-Lift01 near/middle has a large bone-4 candidate at Y=9.800048828125. Its far mesh does
+Lift01 near/middle has a large bone-4 candidate at $Y=9.800048828125$. Its far mesh does
 not contain the corresponding large exactly-horizontal candidate at that datum. The
-largest horizontal far-mesh group is instead high fixed structure at Y=80.578125.
+largest horizontal far-mesh group is instead high fixed structure at $Y=80.578125$.
 This rules out choosing the largest horizontal group as the road or assuming a flat
 near-road plane exists unchanged at every LOD. Sloped and composite proxy faces require
 inspection beyond this exact-horizontal candidate instrument.

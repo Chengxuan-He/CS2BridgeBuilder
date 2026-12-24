@@ -348,7 +348,7 @@ It also used the raw visible mesh union for top anchors and placeholder scoring.
 That is not ObjectInitializeSystem's object geometry metadata for a stacked tower.
 
 All preview courses now use a main deck 30 m above a flat reference ground. The
-private scene places that main deck at y=0 and ground at y=-30; it does not clamp
+private scene places that main deck at $y=0$ and ground at $y=-30$; it does not clamp
 to PlaceableNet's road-tool elevation range. Auxiliary decks retain their exact
 authored relative Y offsets, and use the same world-ground reference. This is
 presentation placement only; formal assets, widths and player construction
@@ -585,8 +585,8 @@ choice; it must not be silently inferred from the screenshot.
 The actual generated owner `b51e5ca7a-af67-4cda-a652-b4dfe8627ecb` was inspected read-only.
 All three mechanism LODs have valid finite positions and indices and zero triangles spanning
 multiple bone indices. Each LOD's generated road has 1,260 vertices and 420 triangles, spanning
-x = -6.5 to +6.5 m. At z = 40 m, both sidewalk top surfaces sample at y = 10.0000184 m
-for x = -6, -5, -4, +4, +5 and +6 m. The native donor's corresponding top is y = 10 m;
+$x=-6.5$ to +6.5 m. At $z=40$ m, both sidewalk top surfaces sample at $y=10.0000184$ m
+for $x\in\{-6,-5,-4,+4,+5,+6\}$ m. The native donor's corresponding top is $y=10$ m;
 that top is absent from the retained highest-detail structure at those sample locations.
 These measurements rule out an absent sidewalk or cross-bone triangle at the inspected locations;
 they do not prove correct material rendering, shadows or network/object overlap in the city.

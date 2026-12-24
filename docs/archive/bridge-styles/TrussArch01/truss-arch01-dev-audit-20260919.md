@@ -25,7 +25,7 @@ The historical report measures the entire bridge envelope: prototype bounds `[-9
 - `BridgeTowers.cs` marks `TrussArchBridge01NetPillar` as `support: true`, recording prototype road width as 20 m. Supports are not selected as tower candidates.
 - `BridgeStyle.Selection.ExtraFor` still reads `RoadOf(style.Id)` when no tower is selected; the arch increment uses target width minus prototype road width.
 - `BridgeComposer.FitTower` instead passes target `deckWidth` as the source road width in its primary-support fallback.
-- `TowerFactory.ExtraFor` consequently computes zero for `deckWidth - authored`, then passes that result to `PierExtraForSection`. The pier loses the target-minus-prototype term used by the arch.
+- `TowerFactory.ExtraFor` consequently computes zero for $\mathrm{deckWidth}-\mathrm{authored}$, then passes that result to `PierExtraForSection`. The pier loses the target-minus-prototype term used by the arch.
 - `MeasureStructureExtra` already receives the arch width plan, but dev retained it only for green `TrussArch03`; the blue variant did not use it.
 
 Conclusion: this is an identifiable width-plan propagation defect, not merely another adjustment to a historical full-width audit constant. The blue pier and arch should consume the same width plan, with the measured prototype body/arch difference aligning their widths. The separate base must not be conflated with the main body. Full detail and every LOD must be checked together. These are code findings, not measurements of a newly generated model.
@@ -52,7 +52,7 @@ The user generated `一块板六车道_TrussArch01` and supplied a close-up scre
 
 Local game-data root: `C:/Users/admin/AppData/LocalLow/Colossal Order/Cities Skylines II`. Starting at `ImportedData/一块板六车道_TrussArch01/一块板六车道_TrussArch01.Prefab`, recursive resolution of `.cid` sidecars and prefab references confirmed that all nine Geometry files below belong to this bridge's actual dependency graph, including section references through `Pricing_*` clones. The current sample was not inferred from filenames. Geometry files are in the `BridgeBuilder` directory under the game-data root.
 
-Actual vertices were loaded read-only using the existing GeometryMetaprogram binary decoder. Complete lateral width is `maxX - minX`, converted to binary32. Decimal values below round-trip to their original floats; the export log's three-decimal formatting is not used for exact comparisons.
+Actual vertices were loaded read-only using the existing GeometryMetaprogram binary decoder. Complete lateral width is $\mathrm{maxX}-\mathrm{minX}$, converted to binary32. Decimal values below round-trip to their original floats; the export log's three-decimal formatting is not used for exact comparisons.
 
 | Part / LOD | Vertices | minX (m) | maxX (m) | Complete width (m) | Width bits |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -78,12 +78,12 @@ Full-detail Geometry SHA256:
 
 Arch width minus main-pier width is `20f` (`0x41A00000`) at full detail and LOD1, and `19.858765f` (`0x419EDEC0`) at LOD2. This is not the historical envelope discrepancy of 0.01159668 m or an illusion caused by screenshot perspective. Scaling the entire pier is not an acceptable repair.
 
-The export report recorded an arch increment around 31.019 m but a main-pier increment around 11.220 m, consistent with the wrong source-road-width fallback above: the 40 m target road width became the pier's source width, losing the `40 - 20` term actually used by the arch. The pier report's “generated arch width 26.419 m” was derived from that incorrect plan, not measured from the actual arch mesh. A later covered-bridge export at 18:58:14 overwrote `last-export-report.txt`; the blue-bridge report values were read before that overwrite, and its sample Geometry remained available.
+The export report recorded an arch increment around 31.019 m but a main-pier increment around 11.220 m, consistent with the wrong source-road-width fallback above: the 40 m target road width became the pier's source width, losing the $40-20$ term actually used by the arch. The pier report's “generated arch width 26.419 m” was derived from that incorrect plan, not measured from the actual arch mesh. A later covered-bridge export at 18:58:14 overwrote `last-export-report.txt`; the blue-bridge report values were read before that overwrite, and its sample Geometry remained available.
 
 ### Component rules checked against the user clarification and AGENTS.md
 
 - The pier is not one logical part. Columns and attached side parts entirely on one side of the centerline must translate rigidly, preserving their section, thickness and height; do not scale the whole pier laterally.
-- Crossbeams reaching or crossing `x = 0` stretch against their own prototype spans and remain attached to translated columns. A noncrossing part must not stretch merely because its name contains “beam.”
+- Crossbeams reaching or crossing $x=0$ stretch against their own prototype spans and remain attached to translated columns. A noncrossing part must not stretch merely because its name contains “beam.”
 - `TrussArch01Geometry.TryApply` already has two paths: unmarked vertices call `Spread`; mapped stretching vertices use offline coefficients. The coefficient path covers 224/4332 full-detail, 224/3065 LOD1 and 40/491 LOD2 vertices; the rest translate. Counts do not replace component-by-component validation.
 - `PortalCoefficients.FromTopology` currently uses ±0.001 m to classify centerline crossing, and `TowerWidening.Spread` also uses a center tolerance. The contract requires actual contact/crossing of zero. Review whether this historical tolerance misclassifies any prototype part separately; do not assume it caused this 20 m gap.
 - LOD2 uses the prototype full-detail vertex classification. Welding the coarse mesh into one connected component must not change columns into stretching parts. Component/LOD shape diffs were still incomplete, so the classification was not declared fully validated.
@@ -94,7 +94,7 @@ These are pre-repair audit findings: the component equal-width check explicitly 
 
 Bridge prototype: `TrussArchBridge01`; structural section: `TrussArchBridge01 Section`; arch mesh: `TrussArchBridge01Net Mesh`; support object: `TrussArchBridge01NetPillar`. Its two separate meshes are `TrussArchBridge01NetPillar Mesh` and `TrussArchBridge01NetPillarBase Mesh`. Prototype and LOD references come from approximately lines 359422–360260 of `asset-anatomy.txt`; hardcoded source constants are not presented as prototype measurements.
 
-The original game archive was opened directly and read-only: `D:/Program Files (x86)/Steam/steamapps/common/Cities Skylines II/Cities2_Data/Content/Game/Blob_BridgesAndPorts.cok`. Geometry vertices were decoded from its entries using the same decoder and `maxX - minX` full-width convention as the generated sample. The game was not run and no synthetic test vertices were constructed.
+The original game archive was opened directly and read-only: `D:/Program Files (x86)/Steam/steamapps/common/Cities Skylines II/Cities2_Data/Content/Game/Blob_BridgesAndPorts.cok`. Geometry vertices were decoded from its entries using the same decoder and $\mathrm{maxX}-\mathrm{minX}$ full-width convention as the generated sample. The game was not run and no synthetic test vertices were constructed.
 
 | Prototype part / LOD | Vertices | minX (m) | maxX (m) | Complete width (m) | Width bits |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -131,7 +131,7 @@ Prototype road-width conventions have not yet been normalized to the same bounda
 After the user requested an immediate fix, the following changes were made on `bridge/truss-arch-01`:
 
 1. Retain the composer's structural width plan for the blue truss-arch bridge and reset it at the start of each new bridge to prevent reuse across bridges.
-2. The main pier reads that plan and the existing prototype body/arch relationship instead of the fallback that computes `target - target`.
+2. The main pier reads that plan and the existing prototype body/arch relationship instead of the fallback that computes $\mathrm{target}-\mathrm{target}$.
 3. The separate PillarBase uses the same original plan; remove the unused inverse-plan helper.
 4. Return failure before generating pier geometry when the plan is absent; add no explicit `throw`.
 5. Do not change column/crossbeam classification data or introduce global scaling. Existing full-detail, LOD1 and LOD2 derivation paths receive the same plan.

@@ -152,7 +152,8 @@ internal sealed class BridgePreviewRenderResources : IDisposable
             // The caller has not yet cached these private meshes.
             if (meshes != null)
                 foreach (var mesh in meshes) BridgePreviewCleanup.Destroy(mesh);
-            throw new InvalidOperationException($"Preview geometry load failed: {prefab.name} ({asset.id}).", exception);
+            exception.Data["PreviewGeometry"] = $"{prefab.name} ({asset.id})";
+            throw;
         }
         finally
         {
@@ -238,7 +239,8 @@ internal sealed class BridgePreviewRenderResources : IDisposable
         }
         catch (Exception exception)
         {
-            throw new InvalidOperationException($"Preview material load failed: {surface.name} ({surface.id}).", exception);
+            exception.Data["PreviewMaterial"] = $"{surface.name} ({surface.id})";
+            throw;
         }
         finally
         {

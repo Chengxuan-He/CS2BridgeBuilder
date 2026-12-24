@@ -10,7 +10,7 @@ Only native networks with a `Game.Prefabs.Bridge` component in these families ar
 
 | Family | Included uses |
 | --- | --- |
-| Quay | Road, pedestrian, bicycle and harbor quays |
+| Quay | Ordinary road, pedestrian and bicycle quays in three wall patterns |
 | Pier | Leisure, ferry, fishing and oil piers |
 | Dam | Hydroelectric dams with a transport deck |
 
@@ -26,13 +26,37 @@ scope. Establish applicability against the target game build before relying on a
 
 ## Catalogue and request identity
 
-Expose one entry per family. Keep the published six-field preview and creation
-recipe. For these families only, encode the selection in `styleId` as the family ID,
-one line feed and the native variant name. Use the same value in the appearance key.
-Split it after reading the recipe, before preview selection or queue admission.
-Reject missing or unavailable variants. Never substitute another service when a
-selection becomes stale. The settings export has no variant picker and uses the
-first available base-game variant.
+Follow the [UI entry restriction](ui-spec.md#new-style-integration). Use the existing
+style cards and six-field recipe. Preview, appearance, settings export and both
+creation actions use the same plain style ID. Do not expose a variant picker or
+encode a native name in the ID.
+
+| Card | Stable ID | Eligible native sources |
+| --- | --- | --- |
+| Concrete block quay | `Quay` | Ordinary Quay series 01 |
+| Shallow rib quay | `QuayShallow` | Ordinary Quay series 02, with the provider checked per size |
+| Deep rib quay | `QuayDeep` | Ordinary Quay series 03, requiring Bridges and Ports |
+| Leisure pier 01 | `Pier` | Base-game LeisurePier01 sizes |
+| Leisure piers 02 through 04 | `LeisurePier02`, `LeisurePier03`, `LeisurePier04` | One card per matching series, all three sizes |
+| Ferry, fishing and oil piers | `FerryPier`, `FishingPier`, `OilPier` | One card per matching service, retaining its own host and waterway |
+| Hydroelectric dam | `Dam` | Native hydroelectric network |
+
+Use three independent families in the existing category filter, `Quay`, `Pier` and
+`Dam`. Group sizes within each card. Never show a second variant selector.
+Name all ten Pier and Quay cards in every shipped language from the game's visible
+labels in Game and BridgesAndPorts. Use Assets.NAME for leisure piers and the
+pattern-bearing pedestrian quays, and Assets.UPGRADE_NAME for ferry, fishing and oil.
+Omit size and road qualifiers shared across grouped variants. Keep material, support
+and wall pattern distinctions, including shallow/deep where a translation merges them.
+In Simplified Chinese, put the pattern before 埠头 and omit the separator and 样式 suffix.
+Use corresponding nouns in category filters. Never expose prefab names or series numbers
+as labels. Keep user names, export identifiers and stored style keys unchanged.
+
+Keep the original `Pier` ID for the base series. Existing saved assets retain their
+bound graphs. Hide DLC-only cards without Bridges and Ports. Reject unavailable
+styles without switching to another service. Within a card, filter by availability
+and deck mode, prefer the matching road classification and then the closest native
+transport width. Break ties in catalogue order. Never compare sizes across cards.
 
 Establish the complete dependency set offline, including conditional pieces, auxiliary networks,
 service buildings, effects, materials and lower levels. Register the reviewed ordered source array
@@ -98,7 +122,7 @@ and apply the [material specification](material-spec.md) to the selected running
 
 Apply the [width allowance](generation-spec.md#generation-14-preserve-each-archetypes-width-allowance)
 using identical structural and transport boundaries in the source and output. Preserve the
-difference between complete structure span and complete deck span. Measure each as `maxX - minX`.
+difference between complete structure span and complete deck span. Measure each as $\mathrm{maxX}-\mathrm{minX}$.
 Record both boundaries independently so a shifted quay wall or displaced dam face cannot pass
 on total width alone. Never double a one-sided offset or apply a complete-span change to each side.
 
@@ -150,6 +174,17 @@ with the selected deck without compensating bias or changing global graphics set
 
 ### Quay
 
+The [native wall inventory](../archive/bridge-styles/Quay/implementation.md) distinguishes
+five concrete block, five shallow rib and four deep rib networks. `HarborQuay01`
+belongs to a separate port network with a crane condition. Exclude it from the
+three ordinary wall cards. Its suffix does not imply a concrete block wall.
+
+For previews only, raise both sides of the course without a low
+transition. Preserve the authored depth of asymmetric walls on the preview draw copy
+by clearing LowerBottomToTerrain there. Preserve both native side rules on disk. When a bridge uses the native default segment length, resolve the network's
+maximum edge length from the selected source or the registered saved asset before
+constructing spans for a quay. Keep the placement length unchanged.
+
 Preserve the relationship between land, wall and water when placement direction changes.
 Keep the wall aligned with its terrain boundary and the deck connected to adjoining networks.
 Exercise straight runs, supported curves, endpoints, junctions and upgrades on both orientations.
@@ -157,6 +192,98 @@ Check pedestrian and cycle continuity where present, utility continuity and harb
 required. Compare terrain cuts, exposed edges and shoreline transitions with the native control.
 
 ### Pier
+
+Use the selected road or track in elevated mode for **every pier**. Only an
+explicit developer request may change its cross-section. Otherwise preserve
+the full elevated section array, widths, orientation, conditions, node states
+and lanes, including narrow paths, asymmetric roads and tracks.
+
+All 15 pier variants have developer approval to add the two native side
+sections. Filter the elevated road clone first, then wrap its sections in
+their original order with the left side inverted and the right side normal.
+Preserve the native widths and transition rules. Exclude all visible transport and side sections at DeadEnd.
+Retain existing section restrictions. Only the native head supplies the terminal
+top surface. Keep the hidden functional service slots at non-abrupt dead ends.
+Do not modify either source prefab or add transport pavement or median bands.
+
+Use the prototype fence or raised curb on spans, bends and intermediate nodes.
+Remove the elevated road railing even at DeadEnd. The native head owns
+the terminal fence or curb. Preserve separate road transition pieces.
+Hide the selected road Bottom layer and omit duplicate service bottoms.
+LeisurePier04 uses its continuous slopes without a separate bottom or pillars.
+Use Pier01Bottom for leisure 01 and fishing, and Pier02Bottom for leisure
+02, leisure 03, ferry and oil. Pack equal strips on each side of the service
+origin across the transport width. Keep the head in charge at DeadEnd. Measure the resulting main network
+before fitting the head, supports and service attachments. Keep both side
+widths in this measurement exactly once. Use zero-width overhead sections
+only for service layers and keep buried utilities separate.
+
+Seat the pier assembly at the lower of the two outer elevated surface
+heights, including the selected pieces' vertical offsets. Use one datum for
+the continuous sides, rigid heads, supports, service fittings and berths.
+Keep waterway and underground routing independent. On 04 retain the full
+native side profile, including its vertical foot, in the main network.
+Remove MatchPieceVertices from private elevated side pieces only. The
+selected road owns the three non-median vertex matches per side. Extra
+matches from the sides can displace different anchors on opposite halves
+of a bend. Overhead pier pieces do not consume these matches.
+
+Use the [per-style preview courses](preview-spec.md#per-style-preview-courses) in both
+creation and management. Leisure, ferry, fishing and oil piers use four 64 m edges (256 m).
+Ferry and fishing berths occur at the edge centres, 32, 96, 160 and 224 m per side.
+Where berth spacing exceeds one edge, fit whole spacing intervals symmetrically about
+the course centre. One full 200 m oil berth interval fits per side, centred at 128 m. Keep shared node supports unique.
+Preserve the native 10,000 m service pier parameter,
+the default length on leisure piers and the selected road or track's placement limits.
+
+Fit node and edge-middle supports to the same width in preview and construction.
+Align the outermost support faces to the elevated deck edges. Subtract the
+assembly's largest lateral extent from half the deck width. Use that displacement
+for each side of a spanning support or as the spacing from centre for paired
+posts. Select a smaller native assembly before contraction would cross a brace.
+Measure the lateral displacement from the full native structure width, including
+both edges. Use 9.8 m for ferry, 10 m for fishing and 11 m for oil. Keep at least
+the native service footprint on narrower decks so opposite fittings cannot cross.
+Fit ferry and fishing heads to the packed sides independently of this minimum.
+Keep oil head sockets aligned with the service pipes.
+Keep the transport width unchanged. Hide duplicate pavement surfaces over the deck.
+Extend crossbeams and carry shafts and footings together
+at both authored detail levels. Keep centred posts rigid and move paired posts
+as units.
+
+For LeisurePier04 place the original Side01 (2 m each for Small and Medium)
+or Side02 (3 m each for Large) at zero offset, left inverted and right normal.
+Use the native DeadEnd exclusion and preserve the original piece requirements,
+including fences and transitions. The prototype defaults to Raised. Keep the
+selected road in Elevated mode and let the side sections select their elevated
+pieces. The total width is the selected elevated width plus both sides.
+Use no auxiliary network or pillars. Place the native dead-end head at its
+authored 5 m height. Translate each half by sign(x) times half the difference
+between the measured width after adding sides and the prototype full width
+(7, 11 or 15 m). Pass the modified road and this measured width to the generator. Do not scale the profile or add end plates.
+
+For the ferry pier mirror the same private pavement section on both sides
+of one centreline median. Retain its native lamp and lifebuoy placement rules.
+Only the median carries the bench pair and bin. Keep both bench centres at
+$x=0$ and preserve the original spacing, orientation and bin offset. Use the
+same layout for preview and creation without adding transport sections.
+
+For oil piers retain mirrored pipe runs and their intersection conditions.
+Bake the bundle centre and the local centring correction into the vertices
+and bounds of each detail level before mirroring. Keep both section origins
+centred. Restore the native dead-end mask so the head supplies the terminal pipes.
+The four axes lie 3.4, 2.6, 1.8 and 1.0 m inside each structure edge. Match the
+berth elbows and end sockets. Keep the service lane on the private service strip. In deck coordinates
+move each berth half by sign(x) times half the change from 11 m.
+Extend the oil tank shell, roof and base rails together. Keep the left
+wall with the roof sockets and move the entire right wall with its four
+inlet collars and the right pipe rack. Preserve the native pipe lengths
+and penetration at the wall. Keep the central outlet
+and deck opening fixed. Apply this once across object and mesh
+transforms at all detail levels. Leave the underground resource connection centred.
+Service upgrades need native upgrade name and description keys in live and saved
+locales. Let the native upgrade menu show each registered pier asset separately,
+including assets with identical display names and deck IDs.
 
 Distinguish the shore connection from the outer end. Preserve end caps, support spacing, deck
 access, attachment orientation and native length rules. Retain leisure access and the prototype's
@@ -169,9 +296,36 @@ the same service prerequisites. A visible pier or a connected road alone cannot 
 
 ### Dam
 
+Use the native Electricity asset category and Electricity service. Preserve the
+`HydroelectricPowerPlantNode` requirement in the network's unlock snapshot.
+The [native tooltip owner](../archive/bridge-styles/Dam/native-source.md) is the
+power plant at the start of the course. Give each new permanent dam its own
+`<owner>_PowerPlant` building, retaining its simulation components and placement.
+Clone the course-end extension as `<owner>_PowerPlant_End` and replace its
+`ServiceUpgrade.m_Buildings` array with the single private plant. Persist both
+in the same Prefab batch as the dam. Reject a mismatched source pair before saving.
+Never mix a private host with the shared extension.
+
+The course-end extension is installed by the network. Remove any inherited
+`UIObject` from its private clone before registration and persistence. Keep
+`ServiceUpgrade` and its host reference intact. The mandatory endpoint must
+not appear in either the selected building's upgrade list or the upgrade menu.
+Do not change the donor, the plant or unrelated extensions.
+
+Use the player's display name and
+the standard localized `BridgeAssetDescription` for the network and plant. Keep both titles
+synchronized on rename and leave the shared game's power plant and its keys alone.
+
 Preserve upstream and downstream orientation, `Bridge.m_WaterFlow`, fixed and variable segments,
 end sections, spillway selection and terrain contact. Preserve the distinction between default
 length entries and fixed lengths. Maintain crest continuity when replacing the transport deck.
+
+Restrict the road terrain sides to the native dam states (Intersection, DeadEnd
+or Front). Keep continuous side skirts out of the intake and spillway openings.
+Translate the control and electrical banks to opposite sides by half the width
+difference in course space at every LOD. Preserve the relative positions of
+attachments, service connections, gates and discharge structures. Share the
+displacement at adjoining spillway seams. See the [dam measurements](../archive/bridge-styles/Dam/native-source.md#course-sides-and-plant-clearances).
 
 Retain the native power plant and end extension relationships through `NetSubObjects`, including
 attachment transforms, power connections and native placement semantics. Preserve the flow flags,

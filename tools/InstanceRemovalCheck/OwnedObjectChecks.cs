@@ -2,6 +2,7 @@ using BridgeBuilder.Runtime;
 using Game.Common;
 using Game.Net;
 using Game.Objects;
+using SubObject = Game.Objects.SubObject;
 using Game.Prefabs;
 using Game.Tools;
 using Unity.Entities;
@@ -106,8 +107,7 @@ internal static class OwnedObjectChecks
         check(plan.CanApply(m, out _), "foreign attachment, retained support and preview are independent");
         m.GetBuffer<SubObject>(pillar).Clear();
         bool began = false;
-        try { plan.Apply(m, () => began = true); throw new Exception("applied stale plan"); }
-        catch (InvalidOperationException) { }
+        if (plan.Apply(m, () => began = true)) throw new Exception("applied stale plan");
         check(!began && !m.HasComponent<Deleted>(edge), "last preflight rechecks nested links before committing");
         Link(pillar, nested);
         plan.Apply(m);

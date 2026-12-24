@@ -35,10 +35,10 @@ prepared skinned road/paint data remain with the shared render pipeline.
 
 Road preparation and the top-level style router are still pending. Native UV0
 inspection confirms that Lift01's appearance constants cannot be copied:
-Lift05 near faces 557/558 use U=0.3662109375..0.480712890625 and
-V=0.402099609375..0.5546875 over the fixed 3-by-4-metre central road unit.
-Moving faces 8/9 use U=0.01251220703125..0.12432861328125 and
-V=0.67626953125..0.76806640625 over a shortened 3-by-2.4609375-metre
+Lift05 near faces 557/558 use $U=0.3662109375\ldots 0.480712890625$ and
+$V=0.402099609375\ldots 0.5546875$ over the fixed 3-by-4-metre central road unit.
+Moving faces 8/9 use $U=0.01251220703125\ldots 0.12432861328125$ and
+$V=0.67626953125\ldots 0.76806640625$ over a shortened 3-by-2.4609375-metre
 end unit. The full repeating moving unit and paint-free sampling regions must
 still be identified before appearance integration. Evidence is retained in
 `lift05_road_uv.py` and `lift05-main-0-uv.npy`. Native main albedo was decoded

@@ -97,6 +97,7 @@ public partial class BridgeGenerationSystem
     {
         if (_clearingPreview) return;
         _clearingPreview = true;
+        BridgePreviewState.Retire(_previewRevision);
         _previewReleasePending = true;
         try
         {
@@ -122,6 +123,8 @@ public partial class BridgeGenerationSystem
             _previewSession = null;
             _previewAppearance = null;
             _publishedAppearanceRevision = -1;
+            _mainSize = default;
+            _nextPreviewFrame = 0;
             _previewReleasePending = false;
             BridgePreviewCleanup.Dispose(renderer);
             BridgePreviewCleanup.Dispose(draws);
@@ -134,7 +137,7 @@ public partial class BridgeGenerationSystem
     {
         try
         {
-            var style = string.IsNullOrEmpty(request.PrefabName) ? BridgeStyleCatalog.Find(request.StyleId, request.VariantName) : null;
+            var style = string.IsNullOrEmpty(request.PrefabName) ? BridgeStyleCatalog.Find(request.StyleId) : null;
             // Saved previews borrow their owner graph and do not require the original source.
             // New previews must reject an unavailable provider before any dependent file IO,
             // including when the material-preparation continuation resumes a stale request.
@@ -175,19 +178,19 @@ public partial class BridgeGenerationSystem
                 var existing = assetInfo == null ? null : PrefabCatalog.GetAll(_prefabSystem)
                     .OfType<NetGeometryPrefab>()
                     .FirstOrDefault(prefab => string.Equals(prefab.name, request.PrefabName, StringComparison.Ordinal));
-                if (existing == null)
+                if (assetInfo == null || existing == null)
                 {
                     FailPreview(revision, "PreviewInvalid");
                     return;
                 }
                 // Borrow the existing prefab graph; do not rebuild its original recipe.
-                _previewSession = new BridgePreviewSession(existing);
+                _previewSession = new BridgePreviewSession(existing, assetInfo.StyleId);
             }
             else
             {
                 var upper = DeckCatalog.Find(request.UpperDeckId);
                 var lower = string.IsNullOrEmpty(request.LowerDeckId) ? null : DeckCatalog.Find(request.LowerDeckId);
-                var style = BridgeStyleCatalog.Find(request.StyleId, request.VariantName);
+                var style = BridgeStyleCatalog.Find(request.StyleId);
                 var doubleDeck = !string.IsNullOrEmpty(request.LowerDeckId);
                 // DeckCatalog validates network types; both tracks and roads can be
                 // primary decks. IsRoad only guides archetype selection in the composer.
@@ -197,7 +200,7 @@ public partial class BridgeGenerationSystem
                     FailPreview(revision, "PreviewInvalid");
                     return;
                 }
-                _previewSession = new BridgePreviewSession();
+                _previewSession = new BridgePreviewSession(style.Id);
                 var options = new BridgeOptions
                 {
                     DoubleDeck = doubleDeck, LowerDeckId = lower?.Id, LowerDeckOpposite = request.LowerDeckOpposite
@@ -223,8 +226,7 @@ public partial class BridgeGenerationSystem
             }
             await GenerationWork.Next("preview scene expansion");
             var root = _previewSession.Root!;
-            _previewAppearance = BridgeAppearanceProfile.Read(root,
-                _previewSession.IsBorrowed ? BridgeAppearanceProfile.Style(root) : request.StyleId);
+            _previewAppearance = BridgeAppearanceProfile.Read(root, _previewSession.StyleId);
             // Selection publishes the draft before generation. Do not overwrite
             // edits made while this request was building its geometry.
             if (_previewAppearance != null && BridgeAppearanceState.Channels == 0)
@@ -251,16 +253,48 @@ public partial class BridgeGenerationSystem
         }
     }
 
-    private void ResizePreviewIfNeeded()
+    private (int Width, int Height) _mainSize;
+    private int _cameraRevision;
+    private string _cameraVisit = string.Empty;
+
+    private double _nextPreviewFrame;
+    private int _previewLimit;
+    private (int Scale, string Smaa) _mainQuality;
+
+    private void UpdatePreviewView()
     {
-        if (_previewWork != null || _previewRenderer == null || _previewDraws == null || _previewSession == null ||
-            BridgePreviewState.Selection == null || _previewRevision != BridgePreviewState.Revision ||
-            _previewRenderer.OutputWidth == BridgePreviewState.ViewportWidth) return;
-        int revision = _previewRevision;
-        var work = new GenerationWork("preview resize/" + revision,
-            () => World.IsCreated && revision == BridgePreviewState.Revision && BridgePreviewState.Selection != null);
-        _previewWork = work;
-        work.Start(() => RenderPreviewAsync(revision));
+        var renderer = _previewRenderer;
+        if (_previewWork != null || renderer == null || renderer.Rendering || !CurrentPreview(_previewRevision)) return;
+        if (BridgePreviewState.AwaitingDetailSize) return;
+        var size = BridgePreviewState.Viewport;
+        string visit = BridgePreviewState.DetailToken;
+        bool detail = visit.Length != 0;
+        bool resized = renderer.OutputSize != size || renderer.Quality != BridgePreviewRenderer.CurrentQuality;
+        bool switched = visit != _cameraVisit;
+        bool moved = (detail && renderer.FovChanged) || _cameraRevision != BridgePreviewNavigation.Revision || BridgePreviewNavigation.CameraLocked;
+        if (!resized && !switched && !moved) return;
+        int limit = Math.Min(120, Mod.Setting?.PreviewFps ?? 0);
+        double now = UnityEngine.Time.realtimeSinceStartupAsDouble;
+        // Do not consume the revision until admitted: the last pose must be drawn
+        // even when input stops between two allowed frames.
+        if (detail && limit > 0)
+        {
+            if (switched || resized || _previewLimit != limit) _nextPreviewFrame = now;
+            if (now < _nextPreviewFrame) return;
+            // Carry frame-boundary rounding forward, without bursting after idle.
+            double interval = 1.0 / limit;
+            _nextPreviewFrame = now - _nextPreviewFrame >= interval ? now + interval : _nextPreviewFrame + interval;
+        }
+        _previewLimit = limit;
+        if (resized) renderer.Resize(size);
+        renderer.SetView();
+        _cameraVisit = visit;
+        _cameraRevision = BridgePreviewNavigation.Revision;
+        // Every visit owns a fresh first capture, even at equal viewport sizes.
+        // Exit restores the retained isometric frame without a redundant capture.
+        bool mainStale = _mainSize != size || _mainQuality != renderer.Quality || _publishedAppearanceRevision != _renderedAppearanceRevision;
+        if (BridgePreviewState.InDetail || mainStale)
+            StartPreviewRender(_previewRevision, renderer, detail);
     }
 
     private async System.Threading.Tasks.Task RenderPreviewAsync(int revision)
@@ -271,7 +305,7 @@ public partial class BridgeGenerationSystem
             var previous = _previewRenderer;
             _previewRenderer = null;
             BridgePreviewCleanup.Dispose(previous);
-            var renderer = new BridgePreviewRenderer(BridgePreviewState.ViewportWidth);
+            var renderer = new BridgePreviewRenderer(BridgePreviewState.Viewport);
             _previewRenderer = renderer;
             ApplyPreviewPalette();
             await renderer.InitializeAsync(_previewSession!.Name, _previewDraws!);
@@ -288,24 +322,41 @@ public partial class BridgeGenerationSystem
 
     private void RecolorPreviewIfNeeded()
     {
-        if (_previewWork != null || _previewRenderer == null || _previewDraws == null ||
+        if (!CurrentPreview(_previewRevision) || BridgePreviewState.AwaitingDetailSize || _previewWork != null || _previewRenderer == null || _previewDraws == null ||
             _previewAppearance == null || _previewRenderer.Rendering ||
             _previewRevision != BridgePreviewState.Revision ||
             _renderedAppearanceRevision == BridgeAppearanceState.Revision) return;
         ApplyPreviewPalette();
         _previewRenderer.RefreshProperties(_previewDraws);
+        _previewRenderer.SetView();
         StartPreviewRender(_previewRevision, _previewRenderer);
     }
 
-    private void StartPreviewRender(int revision, BridgePreviewRenderer renderer)
+    private void StartPreviewRender(int revision, BridgePreviewRenderer renderer, bool motion = false)
     {
             if (renderer != _previewRenderer || !CurrentPreview(revision)) return;
-            int renderWidth = renderer.OutputWidth;
+            string visit = BridgePreviewState.DetailToken;
+            _cameraVisit = visit;
+            int pose = BridgePreviewNavigation.Revision;
+            _cameraRevision = pose;
+            var renderSize = renderer.OutputSize;
             int appearance = _renderedAppearanceRevision;
             renderer.Start((image, error) =>
             {
-                if (renderer != _previewRenderer || !CurrentPreview(revision) || renderWidth != BridgePreviewState.ViewportWidth ||
+                if (renderer != _previewRenderer || !CurrentPreview(revision) || visit != BridgePreviewState.DetailToken ||
+                    renderSize != BridgePreviewState.Viewport ||
                     appearance < _publishedAppearanceRevision) return;
+                if (visit.Length != 0)
+                {
+                    if (error.Length != 0) BridgePreviewState.Exit(visit);
+                    else
+                    {
+                        BridgePreviewState.PublishDetail(visit, image);
+                        // The live texture URL can remain unchanged across the entire zoom.
+                        if (image.Length != 0) BridgePreviewNavigation.Published(visit, pose);
+                    }
+                    return;
+                }
                 if (error.Length != 0)
                     FailPreview(revision, error);
                 else
@@ -313,10 +364,12 @@ public partial class BridgeGenerationSystem
                     // A completed frame remains useful while the player drags.
                     // Publish in order, then render the latest coalesced palette;
                     // requiring equality with the pending edit starves the UI.
+                    _mainSize = renderSize;
+                    _mainQuality = renderer.Quality;
                     _publishedAppearanceRevision = appearance;
                     BridgePreviewState.Publish(revision, image, "PreviewReady");
                 }
-            });
+            }, motion);
     }
 
     private void FailPreview(int revision, string stage)

@@ -7,8 +7,8 @@
 
 The three native column meshes contain two longitudinally separated shells. Each
 shell consists of two rounded lateral bodies joined by a central wall. Detailed
-side bodies terminate at X=+/-2.60003662109375 m. The simplified far mesh retains
-two distinct sets of side vertices, with its nearest point at X=-2.4110107421875 m.
+side bodies terminate at $X=\pm 2.60003662109375$ m. The simplified far mesh retains
+two distinct sets of side vertices, with its nearest point at $X=-2.4110107421875$ m.
 No column vertices lie inside the central gap.
 
 `Lift02Columns.py` emits immutable vertex ranges from the decoded native files.
@@ -70,7 +70,7 @@ and complete Lift02 route remain unfinished. No user-facing text was added.
 ## Independent side members and moving glass (2026-10-20)
 
 `Lift02RigidParts.py` emits disconnected components lying wholly on one side of
-X=0. Original closed-pose OBJ indices are matched to the retained inventory and
+$X=0$. Original closed-pose OBJ indices are matched to the retained inventory and
 Geometry hashes before emission. The map assigns only lateral displacement;
 road replacement and selected-sidewalk inclusion remain separate responsibilities.
 Crossing and merged components are excluded for their own authored-part plans.
@@ -109,7 +109,7 @@ transform. This does not change the native skeleton, animation, Y/Z or surfaces.
 `Lift02Counterweights.py` decodes original binary32 positions and indices with the
 native PipelinePlugin, checks source hashes against the retained audit, and emits
 immutable vertex displacement weights. Each side uses its measured extent about
-X=0, retaining the far level's slight native asymmetry. The detailed pair retains
+$X=0$, retaining the far level's slight native asymmetry. The detailed pair retains
 352 vertices and 216 triangles per level; far retains 128 vertices and 64 triangles.
 No topology is added or removed. This membership is disjoint from the disconnected
 side-part map; final structural composition must also keep subsequent maps disjoint.
@@ -196,7 +196,7 @@ convention as Draw02/Draw03. `BridgeMeasurements.Lift02RoadWidth` is therefore 1
 The original tower measurement is unchanged. This corrects future half-width delta
 calculation; it does not migrate or rewrite any existing bridge assets.
 
-Detailed bed-top faces at Y=9.2666015625 meet at Z=+/-82 m. Moving faces use bone 1;
+Detailed bed-top faces at $Y=9.2666015625$ meet at $Z=\pm 82$ m. Moving faces use bone 1;
 fixed faces use bone 0 and extend to +/-106 m. Lower end protrusions reach 0.09375 m
 past the top seam and must not redefine the road-top partition. LOD1 preserves
 those top seams despite simplification. The native far shell uses +/-81.96875 m
@@ -237,7 +237,7 @@ there is no additional routed or accepted bridge style in this increment.
 against the recorded source. All selected faces retain native road-motion bone 1.
 LOD0 retains 1,624 vertices/1,064 triangles and LOD1 retains 952/728. Each frame
 stretches across its own measured span; no indices, Y/Z positions or bone data change.
-The native far mesh omits these independent frames at Y=17.56–19.10 m. Its higher
+The native far mesh omits these independent frames at $Y=17.56$–19.10 m. Its higher
 roof strips are separate authored members and must not be treated as counterparts.
 
 Four width deltas (-0.5, 0, 2, 8 m) pass winding and excluded-vertex checks. Original
@@ -251,7 +251,7 @@ No user-visible text or localization keys change.
 ## Joined moving and fixed shells (2026-10-20)
 
 `Lift02MovingBase.py` records detailed component 0: all centre-crossing faces lie
-in the road-adjacent base below Y=8 m and use only X=+/-5.2056884765625 endpoints.
+in the road-adjacent base below $Y=8$ m and use only $X=\pm 5.2056884765625$ endpoints.
 There are no interior-X vertices. All upper faces belong entirely to one rigid
 side. Sign-X translation therefore preserves side shapes and extends the base
 without subdivision. LOD0 retains 4,128 vertices/2,080 triangles; LOD1 retains
@@ -259,8 +259,8 @@ without subdivision. LOD0 retains 4,128 vertices/2,080 triangles; LOD1 retains
 already belong to the disjoint rigid-side map. All selected faces use bone 1.
 
 `Lift02TowerShell.py` records detailed joined towers 1092/1093 and 1069/1070.
-Their only crossing faces are top beams at Y=72.69–73.86 m, using their two
-X=+/-5.01171875 endpoints. Inner tower details stay on their respective rigid
+Their only crossing faces are top beams at $Y=72.69$–73.86 m, using their two
+$X=\pm 5.01171875$ endpoints. Inner tower details stay on their respective rigid
 sides. Translating those sides extends the top beams across their own spans.
 LOD0 retains 3,812 vertices/2,256 triangles; LOD1 retains 3,706/2,044. Far top
 beams 33/71 retain 32/16; other far tower sides are already rigid-mapped.
@@ -310,7 +310,7 @@ half-span. This preserves bevels, perforations and relative side-boundary offset
 The previous whole-platform span mapping is no longer used.
 
 `Lift02PlatformFrames.py` adds four joined perimeter/outline components per detailed
-LOD. Inner junctions at X=+/-2.50323486328125 delimit the central spans; outer side
+LOD. Inner junctions at $X=\pm 2.50323486328125$ delimit the central spans; outer side
 frames translate rigidly. The outline already contains these junction vertices;
 the thick crossing frame contains endpoint vertices only. No subdivision is needed.
 Near retains 756 vertices/408 faces; middle retains 650/332. The native far model
@@ -327,7 +327,7 @@ No user-visible text or localization keys changed.
 ## Fixed and moving roadbed width (2026-10-20)
 
 `Lift02Roadbed.py` records detailed roadbed components 2435/2404 and far components
-12/50/78. Detailed original vertices occur at the centre or outside X=+/-3.78 m;
+12/50/78. Detailed original vertices occur at the centre or outside $X=\pm 3.78$ m;
 side edge profiles translate rigidly while centre vertices remain stationary.
 Far bed faces use the corresponding sign-X rule. The emitter checks that source
 face groups contain only native bones 0 and 1, and retains both unchanged.
@@ -351,7 +351,7 @@ the recorded Bridge component and owned generated pillar/mechanism placements.
 Native audit component 134669 refers to `LiftBridge02NetPillar` (118756), not a
 built-in pillar placeholder. Both generated object arguments must belong to the
 current factory. The native 168 m segment length and mechanism placement at
-Y=70.599998474121094 remain unchanged.
+$Y=70.599998474121094$ remain unchanged.
 
 `Lift02NetworkData.StructurePlacements` exposes the two pillar placements and
 mechanism separately. The full four-entry native `Placements` recipe remains
@@ -396,7 +396,7 @@ continuous cap, column and foundation shells. Their triangle counts are:
 | Column | 68 | 40 | 50 |
 | Foundation | 272 | 163 | 100 |
 
-Detailed cap/column side vertices stop near X=+/-2.97052 m. Far foundation has
+Detailed cap/column side vertices stop near $X=\pm 2.97052$ m. Far foundation has
 additional interior vertices, so copying another style's width recipe is not
 valid. Per-part width conversion and complete render assembly remain unfinished.
 Reconstructing these source descriptors is not yet generated NetPillar completion,
@@ -408,7 +408,7 @@ asset distribution proof or native reload acceptance. No localized UI text chang
 lateral cap/column/foundation ends translate rigidly and their connecting spans
 expand. Eight meshes retain original topology. The far foundation has interior
 simplification vertices: its central span uses the detailed measured boundary
-X=+/-2.97039794921875, while outer fragments translate rigidly. Recorded edge
+$X=\pm 2.97039794921875$, while outer fragments translate rigidly. Recorded edge
 subdivision separates these domains without removing original vertices. Its
 100 faces become 162, using 62 edge instances with original-channel interpolation.
 No runtime geometric classification is performed.
@@ -588,7 +588,7 @@ changes no persisted bridge, material descriptor or runtime synchronization path
 Detailed levels remove the previously audited rail/sleeper/fastener faces only
 (41,540 / 25,498), keeping the supporting roadbed. There is no complete detailed
 road sheet to remove at the far top datum. `Lift02FarRoadTops.py` records exactly
-six upward road-sheet faces at Y=9.818359375: fixed 410/411/1178/1179 and moving
+six upward road-sheet faces at $Y=9.818359375$: fixed 410/411/1178/1179 and moving
 1618/1619. Their total native area is 1,861.04846 square metres. Native indices,
 source hash, bone ownership and membership in bed components 12/50/78 are checked;
 far underside and sidewalls remain. The far end stations and height still need
@@ -615,8 +615,8 @@ with 512px tiles and 85 total tiles including mips. It is not the separate
 VTTexture layout used by the Lift05 investigation. Native BC7 albedo was decoded
 without recompression and visually inspected with the original roadbed UVs.
 
-All 212 upward roadbed faces at Y=9.2666015625 use the same blue painted-metal
-strip: U=[0.92041015625,0.9990234375], V=[0.046112060546875,0.05438232421875].
+All 212 upward roadbed faces at $Y=9.2666015625$ use the same blue painted-metal
+strip: $U\in [0.92041015625,0.9990234375]$, $V\in [0.046112060546875,0.05438232421875]$.
 A unit covers 4m longitudinally and 0.42156982421875m laterally, giving
 80.5 and approximately 80.35445 pixels/metre respectively. The roadbed is not
 Draw01 asphalt; its native appearance must not be inferred from that style.
@@ -665,8 +665,8 @@ Human visual acceptance remains deferred to the completed bridge batch.
 `Lift02FarRoadBoundary.py` re-decodes the checked native LOD2 Geometry and emits
 72 explicit vertex records in roadbed components 12, 50 and 78. End planes are
 reconciled from +/-81.96875 to +/-82 and from +/-106.009765625 to +/-106, matching
-the detailed fixed/moving partitions. Vertices on the coarse Y=9.818359375 roadbed
-top are reconstructed at the detailed roadbed top Y=9.2666015625. This is the
+the detailed fixed/moving partitions. Vertices on the coarse $Y=9.818359375$ roadbed
+top are reconstructed at the detailed roadbed top $Y=9.2666015625$. This is the
 underlying native metal bed, not an assumed height for every selected road.
 All other Y/Z values and every X value remain unchanged by this stage.
 
@@ -694,7 +694,7 @@ part membership, topology recipes, surfaces and skeleton data remain unchanged.
 
 All fifteen support part/LOD combinations pass seven width deltas (-4.99, -4, -3,
 -1, 0, 2, 8 metres). The selected road baseline is 10 m, so positive road widths
-require delta > -5 m. Foundation spans remain positive over this domain and retain
+require $\Delta>-5$ m. Foundation spans remain positive over this domain and retain
 winding, bounds and coincident-seam checks. Columns and ordinary pillars retain
 side rigidity and Y/Z checks; narrow signed cases report collapsed/reversed faces
 rather than incorrectly requiring positive winding after centre crossing. At -4.99 m,

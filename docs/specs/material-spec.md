@@ -228,7 +228,7 @@ for deterioration and colored-asphalt handling.
 
 Native light effects and the four attachment exceptions in [movable contract section 19](movable-spec.md#movable-19-common-motion-stacking-visibility-and-underside) retain their existing native attachment/BoneHistory behavior. Ordinary nested meshes use direct skeleton binding; no new mod-driven tracking controller is permitted.
 
-Follow [preview execution and viewport capture](../contracts/reading-map.md#bridge-preview-specification) for continuous background dispatch, batched lane preparation and viewport-sized supersampling.
+Follow [preview execution and viewport capture](../contracts/reading-map.md#bridge-preview-specification) for continuous background dispatch, batched lane preparation and viewport-sized output with optional SMAA.
 
 <a id="material-packaged-textures-belong-to-road-running-surfaces"></a>
 
@@ -794,7 +794,7 @@ middle and far output: removing a line from one LOD or one cap is not completion
 
 ## Integer-grid mip resampling and bounded two-period storage
 
-For fractional lower-mip extents (for example 827 / 2 = 413.5), offline preparation
+For fractional lower-mip extents (for example $\frac{827}{2}=413.5$), offline preparation
 may resample original mip signals onto the legal integer grid of a native texture.
 Preserve physical period, phase, source bounds, channel correspondence and independent
 axes. Record per-level density ratios and reconstruction errors; physical-scale
@@ -877,7 +877,7 @@ route; it does not assert current feasibility, implementation or acceptance.
 
 
 
-A native full-atlas Repeat sampler cannot express local repetition `a + w * frac(x / P)` inside one atlas rectangle. The extracted true-unit format below is limited to eligible road content under the source-atlas requirements above.
+A native full-atlas Repeat sampler cannot express local repetition $a+w\operatorname{frac}\left(\frac{x}{P}\right)$ inside one atlas rectangle. The extracted true-unit format below is limited to eligible road content under the source-atlas requirements above.
 
 Reaching human acceptance is sufficient for this task's completion criterion: visual quality,
 actual opening/closing and cold-load observations may be performed by the user. Complete

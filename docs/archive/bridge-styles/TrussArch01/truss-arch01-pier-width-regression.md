@@ -31,7 +31,7 @@ of a Golden Gate bridge. Therefore a current generated-mesh audit remains pendin
 `selection.Tower` is empty. `Selection.ExtraFor` still reads the recorded prototype
 road width (20 m) when sizing the arch. However, `FitTower`'s primary-support fallback
 passes the selected road width as the tower's source width. Recomputing
-`deckWidth - authored` in the factory then cancels to zero for the pier, irrespective
+$\mathrm{deckWidth}-\mathrm{authored}$ in the factory then cancels to zero for the pier, irrespective
 of the selected road. The pier/arch difference thus varies with the selected road;
 it is not the small historical whole-envelope audit increment.
 

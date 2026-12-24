@@ -4,9 +4,9 @@
 
 The player's saved Approach owner `b2670826f-28e2-4b26-a27c-82bbc8ae23e6`
 uses Road Builder source `r10f81fc0-7603-440d-ad80-7912c2c6e72a-76561199197854251`,
-with an elevated width of 22.5 m and no sidewalks. Its retained steel reaches Y=0.
-Decoding the installed highway lane Geometry gives Y=-0.20000076293945312;
-the selected elevated bottom Geometry is at Y=-2. This explains the observed
+with an elevated width of 22.5 m and no sidewalks. Its retained steel reaches $Y=0$.
+Decoding the installed highway lane Geometry gives $Y=-0.20000076293945312$;
+the selected elevated bottom Geometry is at $Y=-2$. This explains the observed
 cross-brace overlap without attributing it to an incorrect source member height.
 
 The selected-road context now captures the native composition's lower height during

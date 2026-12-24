@@ -16,7 +16,7 @@ Only the main receives the two measured pillar placements and one mechanism.
 Elevated support placements from both selected networks are replaced; their ground
 objects and complete outside-connection rules remain. This deliberately preserves
 the selected networks' connection behavior instead of imposing the original highway
-Y=5 or train Y=8 connection on arbitrary user selections. The original full native
+$Y=5$ or train $Y=8$ connection on arbitrary user selections. The original full native
 placement methods remain available as measured reference data. `StructurePlacements`
 separates the original three structural entries without changing their fields.
 
@@ -91,7 +91,7 @@ The auxiliary network has 21 entries. Side occurrences have only the ordinary-no
 
 Callers must supply one explicit role per selected-road occurrence. This class preserves selected sections and their own condition groups through the shared converter; it does not guess roles from names, widths or geometry.
 
-Both native Bridge segment lengths are 200. Main water elevation is 20; auxiliary water elevation is 10. Only the main network appends measured state 51 on edges and nodes. Main placements retain the generated pillar at Z=5 and Z=0, the generated mechanism at the origin, and the selected main outside connection at Y=5. The auxiliary places only its selected outside connection at Y=8; it does not duplicate the main mechanism or pillar.
+Both native Bridge segment lengths are 200. Main water elevation is 20; auxiliary water elevation is 10. Only the main network appends measured state 51 on edges and nodes. Main placements retain the generated pillar at $Z=5$ and $Z=0$, the generated mechanism at the origin, and the selected main outside connection at $Y=5$. The auxiliary places only its selected outside connection at $Y=8$; it does not duplicate the main mechanism or pillar.
 
 `ApplyAuxiliary` connects the generated lower network at native position (0,-10,0), preserves `m_LinkEndOffsets=true`, and records native inversion mode 0. This is the native arrangement, not an adjustable separation or a substitute prototype track. The [current Lift03 generator](../../../../src/BridgeBuilder/Bridges/Types/Lift03/Lift03BridgeGenerator.cs) passes the selected auxiliary direction to road sampling.
 
@@ -250,10 +250,10 @@ face IDs, bounds and height levels; identification uses original measured meshes
 not a new runtime spatial classifier.
 
 The middle fixed upper base's inner remaining ledges lie at X magnitude 8..10
-and Y 19.799805..19.800293, below the Y=20 replacement road. Outer strips occupy
-X magnitude 10..10.25 at Y=20; the higher outer lip occupies 10.25..10.449463 at
-Y=20.399902. The lower fixed base's retained upward strips occupy X magnitude
-5..5.4752197 at Y=10.100098, outside the native 10 m road envelope. This evidence
+and Y 19.799805..19.800293, below the $Y=20$ replacement road. Outer strips occupy
+X magnitude 10..10.25 at $Y=20$; the higher outer lip occupies 10.25..10.449463 at
+$Y=20.399902$. The lower fixed base's retained upward strips occupy X magnitude
+5..5.4752197 at $Y=10.100098$, outside the native 10 m road envelope. This evidence
 does not support removing the entire base or its outer safety edge when a
 selected road has no Sidewalk sections. Detailed and far-supplement base movement
 already follows each deck's own width, so these outside-edge locations translate
@@ -325,14 +325,14 @@ not a materialized or skinned game asset.
 An offline horizontal-face candidate scan of the composed output found 16 upper
 faces in parts 102/815 and 60 lower faces in ten small components at each detailed
 LOD. The upper candidates are structural edge pads: for example source faces
-25337/25338 span X=-11.012451..-9.788574 at Y=20.032227 and
-Z=83.70117..84.95508. They overlap the native 20 m envelope by about 0.211 m,
+25337/25338 span $X=-11.012451\ldots -9.788574$ at $Y=20.032227$ and
+$Z=83.70117\ldots 84.95508$. They overlap the native 20 m envelope by about 0.211 m,
 not a full-span residual road sheet. Their native role must be respected before
 any clearance change; this scan alone does not authorize deleting them.
 
 Lower candidates belong to parts 701/1414/2115/2815/3982/5152/6326/7490/7518/7546.
 Each complete component has 48 vertices and 22 faces; its upper horizontal faces
-are at Y=10.185059, with X magnitude approximately 4.103..4.745. They occur near
+are at $Y=10.185059$, with X magnitude approximately 4.103..4.745. They occur near
 fixed ends, moving ends and the moving centre. These are retained discrete
 components, not the already removed rails/sleepers. Their role and behavior for
 selected road layouts remain a concrete follow-up; do not infer removability

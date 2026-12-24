@@ -172,6 +172,7 @@ namespace CS2Mods.Shared.Infrastructure
         internal void Failed(string target, Exception exception) => Failures.Add(target + ": " + exception.Message);
         internal void Note(string message) { }
         internal void Warning(string message) { }
+        internal void Observe(Exception error) { }
     }
     internal sealed class ReferenceEqualityComparer<T> : IEqualityComparer<T> where T : class
     {
@@ -205,3 +206,12 @@ namespace BridgeBuilder.Runtime
 }
 
 namespace BridgeBuilder.Systems { internal partial class BridgeGenerationSystem { internal static void WarnCreationIO(CS2Mods.Shared.Infrastructure.ExportReport report) { } } }
+
+namespace Game.SceneFlow
+{
+    internal sealed class GameManager
+    {
+        internal static readonly GameManager instance = new();
+        internal object? localizationManager = new();
+    }
+}

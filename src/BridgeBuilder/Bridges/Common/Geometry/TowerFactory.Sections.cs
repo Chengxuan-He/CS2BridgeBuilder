@@ -204,9 +204,23 @@ internal sealed partial class TowerFactory
         return elevated;
     }
 
+    // Pier heads already include the terminal curb or fence.
+    internal static NetPieceInfo? RestrictRailing(NetPieceInfo piece, RoadRailingPolicy policy)
+    {
+        if (policy == RoadRailingPolicy.TransitionsOnly) return null;
+        return new NetPieceInfo
+        {
+            m_Piece = piece.m_Piece,
+            m_RequireAll = piece.m_RequireAll?.ToArray(),
+            m_RequireAny = With(With(piece.m_RequireAny, NetPieceRequirements.DeadEnd), NetPieceRequirements.Node),
+            m_RequireNone = piece.m_RequireNone?.ToArray(),
+            m_Offset = piece.m_Offset,
+        };
+    }
+
     // Keep the shared source intact. The caller reuses the private copy across orientations.
     internal NetSectionPrefab? WithoutDeckPieces(
-        NetSectionPrefab source, string name, float above)
+        NetSectionPrefab source, string name, float above, RoadRailingPolicy policy)
     {
         var changed = false;
 
@@ -221,26 +235,9 @@ internal sealed partial class TowerFactory
                 && piece.m_Piece.m_HeightRange.max > above
                 && OnTheElevatedRun(piece))
             {
-                // Kept, and asked for one thing more: that this is somewhere the road is joined or
-                // ends. The piece then draws at a seam with another net and at a turnaround, where the
-                // bridge has no railing of its own, and nowhere along the run, where it has.
-                //
-                // Asked as a choice and not as a second requirement. Requiring the end outright drew
-                // the railing at a dead end only, and a bridge that meets another bridge is neither a
-                // dead end nor a transition to the ground - so the seam had no railing from either
-                // side of it. The game never asks for Elevated and Node together in one set, which is
-                // why this is a choice between them rather than an addition to them.
                 changed = true;
-                kept.Add(new NetPieceInfo
-                {
-                    m_Piece = piece.m_Piece,
-                    m_RequireAll = piece.m_RequireAll?.ToArray(),
-                    m_RequireAny = With(
-                        With(piece.m_RequireAny, NetPieceRequirements.DeadEnd),
-                        NetPieceRequirements.Node),
-                    m_RequireNone = piece.m_RequireNone?.ToArray(),
-                    m_Offset = piece.m_Offset,
-                });
+                var restricted = RestrictRailing(piece, policy);
+                if (restricted != null) kept.Add(restricted);
                 continue;
             }
 

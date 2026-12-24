@@ -69,15 +69,15 @@ This source is a single H-shaped pylon, two foundations, raised lettering and fo
 sidewalks or road paint to remove. The selected native network supplies all roadway behavior.
 No invented approach sequence or substitute deck mesh is introduced.
 
-Coordinates are metres, X transverse, Y vertical, Z longitudinal. The cable-foot plane is Y=48;
+Coordinates are metres, X transverse, Y vertical, Z longitudinal. The cable-foot plane is $Y=48$;
 the virtual construction frame subtracts 48 from source Y and retains X/Z. Total high-detail
-bounds are X=[-20.32763671875,20.32763671875], Y=[approximately 0,155],
-Z=[-203.89453125,203.89453125]. The cable envelope itself is Z=±203.70703125;
+bounds are $X\in [-20.32763671875,20.32763671875]$, $Y\approx [0,155]$,
+$Z\in [-203.89453125,203.89453125]$. The cable envelope itself is $Z=\pm 203.70703125$;
 only near anchorage shoes extend the extra 0.1875 m. The reference normalized piece length is
 407.4140625 m. This is a one-pylon fan module, not a documented bearing-to-bearing main span.
 
 The virtual road reference is the measured clear envelope between the cable-foot inner boundaries,
-X=[-11.67041015625,11.6796875], width 23.35009765625 m. The complete structural width is
+$X\in [-11.67041015625,11.6796875]$, width 23.35009765625 m. The complete structural width is
 40.6552734375 m. No authored pavement exists, so this envelope must not be described as a
 published roadway width. The small source asymmetry is retained rather than silently centered.
 
@@ -106,7 +106,7 @@ On 2026-11-17 the user authorized one native edge per whole module, with relocat
 attachments, to avoid additional internal nodes affecting lane-change simulation. The complete
 positive and negative cable fans, including their road anchor shoes, translate by
 -3.316650390625 m and +3.316650390625 m respectively. Every LOD has the same source upper-cap
-range, absolute Z=3.2225341796875..3.4107666015625; its centre therefore moves exactly to Z=0.
+range, absolute $Z=3.2225341796875\ldots 3.4107666015625$; its centre therefore moves exactly to $Z=0$.
 Rigid translation preserves each fan's shape, normals, UVs and all source faces. This intentional
 attachment adjustment supersedes the earlier source-coordinate identity only for these fans.
 
@@ -115,7 +115,7 @@ remain. One Edge network piece uses that reference and ordinary native normaliza
 SegmentLength is the same whole interval, FixedSegments is empty, and there are no Front/Back
 role requirements. Native long-course repetition remains possible, but there is no artificial
 fixed tower-core edge or extra node inside each module. Eight pylon objects share EdgeMiddle of
-the same edge; they add no network nodes. Native root placement uses t=0.5 and yaw-only
+the same edge; they add no network nodes. Native root placement uses $t=0.5$ and yaw-only
 GetNodeRotation, preserving the vertical pylon on a graded road.
 
 The [collision investigation](tower-placement-and-collision.md) records the measured eight-role
@@ -138,11 +138,11 @@ It is retained as evidence, not the current generation recipe.
 The native consumer rules are recorded in the
 [native length audit](../../audits/native-bridge-length-handling-audit.md). Ordinary whole-piece
 normalization was rejected: upper cable anchors at Z approximately ±3.23..3.269 would move
-outside the rigid pylon faces at Z=-3.316650390625/+3.3638916015625 when stretched. The
+outside the rigid pylon faces at $Z=-3.316650390625,+ 3.3638916015625$ when stretched. The
 implementation instead uses a measured stationary tower core and two variable cable flanks.
 This is a tower joint, not an approach; no approach exists in the source.
 
-The rigid pylon footprint extends to Z=6.8599853515625. The symmetrical core therefore has
+The rigid pylon footprint extends to $Z=6.8599853515625$. The symmetrical core therefore has
 length 13.719970703125 m; each reference flank is 196.8470458984375 m. Cable geometry is
 clipped at the two core boundaries for every LOD. Core cable stubs and the pylon retain their
 longitudinal coordinates, while the outer fans normalize between the core and their outer tips.

@@ -30,8 +30,8 @@ outside-connection placements while replacing elevated supports.
 
 The two support occurrences use the original built-in **Subway Pillar Placeholder**,
 not the ordinary Pillar Placeholder used by some other styles. Its native identity
-is retained for spawnable-pillar reverse references. The placement remains at Y=-3
-in modes 17 and 18; the mechanism retains its separately recorded Y=68.75 placement.
+is retained for spawnable-pillar reverse references. The placement remains at $Y=-3$
+in modes 17 and 18; the mechanism retains its separately recorded $Y=68.75$ placement.
 No extra edge or node state rule is introduced.
 
 Lift04SectionRoles selects the recorded one-branch exception only for median
@@ -58,7 +58,7 @@ counted conditional alternatives. Native network 118829 uses two Subway Track
 Section 4 occurrences (piece 120985: 4 m) and two Subway Shoulder 2 occurrences,
 whose Elevated branch selects Subway Shoulder Piece 1 (120981: 1 m). The outward
 Subway Elevated Side Piece 0.5 is excluded from the road envelope. The structural
-road bed occupies X=-4..4 and the retained shoulders extend to X=-5..5.
+road bed occupies $X=-4\ldots 4$ and the retained shoulders extend to $X=-5\ldots 5$.
 The native aggregate is Bridge, and the original icon is LiftBridge04.svg.
 
 The catalogue now records Lift04 directly against the built-in BridgesAndPorts

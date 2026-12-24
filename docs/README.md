@@ -7,6 +7,8 @@ Start with the [architecture](architecture.md) for the module layout and the [re
 | Add a bridge style | [Contributor workflow](guides/adding-bridge-styles-with-coding-agents.md) · [Generator organization](specs/generator-spec.md) · [Style evidence](archive/bridge-styles/README.md) |
 | Trace geometry and appearance | [Generation](specs/generation-spec.md) · [Movable bridges](specs/movable-spec.md) · [Materials](specs/material-spec.md) · [Preview](specs/preview-spec.md) |
 | Investigate missing assets or save references | [Persistence](specs/persistence-spec.md) · [Startup self-check](specs/self-check-spec.md) · [Deletion](specs/deletion-spec.md) · [Diagnostics](guides/resource-only-diagnostics.md) |
+| Change preview geometry or camera behavior | [Assembly workflow](specs/preview-spec.md#preview-3-complete-bridge-assembly) · [Camera animation](specs/preview-spec.md#shared-preview-camera-animation) · [Rendering checks](specs/preview-spec.md#preview-9-verification-and-change-scope) |
+| Update the save-load announcement | [Notice and translations](specs/update-notice-spec.md) · [Publishing metadata](specs/metadata-spec.md) |
 | Change bridge management | [Native interface](specs/ui-spec.md) · [Runtime reading scope](contracts/reading-map.md#runtime) |
 | Verify a build or prepare a release | [Testing](specs/cross-environment-spec.md) · [Build and installation](guides/development-release-procedures.md) · [Publishing records](publishing/README.md) |
 

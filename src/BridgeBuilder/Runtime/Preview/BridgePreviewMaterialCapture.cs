@@ -50,15 +50,15 @@ internal sealed class BridgePreviewMaterialCapture
     }
 
     internal void Write(BridgePreviewDrawList draws, Camera camera, Vector3 origin,
-        Texture2D shaded, Texture2D coverage, int outputWidth, int outputHeight)
+        RenderTexture shaded, RenderTexture coverage, int outputWidth, int outputHeight)
     {
         if (_written) return;
         _written = true;
         try
         {
-            // Already completed render readbacks: no extra draw, no reconfiguration.
-            File.WriteAllBytes(Path.Combine(_folder, "shaded.exr"), shaded.EncodeToEXR(Texture2D.EXRFlags.OutputAsFloat));
-            File.WriteAllBytes(Path.Combine(_folder, "coverage.png"), coverage.EncodeToPNG());
+            // Explicit debug export only. Neither image participates in presentation.
+            Export(shaded, true);
+            Export(coverage, false);
             using var text = new StreamWriter(Path.Combine(_folder, "bindings.txt"), false, Encoding.UTF8);
             text.WriteLine("Native preview capture; values are invariant-culture floats; shaded.exr is linear HDR.");
             text.WriteLine($"output={outputWidth}x{outputHeight} raster={shaded.width}x{shaded.height}");
@@ -116,6 +116,24 @@ internal sealed class BridgePreviewMaterialCapture
         catch (Exception exception)
         {
             BridgePreviewCleanup.Warn(exception, $"Unable to write preview material capture to '{_folder}'.");
+        }
+    }
+
+    private void Export(RenderTexture source, bool hdr)
+    {
+        var previous = RenderTexture.active;
+        var pixels = new Texture2D(source.width, source.height, hdr ? TextureFormat.RGBAFloat : TextureFormat.RGBA32, false, true);
+        try
+        {
+            RenderTexture.active = source;
+            pixels.ReadPixels(new Rect(0, 0, source.width, source.height), 0, 0, false);
+            File.WriteAllBytes(Path.Combine(_folder, hdr ? "shaded.exr" : "coverage.png"),
+                hdr ? pixels.EncodeToEXR(Texture2D.EXRFlags.OutputAsFloat) : pixels.EncodeToPNG());
+        }
+        finally
+        {
+            RenderTexture.active = previous;
+            BridgePreviewCleanup.Destroy(pixels);
         }
     }
 

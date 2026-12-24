@@ -11,13 +11,13 @@ This inspection follows the complete 276-face road-top membership at each of the
 | 0 | 116 | 96 | 20 | 0 |
 | 1 | 116 | 96 | 20 | 0 |
 
-Each LOD has 96 directly adjacent non-road triangles. Of these, 36 extend above the nominal Y=10 road datum to Y=10.10009765625; 60 extend downwards. These are geometric observations, not sufficient proof that every face belongs to a curb or removable road closure. Of the downward neighbours, 44 lie in the reviewed road atlas rectangle and 16 use other atlas locations. Material or atlas membership alone must not decide deletion.
+Each LOD has 96 directly adjacent non-road triangles. Of these, 36 extend above the nominal $Y=10$ road datum to $Y=10.10009765625$; 60 extend downwards. These are geometric observations, not sufficient proof that every face belongs to a curb or removable road closure. Of the downward neighbours, 44 lie in the reviewed road atlas rectangle and 16 use other atlas locations. Material or atlas membership alone must not decide deletion.
 
 ## Different edge subdivision
 
-The twenty unmatched edges all run along Z at fixed X/Y. An exact collinear interval check against all non-road triangle edges completely covers sixteen of them. These sixteen are at X=+4 or X=-4 on the fixed platforms. Their lack of a one-to-one edge neighbour is caused by different subdivision; they must not be treated as open holes.
+The twenty unmatched edges all run along Z at fixed X/Y. An exact collinear interval check against all non-road triangle edges completely covers sixteen of them. These sixteen are at $X=+4$ or $X=-4$ on the fixed platforms. Their lack of a one-to-one edge neighbour is caused by different subdivision; they must not be treated as open holes.
 
-The four remaining edges lie beside the moving-leaf tips at X=+3.68646240234375 or X=-3.68646240234375. Exact collinear non-road edges cover only part of them. The uncovered intervals are listed below. This does not prove a visible hole: faces touching through an interior, overlapping geometry, bevels and other mesh entries have not been ruled out. No filler geometry is justified by this check alone.
+The four remaining edges lie beside the moving-leaf tips at $X=+3.68646240234375$ or $X=-3.68646240234375$. Exact collinear non-road edges cover only part of them. The uncovered intervals are listed below. This does not prove a visible hole: faces touching through an interior, overlapping geometry, bevels and other mesh entries have not been ruled out. No filler geometry is justified by this check alone.
 
 | LOD | Road triangle | X | Uncovered Z interval |
 | --- | --- | --- | --- |
@@ -38,7 +38,7 @@ Source hashes and top membership are recorded in [complete road membership](pede
 
 ## Moving-tip face-interior intersection
 
-The remaining intervals were checked against native non-road triangles in the exact constant-X side plane. Intersections with Y=10 use rational arithmetic on original binary32 coordinates, without tolerances or snapping. Much of each interval lies inside an authored vertical triangle, rather than on one of its edges. Thus the previous edge-only uncovered interval is not a side-wall removal boundary.
+The remaining intervals were checked against native non-road triangles in the exact constant-X side plane. Intersections with $Y=10$ use rational arithmetic on original binary32 coordinates, without tolerances or snapping. Much of each interval lies inside an authored vertical triangle, rather than on one of its edges. Thus the previous edge-only uncovered interval is not a side-wall removal boundary.
 
 | LOD | Road triangle | Uncovered Z start | Uncovered Z end | Uncovered length (m) |
 | --- | --- | --- | --- | --- |

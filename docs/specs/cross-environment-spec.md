@@ -55,19 +55,19 @@ flowchart TD
     A[Offline authoring: select actual prototype] --> B[Trace consumed prefab LOD surface texture and cache references]
     B --> C{Required references resolved?}
     C -->|No| D[Record unresolved evidence; do not claim complete closure]
-    C -->|Yes| E[Record deduplicated ordered required sources with direct source first]
+    C -->|Yes| E[Record ordered groups with the primary provider first]
     E --> F[Hardcode reviewed declaration]
     F --> G[Verify release excludes audit tools indexes and closure artifacts]
 ```
 
 ```mermaid
 flowchart TD
-    A[Catalogue preview or creation request] --> B{All declared sources natively available?}
+    A[Catalogue preview or creation request] --> B{Active donor and one available member in every group?}
     B -->|No| C[Hide new-selection entry or fail request before dependent loads]
     B -->|Yes| D[Use selected dependent resources]
     D --> E{Asynchronous preparation completed?}
-    E -->|Yes| F[Recheck the same finite required-source array]
-    F --> G{All still available?}
+    E -->|Yes| F[Recheck the same donor and ordered groups]
+    F --> G{Still satisfied?}
     G -->|No| C
     G -->|Yes| H[Continue requested operation]
     E -->|Not applicable| H
@@ -77,15 +77,33 @@ Players may install and enable different DLC and asset-mod combinations. The pro
 
 Distinguish ownership/subscription or files installed on disk from content enabled and successfully loaded in the active playset. Check every registered source through its existing native identity and content state. Assume an installed, enabled and normally functioning source mod supplies complete, valid own resources; do not add a full resource-graph scan to the UI/catalogue or defensive checks for hypothetical source-mod internal corruption. Cached Prefabs and known CIDs alone do not establish that their external provider is active. Optional integrations must not become global mandatory dependencies.
 
-Each style declares an ordered required-source array. Base-game styles use an empty array (`[]`); in a nonempty array, the first entry is the direct source of the prototype, followed by its explicitly registered additional required DLC or asset mods. Preserve the complete declared order. UI source annotations show only the first entry under the [source presentation rule](ui-spec.md#generation-full-published-source-mod-names), normally the source mod; later entries remain mandatory dependencies and are not appended to labels or tooltips. Entries are cumulative requirements, not alternative providers or fallback candidates: traverse the complete array and require every entry to be available. For example, `GoldenGateDouble` declares `[Bridge Expansion Pack, San Francisco Set DLC]`, with the mod as its direct source. Use verified native identities for binding, never display titles as keys. At runtime, use this finite declaration without recursively discovering or auditing mod dependency chains. Conversely, trusting a functioning mod does not exempt any DLC or mod explicitly registered in the style array. Unregistered, unrelated content must not become a gate.
+Each style declares an ordered two-dimensional array `dependencies` in positive
+conjunctive normal form. Require every outer group (AND). Within each group,
+try the native identities in declared order and accept the first available
+candidate (OR). Preserve both orders in declarations and diagnostics. An empty
+outer array `[]` means the base game. Empty inner groups are invalid.
+
+The first group lists permitted direct prototype providers. Its first member
+`dependencies[0][0]` is the primary dependency and the only [source label](ui-spec.md#generation-full-published-source-mod-names),
+even when an explicitly listed alternative supplies the donor. Keep the actual
+donor identity and require that donor to be active. Prefer the earliest usable
+provider when equivalent variants coexist. Later groups are additional requirements.
+Use native identities, never display names. Alternatives apply only within their
+declared group. Do not introduce a global replacement map or recursively discover
+dependencies at runtime.
+
+For example, `GoldenGateDouble` declares
+`[["mod:172705", "mod:92245"], ["content:SanFranciscoSet"]]`.
+Either base pack satisfies the first group. Neither B&P edition does.
+The DLC remains mandatory. A new provider requires its own offline reference review.
 
 During development, recursively trace each style's actual prototype references offline to establish its complete required-source closure before registering or revising the array. Follow referenced Prefabs, nested objects, meshes, every LOD, Surfaces, textures and native dependency/cache edges to their actual providers; handle repeated identities and cycles without truncating coverage. Record source versions/identities, reference paths, provider ownership and unresolved references as reproducible evidence. Add every evidenced required external DLC/mod once, retaining the direct source first and a stable order for the remaining entries. Base-game-only closure uses `[]`. A package title, top-level owner or assumption that its mod functions normally is not proof of a complete declaration; do not add unrelated contents of the same package merely because they exist. Missing evidence remains explicit and must not be reported as a completed closure. Recheck the evidence when the prototype or consumed reference graph changes. This offline authoring duty does not add a runtime resource-graph scan, internal-corruption defense or new saved-owner recovery policy.
 
 The recursive investigation is a development/build-time operation only. Hardcode its reviewed result as the fixed ordered source declaration in code or a packaged data file. For source prerequisite management, that declaration is the only audit-derived runtime payload: exclude recursive audit scripts/tools, asset/provider indexes, reference graphs, closure evidence and intermediate scan outputs from the release package and compiled runtime resources. Runtime must not invoke those tools, traverse an index or graph, or dynamically derive, expand or recalculate source dependencies. It may only iterate the already registered sources and check each source's native availability. This adds no startup audit or new startup-check workflow and does not replace the existing native loading, persistence or self-check dependency handling. Keep offline evidence in development records and verify the package excludes these audit artifacts.
 
-Bind the same ordered source array consistently for UI and new generation under the [style source-binding rules](generation-spec.md#generation-22-new-bridge-styles-require-immediate-ui-synchronization-generator-routing-and-multilingual-names). If any registered source is missing, disabled or not successfully loaded, omit the style from new-creation selection and forbid new generation and its preview. Direct, queued or stale programmatic requests must enforce the same all-sources boundary before accessing dependent resources, including after asynchronous preparation when availability may have changed. Report an unavailable-source failure; do not silently switch to another provider or ignore later array entries. This prerequisite rule does not authorize hiding an otherwise available style merely because implementation is incomplete.
+Bind the same ordered dependency groups consistently for UI and new generation under the [style source-binding rules](generation-spec.md#generation-22-new-bridge-styles-require-immediate-ui-synchronization-generator-routing-and-multilingual-names). If a group has no active, successfully loaded candidate or no eligible donor exists, omit the style from new-creation selection and forbid new generation and its preview. Direct, queued or stale programmatic requests must enforce the same group and donor requirements before accessing dependent resources, including after asynchronous preparation when availability may have changed. Report an unavailable-source failure; never admit an undeclared provider or skip a group. This prerequisite rule does not authorize hiding an otherwise available style merely because implementation is incomplete.
 
-Dependent resources must not be loaded, registered, realized or offered for use while any registered required source is unavailable. Check the complete source array before dependent native loading. This is not a new exhaustive scan of a functioning source mod's resource graph. Retain actual file/native IO failures and existing Bridge Builder-owned prepared/persisted input checks at their operation boundaries. Use the existing [material availability boundary](../contracts/material-contract.md#material-missing-optional-content-and-virtual-textures) and [prepared-input discovery isolation](../contracts/material-contract.md#material-prepared-material-discovery-boundary); do not turn unselected DLC resources into global startup loads or fabricate substitutes to mask missing references.
+Dependent resources must not be loaded, registered, realized or offered for use while a required group is unsatisfied. Check the full dependency declaration before dependent native loading. This is not a new exhaustive scan of a functioning source mod's resource graph. Retain actual file/native IO failures and existing Bridge Builder-owned prepared/persisted input checks at their operation boundaries. Use the existing [material availability boundary](../contracts/material-contract.md#material-missing-optional-content-and-virtual-textures) and [prepared-input discovery isolation](../contracts/material-contract.md#material-prepared-material-discovery-boundary); do not turn unselected DLC resources into global startup loads or fabricate substitutes to mask missing references.
 
 This is distinct from absence of the original authoring Prefab: [hardcoded source independence](../contracts/generation-contract.md#generation-hardcoding-and-source-independence-are-retained) remains valid when declared content prerequisites and required runtime resources are satisfied. Healthy saved bridges with complete independent owner snapshots are not invalidated merely because their original source mod is absent. Saved-owner inspection still follows the existing [self-check recovery workflow](../contracts/self-check-contract.md#self-check-unavailable-optional-content), including permitted repair sources, owner-scoped recovery and permission rules. This section changes no migration, deletion, restart or preservation authorization.
 

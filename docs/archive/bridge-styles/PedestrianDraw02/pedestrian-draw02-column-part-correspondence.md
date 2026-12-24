@@ -10,7 +10,7 @@ Near and LOD1 each have 88 components with 88 unique, exactly matching XYZ exten
 
 ## Detailed-mesh roles
 
-| Reviewed role | Near components | Reaches/crosses X=0 | Required operation |
+| Reviewed role | Near components | Reaches/crosses $X=0$ | Required operation |
 | --- | --- | --- | --- |
 | Diagonal brace | 16 | Yes | Stretch about centre using its own span |
 | Horizontal beam | 8 | Yes | Stretch about centre using its own span |

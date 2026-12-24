@@ -268,8 +268,8 @@ Car Drive Piece 3 rules 0–2 as carriageway and Sidewalk Piece 3.5 - NoTram rul
 Unknown producers do not receive a default bone or disappear silently.
 
 Offline projection onto the original Sidewalk3.5 triangles confirms the sign anchor
-at X = -0.75, Z = 0.5 on face 111, and the lamp anchor at X = -0.75, Z = 0 on faces
-31/111. These are raised sidewalk faces. The tunnel-lamp anchor at X = 1.5, Z = 0
+at $X=-0.75$, $Z=0.5$ on face 111, and the lamp anchor at $X=-0.75$, $Z=0$ on faces
+31/111. These are raised sidewalk faces. The tunnel-lamp anchor at $X=1.5$, $Z=0$
 instead reaches carriageway faces 95/127. Its rule requires Tunnel and is not added
 to the elevated attachment table. Ground-only prop rule 5 is likewise not admitted
 by this increment. Shared geometry does not make every object's rule equivalent.

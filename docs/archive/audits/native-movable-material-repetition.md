@@ -10,7 +10,7 @@ BaseColor, Normal, Mask and, where present, Control are **aligned channels of on
 
 ## 2. Direct example: Draw01
 
-Two original moving panels each cover 4 m. At their common Z=73.9609375 m edge, both use bone 2 and original Surface `97291ab7f7938fc35cc670b15f2bca36`. The first side ends at V=0.85693359375; the second starts at V=0.67822265625. U matches at both physical endpoints. The jump spans 732 texels of the 4096 atlas, corresponding to 183 texels/m over these measured panels.
+Two original moving panels each cover 4 m. At their common $Z=73.9609375$ m edge, both use bone 2 and original Surface `97291ab7f7938fc35cc670b15f2bca36`. The first side ends at $V=0.85693359375$; the second starts at $V=0.67822265625$. U matches at both physical endpoints. The jump spans 732 texels of the 4096 atlas, corresponding to 183 texels/m over these measured panels.
 
 Within each triangle the GPU interpolates the panel's UVs. It does not interpolate across the duplicated-vertex seam into a single bridge-length UV span. This is how that internal atlas region is reused without an island-specific shader wrap operation. It does not prove that an arbitrary extracted crop has seamless filtered edges.
 
@@ -49,7 +49,7 @@ which variant a running game frame selected.
 
 - Shader 571 procedural vertex program `571-2170` transforms position, normal and tangent
   using native bone data, then forwards UV0 unchanged (lines 182–183).
-- Default non-VT fragment `571-2701` computes `p = UV0 * scale + offset` and samples its
+- Default non-VT fragment `571-2701` computes $p=\mathrm{UV0}\cdot\mathrm{scale}+\mathrm{offset}$ and samples its
   aligned material channels using those coordinates (lines 103–115). Texture-global wrapping
   does not supply arbitrary atlas-island bounds.
 - Default VT fragment `571-2683` computes derivatives before addressing, selects whole-texture
@@ -59,7 +59,7 @@ which variant a running game frame selected.
 - Current native `VTAddressMode` is Repeat=0, Clamp=1, UDim=2; `VTAtlassingInfo` defaults to
   Clamp. `VTDatabase.GetTextureParamBlock` describes the complete registered texture allocation.
   A texture carrier's wrap field alone does not establish the active allocation mode.
-- Network vertex `581-106` evaluates source V as `V >= 0 ? L * V : frac(V)` using its native
+- Network vertex `581-106` evaluates source V as $\begin{cases}LV & V\ge 0\\ \operatorname{frac}(V)&V<0\end{cases}$ using its native
   composition mapping scalar, while retaining U. This is a vertex operation before interpolation.
   Fragment `581-133` samples a separate world-XZ family and blends color, transformed normals
   and corresponding mask channels using base-mask blue. This is not equivalent to compositing

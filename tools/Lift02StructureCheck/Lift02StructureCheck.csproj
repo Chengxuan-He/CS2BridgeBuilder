@@ -25,6 +25,7 @@
     <Compile Include="../../src/BridgeBuilder/Bridges/Types/Lift02/Lift02CentralHardwareGeometry.g.cs" Link="Lift02CentralHardwareGeometry.cs" />
     <Compile Include="../../src/BridgeBuilder/Bridges/Types/Lift02/Lift02StructureWidthPlan.cs" Link="Plan.cs" />
     <Compile Include="../../src/BridgeBuilder/Bridges/Types/Lift02/Lift02StructurePlan.cs" Link="RoadPlan.cs" />
+    <Compile Include="../../src/BridgeBuilder/Bridges/Types/Lift02/Lift02CentralTrusses.cs" Link="Lift02CentralTrusses.cs" />
     <Compile Include="../../src/BridgeBuilder/Bridges/Types/Lift02/Lift02FarRoadTops.g.cs" Link="RoadTops.cs" />
     <Compile Include="../../src/BridgeBuilder/Bridges/Types/Lift02/Lift02TrackRemoval.g.cs" Link="TrackRemoval.cs" />
     <Compile Include="../../src/BridgeBuilder/Bridges/Types/Lift02/Lift02FarRoadBoundary.g.cs" Link="FarRoadBoundary.cs" />

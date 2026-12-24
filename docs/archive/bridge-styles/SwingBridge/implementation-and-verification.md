@@ -63,7 +63,7 @@ transform as bone 3. Road/lanes/paint continue to use bone 3.
 [Attachment evidence](attachment-evidence.json) and
 [attachment round trips](attachment-roundtrip.json) document the distinct attachment
 correction. With render mount M, authored bone frame A and closed bone frame C,
-the project-derived correction is M A inverse(C) inverse(M). This is separate from
+the project-derived correction is $MAC^{-1}M^{-1}$. This is separate from
 inverse closed skin. Native child and effect consumers both apply the bone-history
 matrix followed by the render mount. The numerical attachment check covers closed,
 half-open and open samples; its maximum error is approximately 1.075e-6 metres.

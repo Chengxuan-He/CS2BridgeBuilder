@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace BridgeBuilder.Runtime;
 
-// Detached CPU arrays only; native color conversion and texture access stay on the caller.
+// Offline numerical reference only. Runtime sampling is implemented in PreviewResolve.compute.
 internal static class BridgePreviewPixels
 {
     internal static void Accumulate(Color[] linear, Color32[] mask, Color[] accumulated,

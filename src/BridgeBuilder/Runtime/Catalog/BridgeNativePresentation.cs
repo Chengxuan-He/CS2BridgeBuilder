@@ -12,6 +12,22 @@ namespace BridgeBuilder.Runtime;
 
 internal static class BridgeNativePresentation
 {
+    // Native PrefabUISystem reads the first MakeOwner building for a dam tooltip.
+    internal static string DamPlantName(string owner) => owner + "_PowerPlant";
+
+    internal static IEnumerable<string> DisplayTags(BridgeAssetInfo entry)
+    {
+        yield return entry.PrefabName;
+        if (entry.StyleId == "Dam") yield return DamPlantName(entry.PrefabName);
+    }
+
+    internal static IEnumerable<(string Name, string Description)> DisplayKeys(BridgeAssetInfo entry, string tag)
+    {
+        yield return ($"Assets.NAME[{tag}]", $"Assets.DESCRIPTION[{tag}]");
+        if (tag == entry.PrefabName && entry.StyleId is "OilPier" or "FishingPier" or "FerryPier")
+            yield return ($"Assets.UPGRADE_NAME[{tag}]", $"Assets.UPGRADE_DESCRIPTION[{tag}]");
+    }
+
     internal static bool Validate(string owner, IEnumerable<PrefabBase> roots, out string error, BridgeCreationDependencies dependencies)
     {
         error = "";
@@ -93,20 +109,24 @@ internal static class BridgeNativePresentation
                 .Select(a => a.GetInstance<PrefabBase>())).Where(p => p is NetGeometryPrefab).ToArray();
             var game = Application.persistentDataPath;
             string owner = entry.PrefabName;
-            var tags = new[] { "", "_Lower", "_Upper" }.Select(s => owner + s)
+            var tags = DisplayTags(entry).Concat(new[] { owner + "_Lower", owner + "_Upper" })
                 .Concat(prefabs.Select(p => p!.uiTag)).Distinct().ToArray();
             // Preflight all intended write paths together, including destinations that
             // native AddAsset may rediscover. Do not traverse the map on a healthy no-op.
-            if (plannedLocales != null && plannedLocales.Count != locales.Length)
-                throw new IOException("The planned locale set changed before publication.");
+            if (plannedLocales != null && (plannedLocales.Count != locales.Length ||
+                locales.Any(locale => !plannedLocales.ContainsKey(locale.Id))))
+            {
+                error = "The planned locale set changed before publication.";
+                return false;
+            }
             var plans = locales.Select(locale =>
             {
                 var name = owner + "-" + locale.Id;
                 if (plannedLocales != null)
                 {
-                    if (!plannedLocales.TryGetValue(locale.Id, out var planned) ||
-                        BridgeFileAccess.Exists(planned) || BridgeFileAccess.Exists(planned + ".cid"))
-                        throw new IOException("Missing or occupied planned locale: " + locale.Id);
+                    var planned = plannedLocales[locale.Id];
+                    if (BridgeFileAccess.Exists(planned) || BridgeFileAccess.Exists(planned + ".cid"))
+                        throw new IOException("Occupied planned locale: " + locale.Id);
                     return (locale, name, asset: (LocaleAsset?)null, path: planned);
                 }
                 var shortName = BridgeAssetInfo.FileStem(name, owner);
@@ -139,9 +159,8 @@ internal static class BridgeNativePresentation
                         && p.m_AggregateType.components.OfType<Game.Prefabs.Localization>().Any(l => l.m_LocalizationID == BridgeProperName.Key(entry.PrefabName)))))
                     entries[BridgeProperName.Key(entry.PrefabName)] = BridgeProperName.Label(entry.StyleId, locale.Id);
                 foreach (var tag in tags)
+                foreach (var (nameKey, descriptionKey) in DisplayKeys(entry, tag))
                 {
-                    var nameKey = "Assets.NAME[" + tag + "]";
-                    var descriptionKey = "Assets.DESCRIPTION[" + tag + "]";
                     entries.TryGetValue(nameKey, out var label);
                     rename?.Record(locale.Id, nameKey, label, previousName!);
                     if (!missingOnly || string.IsNullOrWhiteSpace(label)) entries[nameKey] = entry.DisplayName;

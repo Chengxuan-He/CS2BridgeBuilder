@@ -69,12 +69,33 @@ internal static class NetworkOwnershipChecks
         manager.Rows.Add(unrelated, new() { m_Group = group });
         manager.Groups.Add(group, [new() { m_Prefab = bridge }, new() { m_Prefab = unrelated }, new() { m_Prefab = bridge }]);
         var asset = target.asset;
-        check(BridgeRemovalMenu.Hide(manager, prefabs, target) && !BridgeRemovalMenu.Hide(manager, prefabs, target),
+        check(BridgeRemovalMenu.TryHide(manager, prefabs, target, out var changed) && changed
+            && BridgeRemovalMenu.TryHide(manager, prefabs, target, out changed) && !changed,
             "menu detachment is idempotent");
         check(manager.Groups[group].Single().m_Prefab == unrelated && manager.Rows[unrelated].m_Group == group
             && manager.Rows[bridge].m_Group == Entity.Null, "all target rows hidden, other rows retained");
         check(prefabs.Registered.Count == 2 && prefabs.Registered[target] == bridge && target.asset == asset
             && !foreign.m_IsDebugObject && foreign.m_Group != null, "registrations, source UI and asset retained");
+        var first = new Entity(4);
+        var second = new Entity(5);
+        manager.Hosts[bridge] = [new() { m_Building = first }, new() { m_Building = second },
+            new() { m_Building = first }, new() { m_Building = new Entity(6) }];
+        manager.Upgrades[first] = [new() { m_Upgrade = bridge }, new() { m_Upgrade = unrelated },
+            new() { m_Upgrade = bridge }];
+        manager.Upgrades[second] = [new() { m_Upgrade = bridge }];
+        check(BridgeRemovalMenu.HasUpgradeEntry(manager, bridge)
+            && BridgeRemovalMenu.TryHide(manager, prefabs, target, out changed) && changed
+            && manager.Upgrades[first].Single().m_Upgrade == unrelated
+            && manager.Upgrades[second].Length == 0 && manager.Hosts[bridge].Length == 4
+            && !BridgeRemovalMenu.HasUpgradeEntry(manager, bridge),
+            "tombstone removes every host entry even with no construction group");
+        manager.Rows.Remove(bridge);
+        manager.Upgrades[first].Add(new() { m_Upgrade = bridge });
+        check(BridgeRemovalMenu.HasUpgradeEntry(manager, bridge)
+            && BridgeRemovalMenu.TryHide(manager, prefabs, target, out changed) && changed
+            && BridgeRemovalMenu.TryHide(manager, prefabs, target, out changed) && !changed
+            && manager.Upgrades[first].Single().m_Upgrade == unrelated,
+            "upgrade-only rebuild without UIObjectData is retired idempotently");
         target.asset = null;
         foreign.name = Label(owner);
         check(!BridgeRemovalNetwork.Owns(owner, target), "borrowed UI metadata cannot identify a bridge");
@@ -85,7 +106,7 @@ internal static class NetworkOwnershipChecks
         check(BridgeRemovalNetwork.Owns(owner, target), "pathless root with private owner metadata");
         manager.Rows[bridge] = new() { m_Group = group };
         manager.Groups[group].Add(new() { m_Prefab = bridge });
-        check(BridgeRemovalMenu.Hide(manager, prefabs, target) && !ui.m_IsDebugObject && ui.m_Group != null
+        check(BridgeRemovalMenu.TryHide(manager, prefabs, target, out changed) && changed && !ui.m_IsDebugObject && ui.m_Group != null
             && manager.Groups[group].Single().m_Prefab == unrelated, "rebuilt menu hidden without editing authored UI");
         BridgeDeletionIntent.Accept(root, owner);
         check(!BridgeDeferredRemoval.ExcludedPrefab(source) && BridgeDeferredRemoval.ExcludedPrefab(target),

@@ -2,9 +2,9 @@
 
 ## Native retained profile
 
-High-detail rear faces 4897/4898 end at Y=9.199951171875. Face 3757 preserves the slope
-from (X=6.2816162109375, Y=9.199951171875) to (X=6.5, Y=10), meeting control-building
-support faces 3755/3756. Building wall faces 4641/4642 continue upward at X>=6.5.
+High-detail rear faces 4897/4898 end at $Y=9.199951171875$. Face 3757 preserves the slope
+from ($X=6.2816162109375$, $Y=9.199951171875$) to ($X=6.5$, $Y=10$), meeting control-building
+support faces 3755/3756. Building wall faces 4641/4642 continue upward at $X\ge 6.5$.
 The negative end has the corresponding slope at face 11651. Both buildings are on positive X;
 transverse mirroring would discard this asymmetric profile.
 

@@ -22,7 +22,7 @@ fragment vertices after original-vertex widening, not before it.
 
 The fixed frame is not one stretchable connected component. Its large welded group contains
 the rear approach wall, side supports and positive-X control building. The separate front
-support also has a lower transverse lip. Native high-detail center stations remain at X=0;
+support also has a lower transverse lip. Native high-detail center stations remain at $X=0$;
 the transverse endpoints move with their adjoining side structures. The inspected front
 stations include +/-3.20001220703125 and the lower lip's +/-3.24139404296875 m. The rear
 central wall meets the rigid side portions at +/-4 m. Road-adjacent cap corners follow the

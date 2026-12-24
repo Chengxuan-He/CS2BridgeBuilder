@@ -128,7 +128,7 @@ internal sealed class BridgeDiskAudit
             return true;
         }
         catch (BridgeRequiredFilePermissionException) { throw; }
-        catch (UnauthorizedAccessException e) { throw new BridgeRequiredFilePermissionException("inspect removal scope", root, e); }
+        catch (UnauthorizedAccessException e) { BridgeFileAccess.MarkPermission(e, "inspect removal scope", root); throw; }
         catch (Exception e) { error = "Unsafe removal scope, sources retained: " + e.Message; return false; }
     }
 
@@ -172,7 +172,7 @@ internal sealed class BridgeDiskAudit
                 if (existed && !BridgeFileAccess.Exists(path)) Changed = true;
                 if (BridgeFileAccess.Exists(path)) errors.Add("File remains: " + path);
             }
-            catch (UnauthorizedAccessException exception) { throw new BridgeRequiredFilePermissionException("delete", path, exception); }
+            catch (UnauthorizedAccessException exception) { BridgeFileAccess.MarkPermission(exception, "delete", path); throw; }
             catch (Exception exception) { errors.Add(path + ": " + exception.Message); }
         }
         error = errors.Summary;
@@ -193,7 +193,7 @@ internal sealed class BridgeDiskAudit
             foreach (var selected in sources)
             {
                 destinations.Add(DestinationRoot(selected.Key, backup));
-                if (BridgeFileAccess.WithinTree(backup, selected.Key)) throw new IOException("Backup aliases selected payload: " + backup);
+                if (BridgeFileAccess.WithinTree(backup, selected.Key)) throw new BridgePathConflictException("Backup aliases selected payload: " + backup);
             }
             foreach (string directory in destinations)
                 if (BridgeFileAccess.WithinAssetStorage(directory, gameRoot))
@@ -207,7 +207,7 @@ internal sealed class BridgeDiskAudit
         }
         // A denied source traversal or alias check is not a failed destination write.
         catch (BridgeRequiredFilePermissionException) { throw; }
-        catch (UnauthorizedAccessException e) { throw new BridgeRequiredFilePermissionException("inspect backup containment", backup, e); }
+        catch (UnauthorizedAccessException e) { BridgeFileAccess.MarkPermission(e, "inspect backup containment", backup); throw; }
         catch (Exception e) { error = "Backup unavailable; sources retained: " + e.Message; return false; }
         var errors = new FileFailures();
         foreach (var pair in FileOwners.Where(p => owners.Contains(p.Value)))
@@ -220,7 +220,7 @@ internal sealed class BridgeDiskAudit
                 { errors.Add("Source outside asset roots: " + source); continue; }
                 BridgeRemovalFiles.RequireExclusive(Path.GetDirectoryName(_imported)!, source, pair.Value);
                 var destinationRoot = DestinationRoot(source, backup);
-                if (BridgeFileAccess.WithinAssetStorage(destinationRoot, Path.GetDirectoryName(_imported)!)) throw new IOException("Backup aliases asset storage: " + destinationRoot);
+                if (BridgeFileAccess.WithinAssetStorage(destinationRoot, Path.GetDirectoryName(_imported)!)) throw new BridgePathConflictException("Backup aliases asset storage: " + destinationRoot);
                 try { PrepareBackupDirectory(destinationRoot); }
                 catch (UnauthorizedAccessException e)
                 {
@@ -229,11 +229,11 @@ internal sealed class BridgeDiskAudit
                     return DeleteAfterBackupFailure(owners, ref error);
                 }
                 var destination = UniqueTarget(Path.Combine(destinationRoot, Path.GetFileName(source)));
-                if (BridgeFileAccess.WithinAssetStorage(destination, Path.GetDirectoryName(_imported)!)) throw new IOException("Backup aliases asset storage: " + destination);
+                if (BridgeFileAccess.WithinAssetStorage(destination, Path.GetDirectoryName(_imported)!)) throw new BridgePathConflictException("Backup aliases asset storage: " + destination);
                 BridgeFileAccess.MovePayload(source, destination, () => Changed = true);
                 if (BridgeFileAccess.Exists(source)) errors.Add("Source remains after move: " + source);
             }
-            catch (UnauthorizedAccessException e) { throw new BridgeRequiredFilePermissionException("move", source, e); }
+            catch (UnauthorizedAccessException e) { BridgeFileAccess.MarkPermission(e, "move", source); throw; }
             catch (Exception e) { errors.Add("Move failed: " + source + ": " + e.Message); }
         }
         error = errors.Summary;
@@ -249,8 +249,8 @@ internal sealed class BridgeDiskAudit
         Exception? closeError = null;
         try { stream.Dispose(); } catch (Exception error) { closeError = error; }
         try { File.Delete(probe); }
-        catch (Exception error) { throw new IOException("Backup probe cleanup failed: " + probe, error); }
-        if (closeError != null) throw new IOException("Backup probe close failed: " + probe, closeError);
+        catch (Exception error) { if (closeError != null) error.Data["CloseFailure"] = closeError; throw; }
+        if (closeError != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(closeError).Throw();
     }
 
     private bool DeleteAfterBackupFailure(ISet<string> owners, ref string error)

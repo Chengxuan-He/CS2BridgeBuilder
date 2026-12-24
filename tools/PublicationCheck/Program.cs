@@ -55,7 +55,7 @@ var updateFailedReady = true;
 publisher.Publish(new[] { Node(first) }, updateFailedReport, ready => updateFailedReady = ready);
 publisher.Update();
 publisher.Update(); // Simulate the outer update failing to replace the old entity.
-Check(!publisher.IsPending && !updateFailedReady && updateFailedReport.Failures.Count == 1,
+Check(!publisher.IsPending && !updateFailedReady && updateFailedReport.Failures.Count == 0,
     "failed replacement must not block the request queue forever");
 prefabs.ApplyQueuedUpdates();
 prefabs.NativePass();
@@ -82,9 +82,18 @@ Check(duplicateReady && duplicateReport.Failures.Count == 0, "trust native categ
 var rejected = Road("rejected assetInfo");
 prefabs.Reject = rejected;
 var rejectedCallback = false;
-Check(!publisher.Publish(new[] { Node(rejected) }, new ExportReport(), _ => rejectedCallback = true), "assetInfo failure returned");
+Game.SceneFlow.GameManager.instance.localizationManager = null;
+var rejection = new ExportReport();
+Check(publisher.Publish(new[] { Node(rejected) }, rejection, ready => {
+    Check(!ready && !rejectedCallback, "unregistered bridge cannot activate");
+    rejectedCallback = true;
+}), "saved bridge queues metadata completion even when registration is unavailable");
 publisher.Update();
-Check(!rejectedCallback && !publisher.IsPending, "rejected publication has no success callback");
+Check(publisher.IsPending && !rejectedCallback, "wait for native locale service before committing");
+Game.SceneFlow.GameManager.instance.localizationManager = new();
+publisher.Update();
+publisher.Update();
+Check(rejectedCallback && !publisher.IsPending && rejection.FailedRoads == 0, "registration does not reverse persistence");
 
 var commitFailure = new ExportReport();
 var refreshes = toolbar.AssetRefreshes;

@@ -88,16 +88,6 @@ internal static class Lift02RoadUnderlay
         }
     }
 
-    internal static IReadOnlyDictionary<int, int> FaceKinds(int lod)
-    {
-        var result = new Dictionary<int, int>();
-        foreach (var board in Recipes[Math.Min(lod, Recipes.Length - Numeric_Types_Lift02_Lift02RoadUnderlay_cs.Values.I32[5])].Boards)
-            for (int kind = Numeric_Types_Lift02_Lift02RoadUnderlay_cs.Values.I32[6]; kind < board.Faces.Length; kind++)
-                foreach (var face in board.Faces[kind])
-                    result.Add(face.Triangle, kind);
-        return result;
-    }
-
     internal static MovableStructureModel.Plan Create(int lod, Vector3[] positions, int[] indices, Vector2[] uv, IReadOnlyList<MovableRoadGeometry.Triangle> road, float delta, string renderName, Colossal.IO.AssetDatabase.SurfaceAsset surface)
     {
         var recipe = Recipes[Math.Min(lod, Recipes.Length - Numeric_Types_Lift02_Lift02RoadUnderlay_cs.Values.I32[7])];

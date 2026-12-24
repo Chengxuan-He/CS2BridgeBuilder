@@ -5,20 +5,18 @@ using System;
 namespace BridgeBuilder.Bridges;
 internal static class Lift02TrackRemoval
 {
-    internal static void RemoveDetailed(int lod, int[] indices, bool[] removed)
+    internal static (int First, int Last, uint Hash)[] Ranges(int lod) =>
+        lod switch
+        {
+            0 => Ranges0,
+            1 => Ranges1
+        };
+
+    internal static void RemoveDetailed(int lod, bool[] removed)
     {
-        var data = lod switch
-        {
-            0 => (Faces: Numeric_Types_Lift02_Lift02TrackRemoval_g_cs.Values.I32[0], Ranges: Ranges0),
-            1 => (Faces: Numeric_Types_Lift02_Lift02TrackRemoval_g_cs.Values.I32[1], Ranges: Ranges1)};
-        foreach (var range in data.Ranges)
-        {
-            uint hash = Numeric_Types_Lift02_Lift02TrackRemoval_g_cs.Values.U32[0];
-            for (var i = range.First * Numeric_Types_Lift02_Lift02TrackRemoval_g_cs.Values.I32[3]; i < (range.Last + Numeric_Types_Lift02_Lift02TrackRemoval_g_cs.Values.I32[4]) * Numeric_Types_Lift02_Lift02TrackRemoval_g_cs.Values.I32[5]; i++)
-                hash = unchecked((hash ^ (uint)indices[i]) * Numeric_Types_Lift02_Lift02TrackRemoval_g_cs.Values.U32[1]);
+        foreach (var range in Ranges(lod))
             for (var face = range.First; face <= range.Last; face++)
                 removed[face] = true;
-        }
     }
 
     // Geometry SHA-256: 53331bc5a3dbeddd67c26f2c8b315443f2dba59d32c527adb7b453ceb275d124

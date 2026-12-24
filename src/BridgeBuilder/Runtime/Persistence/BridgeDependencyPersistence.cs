@@ -123,7 +123,7 @@ internal static class BridgeDependencyPersistence
                 if (!meta.packaged) return BridgeFileAccess.OpenRead(meta.path);
                 try { return asset.GetReadStream(); }
                 catch (System.Security.SecurityException denial)
-                { throw new BridgeRequiredFilePermissionException("read packaged dependency", location, denial); }
+                { BridgeFileAccess.MarkPermission(denial, "read packaged dependency", location); throw; }
             }
             using var stream = OpenPayload();
             bool surface=meta.extension.Equals(".Surface",StringComparison.OrdinalIgnoreCase)||meta.extension.Equals(".Material",StringComparison.OrdinalIgnoreCase);
@@ -144,7 +144,7 @@ internal static class BridgeDependencyPersistence
                 NativeFileName=meta.extension.Equals(".MidMips",StringComparison.OrdinalIgnoreCase)?CacheFileName(meta.fileName,meta.extension,meta.path):"",
                 Bytes=payload,MidMipLevels=midMipLevels,SerializedReferences=references};return true;
         }
-        catch (Exception exception) when (exception is not UnauthorizedAccessException)
+        catch (Exception exception) when (!BridgeFileAccess.IsPermission(exception))
         {
             failed?.Invoke(exception);
             source = null;
@@ -231,7 +231,7 @@ internal sealed class BridgeCreationDependencies
             }
             return null;
         }
-        catch (Exception error) when (error is not UnauthorizedAccessException)
+        catch (Exception error) when (!BridgeFileAccess.IsPermission(error))
         {
             MarkUnconfirmed();
             return "Private identity verification deferred: " + error.Message;
@@ -308,7 +308,7 @@ internal sealed class BridgeCreationDependencies
                     if (source != null && (accept == null || accept(source))) return source;
                     unavailable ??= error;
                 }
-                catch (Exception error) when (error is not UnauthorizedAccessException) { unavailable ??= error.Message; }
+                catch (Exception error) when (!BridgeFileAccess.IsPermission(error)) { unavailable ??= error.Message; }
             }
         }
         return null;
@@ -339,7 +339,7 @@ internal sealed class BridgeCreationDependencies
             File.Copy(BridgeFileAccess.Native(path),BridgeFileAccess.Native(destination));
             File.Delete(BridgeFileAccess.Native(path));changed=true;return true;
         }
-        catch (Exception exception) when (exception is not UnauthorizedAccessException){error="Obsolete cache metadata cleanup: "+exception.Message;return false;}
+        catch (Exception exception) when (!BridgeFileAccess.IsPermission(exception)){error="Obsolete cache metadata cleanup: "+exception.Message;return false;}
     }
 
     private bool InspectCacheEdges(string cid,string owner,out string[] caches)
@@ -406,7 +406,7 @@ internal sealed class BridgeCreationDependencies
                         return (header, levels);
                     unavailable ??= cause;
                 }
-                catch (Exception e) when (e is not UnauthorizedAccessException) { unavailable ??= e.Message; }
+                catch (Exception e) when (!BridgeFileAccess.IsPermission(e)) { unavailable ??= e.Message; }
             }
             var alternate = AlternateSnapshot(cid, timing, ref unavailable, extension);
             if (alternate != null) return (alternate.Bytes, alternate.MidMipLevels);
@@ -490,7 +490,7 @@ internal sealed class BridgeCreationDependencies
         {
             caches = Array.Empty<AssetData>(); error = null;
             try { caches = nativeCaches(asset).ToArray(); return true; }
-            catch (Exception exception) when (exception is not UnauthorizedAccessException && ExportReport.FileFailure(exception) == null)
+            catch (Exception exception) when (!BridgeFileAccess.IsPermission(exception) && ExportReport.FileFailure(exception) == null)
             { error = exception.ToString(); return false; }
         };
         _preparedCache = preparedCache; _localCache = localCache;
@@ -531,14 +531,14 @@ internal sealed class BridgeCreationDependencies
                 if (New(recorded[i])) yield return recorded[i];
         AssetData? prepared = null;
         try { if (BridgePreparedMaterials.TryGet(cid, out var asset)) prepared = asset; }
-        catch (Exception error) when (error is not UnauthorizedAccessException) { unavailable(error); }
+        catch (Exception error) when (!BridgeFileAccess.IsPermission(error)) { unavailable(error); }
         if (prepared != null && New(prepared)) yield return prepared;
         var hash = Colossal.Hash128.Parse(cid);
         foreach (var database in AssetDatabase.global.databases)
         {
             AssetData candidate;
             try { if (!database.TryGetAsset(hash, out candidate)) continue; }
-            catch (Exception error) when (error is not UnauthorizedAccessException) { unavailable(error); continue; }
+            catch (Exception error) when (!BridgeFileAccess.IsPermission(error)) { unavailable(error); continue; }
             if (New(candidate)) yield return candidate;
         }
     }
@@ -561,7 +561,7 @@ internal sealed class BridgeCreationDependencies
             .OrderBy(id => id, StringComparer.OrdinalIgnoreCase).ToArray();
         _cacheEdges[cid] = edges;return true;
         }
-        catch (Exception exception) when (exception is not UnauthorizedAccessException && ExportReport.FileFailure(exception) == null)
+        catch (Exception exception) when (!BridgeFileAccess.IsPermission(exception) && ExportReport.FileFailure(exception) == null)
         { return Fail("Material cache declaration: " + exception.Message); }
     }
 
@@ -721,7 +721,7 @@ internal sealed class BridgeCreationDependencies
             return source;
         }
         }
-        catch (Exception exception) when (exception is not UnauthorizedAccessException)
+        catch (Exception exception) when (!BridgeFileAccess.IsPermission(exception))
         {
             failed?.Invoke(exception);
             Unconfirmed = _inspectSnapshots;

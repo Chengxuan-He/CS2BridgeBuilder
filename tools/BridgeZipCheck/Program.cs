@@ -148,7 +148,8 @@ try {
    if (!data.ToArray().SequenceEqual(File.ReadAllBytes(Path.Combine(source,entry.FullName.Substring(folder.Length + 1))))) throw new Exception("Payload changed");
   }
  }
- void Fails(Action action) { try {action();} catch (IOException) {return;} throw new Exception("Expected failure"); }
+ void Fails(Action action) { try {action();} catch (BridgePathConflictException) {return;} throw new Exception("Expected path rejection"); }
+ void FailsIO(Action action) { try {action();} catch (IOException) {return;} throw new Exception("Expected I/O failure"); }
  var custom = Path.Combine(root,"custom.zip");
  BridgeZipExport.Write(source, custom, "自定义桥梁");
  using (var zip = ZipFile.OpenRead(custom))
@@ -157,7 +158,7 @@ try {
   Fails(() => BridgeZipExport.Write(source,Path.Combine(root,"invalid.zip"),invalid));
  if (File.Exists(Path.Combine(root,"invalid.zip"))) throw new Exception("Invalid folder created archive");
  var saved = File.ReadAllBytes(target);
- Fails(() => BridgeZipExport.Write(source,target,folder));
+ FailsIO(() => BridgeZipExport.Write(source,target,folder));
  if (!saved.SequenceEqual(File.ReadAllBytes(target))) throw new Exception("Replaced existing destination");
  Fails(() => BridgeZipExport.Write(source,Path.Combine(source,"bad.zip"),folder));
  Fails(() => BridgeZipExport.Write(source,Path.Combine(root,"bad.txt"),folder));
@@ -190,7 +191,7 @@ try {
  if(!File.Exists(interrupted)) throw new Exception("Different owner's edit blocked export");
  Console.WriteLine("PASS owner changes before worker start and before publication, world transition and independent owner.");
  using (var locked = new FileStream(Path.Combine(source,"Prefabs","Bridge.Prefab"),FileMode.Open,FileAccess.Read,FileShare.None))
-  Fails(() => BridgeZipExport.Write(source,Path.Combine(root,"failed.zip"),folder));
+  FailsIO(() => BridgeZipExport.Write(source,Path.Combine(root,"failed.zip"),folder));
  if (File.Exists(Path.Combine(root,"failed.zip")) || Directory.GetFiles(root,"*.tmp",SearchOption.AllDirectories).Length != 0) throw new Exception("Partial export remained");
  Console.WriteLine("PASS: default UUID and custom ZIP roots, invalid folder rejection, nested dependencies, byte-identical assets/CIDs, empty directories omitted, collision protection, invalid paths and locked-file cleanup.");
 } finally { Directory.Delete(root,true); }

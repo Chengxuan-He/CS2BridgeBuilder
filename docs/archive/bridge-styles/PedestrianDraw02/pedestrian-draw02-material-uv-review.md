@@ -20,20 +20,20 @@ tiles through the native decompressor; it does not modify or generate game textu
 
 ## UV findings
 
-The moving Y=10 candidates on both leaves use UV bounds:
+The moving $Y=10$ candidates on both leaves use UV bounds:
 
 - U: 0.69287109375 to 0.880859375.
 - V: 0.061981201171875 to 0.442138671875.
 
 Near moving candidates contain 84 faces per leaf. LOD1 contains 75 and 81 exact-horizontal
-faces respectively. Fixed Y=10 candidates span additional atlas regions, including separate
+faces respectively. Fixed $Y=10$ candidates span additional atlas regions, including separate
 small islands; their full candidate set is not exclusively the central walking surface.
 
 A diagnostic selection of all faces fully contained in the moving candidate UV rectangle
 returns 276 near faces and 264 LOD1 faces. Of these, 64 and 68 respectively are not horizontal.
-Near nonhorizontal positions span Y=9.586181640625 to 10. LOD1 also reaches 10.050048828125.
-For example, near faces 7437 and 7438 are vertical platform end faces at Z=76, connecting
-Y=9.586181640625 to Y=10. Faces 7509–7512 form additional vertical end geometry at Z=65.125.
+Near nonhorizontal positions span $Y=9.586181640625$ to 10. LOD1 also reaches 10.050048828125.
+For example, near faces 7437 and 7438 are vertical platform end faces at $Z=76$, connecting
+$Y=9.586181640625$ to $Y=10$. Faces 7509–7512 form additional vertical end geometry at $Z=65.125$.
 These faces share the rectangle used by horizontal road candidates.
 
 Therefore neither material identity nor UV-rectangle containment is a complete removal

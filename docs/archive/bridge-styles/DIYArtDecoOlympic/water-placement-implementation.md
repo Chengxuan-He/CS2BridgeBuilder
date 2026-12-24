@@ -36,7 +36,7 @@ the field varies by bridge; its value is not copied to Olympic.
 ## Native configuration change
 
 Olympic construction increases the target Bridge.ElevationOnWater by
-`max(0, -arch.HeightRange.min)`. This preserves the pre-existing clearance
+$\max(0,-\mathrm{arch.HeightRange.min})$. This preserves the pre-existing clearance
 between water and the selected road bottom when adding structure below that
 bottom. For this owner, the original 10 m elevation and -2 m road bottom
 provided 8 m clearance. The new elevation is 21.000045776367188 m, retaining

@@ -3,9 +3,9 @@
 ## Sidewalk front caps
 
 Draw01SidewalkFrontFragmentData records far faces 105/106/268/269 and 433/434/592/593.
-The retained sidewalk support ends at Y=9.800048828125. The high-detail outer lip at
-X=+/-6.5 reaches Y=10, continuing toward its outer corner. The far representation retains
-its own outer corner (Y=10.047119140625) and uses the measured inner lip point to separate
+The retained sidewalk support ends at $Y=9.800048828125$. The high-detail outer lip at
+$X=\pm 6.5$ reaches $Y=10$, continuing toward its outer corner. The far representation retains
+its own outer corner ($Y=10.047119140625$) and uses the measured inner lip point to separate
 that structural lip from the old sidewalk top. This preserves the native coarse exterior
 instead of imposing one flat cut across the lip. The recorded profile is constructed offline;
 no height, lateral-band or slope classifier runs in game.

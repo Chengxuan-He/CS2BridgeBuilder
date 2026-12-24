@@ -85,7 +85,7 @@ native animation, persistence or visual acceptance.
 Lift03DeckBases.py now emits separate upper/lower width maps for six measured
 road-adjacent bases in LOD0 and LOD1. Parts 65/778/2826 belong to the upper deck;
 66/779/2827 belong to the lower deck. The two fixed ends retain bone 0 and the
-central moving bases retain bone 3. Each map applies x + sign(x) * deckDelta;
+central moving bases retain bone 3. Each map applies $x+\operatorname{sign}(x)\cdot\mathrm{deckDelta}$;
 no base is scaled, no original triangles are cut, and other channels are untouched.
 
 The emitter pins native Geometry hashes and verifies component vertex/triangle
@@ -390,7 +390,7 @@ operation remain unfinished. No installed assets or healthy saved bridges change
 The detailed joined-shell candidate covers the two fixed end shells and the moving
 central shell (near component IDs 3, 716 and 3815). Their curved transverse ribs
 connect longitudinal side rails and a central longitudinal beam. The measured
-near central beam outer faces lie at X = +/-2.08642578125 m in all three shells.
+near central beam outer faces lie at $X=\pm 2.08642578125$ m in all three shells.
 The emitted opening profile retains this central connecting span where the curved
 opening closes; it does not replace a zero denominator with an epsilon. Middle LOD
 inherits the near beam boundary despite coarse welding.
@@ -477,7 +477,7 @@ healthy generated assets remain unchanged.
 The paired tall fixed supports (components 102 and 815 at both detailed levels)
 now have a separate measured recipe, `Lift03TallSupports`. They are not grouped
 with the four longitudinally sloped end supports. Both inner vertical walls lie
-at X = +/-5.3037109375 m, from Y = 7.781982421875 to 13.1591796875 m.
+at $X=\pm 5.3037109375$ m, from $Y=7.781982421875$ to 13.1591796875 m.
 Each near wall has 108 native triangles; each middle wall has 20. Their mirrored
 longitudinal bounds and height endpoints agree across LODs.
 
@@ -508,8 +508,8 @@ acceptance result. No installed binary or healthy saved bridge was changed.
 ## Sloped supports and detailed membership coverage (2026-10-20)
 
 `Lift03SlopedSupports` now covers the remaining four detailed fixed-support shells.
-The two families have distinct inner longitudinal wall planes at X = +/-9.994384765625
-and +/-11.77099609375 m. These native faces extend from Y = 3.371826171875 to
+The two families have distinct inner longitudinal wall planes at $X=\pm 9.994384765625$
+and +/-11.77099609375 m. These native faces extend from $Y=3.371826171875$ to
 10.58642578125 m at both detailed levels. Their opposite longitudinal slope directions
 and original Y/Z remain intact. The outer wall bands translate rigidly; each transverse
 connection widens between its own measured inner-wall limits. Runtime consumes literal
@@ -540,7 +540,7 @@ complete generation integration and native verification remain outstanding.
 
 The hash-pinned native far main mesh has 996 vertices and 852 triangles. Its three
 joined shells (components 3, 4 and 5) contain sixteen upward horizontal upper-road
-faces at Y = 20.02392578125 m, with X limits +/-9.935546875 m. Eight belong to fixed
+faces at $Y=20.02392578125$ m, with X limits +/-9.935546875 m. Eight belong to fixed
 bone 0 and eight to moving road bone 3. This top is 0.22412109375 m above the detailed
 upper carriageway, so retaining it beneath the replacement would cause occlusion.
 
@@ -551,8 +551,8 @@ triangle identity before setting those sixteen mask entries. It does not remove
 bottom faces, side shells or the separate far support components.
 
 No independent horizontal lower carriageway was found in the joined far shells.
-The two fixed support components instead include broad surfaces at Y = 11.28271484375 m,
-above the detailed lower road at Y = 9.800048828125 m. These cannot simply be kept
+The two fixed support components instead include broad surfaces at $Y=11.28271484375$ m,
+above the detailed lower road at $Y=9.800048828125$ m. These cannot simply be kept
 under a newly added lower road. Their merged shape needs a measured reconstruction
 that retains the detailed support openings. Removing the sixteen upper faces alone
 is not a complete far-road conversion and is not routed into generation yet.
@@ -717,9 +717,9 @@ there are no new user-visible strings. No deployed binaries or saved bridges cha
 
 `Lift03NetColumnGeometry.py` emits the three ordinary-column plans, independently
 of the joined top and foundation. The near native side-arc junction is at
-X=+/-3.3563232421875 m. At Y=+/-5 m its Z values are +/-3.45721435546875 m;
-the central connector reaches Z=+/-3.47113037109375 m at X=0. The near intermediate
-connector vertices at X=+/-3.02069091796875 m retain their interpolated position.
+$X=\pm 3.3563232421875$ m. At $Y=\pm 5$ m its Z values are +/-3.45721435546875 m;
+the central connector reaches $Z=\pm 3.47113037109375$ m at $X=0$. The near intermediate
+connector vertices at $X=\pm 3.02069091796875$ m retain their interpolated position.
 The two outside arcs translate rigidly; the centre connector changes span. Neither
 the complete column nor its curved sides are uniformly scaled.
 
@@ -744,7 +744,7 @@ and foundation plans, complete pillar assembly and Lift03 generator remain pendi
 
 `Lift03NetFootingGeometry` now preserves the two side lobes and widens their central
 connection at all three LODs. The measured top rim shares the column boundary
-X=+/-3.3563232421875 m. A trial whole-foundation scaling was rejected because its
+$X=\pm 3.3563232421875$ m. A trial whole-foundation scaling was rejected because its
 rim would no longer follow the translated column contour. The emitted final plan
 retains side shape and uses native interpolation recipes at the connection boundary.
 It does not modify Y/Z, surface references or stacking metadata.
@@ -767,7 +767,7 @@ Lift03 generator remain unfinished; this increment was not deployed.
 
 `Lift03NetTopGeometry.py` measures the near source's actual U-shaped opening and
 emits its side/connection width boundary. The bottom connects to the measured
-column at X=+/-3.3563232421875 m; higher portions follow the measured inner profile.
+column at $X=\pm 3.3563232421875$ m; higher portions follow the measured inner profile.
 Redundant collinear profile knots are removed. All three LODs inherit that measured
 boundary. Entire rigid side triangles remain untouched by subdivision, preserving
 the coarse native arm chords rather than replacing their interiors with a detailed
@@ -795,7 +795,7 @@ native persistence validation. This increment has not been deployed.
 Inspection of the actual far source shows that components 3/4/5 merge the two deck
 regions into coarse shells. They have no separate upper/lower base identities.
 The measured middle bases (65/66, 778/779, 2826/2827) retain their own bounds:
-upper Y=19.200195..20.399902 m and lower Y=9.399902..10.100098 m. The source
+upper $Y=19.200195\ldots 20.399902$ m and lower $Y=9.399902\ldots 10.100098$ m. The source
 comparison was inspected in lift03-far-deck-comparison.png.
 
 Lift03FarDeckBases.py pins the middle Geometry hash and emits exact topology for
@@ -850,9 +850,9 @@ does not exempt selected sidewalk layouts from compatibility checks, nor does it
 justify deleting native safety railings or machinery maintenance platforms.
 
 The two detailed sources contain 100 upper deck-edge railing components and 374
-lower components. Their measured native bands are upper X=+/-10.2907715..10.406006,
-Y=20.386719..21.17627 m and lower X=+/-5.1761475..5.291382,
-Y=10.100098..11.793945 m. The identification view was inspected in
+lower components. Their measured native bands are upper $X=\pm 10.2907715\ldots 10.406006$,
+$Y=20.386719\ldots 21.17627$ m and lower $X=\pm 5.1761475\ldots 5.291382$,
+$Y=10.100098\ldots 11.793945$ m. The identification view was inspected in
 lift03-deck-railing-review.png. These are complete rigid rail/posts, not deck bases
 or tower decorations. Their original triangle counts are 5104/4254 upper and
 10776/10244 lower for the two detailed LODs.

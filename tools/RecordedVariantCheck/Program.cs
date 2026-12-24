@@ -90,15 +90,28 @@ BridgePrototypeSource.Requirements[mod.Key]=mod; BridgePrototypeSource.Requireme
 var ordered = new BridgeStyle("GoldenGateDouble", "test", () => "test");
 var registered = new BridgeStyleVariant("test", true, "icon", direct, 25f,39f);
 ordered.Add(registered); ordered.BindSources(Array.Empty<PrefabBase>());
-Check(ordered.Sources.SequenceEqual(new[]{mod.Key,dlc.Key}), "explicit source order retained");
+Check(ordered.Dependencies.Length == 2 && ordered.Dependencies[0].SequenceEqual(new[]{"mod:172705",mod.Key}) && ordered.Dependencies[1].Single() == dlc.Key, "explicit source order retained");
 foreach(var donorOn in new[]{false,true}) foreach(var modOn in new[]{false,true}) foreach(var dlcOn in new[]{false,true}) {
  direct.IsAvailable=donorOn;mod.IsAvailable=modOn;dlc.IsAvailable=dlcOn;
  Check(ordered.IsInstalled==(donorOn&&modOn&&dlcOn), "all source entries and donor gate style");
  Check(registered.IsAvailable==(donorOn&&modOn&&dlcOn), "variant repeats complete availability after state change");
 }
+var updated = new BridgePrototypeSource { Key = "mod:172705" };
+BridgePrototypeSource.Requirements[updated.Key] = updated;
+var alternatives = new BridgeStyle("TrussViaduct", "test", () => "test");
+var legacy = new BridgeStyleVariant("same", true, "icon", direct, 25f, 39f);
+var preferred = new BridgeStyleVariant("same", true, "icon", updated, 25f, 39f);
+alternatives.Add(legacy);
+alternatives.Add(preferred);
+alternatives.BindSources(Array.Empty<PrefabBase>());
+Check(alternatives.Nearest(25f) == preferred, "Declared priority overrides discovery order");
+updated.IsAvailable = false;
+Check(alternatives.Nearest(25f) == legacy && alternatives.Source == updated.Key, "Fallback keeps primary label");
+mod.IsAvailable = false;
+Check(!alternatives.IsInstalled, "Inactive providers cannot supply a donor");
 var wrongOwner = new BridgeStyle("GoldenGateDouble", "test", () => "test");
 wrongOwner.Add(new BridgeStyleVariant("wrong",true,"icon",new BridgePrototypeSource {Key="mod:124160"},25f,39f));
 wrongOwner.BindSources(Array.Empty<PrefabBase>());Check(!wrongOwner.IsInstalled,"B&P mod cannot replace declared base BEP owner");
 var empty = new BridgeStyle("Grand","test",()=>"test");empty.BindSources(Array.Empty<PrefabBase>());
-Check(empty.Sources.Length==0&&!empty.IsInstalled,"base empty requirements do not invent unregistered donor");
+Check(empty.Dependencies.Length==0&&!empty.IsInstalled,"base empty requirements do not invent unregistered donor");
 Console.WriteLine($"PASS {checks} recorded-variant checks; native availability is a test boundary, not game acceptance.");

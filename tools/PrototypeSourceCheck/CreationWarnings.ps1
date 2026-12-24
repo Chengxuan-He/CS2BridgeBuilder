@@ -20,7 +20,7 @@ $cleanup = $asset.Substring($start, $rollback - $start) + "                resul
             }
 " + $asset.Substring($finish, $end - $finish)
 $deck = [IO.File]::ReadAllText((Join-Path $repo 'src/BridgeBuilder/Bridges/Common/BridgeGeneratorBase.Deck.cs'))
-$methodStart = $deck.IndexOf('    private void RemoveDeckRailings(')
+$methodStart = $deck.IndexOf('    protected void RemoveDeckRailings(')
 $railings = $deck.Substring($methodStart, $deck.IndexOf('    private const float DeckSurface', $methodStart) - $methodStart)
 Copy-Item (Join-Path $repo 'vendor/CS2ModShared/src/Infrastructure/ReferenceEqualityComparer.cs') $out
 $test = @"
@@ -64,7 +64,7 @@ class Test
         app.Finish(details, null, "Create runtime bridge", false);
         Drain();
         if (sink.OperationWarnings != 1 || !ReferenceEquals(sink.Original, originalError) ||
-            sink.Original.StackTrace == null || Mod.Dialogs != 1) throw new Exception("Stack lost or duplicated notification");
+            sink.Original.StackTrace == null || Mod.Dialogs != 0) throw new Exception("Stack lost or duplicated notification");
         foreach (var token in new[] { "upper=upper-id", "lower=lower-id", "opposite=True", "build=True",
                    "owner=bridge-UUID", "style=Draw01", "stage=save-dependencies", "slowPhase=material-preparation",
                    "wallMs=", "injected null" })
@@ -78,7 +78,7 @@ class Test
         Drain();
         if(sink.OperationWarnings != 2 || !sink.Operation.Contains("slowPhase=setup") || slow.FailedRoads != 0 ||
            Mod.Dialogs != 0 || sink.Original != null) throw new Exception("Slow creation changed business outcome");
-        Console.WriteLine("PASS quiet success, slow-only alert, merged failure context, original stack and a single failure dialog");
+        Console.WriteLine("PASS quiet success, slow-only alert, merged failure context, original stack and file-only dialogs");
         File.WriteAllText(path, "previous report");
         foreach (var cause in new Exception?[] { null, new InvalidOperationException(), new InvalidDataException(),
             new EndOfStreamException(), new IOException(), new UnauthorizedAccessException(),
@@ -104,22 +104,20 @@ class Test
                 !sink.LastWarning.Contains("Create runtime bridge") || !sink.LastWarning.Contains("Exception")))
                 throw new Exception("Missing report identity or reason, or prior report lost");
             WarnCreationIO(report);
-            if (Mod.Dialogs != (cause == null ? 0 : 1)) throw new Exception("Incorrect warning count: " + cause);
-            if (cause != null) {
-                try { RequireCreated(report); throw new Exception("Missing IOException"); }
-                catch (IOException outputFailure) {
-                    if (report.FileError is IOException originalIO && !ReferenceEquals(originalIO, outputFailure))
-                        throw new Exception("Original IOException lost");
-                    if (outputFailure.InnerException != null) throw new Exception("Wrapped failure");
-                }
-            }
+            if (Mod.Dialogs != (report.FileError == null ? 0 : 1)) throw new Exception("Incorrect warning count: " + cause);
+            if (cause != null && !ReferenceEquals(report.FailureCause, cause))
+                throw new Exception("Original cause lost or reclassified");
         }
         var noOutput = new ExportReport(false);
         noOutput.Warning("warning without output");
-        try { RequireCreated(noOutput); throw new Exception("Warning-only failure escaped"); }
-        catch (IOException outputFailure) when (outputFailure.InnerException == null && outputFailure.Message.Contains("warning without output")) {}
+        Mod.Dialogs = 0;
+        WarnCreationIO(noOutput);
+        WarnCreationIO(noOutput);
+        if (Mod.Dialogs != 0 || noOutput.FileError != null)
+            throw new Exception("Uncommitted warning was lost or reclassified as IO");
         noOutput.Exported("committed");
-        RequireCreated(noOutput);
+        WarnCreationIO(noOutput);
+        if (Mod.Dialogs != 0) throw new Exception("Repeated warning");
         if (sink.Errors != 0) throw new Exception("Creation warnings became errors");
         Console.WriteLine("PASS 24 completion scenarios, locked report isolation and repeated warning dispatch");
 
@@ -271,20 +269,21 @@ $methods
 class SectionFixture
 {
     const float DeckSurface = .25f;
-    enum RoadRailingPolicy { EndsAndNodesOnly }
+    enum RoadRailingPolicy { KeepOnRun, EndsAndNodesOnly, DeadEndsOnly }
     static class BridgeStyleDefinitions {
         public static RoadRailingPolicy RoadRailingsOf(string? id) => RoadRailingPolicy.EndsAndNodesOnly;
     }
     static class BridgeNaming { public static string SectionName(string a,string b)=>a+"_"+b; }
-    class NetSectionPrefab { public string name="Highway Side 0"; }
-    class Slot(NetSectionPrefab section,bool invert) {
+    public class NetSectionPrefab { public string name="Highway Side 0"; }
+    public class Slot(NetSectionPrefab section,bool invert) {
         public NetSectionPrefab m_Section=section;
         public bool Invert=invert;
     }
-    class RoadPrefab { public string name="owner"; public Slot[] m_Sections=[]; }
+    protected class NetGeometryPrefab { public string name="owner"; public Slot[] m_Sections=[]; }
+    class RoadPrefab : NetGeometryPrefab { }
     class Towers {
         public int Calls;
-        public NetSectionPrefab? WithoutDeckPieces(NetSectionPrefab source,string name,float height) {
+        public NetSectionPrefab? WithoutDeckPieces(NetSectionPrefab source,string name,float height,RoadRailingPolicy policy) {
             Calls++;
             return source.name=="unchanged" ? null : new NetSectionPrefab { name=name };
         }
@@ -364,7 +363,7 @@ static class Mod
     public static int Dialogs;
     public static void ShowMessage(string title, string message)
     {
-        if (message != "CreationFileWarning" && message != "CreationNotCommitted") throw new Exception("Unexpected dialog");
+        if (message != "CreationFileWarning") throw new Exception("Unexpected dialog");
         Dialogs++;
     }
 }

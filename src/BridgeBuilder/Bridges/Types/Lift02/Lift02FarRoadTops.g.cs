@@ -5,16 +5,13 @@ using System;
 namespace BridgeBuilder.Bridges;
 internal static class Lift02FarRoadTops
 {
-    internal static void Remove(int[] indices, bool[] removed)
+    internal static void Remove(bool[] removed)
     {
         foreach (var face in Faces)
-        {
-            var offset = face.Triangle * Numeric_Types_Lift02_Lift02FarRoadTops_g_cs.Values.I32[2];
             removed[face.Triangle] = true;
-        }
     }
 
-    private static (int Triangle, int A, int B, int C)[] Faces => GenerationParameters.Get<(int Triangle, int A, int B, int C)[]>("BridgeBuilder.Bridges.Lift02FarRoadTops.Faces", () => ReadPackedFaces());
+    internal static (int Triangle, int A, int B, int C)[] Faces => GenerationParameters.Get<(int Triangle, int A, int B, int C)[]>("BridgeBuilder.Bridges.Lift02FarRoadTops.Faces", () => ReadPackedFaces());
     private static (int Triangle, int A, int B, int C)[] ReadPackedFaces()
     {
         var d = Numeric_Types_Lift02_Lift02FarRoadTops_g_cs.Values;

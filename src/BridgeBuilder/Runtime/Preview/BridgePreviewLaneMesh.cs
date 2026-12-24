@@ -81,7 +81,8 @@ internal sealed class BridgePreviewLaneMesh : IDisposable
                 properties.SetVector("colossal_CurveDeterioration", Vector4.zero);
                 properties.SetVector("colossal_MeshSize", size);
                 properties.SetFloat("_SmoothingDistance", data.m_SmoothingDistance);
-                properties.SetFloat("colossal_LodDistanceFactor", RenderingUtils.CalculateDistanceFactor(data.m_MinLod));
+                properties.SetFloat("colossal_LodDistanceFactor", RenderingUtils.CalculateDistanceFactor(
+                    BridgePreviewProjection.DistanceLod(decal, data.m_MinLod)));
                 for (sbyte channel = 0; channel < 3; channel++)
                     properties.SetColor("colossal_ColorMask" + channel,
                         render.TryGet<ColorProperties>(out var colors) && colors.active ? colors.GetColor(0, channel).linear : Color.white);

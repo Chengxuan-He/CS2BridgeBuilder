@@ -21,7 +21,7 @@ The complete Draw02 generator is not yet routed.
 | Moving carriageway ends | 78.69921875 | 2544 |
 | Moving sidewalk ends | 78.69921875 | 2526 |
 | Moving carriageway centre end | 0.030005931854248047 | 4434; negative counterpart 15392 |
-| Moving sidewalk centre envelope | 0.030022144317626953 | Near-mesh top edges at Y=10 |
+| Moving sidewalk centre envelope | 0.030022144317626953 | Near-mesh top edges at $Y=10$ |
 
 The sidewalk centre edge has three measured Z stations:
 0.030005931854248047, 0.0300140380859375 and 0.030022144317626953.
@@ -50,8 +50,8 @@ shell is not an alternative traffic datum or bone mapping.
 ## Remaining integration
 
 The near roadway atlas includes grating panels and narrow solid strips, rather
-than Draw01's asphalt layout. At Z=40..44 m, faces 3680/3682 address grating UVs
-U=0.5234375..0.5791015625 and V=0.27392578125..0.475830078125;
+than Draw01's asphalt layout. At $Z=40\ldots 44$ m, faces 3680/3682 address grating UVs
+$U=0.5234375\ldots 0.5791015625$ and $V=0.27392578125\ldots 0.475830078125$;
 faces 3650/3684 address the separate solid-strip island. Sidewalk and fixed-cap
 islands must also remain distinct. Do not copy Draw01's projection constants.
 

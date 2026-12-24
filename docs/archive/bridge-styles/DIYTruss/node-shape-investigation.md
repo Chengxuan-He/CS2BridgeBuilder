@@ -16,7 +16,7 @@ and the failed live junction's actual tangents are not established by these logs
 
 Saved main Prefabs contain four Node-placement portal solids. The first carries
 NetObject states 80 and 89 and node offset 4.56026459 m. The approach's pier uses
-EdgeEndsOrNode placement and position Y = -2 m. Both retain the native outside
+EdgeEndsOrNode placement and position $Y=-2$ m. Both retain the native outside
 connection object. This is an actual recipe difference, not proof of which
 objects the failed live node instantiated.
 

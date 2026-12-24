@@ -15,7 +15,7 @@ axle retains its own measured span mapping. Apply the exact near/middle membersh
 the native far mesh has no independent plates to add. This rule is unconditional,
 not a narrow-road clamp or permission to hold other centre-crossing members fixed.
 Preserve original Y/Z, UVs, packed frames and the leaf bone. The measured transverse supports directly beneath the moving deck belong to
-the moving base and use `x -> x + sign(x) * d`, matching its longitudinal side blocks,
+the moving base and use $x\mapsto x+\operatorname{sign}(x)d$, matching its longitudinal side blocks,
 not own-span proportional widening. Apply their exact near/middle source membership;
 the far merged base already uses signed displacement. Do not change the central girder
 to make that mapping uniform across the whole mesh. Preserve original Y/Z, materials,

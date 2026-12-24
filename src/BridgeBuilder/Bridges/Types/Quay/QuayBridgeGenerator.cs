@@ -10,13 +10,27 @@ using Unity.Mathematics;
 namespace BridgeBuilder.Bridges;
 internal sealed class QuayBridgeGenerator : BridgeGeneratorBase
 {
-    internal QuayBridgeGenerator(ExportReport report, TowerFactory? towers) : base(report, towers)
+    internal QuayBridgeGenerator(string styleId, ExportReport report, TowerFactory? towers) : base(report, towers)
     {
+        StyleId = styleId;
     }
 
-    internal override string StyleId => "Quay";
+    internal override string StyleId { get; }
     protected override bool HasRecordedConstruction => true;
     private static HardcodedNumbers Data => HardcodedNumbers.Load("Types_Quay_Network");
+
+    // The port network has its own crane and harbor walls. Its 01 suffix
+    // does not identify an ordinary concrete-block quay.
+    internal static string Prototype(string name)
+    {
+        if (name.StartsWith("Quay", StringComparison.Ordinal))
+        {
+            if (name.EndsWith("01", StringComparison.Ordinal)) return "Quay";
+            if (name.EndsWith("02", StringComparison.Ordinal)) return "QuayShallow";
+            if (name.EndsWith("03", StringComparison.Ordinal)) return "QuayDeep";
+        }
+        throw new ArgumentException("Unknown quay pattern: " + name, nameof(name));
+    }
 
     internal static IEnumerable<BridgeStyleVariant> Variants(bool includeDlc)
     {

@@ -10,7 +10,7 @@ attachment resources. `Meshes` and `ApplyComponents` are inputs to the existing
 
 The native object has a 90 m node offset and a 16 second moving time. The positive-z leaf
 uses connection 101 and the negative-z leaf uses connection 100. Their hinge coordinates
-are z = +73.9800033569336 and -73.9800033569336, respectively, at y = 5.414000034332275.
+are $z=+73.9800033569336$ and -73.9800033569336, respectively, at $y=5.414000034332275$.
 These are distinct from the node offset. Bone hierarchy, complete bind matrices, signed
 speeds, accelerations, connection/source IDs and native animation types are emitted directly
 from each LOD record, without inferred mirroring or shared Draw01 constants.

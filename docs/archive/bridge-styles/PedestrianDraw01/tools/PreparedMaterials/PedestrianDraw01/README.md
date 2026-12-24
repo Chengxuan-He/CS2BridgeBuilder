@@ -4,7 +4,7 @@
 
 Production `PedestrianDraw01RoadPreparation` now binds three offline half-width
 units through `PedestrianDraw01PreparedRoadMapping` for near/middle LODs. The
-original x=0 and physical appearance boundaries remain; no longitudinal period
+original $x=0$ and physical appearance boundaries remain; no longitudinal period
 cuts are generated. Each unit uses finite U with the producer's reported content
 guard and continuous repeat V. The measured native tangent is explicitly retained.
 Far LOD keeps its eight original finite charts and original Surface.

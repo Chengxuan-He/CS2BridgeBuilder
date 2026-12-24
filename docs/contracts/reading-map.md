@@ -66,6 +66,8 @@ For publishing metadata, versions, changelogs or descriptions, also read the com
 
 ## Runtime instructions
 
+For save-load announcements, see the [update notice specification](../specs/update-notice-spec.md).
+
 - [Generation and execution](generation-contract.md#runtime-generation-and-execution)
 - [Materials, ownership and persistence](persistence-contract.md#runtime-materials-ownership-and-persistence)
 - [Verification and delivery](development-contract.md#runtime-verification-and-delivery)
@@ -223,7 +225,7 @@ Read the complete [persistence contract](persistence-contract.md) and [persisten
 - [Bridge deletion](deletion-contract.md#deletion-bridge-deletion)
 - [Confirmation and durable intent](../specs/deletion-spec.md#deletion-confirmation-and-durable-intent)
 - [Map removal and native visibility](deletion-contract.md#deletion-map-removal-and-native-visibility)
-- [Tool-reference release and native visibility](../specs/deletion-spec.md#tool-reference-release-and-native-visibility)
+- [Tool-reference release and native visibility](../specs/deletion-spec.md#tool-reference-release)
 - [Startup and interrupted operations](deletion-contract.md#deletion-startup-and-interrupted-operations)
 - [Normal-shutdown physical cleanup](deletion-contract.md#deletion-normal-shutdown-physical-cleanup)
 - [Completion, errors and verification](../specs/deletion-spec.md#deletion-completion-errors-and-verification)

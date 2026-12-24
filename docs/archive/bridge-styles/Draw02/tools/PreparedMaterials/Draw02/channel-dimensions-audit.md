@@ -52,7 +52,7 @@ additional direct Texture bindings. It does not invent textures for absent nativ
 layers. The measured dimensions correspond to exactly those inputs.
 
 `MovableVtTextureSource.ReadSurface` reads stack width and height at native header
-offset `26 + stack*40`, selects active layer flags, reconstructs full-resolution
+offset $26+\mathrm{stack}\cdot40$, selects active layer flags, reconstructs full-resolution
 mip-zero blocks and uploads at those dimensions. `ReadTexture` likewise uses the
 individual VTTexture header's width and height. Both call Upload with
 IgnoreMipmapLimit, so a quality-biased display texture is not substituted.

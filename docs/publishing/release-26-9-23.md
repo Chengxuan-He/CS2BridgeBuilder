@@ -3,7 +3,7 @@
 Repacked after the September 23 double-deck repairs:
 
 - Gray double suspension sizes its towers and cables from the upper road rather than the lower root network.
-- A-pylon double-deck cable assemblies retain their native x=0 attachment axis at full detail and both LODs.
+- A-pylon double-deck cable assemblies retain their native $x=0$ attachment axis at full detail and both LODs.
 
 This candidate supersedes the earlier same-date package. These two repairs were compiled and deployed;
 their final in-game near/far acceptance has not been explicitly recorded. Earlier acceptance below

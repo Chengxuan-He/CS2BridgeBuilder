@@ -8,7 +8,7 @@ The one packaged Lift01 Repeat material qualifies for a reference-only replaceme
 
 The real Bridges & Ports prototype Surface `bcdd054871e3bcb50f793ccefc50304d` has SHA-256 `da154acf2452319660b3729ff4ebc7f181fbf6524fdf0c3b8411b47d4990bbf4`, matching the Lift01 inventory. Native VT decoding exposes base color, normal and mask only; the control stack CID is zero and there is no authored control. The inventory covers one complete unbanded repeat unit with aliases for regions 0–7.
 
-The existing control `f32289510ec139e30aa2a175f2edd914` has SHA-256 `2fbb17157022d502f993596e04e99775f1ec72c5ba581529b06eb7cd28509432`. Native TextureAsset parsing, native ZSTD decompression and exact GPU texel loads verified all 495,267 texels across all ten mips of its 432 × 860 BC7 texture. All four channels are exactly zero, including alpha. The existing Road zero texture was independently read and verified: one RGBA8 texel, all channels zero, CID `729893d593df5d52ba911bc1e7eab77b`, SHA-256 `d002cc9d2fb6777d63a7b16bb306e05dca09bf521552371106c5d8c12c2bcdf4`.
+The existing control `f32289510ec139e30aa2a175f2edd914` has SHA-256 `2fbb17157022d502f993596e04e99775f1ec72c5ba581529b06eb7cd28509432`. Native TextureAsset parsing, native ZSTD decompression and exact GPU texel loads verified all 495,267 texels across all ten mips of its $432\times 860$ BC7 texture. All four channels are exactly zero, including alpha. The existing Road zero texture was independently read and verified: one RGBA8 texel, all channels zero, CID `729893d593df5d52ba911bc1e7eab77b`, SHA-256 `d002cc9d2fb6777d63a7b16bb306e05dca09bf521552371106c5d8c12c2bcdf4`.
 
 ## Candidate and unchanged data
 

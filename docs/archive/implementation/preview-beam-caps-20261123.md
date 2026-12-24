@@ -11,7 +11,7 @@ Deployment status is recorded separately below. Existing generated owners remain
 The inspected Game.Net.GeometrySystem.CalculateEdgeGeometryJob uses StraightNodeEnd to select
 CalculateStraightSegment for node curves; this flag is not a beam cap mesh selector. The local
 extract is artifacts/burrard-node-shape-20261121/native/NcGeometrySystem.cs, lines 1949 onward.
-The inspected native Elevated Bottom Piece 2 - Edge Ending has actual bounds Y=-10 to -1 metres,
+The inspected native Elevated Bottom Piece 2 - Edge Ending has actual bounds $Y=-10$ to -1 metres,
 five vertices and nine indices in selected-native-sections.json in that audit's shared directory.
 It is a transition wall and cannot be substituted for the thin selected-road presentation cut.
 
@@ -20,13 +20,13 @@ It is a transition wall and cannot be substituted for the thin selected-road pre
 The retained Olympic request capture in artifacts/olympic-preview-course-20261123 contains the
 actual packed endpoint mesh and bindings. Mesh 1 has 1,606 vertices. Its Side pieces combine the
 beam edge with independent railing profiles; a blanket Side-layer cap would include those rails.
-The running surface is approximately Y=-0.200001 metres and its central Bottom is Y=-2 metres;
+The running surface is approximately $Y=-0.200001$ metres and its central Bottom is $Y=-2$ metres;
 the outer bottom has a stepped bevel. These are this selected input's measurements, not universal
 runtime constants. The two rail loops per side are separate from the beam outline.
 
 Direct use of the packed coordinates would be incorrect. The executable replay calls the actual
 production MovableCompositionDeformation with the capture's matrices, synchronization groups and
-selectors. In evaluated coordinates, the left and right beam chains end at X=-1.25 and +1.25 m.
+selectors. In evaluated coordinates, the left and right beam chains end at $X=-1.25$ and +1.25 m.
 The median's horizontal top and bottom extend from -1.5 to +1.5 m, overlapping each neighbor by
 0.25 m. Merging coincident cut lines at their existing endpoints closes the beam without inventing
 a connection across a void. The standalone inspection produced a 26-point beam outline and four

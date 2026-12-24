@@ -12,9 +12,8 @@ namespace BridgeBuilder.Runtime;
 // File-loading completion precedes the native Created/Updated prefab passes.
 internal static class BridgePrefabRetirement
 {
-    private static readonly FieldInfo Updates = typeof(PrefabSystem).GetField("m_UpdateMap",
-        BindingFlags.Instance | BindingFlags.NonPublic)
-        ?? throw new MissingFieldException(typeof(PrefabSystem).FullName,"m_UpdateMap");
+    private static readonly FieldInfo? Updates = typeof(PrefabSystem).GetField("m_UpdateMap",
+        BindingFlags.Instance | BindingFlags.NonPublic);
 
     internal static bool ContextReady
     {
@@ -31,8 +30,7 @@ internal static class BridgePrefabRetirement
     internal static bool Ready(EntityManager manager,PrefabSystem prefabs)
     {
         if(!ContextReady) return false;
-        if(Updates.GetValue(prefabs) is not IDictionary updates)
-            throw new InvalidOperationException("Native prefab replacement queue is unavailable.");
+        if(Updates?.GetValue(prefabs) is not IDictionary updates) return false;
         if(updates.Count!=0) return false;
         using var pending=manager.CreateEntityQuery(new EntityQueryDesc {
             All=new[]{ComponentType.ReadOnly<PrefabData>()},

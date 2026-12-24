@@ -31,6 +31,7 @@ internal sealed class BridgeLocaleSource : IDictionarySource
             { $"Assets.DESCRIPTION[{BridgeAssetPack.PrefabName}]", "BridgeBuilder" },
             { _setting.GetSettingsLocaleID(), _text.Title },
             { _setting.GetOptionGroupLocaleID(BridgeSetting.GeneralGroup), RuntimeUiText.Format(_text.LocaleId, "SettingsGeneral") },
+            { _setting.GetOptionGroupLocaleID(BridgeSetting.PreviewGroup), RuntimeUiText.Format(_text.LocaleId, "SettingsPreview") },
             { _setting.GetOptionGroupLocaleID(BridgeSetting.RecoveryGroup), RuntimeUiText.Format(_text.LocaleId, "SettingsRecovery") },
             { _setting.GetOptionGroupLocaleID(BridgeSetting.DangerGroup), RuntimeUiText.Format(_text.LocaleId, "SettingsDanger") },
             { _setting.GetOptionTabLocaleID(BridgeSetting.BridgeTab), _text.TabBridge },
@@ -47,6 +48,12 @@ internal sealed class BridgeLocaleSource : IDictionarySource
         entries[_setting.GetOptionLabelLocaleID(nameof(BridgeSetting.DefaultExportDirectory))] = RuntimeUiText.Format(_text.LocaleId, "ExportDirectory");
         entries[_setting.GetOptionDescLocaleID(nameof(BridgeSetting.DefaultExportDirectory))] = RuntimeUiText.Format(_text.LocaleId, "ExportDirectoryDescription");
 
+        foreach (string name in BridgeSetting.PreviewOptions)
+        {
+            entries[_setting.GetOptionLabelLocaleID(name)] = RuntimeUiText.Format(_text.LocaleId, name);
+            entries[_setting.GetOptionDescLocaleID(name)] = RuntimeUiText.Format(_text.LocaleId, name + "Description");
+        }
+
         foreach (var option in _text.Options)
         {
             entries[_setting.GetOptionLabelLocaleID(option.Key)] = option.Value.Label;
@@ -62,9 +69,13 @@ internal sealed class BridgeLocaleSource : IDictionarySource
 
         foreach (var bridge in BridgeAssetCatalog.Load())
         {
-            entries[$"Assets.NAME[{bridge.PrefabName}]"] = bridge.DisplayName;
-            entries[$"Assets.DESCRIPTION[{bridge.PrefabName}]"] =
-                RuntimeUiText.Format(_text.LocaleId, "BridgeAssetDescription");
+            var description = RuntimeUiText.Format(_text.LocaleId, "BridgeAssetDescription");
+            foreach (var tag in BridgeNativePresentation.DisplayTags(bridge))
+            foreach (var (nameKey, descriptionKey) in BridgeNativePresentation.DisplayKeys(bridge, tag))
+            {
+                entries[nameKey] = bridge.DisplayName;
+                entries[descriptionKey] = description;
+            }
         }
 
         return entries;

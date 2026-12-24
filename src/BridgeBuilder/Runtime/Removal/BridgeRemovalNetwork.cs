@@ -8,6 +8,12 @@ internal static class BridgeRemovalNetwork
 {
     internal static bool Owns(string owner, PrefabBase prefab)
     {
+        try { return Matches(owner, prefab); }
+        catch (Exception) { return false; }
+    }
+
+    private static bool Matches(string owner, PrefabBase prefab)
+    {
         if (prefab == null || prefab is not NetGeometryPrefab network
             || !BridgeOwnedDirectoryRemoval.RootName(owner, network.name)
             || network.isBuiltin || network.isReadOnly) return false;

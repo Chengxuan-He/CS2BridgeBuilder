@@ -46,13 +46,14 @@ try
     BridgeFileAccess.ReadBytes(mixed);
     throw new Exception("Directory opened as a regular file");
 }
-catch (BridgeRequiredFilePermissionException denied)
+catch (UnauthorizedAccessException denied)
 {
-    Check(denied.InnerException is UnauthorizedAccessException && ExportReport.FileFailure(denied) is UnauthorizedAccessException,
+    Check(BridgeFileAccess.RequiredPermission(denied) && ReferenceEquals(ExportReport.FileFailure(denied), denied),
         "native file access denial preserves the original permission error");
 }
 var security = new System.Security.SecurityException("restricted");
-var fileDenial = new BridgeRequiredFilePermissionException("read", mixedFile, security);
+var fileDenial = new System.Security.SecurityException("restricted");
+BridgeFileAccess.MarkPermission(fileDenial, "read", mixedFile);
 Check(ExportReport.FileFailure(security) == null && ReferenceEquals(ExportReport.FileFailure(fileDenial), fileDenial),
     "only file-specific security denials trigger a file warning");
 Reject(()=>BridgeFileAccess.RequireOwnerWrite(game,owner,new[]{mixedFile}),"mixed legacy owner path cannot authorize a write");

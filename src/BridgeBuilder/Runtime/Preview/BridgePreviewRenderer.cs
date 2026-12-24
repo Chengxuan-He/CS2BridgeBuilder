@@ -17,6 +17,7 @@ internal sealed class BridgePreviewRenderer : IDisposable
     private RenderTexture _capture = null!;
     private RenderTexture _shadedCapture = null!;
     private RTHandle _shadedHandle = null!;
+    private bool _motion;
     private PreviewPass _pass = null!;
     private Action<string, string>? _completion;
     private bool _disposed;
@@ -24,34 +25,27 @@ internal sealed class BridgePreviewRenderer : IDisposable
     private string _selectionKey = string.Empty;
     private int _startedFrame;
     private int _renderedFrame = -1;
-    private int _sampleIndex;
-    private Color[]? _accumulated;
-    private Texture2D? _readbackPixels;
-    private Texture2D? _readbackCoverage;
+    private BridgePreviewResolve _gpu = null!;
+    private int _revision;
+    private string _visit = string.Empty;
 #if DEBUG
     private BridgePreviewMaterialCapture? _materialCapture;
 #endif
     private const int TextureWarmupFrames = 8;
     private const int PreviewVolumeLayer = BridgePreviewStage.Layer;
-    private const float StudioEV100 = 11f;
-    // A static transparent capture has no useful TAA history and our custom
-    // target bypasses HDRP's post-process AA. Rasterize at 2x in each dimension,
-    // then combine four quarter-pixel projection offsets. This gives a 4x4 grid
-    // (16 samples per output pixel) without allocating a 6144x3072 HDR target.
-    // Both native colour and the transparent coverage pass use the same projection.
-    private readonly int ImageWidth;
-    private readonly int ImageHeight;
-    private const int SampleScale = 2;
-    private const int SubpixelSamples = 4;
+    private int ImageWidth, ImageHeight;
+    internal static (int Scale, string Smaa) CurrentQuality =>
+        (Mathf.Clamp(Mod.Setting?.PreviewScale ?? 100, 50, 100), Mod.Setting?.PreviewSmaaQuality ?? "High");
+    internal (int Scale, string Smaa) Quality { get; private set; } = CurrentQuality;
+    private int RasterWidth => Math.Max(1, (ImageWidth * Quality.Scale + 50) / 100);
+    private int RasterHeight => Math.Max(1, (ImageHeight * Quality.Scale + 50) / 100);
 
     internal bool Rendering => _completion != null;
     internal void RefreshProperties(BridgePreviewDrawList draws) => _stage.RefreshProperties(draws);
-    internal int OutputWidth => ImageWidth;
-    internal BridgePreviewRenderer(int width = 768)
+    internal (int Width, int Height) OutputSize => (ImageWidth, ImageHeight);
+    internal BridgePreviewRenderer((int Width, int Height) size)
     {
-        width = Math.Max(64, Math.Min(2048, width));
-        ImageWidth = width + (width & 1);
-        ImageHeight = ImageWidth / 2;
+        (ImageWidth, ImageHeight) = size;
     }
 
     internal void Initialize(string prefix, BridgePreviewDrawList draws) =>
@@ -59,7 +53,8 @@ internal sealed class BridgePreviewRenderer : IDisposable
 
     internal async System.Threading.Tasks.Task InitializeAsync(string prefix, BridgePreviewDrawList draws)
     {
-        _camera = new BridgePreviewCamera(prefix, ImageWidth * SampleScale, ImageHeight * SampleScale);
+        _gpu = new BridgePreviewResolve();
+        _camera = new BridgePreviewCamera(prefix, RasterWidth, RasterHeight);
         _diagnosticId = prefix;
         _selectionKey = BridgePreviewState.Key;
         _stage = new BridgePreviewStage();
@@ -71,7 +66,6 @@ internal sealed class BridgePreviewRenderer : IDisposable
         additional.clearDepth = true;
         additional.xrRendering = false;
         additional.volumeLayerMask = 1 << PreviewVolumeLayer;
-        additional.volumeAnchorOverride = _camera.Camera.transform;
         additional.probeLayerMask = 0;
         additional.customRenderingSettings = true;
         ConfigureFrame(additional, FrameSettingsField.CustomPass, true);
@@ -105,6 +99,7 @@ internal sealed class BridgePreviewRenderer : IDisposable
         ConfigureFrame(additional, FrameSettingsField.SSR, false);
         ConfigureFrame(additional, FrameSettingsField.SSAO, false);
         additional.antialiasing = HDAdditionalCameraData.AntialiasingMode.None;
+        _camera.Camera.aspect = (float)ImageWidth / ImageHeight;
         _camera.Frame(draws.ViewBounds, _stage.Origin);
         _volumeObject = new GameObject(prefix + "_renderpass");
         _volumeObject.hideFlags = HideFlags.HideAndDontSave;
@@ -112,7 +107,10 @@ internal sealed class BridgePreviewRenderer : IDisposable
         _stage.MoveToScene(_volumeObject);
         // Use a LOCAL volume around the far-away preview camera. Layer isolation
         // alone is insufficient: another camera may have an Everything mask.
-        _volumeObject.transform.position = _camera.Camera.transform.position;
+        // Sample the stationary local profile even during paused camera motion.
+        // A moving collider may otherwise lag behind the camera's new transform.
+        _volumeObject.transform.position = _stage.Origin;
+        additional.volumeAnchorOverride = _volumeObject.transform;
         _lightingProfile = ScriptableObject.CreateInstance<VolumeProfile>();
         _lightingProfile.hideFlags = HideFlags.HideAndDontSave;
         // A transparent background alone does not disable HDRP sky lighting.
@@ -138,17 +136,7 @@ internal sealed class BridgePreviewRenderer : IDisposable
         // Redrawing Forward alone is not a substitute for the native decal pass.
         // A separate geometry coverage target supplies alpha: HDRP's opaque
         // camera background is not a usable transparent silhouette.
-        _capture = new RenderTexture(ImageWidth * SampleScale, ImageHeight * SampleScale, 24,
-            RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
-        _capture.name = prefix + "_coverage";
-        _capture.hideFlags = HideFlags.HideAndDontSave;
-        _capture.Create();
-        _shadedCapture = new RenderTexture(ImageWidth * SampleScale, ImageHeight * SampleScale, 0,
-            RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear);
-        _shadedCapture.name = prefix + "_native_hdr";
-        _shadedCapture.hideFlags = HideFlags.HideAndDontSave;
-        _shadedCapture.Create();
-        _shadedHandle = RTHandles.Alloc(_shadedCapture);
+        AllocateTargets(prefix);
         var volume = _volumeObject.AddComponent<CustomPassVolume>();
         volume.isGlobal = true;
         volume.targetCamera = _camera.Camera;
@@ -167,40 +155,95 @@ internal sealed class BridgePreviewRenderer : IDisposable
         camera.renderingPathCustomFrameSettingsOverrideMask.mask[(uint)field] = true;
     }
 
-    internal void Start(Action<string, string> completion)
+    private void AllocateTargets(string prefix)
+    {
+        _gpu.Resize(RasterWidth, RasterHeight, ImageWidth, ImageHeight, Quality.Smaa);
+        _capture = new RenderTexture(RasterWidth, RasterHeight, 24,
+            RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+        _capture.name = prefix + "_coverage";
+        _capture.hideFlags = HideFlags.HideAndDontSave;
+        _capture.Create();
+        _shadedCapture = new RenderTexture(RasterWidth, RasterHeight, 0,
+            RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear);
+        _shadedCapture.name = prefix + "_native_hdr";
+        _shadedCapture.hideFlags = HideFlags.HideAndDontSave;
+        _shadedCapture.Create();
+        _shadedHandle = RTHandles.Alloc(_shadedCapture);
+    }
+
+    private void ReleaseTargets()
+    {
+        BridgePreviewCleanup.Release(_capture);
+        BridgePreviewCleanup.Run(() => _shadedHandle?.Release(), "Could not release the preview HDR handle.");
+        BridgePreviewCleanup.Release(_shadedCapture);
+        _shadedHandle = null!;
+        _capture = _shadedCapture = null!;
+    }
+
+    internal void Resize((int Width, int Height) size)
+    {
+        Quality = CurrentQuality;
+        (ImageWidth, ImageHeight) = size;
+        _camera.Resize(RasterWidth, RasterHeight);
+        ReleaseTargets();
+        AllocateTargets(_diagnosticId);
+        _pass.Target = _capture;
+        _pass.ShadedTarget = _shadedHandle;
+    }
+
+    internal bool FovChanged => _camera.FovChanged;
+
+    internal void SetView()
+    {
+        _camera.Camera.aspect = (float)ImageWidth / ImageHeight;
+        var bounds = _pass.Draws.ViewBounds;
+        if (BridgePreviewState.InDetail) BridgePreviewNavigation.Apply(_camera, bounds, _stage.Origin);
+        else _camera.Frame(bounds, _stage.Origin);
+    }
+
+    internal void Start(Action<string, string> completion, bool motion)
     {
         if (_disposed || _completion != null) return;
+        _pass.Motion = motion;
+        _motion = motion;
+        _pass.Failure = null;
         _completion = completion;
         _stage.SetVisible(true);
         _startedFrame = Time.frameCount;
-        _sampleIndex = 0;
-        _accumulated = new Color[ImageWidth * ImageHeight];
-        BeginSample();
-    }
-
-    private void BeginSample()
-    {
+        _revision = BridgePreviewState.Revision;
+        _visit = BridgePreviewState.DetailToken;
         _renderedFrame = -1;
-        _camera.SetSampleOffset((_sampleIndex & 1) == 0 ? -0.25f : 0.25f,
-            (_sampleIndex & 2) == 0 ? -0.25f : 0.25f);
+        // SetView owns the projection and culling matrices, including intermediate dolly frames.
         RenderPipelineManager.endCameraRendering += OnRendered;
         _camera.Camera.enabled = true;
     }
 
     internal void Tick()
     {
-        if (_disposed || _completion == null) return;
-        // In the shipped HDRP, EndCameraRendering occurs BEFORE ExecuteCommandBuffer
-        // and Submit. Reading in that event captured the untouched/clear target and
-        // reported it as a successful preview. Read only on a later engine frame;
-        // ReadPixels then synchronizes the already submitted GPU work.
-        if (_renderedFrame >= 0 && Time.frameCount > _renderedFrame)
+        if (_disposed) return;
+        _gpu.RetireDetail();
+        _gpu.UpdateNavigator();
+        if (_completion == null)
         {
-            ReadCompletedFrame();
+            if (_motion) { _stage.SetVisible(false); _motion = false; }
             return;
         }
-        if (Time.frameCount - _startedFrame > 180)
-            Finish(string.Empty, "RenderTimeout");
+        try
+        {
+            // HDRP submits after endCameraRendering. Dispatch on the next engine
+            // frame on the same graphics queue, never wait on the game thread.
+            if (_renderedFrame >= 0 && Time.frameCount > _renderedFrame)
+            {
+                ResolveSample();
+                return;
+            }
+            if (Time.frameCount - _startedFrame > 180)
+                Finish(string.Empty, "RenderTimeout");
+        }
+        catch (Exception exception) when (_completion != null)
+        {
+            Finish(string.Empty, "RenderFailed", exception);
+        }
     }
 
     private void OnRendered(ScriptableRenderContext context, Camera camera)
@@ -213,105 +256,50 @@ internal sealed class BridgePreviewRenderer : IDisposable
         RenderPipelineManager.endCameraRendering -= OnRendered;
     }
 
-    private void ReadCompletedFrame()
+    private void ResolveSample()
     {
         if (_pass.Failure is { } failure)
         {
             Finish(string.Empty, "RenderFailed", failure);
             return;
         }
-        var previous = RenderTexture.active;
-        try
+        if (_visit != BridgePreviewState.DetailToken || OutputSize != BridgePreviewState.Viewport ||
+            Quality != CurrentQuality)
         {
-            var target = _shadedCapture;
-            RenderTexture.active = target;
-            var pixels = _readbackPixels ??= new Texture2D(target.width, target.height, TextureFormat.RGBAFloat, false, true)
-            { hideFlags = HideFlags.HideAndDontSave };
-            pixels.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0, false);
-            var linear = pixels.GetPixels();
-            RenderTexture.active = _capture;
-            var coverage = _readbackCoverage ??= new Texture2D(target.width, target.height, TextureFormat.RGBA32, false, true)
-            { hideFlags = HideFlags.HideAndDontSave };
-            coverage.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0, false);
-            var mask = coverage.GetPixels32();
+            // Retire stale output only after HDRP has submitted its camera work.
+            _completion = null;
+            _stage.SetVisible(false);
+            return;
+        }
 #if DEBUG
-            _materialCapture?.Write(_pass.Draws, _camera.Camera, _stage.Origin, pixels, coverage, ImageWidth, ImageHeight);
+        _materialCapture?.Write(_pass.Draws, _camera.Camera, _stage.Origin, _shadedCapture, _capture, ImageWidth, ImageHeight);
 #endif
-            BridgePreviewPixels.Accumulate(linear, mask, _accumulated!, ImageWidth, ImageHeight, SampleScale);
-            if (++_sampleIndex < SubpixelSamples)
-            {
-                // The next sample is another submitted camera frame, not a second
-                // read of this target. Keep the stage/material leases alive until
-                // all samples have completed; do not use the city's TAA history.
-                BeginSample();
-                return;
-            }
-            var output = ResolveCoverage();
-            var png = new Texture2D(ImageWidth, ImageHeight, TextureFormat.RGBA32, false);
-            try
-            {
-                png.SetPixels32(output);
-                png.Apply(false, false);
-                var image = "data:image/png;base64," + Convert.ToBase64String(ImageConversion.EncodeToPNG(png));
-                Finish(image, string.Empty);
-            }
-            finally { BridgePreviewCleanup.Destroy(png); }
-        }
-        catch (Exception exception) when (_completion != null)
-        {
-            Finish(string.Empty, "RenderReadFailed", exception);
-        }
-        finally
-        {
-            RenderTexture.active = previous;
-        }
+        PublishFrame();
     }
 
-    private Color32[] ResolveCoverage()
+    private void PublishFrame()
     {
-        var exposure = 1f / (1.2f * Mathf.Pow(2f, StudioEV100));
-        var output = new Color32[ImageWidth * ImageHeight];
-        for (var i = 0; i < output.Length; i++)
-        {
-            var sum = _accumulated![i];
-            if (sum.a <= 0f) continue;
-            var unpremultiply = exposure / sum.a;
-            output[i] = Display(new Color(
-                sum.r * unpremultiply, sum.g * unpremultiply,
-                sum.b * unpremultiply, sum.a / (SampleScale * SampleScale * SubpixelSamples)));
-        }
-        return output;
-    }
-
-    private static Color32 Display(Color linear)
-    {
-        // One exposure/shoulder multiplier for the entire RGB vector. Applying
-        // r/(1+r), g/(1+g), b/(1+b) independently changed their ratios: saturated
-        // red/copper turned pink and coloured metal highlights became white.
-        // A peak-channel shoulder preserves linear chromaticity and fits every
-        // channel into the output gamut without independent clipping. Neutral
-        // colours retain the original shoulder. Alpha is coverage, not radiance.
-        var shoulder = 1f / (1f + Mathf.Max(linear.r, Mathf.Max(linear.g, linear.b)));
-        return (Color32)new Color(
-            Mathf.LinearToGammaSpace(linear.r * shoulder),
-            Mathf.LinearToGammaSpace(linear.g * shoulder),
-            Mathf.LinearToGammaSpace(linear.b * shoulder), linear.a);
+        // Resolve, CopyTexture and UI sampling are ordered on one graphics queue.
+        // No async-compute fence or CPU wait is needed, including on D3D11.
+        bool current = _revision == BridgePreviewState.Revision &&
+            _visit == BridgePreviewState.DetailToken && OutputSize == BridgePreviewState.Viewport;
+        Finish(current ? _gpu.Publish(_visit, _shadedCapture, _capture) : string.Empty, string.Empty);
+        if (current && !_disposed) _gpu.UpdateNavigator();
     }
 
     private void Finish(string image, string error, Exception? cause = null)
     {
         _camera.Camera.enabled = false;
-        _stage.SetVisible(false);
+        if (!_motion || error.Length != 0) _stage.SetVisible(false);
         RenderPipelineManager.endCameraRendering -= OnRendered;
         var completion = _completion;
         _completion = null;
-        _accumulated = null;
         if (error.Length != 0)
         {
             var message = $"Preview render failed: stage={error}; request={_diagnosticId}; "
                 + $"selection={_selectionKey.Replace('\n', '/')}; "
-                + $"frames={Time.frameCount - _startedFrame}; completedSamples={_sampleIndex}/{SubpixelSamples}; "
-                + $"output={ImageWidth}x{ImageHeight}; raster={ImageWidth * SampleScale}x{ImageHeight * SampleScale}.";
+                + $"frames={Time.frameCount - _startedFrame}; "
+                + $"output={ImageWidth}x{ImageHeight}; raster={_pass.Target.width}x{_pass.Target.height}.";
             if (cause != null) BridgePreviewCleanup.Warn(cause, message);
             else
             {
@@ -327,7 +315,6 @@ internal sealed class BridgePreviewRenderer : IDisposable
         if (_disposed) return;
         _disposed = true;
         _completion = null;
-        _accumulated = null;
         BridgePreviewCleanup.Run(() => RenderPipelineManager.endCameraRendering -= OnRendered,
             "Could not unsubscribe the preview camera.");
         if (_camera != null)
@@ -341,13 +328,8 @@ internal sealed class BridgePreviewRenderer : IDisposable
                 BridgePreviewCleanup.Destroy(component);
         }, "Could not release preview lighting components.");
         BridgePreviewCleanup.Destroy(_lightingProfile);
-        BridgePreviewCleanup.Release(_capture);
-        BridgePreviewCleanup.Run(() => _shadedHandle?.Release(), "Could not release the preview HDR handle.");
-        BridgePreviewCleanup.Destroy(_readbackPixels);
-        BridgePreviewCleanup.Destroy(_readbackCoverage);
-        _readbackPixels = null;
-        _readbackCoverage = null;
-        BridgePreviewCleanup.Release(_shadedCapture);
+        ReleaseTargets();
+        BridgePreviewCleanup.Dispose(_gpu);
         BridgePreviewCleanup.Dispose(_camera);
         BridgePreviewCleanup.Dispose(_stage);
     }
@@ -364,6 +346,8 @@ internal sealed class BridgePreviewRenderer : IDisposable
         internal RTHandle ShadedTarget = null!;
         internal BridgePreviewDrawList Draws = null!;
         internal int RenderCount;
+        internal bool Motion;
+        private float _nextBindingRefresh;
         internal Exception? Failure;
 
         protected override void Execute(CustomPassContext ctx)
@@ -374,7 +358,14 @@ internal sealed class BridgePreviewRenderer : IDisposable
             var infoviewKeyword = Shader.IsKeywordEnabled("INFOVIEW_ON");
             try
             {
-                Draws.RefreshMaterialBindings();
+                // Streaming changes need periodic refresh, but rotating the
+                // camera does not invalidate every material and VT request.
+                float now = Time.realtimeSinceStartup;
+                if (!Motion || RenderCount <= TextureWarmupFrames || now >= _nextBindingRefresh)
+                {
+                    Draws.RefreshMaterialBindings();
+                    _nextBindingRefresh = now + 0.25f;
+                }
                 // BeforePostProcess still has unclipped linear HDR. Use HDRP's
                 // scaled RTHandle copy, not Blit over the backing allocation.
                 // The Forward redraw below is used for coverage only.

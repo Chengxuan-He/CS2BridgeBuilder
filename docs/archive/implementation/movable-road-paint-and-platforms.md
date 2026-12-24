@@ -12,7 +12,7 @@ Managed receiver clipping runs independently per input triangle in parallel. Ass
 
 ## Road and fixed platforms
 
-The road asphalt UV patch now excludes the prototype yellow edge stripe at U=0.1953125. Moving sidewalks continue to use the native grating appearance.
+The road asphalt UV patch now excludes the prototype yellow edge stripe at $U=0.1953125$. Moving sidewalks continue to use the native grating appearance.
 
 Both fixed sidewalk platforms retain their original structural faces, UVs and native material at every LOD. Their replacement masks and fragment overrides no longer remove these faces. The generated selected-road surface excludes the corresponding fixed sidewalk domain, preventing a duplicate surface. The fixed carriageway remains generated from the selected road. Platform width follows the existing measured structural transformation; original Z coordinates are unchanged. Road-object placement continues to use its original complete motion partition, independently of road-face exclusion.
 
@@ -22,7 +22,7 @@ Offline native face inspection identified 92, 70 and 28 retained fixed-sidewalk/
 
 The real saved sample `b62023176-6b2e-4187-a04b-8e28317ebb1d` predates this repair. Its log records 75 serialized Prefabs, 3 independent marking objects, 211 ms marking processing, 480 ms generator work and 720 ms through native publication. Its type log lists 76 owned nodes before serialization; these two counts are distinct stages. This confirms the earlier compaction improved the old 523-Prefab graph, but does not measure this repair.
 
-Read-only decoding of that sample found positively wound replacement platform triangles covering X=10.400024..13.5 and Z=78.15039..90 on the positive end. Therefore the reported visual defect cannot honestly be attributed simply to absent vertices. This repair restores the prototype's complete fixed-platform rendering representation instead of adding another overlapping surface. Its visual effectiveness remains unverified.
+Read-only decoding of that sample found positively wound replacement platform triangles covering $X=10.400024\ldots 13.5$ and $Z=78.15039\ldots 90$ on the positive end. Therefore the reported visual defect cannot honestly be attributed simply to absent vertices. This repair restores the prototype's complete fixed-platform rendering representation instead of adding another overlapping surface. Its visual effectiveness remains unverified.
 
 Release compilation succeeded, and all 12 installed payload files matched the build output. The final installation backup contains 18 original files under `artifacts/backups/remove-marking-object-path-20261017-101637/`. No game-created sample exists for this build yet. Compilation does not verify painted appearance, open/closed movement, distant LODs or cold loading. These still require human verification with a newly created Draw01 bridge.
 
@@ -31,7 +31,7 @@ Earlier automatic approval review rejected affected-asset cleanup. No alternate 
 
 ## 2026-10-17 follow-up: fixed carriageway cap and prototype UV projection
 
-The user's new comparison identifies the missing pale area across the carriageway, not the side platforms restored above. The prior repair did not address this area. Native LOD0 faces 2674-2677 place the fixed carriageway concrete between the leaf joint at absolute Z=83.740234375 and the node end at absolute Z=90. The appearance partition now assigns this region the native concrete atlas, while retaining selected-road geometry and lane layout. It is not an extra white overlay or a new material.
+The user's new comparison identifies the missing pale area across the carriageway, not the side platforms restored above. The prior repair did not address this area. Native LOD0 faces 2674-2677 place the fixed carriageway concrete between the leaf joint at absolute $Z=83.740234375$ and the node end at absolute $Z=90$. The appearance partition now assigns this region the native concrete atlas, while retaining selected-road geometry and lane layout. It is not an extra white overlay or a new material.
 
 The previous converter repeated a native atlas rectangle using the selected network material's UVs. Those coordinates belong to a different shader representation, producing incorrect physical texture size. Converted road surfaces now use measured prototype object-space UV gradients before atlas repetition and clipping. Tangents and handedness follow the projected axes. Already-compatible existing object materials retain their own UVs.
 
@@ -71,9 +71,9 @@ Branch increment `15cd2ff` was integrated. Release compilation and all 12 instal
 ## 2026-10-17: repeated pale gutter and selected-road sidewalks
 
 The reported longitudinal pale stripes correspond to an atlas-selection defect. The previous
-asphalt minimum U was 0.0124359130859375 (texel X=50.9375 in the original 4096 atlas).
+asphalt minimum U was 0.0124359130859375 (texel $X=50.9375$ in the original 4096 atlas).
 Inspection of the original base-color pixels places that coordinate in the pale gutter adjacent
-to the asphalt: at raw row 2800, X=51 is RGB (119,116,111), while X=100 is (71,71,71).
+to the asphalt: at raw row 2800, $X=51$ is RGB (119,116,111), while $X=100$ is (71,71,71).
 Repeating this rectangle repeated the gutter across the road independently of generated markings.
 The asphalt minimum is now X=96/4096, inside the asphalt with an interior margin. The native
 UV-per-metre gradient is retained by adjusting the physical repeat width for the cropped rectangle.

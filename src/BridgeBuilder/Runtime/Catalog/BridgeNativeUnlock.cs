@@ -47,7 +47,7 @@ internal static class BridgeNativeUnlock
         return BridgeUnlockGraph.Visit(root, Expand, Resolve) ? values[root] : null;
     }
 
-    private static bool? EvaluateInitialized(PrefabBase prefab, PrefabSystem system,
+    internal static bool? EvaluateInitialized(PrefabBase prefab, PrefabSystem system,
         Unity.Entities.EntityManager manager, bool reportFailure)
     {
         if (!system.TryGetEntity(prefab, out var entity) || !manager.Exists(entity)

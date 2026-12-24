@@ -84,7 +84,7 @@ internal static class BridgeAssetPack
         catch (UnauthorizedAccessException error) when (inspectionPaths != null)
         {
             if (error is BridgeRequiredFilePermissionException) throw;
-            throw new BridgeRequiredFilePermissionException("prepare asset pack", PrefabName, error);
+            BridgeFileAccess.MarkPermission(error, "prepare asset pack", PrefabName); throw;
         }
         catch (Exception exception) when (!creating)
         {

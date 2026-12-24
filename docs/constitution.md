@@ -4,6 +4,10 @@ This document is normative within its stated scope. Responsibility-based placeme
 change requirement strength, existing specialist exceptions or explicit user authorizations.
 Specifications are equally normative; this separation introduces no new precedence hierarchy.
 
+## Exception semantics
+
+Exception types must describe the actual failure. Never change the exception type on rethrow. Use a bare rethrow or ExceptionDispatchInfo to preserve the original instance and stack. Record context separately. Non-I/O operations must never throw IOException, including when they prevent a file from being created or deleted.
+
 ## Native persistence and portable paths
 
 All project data files must use existing file extensions rather than inventing project-specific
@@ -133,6 +137,16 @@ Retain a non-English identifier, path, exact diagnostic or source quotation only
 ## Default documentation format
 
 Markdown is the default documentation representation. Follow [Documentation standards](documentation-standards.md) for canonical placement, presentation and evidence preservation.
+
+### Mathematical notation
+
+Write all mathematical formulas in LaTeX. Use `$...$` for inline math and `$$...$$`
+for display math. Enclose matrices in square brackets with `bmatrix` or
+`\left[...\right]`. Write determinants as $\det\left(A\right)$, replacing
+$A$ with the matrix or its name. Do not use vertical bars for determinants.
+Prefer $\frac{a}{b}$ for division, with the numerator and denominator grouped
+explicitly. Preserve literal source code, commands, identifiers and recorded output
+verbatim. Format the mathematical explanation separately.
 
 <a id="repository-non-negotiable-project-rules"></a>
 

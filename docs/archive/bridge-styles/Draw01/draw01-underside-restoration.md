@@ -49,7 +49,7 @@ and near/far transitions. No new in-game bridge was created by the agent.
 ## Carriageway thickness correction (2026-10-17)
 
 The previous lower-face-only selection left the carriageway slab open at its edges.
-The native carriageway spans Y = 9.5 to 9.800049 metres, a thickness of approximately
+The native carriageway spans $Y=9.5$ to 9.800049 metres, a thickness of approximately
 0.300049 metres. Inspection of the saved `b05ed8ace-a267-4b65-a192-54975a866a9d`
 mechanism confirmed that all 176 vertical closure triangles were absent at each of LOD0
 and LOD1. The data now restores 184 additional boundary triangles per level: 176 vertical

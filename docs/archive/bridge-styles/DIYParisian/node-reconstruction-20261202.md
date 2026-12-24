@@ -8,8 +8,8 @@ Existing saved owners and installed source assets were not changed.
 
 The installed source remains mod 135754 revision 4, `EuroArchBridgeLong`.
 [The original source record](implementation.md) identifies its archive and native
-LOD geometry. The original slab is source Y = 20. The construction datum is now
-Y = 19, giving a cumulative 1 m road-to-structure lowering. Every structural LOD
+LOD geometry. The original slab is source $Y=20$. The construction datum is now
+$Y=19$, giving a cumulative 1 m road-to-structure lowering. Every structural LOD
 contains that datum offline. The selected native road and its LowerHeight
 placement remain unchanged. Arch HeightRange is [-6.891249179840088, 1].
 
@@ -30,8 +30,8 @@ native Node position/rotation controls the complete pier. Native road sections,
 rounded ends, aggregate and traffic definitions remain selected-road owned.
 
 The measured source halves are translated about their original repeat plane.
-Their Y/Z sections are not stretched. Their shared plane is Z = 0; inward cut
-planes are Z = +/-2.23291015625. The positive source relief retains its original
+Their Y/Z sections are not stretched. Their shared plane is $Z=0$; inward cut
+planes are $Z=\pm 2.23291015625$. The positive source relief retains its original
 0.0087890625 m asymmetry. The deforming arch occupies the full native edge domain
 and enters the closed rigid pier. No additional entity nodes are introduced.
 
@@ -67,7 +67,7 @@ records exact regenerated numerical-resource comparison and these checks:
 
 Native decoded cap normals (`artifacts/deck-height-followup-20261202/parisian/cap-native-normals.json`)
 confirm the selected donor corners point toward the corresponding cut exterior:
-exact +/-Z at LOD0/1 and normal-dot-target >= 0.99999988 at LOD2.
+exact +/-Z at LOD0/1 and $\mathrm{normal}\cdot\mathrm{target}\ge0.99999988$ at LOD2.
 
 The initial height-only checks and old fixed-node captures remain in the evidence
 directory for diagnosis; they are not acceptance of this reconstructed node path.

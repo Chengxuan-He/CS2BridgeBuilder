@@ -49,7 +49,7 @@ datum in the source and remains so.
 
 Olympic has two side arch frames and transverse connectors. Its inner rigid pier
 faces are at source X +/-14.75 m; the full outer source extent is +/-16.625 m.
-The construction frame is `(source Z, source Y - 12.85986328125, -source X)`.
+The construction frame is $(Z_{\mathrm{source}},Y_{\mathrm{source}}-12.85986328125,-X_{\mathrm{source}})$.
 The root's 10 m mesh translation is accounted for by the global deck datum.
 Offline barycentric cuts produce nine roles: continuous arch plus each end's
 lower footing, two upper side columns and transverse connector. The lower/upper
@@ -114,7 +114,7 @@ shared recorded-render factory. No project-derived LOD formula is introduced.
 Source structural materials and UV coordinates are retained. Olympic's emissive
 component is preserved. Neither design contains a source road-running cap or
 source railing to replace the selected native elevated road. Selected-road
-railings remain on the run. Structural UV V=1 occurs in the source; no general
+railings remain on the run. Structural UV $V=1$ occurs in the source; no general
 UV clamp is authorized here. An attempted GO-specific clamp was reverted and its
 six numerical artifacts moved to `E:/unused/artdeco-uv-scope-20261121-023939`.
 Actual native network sampling at these endpoint coordinates remains an explicit

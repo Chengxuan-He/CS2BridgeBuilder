@@ -84,14 +84,14 @@ const publication = read('src/BridgeBuilder/Systems/BridgePublicationSystem.cs')
 assert(!publication.includes('Log.Error(') && publication.includes('WarnCreationIO(report)'));
 assert(generation.includes('report.FileError == null || report.FileWarningShown'));
 assert(generation.includes('RuntimeUiText.Get("CreationFileWarning", file.Message)'));
-assert(generation.includes('RequireCreated(report)') && generation.includes('RuntimeUiText.Get("CreationNotCommitted"'),
-    'An uncommitted bridge must surface its creation failure');
+assert(!generation.includes('new System.IO.IOException(') && !generation.includes('CreationNotCommitted') && generation.includes('WarnCreationIO(ExportReport report) => WarnFileOnly(report)'),
+    'Only a file failure may raise a creation dialog');
 assert.equal((generation.match(/new ExportReport\(logIssues: false\)/g) || []).length, 2,
     "Reports aggregate diagnostics; permanent failures are surfaced once by Finish");
 const renderer = read(`${runtime}/Preview/BridgePreviewRenderer.cs`);
-assert(renderer.includes('Finish(string.Empty, "RenderReadFailed", exception)') && renderer.includes('Finish(string.Empty, "RenderFailed", failure)') &&
+assert(renderer.includes('Finish(string.Empty, "RenderFailed", exception)') && renderer.includes('Finish(string.Empty, "RenderFailed", failure)') &&
     renderer.includes('BridgePreviewCleanup.Warn(cause, message)') && renderer.includes('stage={error}') && !renderer.includes('Mod.Log.Info('),
-    'Keep technical readback/render failure diagnostics without error popups');
+    'Keep technical GPU resolve/render failure diagnostics without error popups');
 const deletion = generation.slice(generation.indexOf('private void FailDeletion('), generation.indexOf('private HashSet<string> LoadedExportNames'));
 assert.equal((deletion.match(/Log\.Error\(/g) || []).length, 2, 'Keep explicit deletion failure diagnostics');
 for (const message of ['Bridge preview continuation failed.', 'Cancelled preview cleanup failed.', 'Material preparation failure callback failed;', 'Could not activate runtime bridge',

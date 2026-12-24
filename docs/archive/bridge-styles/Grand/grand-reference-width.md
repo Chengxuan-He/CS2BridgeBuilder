@@ -5,7 +5,7 @@ the 1 m audit limit, including deployment. It does not authorize other large cor
 
 The bridge/grand source change is integrated into dev without replacing the
 other current runtime/UI changes. Native Grand pylon and pillar reference road
-widths are 19 m (4 * 3 m carriageways + 2 * 3.5 m sidewalks), not 12 m.
+widths are 19 m ($4\times3\,\mathrm{m}$ of carriageways plus $2\times3.5\,\mathrm{m}$ of sidewalks), not 12 m.
 BXP's separate reference is unchanged.
 
 Retained current sample b9992141f-7caf-4a09-b588-069b1cbe7bde:

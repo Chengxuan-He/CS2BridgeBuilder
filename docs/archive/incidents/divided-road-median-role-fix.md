@@ -19,7 +19,7 @@ The native geometry was decoded from Content/Game/Blob.cok, entry `Median2_e3b52
 - Geometry CID: `61ff20f7140db6ddb6fe95db7533d170`.
 - SHA-256: `7377a7dddebfeb6113303793279e42be9ae31b01278912641b970760b0047a93`.
 - One mesh; 252 vertices; 672 indices; 224 triangles.
-- Raised profile spans approximately X=-0.6 to +0.6, with lower margins reaching X=-1 and +1. These measurements are offline evidence, not runtime classification thresholds.
+- Raised profile spans approximately $X=-0.6$ to +0.6, with lower margins reaching $X=-1$ and +1. These measurements are offline evidence, not runtime classification thresholds.
 - Object producer rule 0 references Street Light Double Placeholder at the centreline.
 
 Median Intersection Piece 2 has geometry CID `dac11ed9cbc727bc8dcb1c6982d81ca4`, already covered by the existing 63-triangle intersection mapping. No duplicate case is needed.

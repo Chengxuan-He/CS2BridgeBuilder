@@ -114,7 +114,7 @@ references and no float/vector overrides. Current template17 resolves world scal
 non-VT, with original base PBR identities plus zero control and no vector overrides.
 Current template13 has UV0Scale=(1,1) and UV0Offset=(0,0). Both current template objects
 were compared against retained complete metadata and match. The actual Default
-fragment computes `uploadedUV * UV0Scale + UV0Offset` before PBR sampling.
+fragment computes $\mathrm{uploadedUV}\cdot\mathrm{UV0Scale}+\mathrm{UV0Offset}$ before PBR sampling.
 Consequently no hidden target-default scale or offset was found: final base sampling
 retains uploaded UV. The three saved road LODs have approximately 0.125/0.03125 UV/m,
 or 128 texels/m for the retained 1024x4096 base image. The independent world image's

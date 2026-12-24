@@ -9,7 +9,7 @@ new SwingBridge road markings disappeared. Actual owner
 presence and depth inclusion were therefore insufficient acceptance checks.
 
 The native DefaultDecal fragment's depth alpha is
-`f = saturate(4 * (0.5 - abs(normalizedY))); alpha *= f*f*(3 - 2*f)`.
+$f=\operatorname{saturate}(4(0.5-\lvert\mathrm{normalizedY}\rvert)),\quad\alpha\gets\alpha f^2(3-2f)$.
 The extracted actual shader is `BH/Decals/DefaultDecalShader`, with the inspected
 instructions in `work/custom160/decal-pixel-44.asm` immediately after depth clipping.
 The failed output put the top approximately 1 mm above the lower boundary, yielding

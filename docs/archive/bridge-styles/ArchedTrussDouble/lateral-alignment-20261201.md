@@ -6,11 +6,11 @@ This 2026-12-01 offline record covers the lower structural layer of ArchedTrussD
 
 ## Measured interface
 
-Pitt's source road width is 15.4364013671875 m. The main vertical side datum is X = ±8.576904296875 m: all twenty regular vertical members and all four terminal side pieces share this centre. The central wider member differs by 0.00006103515625 m because of source quantization. The aggregate curved-arch bounds and transverse crossbeam envelope are not the vertical side datum.
+Pitt's source road width is 15.4364013671875 m. The main vertical side datum is $X=\pm 8.576904296875$ m: all twenty regular vertical members and all four terminal side pieces share this centre. The central wider member differs by 0.00006103515625 m because of source quantization. The aggregate curved-arch bounds and transverse crossbeam envelope are not the vertical side datum.
 
-Hollow's source road opening remains 18 m. Its principal side members occupy X = ±[9, 9.5] m, centred at ±9.25 m. At the same selected width the lower assembly was inward by 0.60870361328125 m per side. Its virtual reference-road parameter is now 16.7825927734375 m; the original source opening and source coordinates have not changed. Existing signed side coefficients and continuous crossing-member coefficients produce the added displacement without runtime correction logic.
+Hollow's source road opening remains 18 m. Its principal side members occupy $\lvert X\rvert\in [9, 9.5]$ m, centred at ±9.25 m. At the same selected width the lower assembly was inward by 0.60870361328125 m per side. Its virtual reference-road parameter is now 16.7825927734375 m; the original source opening and source coordinates have not changed. Existing signed side coefficients and continuous crossing-member coefficients produce the added displacement without runtime correction logic.
 
-At selected width W, the aligned lower principal side centre is ±(W/2 + 0.85870361328125), with the positive-side interval [W/2 + 0.60870361328125, W/2 + 1.10870361328125]. Both lower decks retain their -10 m native reference plane.
+At selected width W, the aligned lower principal side centre is $\pm\left(\frac{W}{2}+0.85870361328125\right)$, with the positive-side interval $\left[\frac{W}{2}+0.60870361328125,\frac{W}{2}+1.10870361328125\right]$. Both lower decks retain their -10 m native reference plane.
 
 ## Derived Double output and checks
 

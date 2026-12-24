@@ -14,6 +14,8 @@ internal enum RoadRailingPolicy
     KeepOnRun,
     /// <summary>The archetype carries no ordinary road railing on the run; retain it only at joins.</summary>
     EndsAndNodesOnly,
+    /// <summary>The prototype supplies the run, bends and terminal. Keep only separate transition pieces.</summary>
+    TransitionsOnly,
 }
 
 /// <summary>
@@ -36,7 +38,7 @@ internal sealed class BridgeStyleDefinition
 
     /// <summary>Stored in the settings file and never translated.</summary>
     internal string Id { get; }
-    internal string[] Sources => BridgeStyleSources.For(Id);
+    internal string[][] Dependencies => BridgeStyleSources.For(Id);
     /// <summary>
     /// What an exported asset is called after the road name. Deliberately not the translated name:
     /// an asset that renamed itself when the player switched language would stop matching its own
@@ -90,10 +92,12 @@ internal static class BridgeStyleDefinitions
     internal const string Default = "Suspension";
     // Independent native mechanisms, not aliases. Admission does not imply a connected generator.
     internal static bool IsMovable(string? id) => id is "ClarkStreet" or "SwingBridge" or "Draw01" or "Draw02" or "Draw03" or "Lift01" or "Lift02" or "Lift03" or "Lift04" or "Lift05" or "PedestrianDraw01" or "PedestrianDraw02";
-    internal static bool IsQuasi(string? id) => id is "Quay" or "Pier" or "Dam";
+    internal static bool IsQuasi(string? id) => id is "Quay" or "QuayShallow" or "QuayDeep" or "Dam" or "Pier" or "LeisurePier02" or "LeisurePier03" or "LeisurePier04" or "FerryPier" or "FishingPier" or "OilPier";
     internal static string Family(string id) => id switch
     {
-        "Quay" or "Pier" or "Dam" => "Quasi",
+        "Quay" or "QuayShallow" or "QuayDeep" => "Quay",
+        "Dam" => "Dam",
+        "Pier" or "LeisurePier02" or "LeisurePier03" or "LeisurePier04" or "FerryPier" or "FishingPier" or "OilPier" => "Pier",
         "Suspension" or "SuspensionDouble" or "Suspension01" or "Suspension02" or "SuspensionGolden"
             or "GoldenGate" or "GoldenGateDouble" or "Grand" => "Suspension",
         "CableStayed" or "Extradosed01" or "Extradosed02" or "Extradosed03" or "ExtradosedLarge" or "Nanpu" => "CableStayed",
@@ -142,7 +146,7 @@ internal static class BridgeStyleDefinitions
         "TrussArch03",
         "TiedArch",
         "Grand",
-        "Quay", "Pier", "Dam",
+        "Quay", "QuayShallow", "QuayDeep", "Pier", "LeisurePier02", "LeisurePier03", "LeisurePier04", "FerryPier", "FishingPier", "OilPier", "Dam",
     };
     /// <summary>The common catalogue, preview and generation admission rule.</summary>
     internal static string? GenerationUnsupportedReason(string? styleId, bool doubleDeck = false)
@@ -170,7 +174,7 @@ internal static class BridgeStyleDefinitions
         "ArtDecoViaduct" or "TrussViaduct" or "ArcPedestrian" or "CoveredPedestrian" or "GOViaduct" or "Nanpu" or "Lupu" => !doubleDeck,
         "DIYArtDecoOlympic" or "DIYArtDecoFourthStreet" or "DIYParisian" or "DIYTruss" or "DIYTrussApproach" or "ArchedTruss" => !doubleDeck,
         "ArchedTrussDouble" or "ArchedTrussHollow" => doubleDeck,
-        "Quay" or "Pier" or "Dam" => !doubleDeck,
+        _ when IsQuasi(styleId) => !doubleDeck,
         "GoldenGate" => !doubleDeck,
         "GoldenGateDouble" => doubleDeck,
         "Lift03" => doubleDeck,
@@ -201,6 +205,9 @@ internal static class BridgeStyleDefinitions
     /// </summary>
     internal static RoadRailingPolicy RoadRailingsOf(string? styleId) => styleId switch
     {
+        // Native pier sides supply the fence or raised curb.
+        "Pier" or "LeisurePier02" or "LeisurePier03" or "LeisurePier04" or
+        "FerryPier" or "FishingPier" or "OilPier" => RoadRailingPolicy.TransitionsOnly,
         // Road Side 0 is node-only in these road prototypes. TrussArchBridge01/03 are track
         // prototypes, and TrussArchBridge02 has its own structural outer railing instead.
         "Suspension01" or "SuspensionGolden" or "GoldenGate" or "GoldenGateDouble" or "Extradosed01" or "Extradosed02" or "Extradosed03" or "ExtradosedBridge" or // the separately discovered ExtradosedBridge04 family
@@ -349,7 +356,15 @@ internal static class BridgeStyleDefinitions
         new BridgeStyleDefinition("Grand", "Extra-Large Suspension Bridge", Numeric_BridgeStyleDefinitions_cs.Values.I32[30], // 23.2 over 2
  "grandbridge"),
         new BridgeStyleDefinition("Quay", "Quay", 0),
+        new BridgeStyleDefinition("QuayShallow", "Shallow Rib Quay", 0),
+        new BridgeStyleDefinition("QuayDeep", "Deep Rib Quay", 0),
         new BridgeStyleDefinition("Pier", "Pier", 0),
+        new BridgeStyleDefinition("LeisurePier02", "Leisure Pier 02", 0),
+        new BridgeStyleDefinition("LeisurePier03", "Leisure Pier 03", 0),
+        new BridgeStyleDefinition("LeisurePier04", "Leisure Pier 04", 0),
+        new BridgeStyleDefinition("FerryPier", "Ferry Pier", 0),
+        new BridgeStyleDefinition("FishingPier", "Fishing Pier", 0),
+        new BridgeStyleDefinition("OilPier", "Oil Pier", 0),
         new BridgeStyleDefinition("Dam", "Dam", 0),
     });
     /// <summary>The style a prefab belongs to, or null when it is not one of the named styles.</summary>

@@ -139,7 +139,7 @@ the source geometry but does not complete native road-connection acceptance.
 The saved steel piece declares width `23.7998047` m and height range
 `[0, 11.0463867]` m, while the selected running composition is 22.5 m wide.
 Native composition includes overhead width and height. At that road width the
-column's inner boundary is X=11.25 m and the upper assembly begins at Y=6.42578125 m.
+column's inner boundary is $X=11.25$ m and the upper assembly begins at $Y=6.42578125$ m.
 Consequently, the earlier controlled 22.5 m-wide, 4.5 m-high road-box test does not
 cover the bridge's complete composition envelope. A new investigation is tracing
 the actual edge/node composition, object ownership and temporary update path.

@@ -43,7 +43,7 @@ internal sealed class BridgeInspectionScope
                 }
             }
             catch (UnauthorizedAccessException error) when (error is not BridgeRequiredFilePermissionException)
-            { throw new BridgeRequiredFilePermissionException("enumerate", folder, error); }
+            { BridgeFileAccess.MarkPermission(error, "enumerate", folder); throw; }
             catch (Exception error) when (error is not UnauthorizedAccessException)
             {
                 // Cached Prefab paths cannot establish a complete inventory for this storage root.
@@ -58,8 +58,9 @@ internal sealed class BridgeInspectionScope
     internal readonly HashSet<string> UnreadableOwners = new(StringComparer.Ordinal);
     internal bool PrepareCaches(out string? error) => _caches.Prepare(out error);
 
+#if DEBUG && BRIDGE_PROFILING
     internal int CacheTraversals => _caches.Traversals;
-    internal int CacheHeaders => _caches.Headers;
+#endif
 
     internal HashSet<string> Paths(string owner) => _paths[owner];
 
@@ -79,7 +80,7 @@ internal sealed class BridgeInspectionScope
             if (BridgeDependencyPersistence.BelongsTo(path, owner)) _paths[owner].Add(path);
             return path;
         }
-        if (blocked != null) throw new IOException("Unconfirmed dependency source: " + blocked);
+        if (blocked != null) throw new BridgePathConflictException("Unconfirmed dependency source: " + blocked);
         return null;
     }
 

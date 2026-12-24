@@ -184,11 +184,7 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
     private void RunInspection(bool manual)
     {
 #if DEBUG
-        if (BridgeRenderDiagnosticSession.ReadOnlyAssets)
-        {
-            BridgeInspectionLog.Info("Bridge self-check migration/recovery deferred for explicit read-only render diagnostics.");
-            return;
-        }
+        if (BridgeRenderDiagnosticSession.ReadOnlyAssets) return;
 #endif
         var timer = System.Diagnostics.Stopwatch.StartNew();
         IsStartupInspection = true;
@@ -583,7 +579,7 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
             var retirementMs = timer.ElapsedMilliseconds - stageStart;
             var elapsedMs = timer.ElapsedMilliseconds;
             var otherMs = elapsedMs - discoveryMs - dependencyMs - validationMs - portableMs - namesMs - layoutMs - retirementMs;
-            BridgeInspectionLog.Info($"Bridge self-check result: elapsedMs={elapsedMs}, validationMs={validationMs}, retirementMs={retirementMs}, discoveryMs={discoveryMs}, dependencyMs={dependencyMs}, portableMs={portableMs}, namesMs={namesMs}, layoutMs={layoutMs}, otherMs={otherMs}, owners={owners.Count}, cacheTraversals={scope.CacheTraversals}, cacheHeaders={scope.CacheHeaders}, removed={removed}, migrated={report.Count(BridgeSelfCheckReport.Outcome.Migrated)}, protectedChangedOwners={_copiedOwners.Count}, removalErrors={removalErrors}, migrationErrors={migrationErrors}, manual={manual}, unfinished={report.Count(BridgeSelfCheckReport.Outcome.Unfinished)}, restartRequired={report.RequiresRestart}");
+            BridgeInspectionLog.Info($"Bridge self-check result: elapsedMs={elapsedMs}, validationMs={validationMs}, retirementMs={retirementMs}, discoveryMs={discoveryMs}, dependencyMs={dependencyMs}, portableMs={portableMs}, namesMs={namesMs}, layoutMs={layoutMs}, otherMs={otherMs}, owners={owners.Count}, removed={removed}, migrated={report.Count(BridgeSelfCheckReport.Outcome.Migrated)}, protectedChangedOwners={_copiedOwners.Count}, removalErrors={removalErrors}, migrationErrors={migrationErrors}, manual={manual}, unfinished={report.Count(BridgeSelfCheckReport.Outcome.Unfinished)}, restartRequired={report.RequiresRestart}");
         }
         catch (UnauthorizedAccessException)
         {

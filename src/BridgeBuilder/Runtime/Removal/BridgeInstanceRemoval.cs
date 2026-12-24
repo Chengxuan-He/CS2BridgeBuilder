@@ -9,7 +9,7 @@ using Unity.Entities;
 
 namespace BridgeBuilder.Runtime;
 
-/// <summary>Only placed network topology is owned by a bridge deletion, never composition caches.</summary>
+/// <summary>Collect placed networks and their private attachments, never composition caches.</summary>
 internal sealed class BridgeInstanceRemoval
 {
     internal readonly HashSet<Entity> DeletedEntities = new();
@@ -25,7 +25,13 @@ internal sealed class BridgeInstanceRemoval
     // Capture per-instance provenance before the original edge disappears and a
     // junction changes prefab. Updated neighbouring roads never enter this map.
     private readonly Dictionary<Entity, Entity> _instanceNetworks = new();
+    private readonly Dictionary<Entity, HashSet<Entity>> _junctionOrigins = new();
     private System.Func<Entity, Entity, bool>? _privateObject;
+    private readonly Dictionary<Entity, (Entity Network, Entity Host, Entity Prefab)> _attachments = new();
+    private readonly Dictionary<Entity, Entity> _edgeOwners = new();
+    private readonly HashSet<Entity> _nativeNetworks = new();
+    private readonly HashSet<Entity> _sharedConnections = new();
+    private string? _attachmentError;
     private bool _applied;
     private readonly HashSet<Entity> _targetPrefabs = new();
     private readonly HashSet<Entity> _appliedUpdates = new();
@@ -64,6 +70,17 @@ internal sealed class BridgeInstanceRemoval
 
     internal static BridgeInstanceRemoval Collect(EntityManager manager, HashSet<Entity> prefabs,
         System.Func<Entity, Entity, bool>? privateObject = null)
+    {
+        try { return CollectCore(manager, prefabs, privateObject); }
+        catch (System.Exception error)
+        {
+            // Never authorize a partially collected graph.
+            return new BridgeInstanceRemoval { _attachmentError = error.ToString() };
+        }
+    }
+
+    private static BridgeInstanceRemoval CollectCore(EntityManager manager, HashSet<Entity> prefabs,
+        System.Func<Entity, Entity, bool>? privateObject)
     {
         var plan = new BridgeInstanceRemoval { _privateObject = privateObject };
         plan._targetPrefabs.UnionWith(prefabs);
@@ -125,7 +142,132 @@ internal sealed class BridgeInstanceRemoval
                 plan.DeletedEntities.Add(node);
             else plan.UpdatedEntities.Add(node);
         }
+        if (plan.ReadAttachments(manager, plan._attachments, plan._edgeOwners, out var error))
+            plan.DeletedEntities.UnionWith(plan._attachments.Keys);
+        else plan._attachmentError = error;
         return plan;
+    }
+
+    // Follow only reciprocal ownership from confirmed instances. Rebuild this
+    // snapshot before mutation so a changed host cannot inherit earlier consent.
+    private bool ReadAttachments(EntityManager manager,
+        Dictionary<Entity, (Entity Network, Entity Host, Entity Prefab)> links,
+        Dictionary<Entity, Entity> edgeOwners, out string reason)
+    {
+        reason = string.Empty;
+        if (_privateObject == null) return true;
+        var pending = new Queue<(Entity Entity, Entity Network, Entity RequiredEnd)>();
+        var courses = new Dictionary<Entity, (Entity Owner, Entity End)>();
+        var checkedOwners = new Dictionary<Entity, HashSet<Entity>>();
+        foreach (var target in DeletedEntities)
+        {
+            if (_attachments.ContainsKey(target) || !HasInitializedPrefab(manager, target)) continue;
+            var network = manager.GetComponentData<PrefabRef>(target).m_Prefab;
+            if (manager.HasBuffer<Game.Buildings.InstalledUpgrade>(target))
+                pending.Enqueue((target, network, Entity.Null));
+            if (!manager.HasComponent<Edge>(target)) continue;
+            if (!courses.TryGetValue(network, out var course))
+            {
+                if (manager.HasBuffer<Game.Prefabs.SubObject>(network))
+                    foreach (var slot in manager.GetBuffer<Game.Prefabs.SubObject>(network, true))
+                    {
+                        if ((slot.m_Flags & SubObjectFlags.MakeOwner) != 0)
+                            course.Owner = slot.m_Prefab;
+                        else if ((slot.m_Flags & SubObjectFlags.EndPlacement) != 0)
+                            course.End = slot.m_Prefab;
+                    }
+                courses.Add(network, course);
+            }
+            var owner = manager.HasComponent<Owner>(target)
+                ? manager.GetComponentData<Owner>(target).m_Owner : Entity.Null;
+            if (owner != Entity.Null) edgeOwners.Add(target, owner);
+            if (course.Owner != Entity.Null && (!manager.Exists(owner) || !HasInitializedPrefab(manager, owner)
+                || manager.GetComponentData<PrefabRef>(owner).m_Prefab != course.Owner))
+            {
+                reason = $"Missing or conflicting course owner for {target}.";
+                return false;
+            }
+            // An external host can own the selected network without belonging to it.
+            if (owner == Entity.Null || (DeletedEntities.Contains(owner) && !_attachments.ContainsKey(owner))) continue;
+            if (!manager.Exists(owner))
+            {
+                reason = $"Missing owner of edge {target}.";
+                return false;
+            }
+            if (!_privateObject(network, owner))
+            {
+                if (!_privateObject(Entity.Null, owner)) continue;
+                reason = $"Conflicting private owner of edge {target}.";
+                return false;
+            }
+            if (!checkedOwners.TryGetValue(owner, out var members))
+            {
+                if (!LiveAttachment(manager, owner) || !manager.HasBuffer<SubNet>(owner))
+                {
+                    reason = $"Missing reciprocal network owner for {target}.";
+                    return false;
+                }
+                members = new HashSet<Entity>();
+                foreach (var entry in manager.GetBuffer<SubNet>(owner, true)) members.Add(entry.m_SubNet);
+                checkedOwners.Add(owner, members);
+                links.Add(owner, (network, Entity.Null, manager.GetComponentData<PrefabRef>(owner).m_Prefab));
+                pending.Enqueue((owner, network, course.Owner == Entity.Null ? Entity.Null : course.End));
+            }
+            if (!members.Contains(target) || links[owner].Network != network)
+            {
+                reason = $"Unconfirmed owner {owner} for network edge {target}.";
+                return false;
+            }
+        }
+        while (pending.Count != 0)
+        {
+            var (host, network, requiredEnd) = pending.Dequeue();
+            if (manager.HasBuffer<Game.Buildings.InstalledUpgrade>(host))
+            {
+                foreach (var entry in manager.GetBuffer<Game.Buildings.InstalledUpgrade>(host, true))
+                {
+                    var child = entry.m_Upgrade;
+                    if (!LiveAttachment(manager, child) || !manager.HasComponent<Game.Buildings.ServiceUpgrade>(child)
+                        || !manager.HasComponent<Owner>(child) || manager.GetComponentData<Owner>(child).m_Owner != host
+                        || !_privateObject(network, child) || links.ContainsKey(child))
+                    {
+                        reason = $"Unconfirmed installed upgrade {child} on {host}.";
+                        return false;
+                    }
+                    var prefab = manager.GetComponentData<PrefabRef>(child).m_Prefab;
+                    if (prefab == requiredEnd) requiredEnd = Entity.Null;
+                    links.Add(child, (network, host, prefab));
+                    pending.Enqueue((child, network, Entity.Null));
+                }
+            }
+            if (requiredEnd != Entity.Null)
+            {
+                reason = $"Missing required endpoint on {host}.";
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static bool LiveAttachment(EntityManager manager, Entity entity) =>
+        manager.Exists(entity) && HasInitializedPrefab(manager, entity)
+        && !manager.HasComponent<Temp>(entity) && !manager.HasComponent<PrefabData>(entity)
+        && !manager.HasComponent<NetCompositionData>(entity)
+        && !manager.HasComponent<Edge>(entity) && !manager.HasComponent<Node>(entity);
+
+    private bool ConfirmAttachments(EntityManager manager, out string reason)
+    {
+        var current = new Dictionary<Entity, (Entity Network, Entity Host, Entity Prefab)>();
+        var owners = new Dictionary<Entity, Entity>();
+        if (!ReadAttachments(manager, current, owners, out reason)) return false;
+        reason = "Attachment ownership changed during removal.";
+        if (current.Count != _attachments.Count || owners.Count != _edgeOwners.Count) return false;
+        foreach (var edge in owners)
+            if (!_edgeOwners.TryGetValue(edge.Key, out var owner) || owner != edge.Value) return false;
+        foreach (var pair in current)
+            if (!_attachments.TryGetValue(pair.Key, out var existing) || !existing.Equals(pair.Value)) return false;
+        reason = string.Empty;
+        return true;
     }
 
     private static bool Initialized(EntityManager manager, Entity prefab) =>
@@ -194,16 +336,27 @@ internal sealed class BridgeInstanceRemoval
 
     internal bool CanApply(EntityManager manager, out string reason)
     {
+        try { return CheckGraph(manager, out reason); }
+        catch (System.Exception error) { reason = error.ToString(); return false; }
+    }
+
+    private bool CheckGraph(EntityManager manager, out string reason)
+    {
         if (_applied) { reason = string.Empty; return true; }
+        if (_attachmentError != null) { reason = _attachmentError; return false; }
+        if (!ConfirmAttachments(manager, out reason)) return false;
+        _nativeNetworks.Clear();
+        _sharedConnections.Clear();
         _survivingNodePrefabs.Clear();
         _nodeChanges.Clear();
         _children.Clear();
         _retainedAnchors.Clear();
         _transferred.Clear();
         _instanceNetworks.Clear();
+        _junctionOrigins.Clear();
         foreach (var target in DeletedEntities)
-            if (!ReadableNetwork(manager, target)
-                || !_targetPrefabs.Contains(manager.GetComponentData<PrefabRef>(target).m_Prefab))
+            if (!_attachments.ContainsKey(target) && (!ReadableNetwork(manager, target)
+                || !_targetPrefabs.Contains(manager.GetComponentData<PrefabRef>(target).m_Prefab)))
             {
                 reason = $"Cannot delete {target} with incomplete native network references.";
                 return false;
@@ -231,22 +384,88 @@ internal sealed class BridgeInstanceRemoval
                 + "Restore missing network dependencies first.";
             return false;
         }
+        return ConfirmSubNetworks(manager, out reason) && CheckObjectLinks(manager, out reason);
+    }
+
+    // Native SubElementDeleteSystem consumes the parent's buffer. Observe its
+    // exclusive children, but leave shared nodes to native ownership handoff.
+    private bool ConfirmSubNetworks(EntityManager manager, out string reason)
+    {
+        reason = string.Empty;
+        var nodes = new HashSet<Entity>();
         foreach (var parent in DeletedEntities)
         {
-            if (!manager.Exists(parent) || !manager.HasBuffer<SubNet>(parent)) continue;
+            if (!manager.HasBuffer<SubNet>(parent)) continue;
             foreach (var entry in manager.GetBuffer<SubNet>(parent, true))
             {
                 var child = entry.m_SubNet;
-                // Native SubElementDeleteSystem reads ConnectedEdge before checking
-                // Deleted on the child. Even an exclusive node needs readable links.
+                if (_attachments.ContainsKey(parent) && manager.HasComponent<Edge>(child)
+                    && (!manager.HasComponent<Owner>(child) || manager.GetComponentData<Owner>(child).m_Owner != parent))
+                {
+                    reason = $"Subnetwork {child} does not belong to {parent}.";
+                    return false;
+                }
                 bool retiring = DeletedEntities.Contains(child) || manager.HasComponent<Deleted>(child);
                 if ((retiring || _retainedAnchors.Contains(child))
                     && SafeSubNetConnections(manager, child, retiring)) continue;
+                if (!retiring && !_retainedAnchors.Contains(child)
+                    && manager.Exists(child) && !manager.HasComponent<Temp>(child)
+                    && !manager.HasComponent<PrefabData>(child) && !manager.HasComponent<NetCompositionData>(child)
+                    && manager.HasComponent<Owner>(child) && manager.GetComponentData<Owner>(child).m_Owner == parent
+                    && ReadableNetwork(manager, child))
+                {
+                    if (manager.HasComponent<Edge>(child))
+                    {
+                        var origin = _attachments.TryGetValue(parent, out var link)
+                            ? link.Network : manager.GetComponentData<PrefabRef>(parent).m_Prefab;
+                        if (_privateObject?.Invoke(Entity.Null, child) == true && !_privateObject(origin, child))
+                        {
+                            reason = $"Conflicting private subnetwork {child} on {parent}.";
+                            return false;
+                        }
+                        _nativeNetworks.Add(child);
+                        continue;
+                    }
+                    nodes.Add(child);
+                    if (SafeSubNetConnections(manager, child, true))
+                    {
+                        _nativeNetworks.Add(child);
+                        continue;
+                    }
+                    if (SafeSubNetConnections(manager, child, false))
+                    {
+                        _sharedConnections.Add(child);
+                        continue;
+                    }
+                }
                 reason = $"Retiring parent {parent} still lists an unprotected subnetwork {child}.";
                 return false;
             }
         }
-        return CheckObjectLinks(manager, out reason);
+        if (nodes.Count == 0) return true;
+        using var query = manager.CreateEntityQuery(NetworkQuery());
+        using var entities = query.ToEntityArray(Allocator.Temp);
+        foreach (var edge in entities)
+        {
+            if (!manager.HasComponent<Edge>(edge) || manager.HasComponent<Deleted>(edge)
+                || DeletedEntities.Contains(edge) || _nativeNetworks.Contains(edge)) continue;
+            var endpoints = manager.GetComponentData<Edge>(edge);
+            if (MissingConnection(endpoints.m_Start, edge) || MissingConnection(endpoints.m_End, edge))
+            {
+                reason = $"Unconfirmed auxiliary network connection on {edge}.";
+                return false;
+            }
+        }
+        return true;
+
+        bool MissingConnection(Entity node, Entity edge)
+        {
+            if (!nodes.Contains(node)) return false;
+            if (_nativeNetworks.Contains(node)) return true;
+            foreach (var link in manager.GetBuffer<ConnectedEdge>(node, true))
+                if (link.m_Edge == edge) return false;
+            return true;
+        }
     }
 
     // ReferencesSystem indexes these buffers on Updated/Deleted edges and deleted
@@ -298,7 +517,7 @@ internal sealed class BridgeInstanceRemoval
     }
 
     private bool Observed(Entity entity) =>
-        DeletedEntities.Contains(entity) || _children.Contains(entity) || _retainedAnchors.Contains(entity);
+        DeletedEntities.Contains(entity) || _nativeNetworks.Contains(entity) || _children.Contains(entity) || _retainedAnchors.Contains(entity);
 
     private static bool StructuralObject(EntityManager manager, Entity entity) =>
         manager.Exists(entity) && !manager.HasComponent<Temp>(entity)
@@ -311,24 +530,47 @@ internal sealed class BridgeInstanceRemoval
         foreach (var entity in DeletedEntities)
         {
             var prefab = manager.GetComponentData<PrefabRef>(entity).m_Prefab;
-            _instanceNetworks[entity] = prefab;
-            if (!manager.HasComponent<Edge>(entity)) continue;
-            var edge = manager.GetComponentData<Edge>(entity);
-            CaptureEndpoint(edge.m_Start);
-            CaptureEndpoint(edge.m_End);
+            _instanceNetworks[entity] = _attachments.TryGetValue(entity, out var link) ? link.Network : prefab;
+            if (manager.HasComponent<Node>(entity)) CaptureJunction(entity);
+        }
+        foreach (var node in _survivingNodePrefabs.Keys) CaptureJunction(node);
 
-            void CaptureEndpoint(Entity node)
+        void CaptureJunction(Entity node)
+        {
+            var original = manager.GetComponentData<PrefabRef>(node).m_Prefab;
+            // A retiring node can outlive its last bridge edge. Preserve its own
+            // origin before collecting additional reciprocal incident origins.
+            if (_targetPrefabs.Contains(original)) _instanceNetworks[node] = original;
+            var owner = manager.HasComponent<Owner>(node) ? manager.GetComponentData<Owner>(node).m_Owner : Entity.Null;
+            if (owner != Entity.Null && (!DeletedEntities.Contains(owner) || !Connects(manager, owner, node))) return;
+            // A node has one PrefabRef but every retiring incident edge can
+            // contribute a support. Index reciprocal connections once per node.
+            foreach (var link in manager.GetBuffer<ConnectedEdge>(node, true))
             {
-                if (_survivingNodePrefabs.ContainsKey(node)
-                    && manager.GetComponentData<PrefabRef>(node).m_Prefab == prefab
-                    && (!manager.HasComponent<Owner>(node) || manager.GetComponentData<Owner>(node).m_Owner == entity))
-                    _instanceNetworks[node] = prefab;
+                var edge = link.m_Edge;
+                if (!DeletedEntities.Contains(edge) || !Connects(manager, edge, node)) continue;
+                var origin = manager.GetComponentData<PrefabRef>(edge).m_Prefab;
+                if (original != origin)
+                {
+                    if (!_junctionOrigins.TryGetValue(node, out var origins))
+                        _junctionOrigins[node] = origins = new HashSet<Entity>();
+                    origins.Add(origin);
+                }
             }
         }
     }
 
-    private bool MatchesNetwork(Entity parent, Entity child) =>
-        _instanceNetworks.TryGetValue(parent, out var prefab) && _privateObject?.Invoke(prefab, child) == true;
+    private Entity MatchingOrigin(Entity parent, Entity child)
+    {
+        if (_privateObject == null) return Entity.Null;
+        if (_instanceNetworks.TryGetValue(parent, out var prefab) && _privateObject(prefab, child)) return prefab;
+        if (_junctionOrigins.TryGetValue(parent, out var origins))
+            foreach (var origin in origins)
+                if (_privateObject(origin, child)) return origin;
+        return Entity.Null;
+    }
+
+    private bool MatchesNetwork(Entity parent, Entity child) => MatchingOrigin(parent, child) != Entity.Null;
 
     private static bool ListsChild(EntityManager manager, Entity parent, Entity child)
     {
@@ -339,10 +581,19 @@ internal sealed class BridgeInstanceRemoval
     }
 
     private bool WatchChild(Entity parent, Entity child) =>
-        DeletedEntities.Contains(parent) || _children.Contains(parent) || MatchesNetwork(parent, child);
+        DeletedEntities.Contains(parent) || _nativeNetworks.Contains(parent) || _children.Contains(parent) || MatchesNetwork(parent, child);
 
     private void RecordOrigin(EntityManager manager, Entity parent, Entity child, bool owned)
     {
+        if (owned && _junctionOrigins.ContainsKey(parent))
+        {
+            var origin = MatchingOrigin(parent, child);
+            if (origin != Entity.Null)
+            {
+                _instanceNetworks[child] = origin;
+                return;
+            }
+        }
         if (!_instanceNetworks.TryGetValue(parent, out var prefab)) return;
         // A foreign support is a separate structure, even at a shared junction.
         // An ordinary intermediate anchor can still hold a private bridge part.
@@ -371,12 +622,28 @@ internal sealed class BridgeInstanceRemoval
             && HasInitializedPrefab(manager, owner);
     }
 
+    private bool MissingSupportOrigin(EntityManager manager, Entity node, Entity child)
+    {
+        if (_privateObject == null || !manager.HasComponent<Node>(node)) return false;
+        // Only reached for mismatched private supports after reciprocal lookup.
+        foreach (var edge in DeletedEntities)
+            if (Connects(manager, edge, node)
+                && _privateObject(manager.GetComponentData<PrefabRef>(edge).m_Prefab, child)) return true;
+        return false;
+    }
+
     private bool CheckObjectLinks(EntityManager manager, out string reason)
     {
         reason = string.Empty;
         if (DeletedEntities.Count == 0 && _retainedAnchors.Count == 0) return true;
         CaptureNetworkRoots(manager);
         var pending = new Stack<Entity>(DeletedEntities);
+        foreach (var network in _nativeNetworks)
+        {
+            var owner = manager.GetComponentData<Owner>(network).m_Owner;
+            _instanceNetworks[network] = _instanceNetworks[owner];
+            pending.Push(network);
+        }
         var otherConsumers = new HashSet<Entity>();
         foreach (var node in _retainedAnchors) pending.Push(node);
         while (pending.Count != 0)
@@ -386,7 +653,7 @@ internal sealed class BridgeInstanceRemoval
             foreach (var entry in manager.GetBuffer<Game.Objects.SubObject>(parent, true))
             {
                 var child = entry.m_SubObject;
-                if (!StructuralObject(manager, child)) continue;
+                if (_attachments.ContainsKey(child) || !StructuralObject(manager, child)) continue;
                 var owner = manager.HasComponent<Owner>(child)
                     ? manager.GetComponentData<Owner>(child).m_Owner : Entity.Null;
                 // Native jobs also read children of Updated, surviving networks.
@@ -423,15 +690,26 @@ internal sealed class BridgeInstanceRemoval
                     reason = $"Static subobject {child} of {parent} has no valid owner.";
                     return false;
                 }
-                // SubObjectSystem.RemoveUnusedOldSubObjects can delete an old support
-                // when a junction changes network. Never ask it to rebuild a known
-                // conflicting private pillar in place.
-                if ((_instanceNetworks.ContainsKey(parent) || _survivingNodePrefabs.ContainsKey(parent))
-                    && manager.HasComponent<Game.Objects.Pillar>(child)
+                // Reciprocal instance links on exclusive parents also cover
+                // borrowed prefabs. Only retained anchors need an origin match.
+                if (_instanceNetworks.ContainsKey(parent) && manager.HasComponent<Game.Objects.Pillar>(child)
                     && _privateObject?.Invoke(Entity.Null, child) == true && !MatchesNetwork(parent, child))
                 {
-                    reason = $"Conflicting private pillar {child} on network structure {parent}.";
-                    return false;
+                    if (DeletedEntities.Contains(parent) || _nativeNetworks.Contains(parent) || _children.Contains(parent))
+                    {
+                        if (MissingSupportOrigin(manager, parent, child))
+                        {
+                            reason = $"Missing reciprocal edge link for support {child} on {parent}.";
+                            return false;
+                        }
+                    }
+                    else
+                    {
+                        var support = manager.GetComponentData<PrefabRef>(child).m_Prefab;
+                        reason = $"Private support {child} (prefab {support}) on retained anchor {parent} "
+                            + $"does not match retiring prefab {_instanceNetworks[parent]} or its incident origins.";
+                        return false;
+                    }
                 }
                 var owned = WatchChild(parent, child);
                 RecordOrigin(manager, parent, child, owned);
@@ -494,7 +772,8 @@ internal sealed class BridgeInstanceRemoval
             {
                 // Never extend an instance's reach through an unconfirmed link on
                 // a living shared anchor. A later pass can see its rebuilt buffer.
-                if (!preflight && _retainedAnchors.Contains(parent) && _instanceNetworks.ContainsKey(parent)
+                if (!preflight && _retainedAnchors.Contains(parent)
+                    && (_instanceNetworks.ContainsKey(parent) || _junctionOrigins.ContainsKey(parent))
                     && manager.Exists(parent) && !ListsChild(manager, parent, child)) break;
                 var owned = WatchChild(parent, child);
                 if (owned)
@@ -512,10 +791,10 @@ internal sealed class BridgeInstanceRemoval
         return Entity.Null;
     }
 
-    internal void Apply(EntityManager manager, System.Action? beginMutation = null)
+    internal bool Apply(EntityManager manager, System.Action? beginMutation = null)
     {
-        if (_applied) return;
-        if (!CanApply(manager, out var reason)) throw new System.InvalidOperationException(reason);
+        if (_applied) return true;
+        if (!CanApply(manager, out _)) return false;
         if (UpdatedEntities.Count != 0 || DeletedEntities.Count != 0) beginMutation?.Invoke();
         _applied = true;
         // Collect first, mutate second: AddComponent invalidates DynamicBuffer enumerators.
@@ -552,6 +831,7 @@ internal sealed class BridgeInstanceRemoval
                 if (!manager.HasComponent<Deleted>(entity))
                     manager.AddComponent<Deleted>(entity);
             }
+        return true;
     }
 
     private static bool Connects(EntityManager manager, Entity edge, Entity node)
@@ -583,6 +863,9 @@ internal sealed class BridgeInstanceRemoval
 
         internal void Remember(BridgeInstanceRemoval completed)
         {
+            foreach (var junction in completed._junctionOrigins)
+                foreach (var origin in junction.Value)
+                    _previousAnchors.Add((junction.Key, origin));
             foreach (var item in completed._instanceNetworks)
             {
                 var entity = item.Key;
@@ -592,7 +875,7 @@ internal sealed class BridgeInstanceRemoval
                     && _links._instanceNetworks.TryGetValue(entity, out var previous) && previous != item.Value)
                     _previousAnchors.Add((entity, previous));
                 _links._instanceNetworks[entity] = item.Value;
-                if (completed.DeletedEntities.Contains(entity)) _links.DeletedEntities.Add(entity);
+                if (completed.DeletedEntities.Contains(entity) || completed._nativeNetworks.Contains(entity)) _links.DeletedEntities.Add(entity);
                 else if (completed._children.Contains(entity)) _links._children.Add(entity);
                 else if (completed._retainedAnchors.Contains(entity)) _links._retainedAnchors.Add(entity);
             }
@@ -602,7 +885,7 @@ internal sealed class BridgeInstanceRemoval
         internal void Recheck(EntityManager manager, System.Func<Entity, Entity, bool> matchesNetwork,
             System.Action<Entity> retainNetwork, System.Action<Entity> checkTransferred)
         {
-            if (_links._instanceNetworks.Count == 0) return;
+            if (_links._instanceNetworks.Count == 0 && _previousAnchors.Count == 0) return;
             _links._privateObject = matchesNetwork;
             _links.RemainingEntityCount(manager);
             foreach (var child in _links._children)
@@ -657,6 +940,10 @@ internal sealed class BridgeInstanceRemoval
         var count = 0;
         foreach (var entity in DeletedEntities)
             if (manager.Exists(entity)) count++;
+        foreach (var network in _nativeNetworks)
+            if (manager.Exists(network)) count++;
+        foreach (var node in _sharedConnections)
+            if (manager.Exists(node) && RetiringOwner(manager, node)) count++;
         List<Entity>? transferred = null;
         foreach (var child in _children)
         {

@@ -85,9 +85,18 @@ internal sealed class BridgeStyleVariant
     internal BridgePrototypeSource Source { get; }
 
     /// <summary>False when the donor's declared DLC/mod prerequisite is not currently available.</summary>
-    private BridgePrototypeSource[] _requiredSources = Array.Empty<BridgePrototypeSource>();
-    internal void BindSources(BridgePrototypeSource[] sources) => _requiredSources = sources;
-    internal bool IsAvailable => Source.IsAvailable && _requiredSources.All(source => source.IsAvailable);
+    private BridgePrototypeSource[][] _dependencies = Array.Empty<BridgePrototypeSource[]>();
+    internal int ProviderOrder { get; private set; }
+
+    internal void BindSources(BridgePrototypeSource[][] dependencies, int providerOrder)
+    {
+        _dependencies = dependencies;
+        ProviderOrder = providerOrder;
+    }
+
+    internal bool IsAvailable => Source.IsAvailable &&
+        (_dependencies.Length == 0 || (_dependencies[0][ProviderOrder].IsAvailable &&
+            _dependencies.Skip(1).All(group => group.Any(source => source.IsAvailable))));
 
     /// <summary>Metres. 0 when the donor's sections could not be measured.</summary>
     internal float Width { get; }
@@ -276,10 +285,10 @@ internal sealed class BridgeStyle
     /// Complete ordered prerequisites. Only the first, direct source is a UI label;
     /// every entry remains required for catalogue admission and new generation.
     /// </summary>
-    internal string[] Sources => BridgeStyleSources.For(Id);
-    private BridgePrototypeSource[] _requiredSources = Array.Empty<BridgePrototypeSource>();
-    internal string Source => Sources.Length == 0 ? Settings.RuntimeUiText.Get("BaseGame")
-        : _requiredSources.FirstOrDefault()?.LocalizedLabel ?? string.Empty;
+    internal string[][] Dependencies => BridgeStyleSources.For(Id);
+    private BridgePrototypeSource? _primarySource;
+    internal string Source => Dependencies.Length == 0 ? Settings.RuntimeUiText.Get("BaseGame")
+        : _primarySource?.LocalizedLabel ?? string.Empty;
 
     /// <summary>
     /// False when the style is named here but nothing providing it is registered - either because no
@@ -294,14 +303,20 @@ internal sealed class BridgeStyle
     /// <summary>Bind the declared direct source and every explicit required source, in order.</summary>
     internal void BindSources(PrefabBase[] resources)
     {
-        // Each recorded waterfront variant carries its own native provider. A DLC pier
-        // must neither disappear under the base category nor gate base-game leisure piers.
-        if (BridgeStyleDefinitions.IsQuasi(Id)) return;
-        var keys = Sources;
-        var directKey = keys.Length == 0 ? "base" : keys[0];
-        _variants.RemoveAll(variant => !string.Equals(variant.Source.Key, directKey, StringComparison.Ordinal));
-        _requiredSources = keys.Select(key => BridgePrototypeSource.Required(key, resources)).ToArray();
-        foreach (var variant in _variants) variant.BindSources(_requiredSources);
+        // One quay card spans both providers. Each quay checks its own source.
+        if (Id == "QuayShallow") return;
+        var keys = Dependencies;
+        var bound = keys.Select(group => group.Select(key =>
+            BridgePrototypeSource.Required(key, resources)).ToArray()).ToArray();
+        _primarySource = bound.Length == 0 ? null : bound[0][0];
+        var providers = keys.Length == 0 ? new[] { "base" } : keys[0];
+        _variants.RemoveAll(variant =>
+        {
+            int index = Array.IndexOf(providers, variant.Source.Key);
+            if (index < 0) return true;
+            variant.BindSources(bound, index);
+            return false;
+        });
     }
 
     /// <summary>
@@ -355,7 +370,14 @@ internal sealed class BridgeStyle
             .Where(candidate => candidate.IsAvailable)
             .Where(candidate => candidate.IsDoubleDeck == doubleDeck)
             .Where(candidate => allow == null || allow(candidate))
+            .OrderBy(candidate => candidate.ProviderOrder)
             .ToList();
+
+        // Waterfront sizes describe the transport band, without tower clearance.
+        // Stable ordering preserves the authored preference for equal widths.
+        if (BridgeStyleDefinitions.IsQuasi(Id))
+            return new Selection(eligible.OrderBy(v => v.IsRoad != forRoad)
+                .ThenBy(v => Math.Abs(v.RoadWidth - width)).FirstOrDefault(), null);
 
         // The list names towers; a tower is only usable through a donor that carries it - and the same
         // tower is usually carried by several. Taking whichever came first is how a single deck bridge

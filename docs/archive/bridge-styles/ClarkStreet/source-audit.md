@@ -35,7 +35,7 @@ All three LODs retain a single uint32 bone-index vertex channel, without a weigh
 channel. The three native bone-array entries are the fixed root, negative-Z leaf
 (connection 100), and positive-Z leaf (connection 101). Their source bind poses,
 root scale, speeds, accelerations and hierarchy are reconstructed unchanged.
-The leaf pivots are at Z = -32 and +32 metres in mesh space. Counterweight and
+The leaf pivots are at $Z=-32$ and +32 metres in mesh space. Counterweight and
 truss geometry continues beyond those pivots, so it must not be classified as
 road simply because it belongs to a moving bone.
 
@@ -147,9 +147,9 @@ control-platform paving use their actual finite native atlas maps.
 
 | Unit | Main/LOD1 pixels | Far pixels | Repeat |
 | --- | ---: | ---: | --- |
-| Grating | 5192 × 1648 | 656 × 208 | V |
-| Moving sidewalk | 824 × 648 | 104 × 84 | V |
-| Fixed asphalt | 2016 × 3936 | 256 × 496 | None |
+| Grating | $5192\times 1648$ | $656\times 208$ | V |
+| Moving sidewalk | $824\times 648$ | $104\times 84$ | V |
+| Fixed asphalt | $2016\times 3936$ | $256\times 496$ | None |
 
 Paint composition uses measured original integer-mip stripe masks and same-chart
 donor columns, preserving V and leaving Control unchanged. A detected finite
@@ -266,16 +266,16 @@ pending. Existing saved bridges are not rewritten by this generation change.
 This correction supersedes the fixed-asphalt routing and prototype-width partition
 assumptions in the 2026-11-28 revision. Real generated owner
 `bb7b48502-7c84-455c-878e-21d1dc4f66d0` has a selected carriageway extending to
-X = +/-11.25 m, but the former grating partition stopped at +/-8.0500488 m.
+$X=\pm 11.25$ m, but the former grating partition stopped at +/-8.0500488 m.
 The remaining outer moving strips retained the selected-road material. Longitudinal
-samples at X = 0.5 and 7 m were grating throughout both leaves; samples at X = 9
+samples at $X=0.5$ and 7 m were grating throughout both leaves; samples at $X=9$
 and 11 m were original road throughout. This was a transverse allocation defect,
 not an additional central longitudinal hole. The original-road output contained
 236 triangles and the grating output 331; the separate lane-input count was zero.
 A material's Lane label alone therefore did not identify independent lane markings.
 
 The same output incorrectly used grating on fixed bone 0, including the measured
-asphalt region Z = 32.0751953..44.3837852 m and its negative counterpart. Native
+asphalt region $Z=32.0751953\ldots 44.3837852$ m and its negative counterpart. Native
 source charts across all LODs assign grating only to moving bones 1 and 2, and
 asphalt only to fixed bone 0. The final approximately 16.2 mm outside the measured
 fixed chart is not expanded speculatively. Native-owner comparison and longitudinal
@@ -310,7 +310,7 @@ The source-linked C# harness in
 LODs, half-width deltas 0/1.75/6 m, and no sidewalk, left-only, right-only,
 unequal bilateral, and native bilateral layouts. It traverses the actual constructed
 appearance partition at lateral edges and intermediate stations on both moving
-leaves, verifies fixed Z = +/-40 m remains asphalt, checks closure membership and
+leaves, verifies fixed $Z=\pm 40$ m remains asphalt, checks closure membership and
 independent mapping, exact source-copy provenance and unchanged Y/Z, and retains
 unrelated fragments. Results are in that artifact directory's `production-plan.json`.
 These tests execute production construction with Unity value/API stubs. They are
@@ -325,9 +325,9 @@ but did not establish complete fixed-end face removal or matching lower-deck and
 stringer coverage. Those earlier passes are not acceptance of this later report.
 
 Native decoding of owner `bbeb5321a-7954-4d69-aa58-83e78c89447e` established that
-the upper grating covered X = +/-11.249999 m while the retained near/middle lower
+the upper grating covered $X=\pm 11.249999$ m while the retained near/middle lower
 grating still ended at +/-8.0500488 m. The lower plane is at
-Y = -0.030440807342529297 m. The source and output material templates retained the
+$Y=-0.030440807342529297$ m. The source and output material templates retained the
 same culling configuration; the missing outer underside was missing geometry,
 not a newly introduced material-culling override. The retained longitudinal rods
 also still used prototype carriageway half-width plus delta rather than the actual
@@ -416,15 +416,15 @@ fixed ends, not a complete middle-seam census; they missed this membership omiss
 Main and LOD1
 output faces 8635/27324 match source faces 8661/27521 on positive X, bone 2;
 output faces 12693/30667 match source 12669/30859 on negative X, bone 1.
-Their source bounds are absolute X = 6.5..9.39990234375 m, Y = 0..0.20000076293945312 m,
+Their source bounds are absolute $X=6.5\ldots 9.39990234375$ m, $Y=0\ldots 0.20000076293945312$ m,
 and Z approximately +0.01 or -0.01 m. The generated no-sidewalk road retained them
-at absolute X = 8.25..11.14990234375 m. They occupy opposite sides on opposite
+at absolute $X=8.25\ldots 11.14990234375$ m. They occupy opposite sides on opposite
 leaves, explaining the apparently one-sided fault from a single viewing direction.
 
 The previous producer identified sidewalk closures only through the primary
 moving-sidewalk atlas island. These four triangles use a second island at
-U = 0.004390716552734375..0.08843994140625 and
-V = 0.392822265625..0.398681640625, so they never entered that recipe. This was
+$U=0.004390716552734375\ldots 0.08843994140625$ and
+$V=0.392822265625\ldots 0.398681640625$, so they never entered that recipe. This was
 missing authored membership, not a reversal of the road's global left/right
 layout or a material-culling defect. The fixed-end correction did not cover them.
 
@@ -440,7 +440,7 @@ The far source has no matching white rectangular caps. Its broader seam census
 contains sidewalk triangles 725/925/2774 already covered by the existing recipe,
 and adjacent steel triangles 1167/1244/1274 with a different structural atlas
 region. The latter are retained. Matching near cap UVs alone would instead select
-far vertices 3983/3984 at the hinge around Z = -32 m, demonstrating why atlas reuse
+far vertices 3983/3984 at the hinge around $Z=-32$ m, demonstrating why atlas reuse
 cannot establish physical part identity. No near-detail cap is added to the far
 mesh, and its complete generated output remains identical to the predecessor.
 

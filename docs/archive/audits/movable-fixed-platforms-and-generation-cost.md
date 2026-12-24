@@ -11,7 +11,7 @@ sample has already passed visual acceptance.
 ## Platform fault
 
 The generated end-walkway geometry exists. At each LOD, 36 inspected outer fixed-top vertices
-at `y ~= 10`, `abs(x) > 12.5`, `abs(z) >= 78.150390625` use UVs between
+at $y\approx10$, $\lvert x\rvert>12.5$, $\lvert z\rvert\ge 78.150390625$ use UVs between
 `(0.32470703125, 0.6611328125)` and `(0.326416015625, 0.74365234375)`: inside the native grating
 patch. Those coordinate filters were offline inspection only, not runtime part classifiers.
 
@@ -23,7 +23,7 @@ platform top without requiring missing structural triangles or a depth correctio
 Native LOD0 faces 4865/4866 identify the fixed paving patch with UV bounds
 `(0.486083984375, 0.01238250732421875)` to `(0.67529296875, 0.2734375)`.
 The inspected interior of that patch has alpha 254 through 255. Native fixed sidewalk top geometry
-starts at `z = +/-78.150390625`; the generator already records that motion seam.
+starts at $z=\pm 78.150390625$; the generator already records that motion seam.
 
 The material partition now uses those measured longitudinal boundaries: fixed platforms select
 opaque paving, moving walkways select grating, and carriageway selects asphalt. All three generated

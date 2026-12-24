@@ -101,15 +101,15 @@ to saved assets. Full generator integration and batch acceptance remain pending.
 
 ## Detailed road motion domains and joined-body investigation (2026-10-20)
 
-The positive detailed walking surface ends at Z=60.28515625 on bone 1; the
+The positive detailed walking surface ends at $Z=60.28515625$ on bone 1; the
 negative leaf mirrors it on bone 2. Fixed surface faces start at
 +/-60.3857421875 on bone 0 and extend to +/-76. The central leaf endpoints are
 +/-0.029998779296875. `PedestrianDraw01RoadPartitions` records these stations and
 preserves the native 0.1005859375m hinge gaps and 0.05999755859375m centre gap.
-The constants come from actual Y=10 surface faces, not the skeleton pivot or
+The constants come from actual $Y=10$ surface faces, not the skeleton pivot or
 whole mechanism bounds. Both detailed levels have identical moving top areas
 (approximately 444.256743m2 per leaf). Native far tops merge the raised edge with
-the walking surface at Y=10.10009765625 and start at +/-0.06464385986328125;
+the walking surface at $Y=10.10009765625$ and start at +/-0.06464385986328125;
 that proxy still needs a detailed-derived road replacement plan.
 
 Joined-body views confirm that connected components include independent logical
@@ -138,7 +138,7 @@ by height, bounds or material.
 Further face-level inspection corrects the earlier coarse "merged surface"
 description: far walking sheets and edge strips share the same height and
 connected body, but already have separate triangle boundaries at
-X=+/-3.68646240234375. Therefore no additional subdivision or edge interpolation
+$X=\pm 3.68646240234375$. Therefore no additional subdivision or edge interpolation
 is required for this removal. The original far raised edge strips survive intact.
 The far central endpoint still differs from the detailed endpoint and requires
 separate alignment when the complete structure plan is assembled.
@@ -184,7 +184,7 @@ housing. Every far shell vertex lies on one of those two boundary planes.
 Its own-span stretch therefore preserves the detailed housing width at both
 ends without inventing separate far wheel rings. The near/middle cap is
 slightly asymmetric; its measured maximum absolute X supplies the crossing
-span and the scaling origin remains X=0, as required by the contract.
+span and the scaling origin remains $X=0$, as required by the contract.
 
 The emitter verifies component closure, exact bone membership, unchanged Y/Z,
 unchanged excluded vertices and positive winding at width deltas -0.03, 0, 2
@@ -205,7 +205,7 @@ The two middle-LOD connected rope groups 404/413 are not centre-crossing authore
 members. Detailed groups 421/422/431/432 are independent left/right ropes, with
 inner X planes -0.0000020000152 and +0.0000030000228. Middle simplification
 connects their position-welded components by reusing these almost-coincident
-planes across opposite sides. Eighteen middle triangles cross X=0, but none
+planes across opposite sides. Eighteen middle triangles cross $X=0$, but none
 spans both ropes' exterior points. Every triangle contains exterior vertices
 on exactly one detailed side. No actual vertex index belongs to both sides.
 
@@ -233,7 +233,7 @@ profile selection emits literal vertex ranges; runtime contains no height or
 bounds classifier.
 
 The map covers 4,556/4,494/636 vertices across the three LODs. It applies the
-contract's deck-adjacent base mapping X + sign(X) * delta and leaves centre-line
+contract's deck-adjacent base mapping $X+\operatorname{sign}(X)\Delta$ and leaves centre-line
 vertices fixed. Y/Z, material and skin channels remain unchanged. Walking-sheet
 triangles remain available for the separate recorded removal step; this helper
 alone does not remove faces or generate replacement road geometry.
@@ -318,8 +318,8 @@ there is no removal overlap. This harness does not execute the raw Unity mesh
 attribute builder or native persistence, which remain separate checks.
 
 Further far-face inspection clarifies the earlier road-height description:
-fixed walking sheets are already at Y=10; only the moving sheets are at
-Y=10.10009765625. Their inner X boundaries and central Z endpoints require
+fixed walking sheets are already at $Y=10$; only the moving sheets are at
+$Y=10.10009765625$. Their inner X boundaries and central Z endpoints require
 separate review against the detailed replacement. Do not lower all far bases
 or all edge strips using one height rule. Far boundary reconciliation and
 selected-road appearance remain outstanding before final generator integration.

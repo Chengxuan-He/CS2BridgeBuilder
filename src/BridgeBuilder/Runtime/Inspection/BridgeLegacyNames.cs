@@ -208,7 +208,7 @@ internal static class BridgeLegacyNames
                 originals[path] = bytes;
                 var relative = path.Substring(Path.GetFullPath(gameRoot).TrimEnd(Path.DirectorySeparatorChar).Length + 1);
                 var saved = Path.Combine(backupRoot, relative);
-                if (BridgeFileAccess.WithinAssetStorage(saved, gameRoot)) throw new IOException("Backup aliases asset storage: " + saved);
+                if (BridgeFileAccess.WithinAssetStorage(saved, gameRoot)) throw new BridgePathConflictException("Backup aliases asset storage: " + saved);
                 Directory.CreateDirectory(BridgeFileAccess.Native(Path.GetDirectoryName(saved)!));
                 using var stream = new FileStream(BridgeFileAccess.Native(saved), FileMode.CreateNew, FileAccess.Write);
                 stream.Write(bytes, 0, bytes.Length);

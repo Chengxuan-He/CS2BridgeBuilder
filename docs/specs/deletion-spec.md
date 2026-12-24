@@ -8,6 +8,18 @@ Specifications are equally normative; this separation introduces no new preceden
 
 <a id="deletion-confirmation-and-durable-intent"></a>
 
+## Deletion failure contract
+
+Only IOException from an actual I/O failure may escape bridge deletion. Preserve
+original exception types and stacks. Ownership checks are noexcept. Classify registered
+logical paths and ECS links in memory. Verify physical storage separately before writes.
+An incomplete observation cannot authorize a partial deletion.
+
+Map cleanup has no timeout. Keep the single and bulk requests, owner observations and
+file protection active until native references clear. Neither wall time nor frame count
+can revoke consent, report failure or authorize file deletion. Continue to honor explicit
+cancellation, world transitions and changes to confirmed identities.
+
 ## Confirmation and durable intent
 
 ```mermaid
@@ -119,7 +131,7 @@ Recheck identity and intent before map changes and again at shutdown. Reject mal
 records or a ledger inside a bridge tree. Remove unchanged identity evidence only after
 verifying absence of the owner directory, then clear the corresponding ledger entry.
 
-## Tool-reference release and native visibility
+## Tool-reference release
 
 ```mermaid
 flowchart TD
@@ -128,7 +140,7 @@ flowchart TD
     B -->|Yes| D[Switch tool and release target selections and consumed caches]
     D --> E{Target references released?}
     E -->|No| C
-    E -->|Yes| F[Hide owned construction entries and keep prefab registrations]
+    E -->|Yes| F[Detach construction and upgrade entries while retaining native prefab registrations]
     F --> G[Verify target unavailable through native and management placement]
 ```
 
@@ -145,7 +157,18 @@ transitions. Never drive an extra system update, scan the registry every frame, 
 lookup exceptions, disable Tool UI or manufacture replacement entries. Keep work pending
 if native consumers have yet to release the selection.
 
-At a safe native phase, hide only the owned network's construction entry. Verify the
+## Deregistration of tombstoned bridges
+
+Apply both steps to confirmed single and bulk retirements, failed creations and
+previously recorded tombstones discovered on startup or a world change. Require
+the exact owner and prefab identity even when another asset has the same name,
+deck, host or icon. Deregistration is logical and grants no map or file authority.
+
+### Asset and construction catalogues
+
+Exclude marked owners from management, deck selection and placement as soon as
+durable intent is effective. At a safe native phase, detach the owned network's
+construction entry. Verify the
 entity resolves back to the target prefab, remove its matching `UIGroupElement` entries,
 clear its `UIObjectData.m_Group` and refresh the menus. Preserve all other members and
 leave the authored `UIObject` unchanged. Keep the prefab entity, native index, object registration and resident assets
@@ -163,6 +186,22 @@ the first-unlocked-item shortcut, management activation and activation after cre
 must all respect this exclusion. Apply it with development restrictions enabled or
 disabled and with either state of the native `Locked` component. Leave progression,
 `Locked`, other roads and save data unchanged.
+
+### Host upgrade catalogue
+
+Independently of construction group membership, follow the verified prefab's
+`ServiceUpgradeBuilding` links. Remove every `BuildingUpgradeElement` whose
+`m_Upgrade` is the exact retired entity from every host. Preserve the order and
+multiplicity of other assets, including same-name upgrades. Keep the authored
+service definition, reverse links and installed instances intact. Locking an
+entry leaves a visible tile and does not complete deregistration.
+
+Clear a matching selection and invalidate the native upgrade list and details
+for an open panel. Observe host buffer changes independently of UI group changes.
+Recheck restored registrations in the next safe phase, including after reload.
+Repeated passes with no matching entries must be harmless. Verify absence from
+both catalogues before batch completion. Test repeated host entries, multiple
+hosts, absent groups, a rebuilt list and surviving same-name upgrades.
 
 Exercise each case during single and bulk deletion and startup resumption, in active
 and paused cities and editors, and with pending initialization or replacement. Test
@@ -236,6 +275,30 @@ A shared node listed by a retiring parent must have a surviving connection in it
 edge with matching endpoints. Removing `Owner` alone does not change the parent's
 `SubNet` entry. Reject a stale or ambiguous relationship before the first map mutation.
 
+### Generic attachment removal
+
+Use one relationship-based planner for all bridges and quasi-bridges. Never
+dispatch deletion by style, prototype name, service, DLC or simulation specialty.
+Extend a shared relationship rule when a new ownership pattern appears. Use
+the same preflight, mutation and observation path for single and bulk requests.
+
+Start with confirmed retiring instances. A private reverse owner requires a
+matching network identity, an edge Owner and the owner's reciprocal SubNet.
+Validate declared MakeOwner placements and required paired endpoints. Follow
+InstalledUpgrade recursively only through live private upgrades with matching
+Owner links. A ServiceUpgrade host list, nearby building, attachment or
+auxiliary prefab reference alone grants no deletion authority. Preserve
+external hosts and their unrelated upgrades. Reject conflicting, missing
+required, cyclic or changed links before the first mutation.
+
+Mark confirmed private owners and their installed extensions alongside the
+retiring network. Leave ordinary SubObject descendants and reciprocally owned
+auxiliary SubNet elements to native cleanup and observe them until removed.
+Verify real external edge endpoints against node buffers before handing off
+shared connections. Never promote a shared network, dependency or public
+building to a direct target. Check each attachment against its own network
+even when both owners are selected in the same batch.
+
 For a confirmed topology change, identify piers and other structures through the retiring
 instance's native `Owner` and `SubObject` relationships. Compare the forward buffers and
 reverse links. Observe owned static objects, network objects, pillars and their nested
@@ -245,8 +308,20 @@ still needs a private asset.
 
 On a shared junction, a matching bridge UUID or support prefab alone establishes no
 relationship to the bridge instance being removed. Wait for a private support only when
-the node's original `PrefabRef` matches an actual retiring edge, the instance ownership
-chain is confirmed and the support's asset identity matches that network. During bulk removal,
+the instance ownership chain is confirmed and the support's asset identity matches
+an actual retiring network. Capture the retiring node's own PrefabRef before handoff,
+even after its last bridge edge disappears. For an exclusively retiring parent, reciprocal
+Owner and SubObject links prove instance ownership independently of the support
+asset's source. Observe native release without deleting the support directly or
+extending deletion authority to its source files.
+A junction can carry supports from another retiring
+edge besides the one matching its original `PrefabRef`. For this additional origin
+require both a real endpoint and a reciprocal `ConnectedEdge` entry. A node
+owned by one retiring incident edge can host supports from any number of other
+retiring incident edges. Process the node once, transferring it to a surviving
+network if one remains. Track each support against its own origin through shutdown.
+Ownership checks are non-throwing. Return a validation result for inconsistent
+links before mutation and use the normal rejection path without an I/O exception. During bulk removal,
 membership in the same batch cannot replace this per-network check. Exclude built-in,
 read-only and dependency assets from private support identification. Preserve ordinary
 supports, supports belonging to a different bridge instance and supports without a confirmed owner link.
@@ -271,13 +346,13 @@ or loses its receiving link. Limit this check to the observed topology and prese
 unrelated supports.
 
 Record each applied plan with its original owners before the first map write. Keep it
-across handoffs, timeouts and failures, even after the network disappears. A new single
+across handoffs, waits and failures, even after the network disappears. A new single
 or batch request must check every earlier plan for its targets. Poll all matching plans
 even when one is still waiting. A retry in the same world includes previously observed
 map-only owners whose roots have disappeared. Recheck every captured owner at batch
 completion, including those that previously passed. Require native readiness, durable
 intent and clear construction menus again. A returning edge, node or private child,
-a missing receiving link or a sibling timeout prevents the batch from committing its
+a missing receiving link or an unfinished sibling prevents the batch from committing its
 provisional completions. No provisional result authorizes shutdown cleanup.
 After the corresponding final check, release the completed removal plan and retain
 the versioned identities of observed networks, anchors and transferred children for
@@ -338,8 +413,7 @@ including fault or cancellation, without altering its result. When the task cann
 be observed, wait for the paired end notification by name. Idle state or completion
 of unrelated work in `SaveLoadGame` cannot release a recovery save. A world change
 cannot clear the wait. Also wait until the native `SaveGameSystem` is no longer
-enabled before inspecting placed networks or mutating the world. Suspend timeouts
-during these waits. On world change rebuild the barrier, discard pending placed
+enabled before inspecting placed networks or mutating the world. Do not expire pending cleanup. On world change rebuild the barrier, discard pending placed
 discovery and account for successful silent retirements exactly once.
 
 Before changing any map or native catalogue state, verify each confirmed directory owner's
@@ -359,7 +433,7 @@ flowchart TD
     B -->|No| X[Report partial recording error; do not start map removal]
     B -->|Yes| C[Exclude targets from management and road creation]
     C --> S{Save notifications resolved and native serializer idle?}
-    S -->|No| W[Keep waiting with timeouts suspended]
+    S -->|No| W[Keep waiting for native cleanup]
     W --> S
     S -->|Yes| D[At safe phases remove confirmed bridges and owned piers]
     D --> E{Whole map batch and owned structures verified clear?}

@@ -15,7 +15,7 @@ The Release build and deployment succeeded; all 12 installed payload files match
 
 The actual generated sample is `baee1331d-d46e-469a-be7e-6f6361bb2f88`, created from `Large Road Divided` with `Draw01`. Its highest-detail mechanism geometry SHA-256 is `92506B809E8EBF8EEB1467E009F45E51C50D96368688CB6D4AEB13EDB3E6FC35`.
 
-The generated road contains 2,646 vertices and 882 triangles. Sampled cross-sections at Z = 10, 20, 30, 40, 50, 60 and 70 metres cover X = -13.5 to +13.5 metres without gaps larger than 0.01 metres. Actual geometry inspection found no cross-bone triangles in any of the three saved mechanism LODs. This alone does not establish correct rendering.
+The generated road contains 2,646 vertices and 882 triangles. Sampled cross-sections at $Z\in\{10,20,30,40,50,60,70\}$ metres cover $X=-13.5$ to +13.5 metres without gaps larger than 0.01 metres. Actual geometry inspection found no cross-bone triangles in any of the three saved mechanism LODs. This alone does not establish correct rendering.
 
 The engine log supplies the decisive additional evidence:
 
@@ -38,7 +38,7 @@ The current path does not consult `MovableNativeRoadRoles` to assign moving road
 Instead, evaluated closed-road geometry is transformed into mechanism space and clipped against a complete physical motion-domain tree derived from the prototype:
 
 - Longitudinal seams retain the measured fixed sections, leaf sections and expansion gaps.
-- The prototype's inner curb boundary, X = +/-3.4000244 metres, moves laterally with the corresponding native structure.
+- The prototype's inner curb boundary, $X=\pm 3.4000244$ metres, moves laterally with the corresponding native structure.
 - Geometry crossing a domain boundary is clipped and its attributes interpolated; the entire source prefab is not assigned by name or centroid.
 - Each emitted triangle belongs to exactly one native bone. The same domain tree applies to every generated road LOD and to lane geometry.
 - Attachments use the same spatial domain. The separately approved native lamp longitudinal positions remain unchanged.

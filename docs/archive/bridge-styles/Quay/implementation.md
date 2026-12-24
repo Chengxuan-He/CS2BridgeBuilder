@@ -72,3 +72,49 @@ The source comparison covered all seven road roots including Harbor.
 The style resource is `assets/HardcodedNumbers/Quay/Types_Quay_Network.bin`.
 No native placement, terrain, utility flow, unlock, rendering, upgrade or
 cold-load acceptance follows from these source checks.
+
+
+## Native appearance groups and preview diagnosis
+
+A second inspection on 2026-12-17 paired the English and Simplified Chinese
+`Assets.NAME` entries in the installed Game and BridgesAndPorts Locale.cok files
+with each root's `m_StyleType`, first and last section and raised piece references.
+The pedestrian names identify the patterns. The medium and large road labels
+omit those suffixes, but their GroupPrefab and wall references identify the same
+patterns independently of the current locale.
+
+| English pattern | Native group | Raised wall mesh | Network roots |
+| --- | --- | --- | ---: |
+| Concrete Block Pattern | QuayStyle01 | Quay01Side100cm Mesh | 5 |
+| Shallow Rib Pattern | QuayStyle02 | Quay02Side50cm Mesh | 5 |
+| Deep Rib Pattern | QuayStyle03 | Quay03Side80cm Mesh | 4 |
+
+The remaining network, `HarborQuay01`, has the English name Port Quay.
+It uses `HarborRoadStyle` and `HarborQuaySide01`. Its raised wall is
+`HarborQuay01Side150cm Mesh` and its raised ship-stop edge uses
+`HarborQuay01SideCrane150cm Mesh`. Its numeric suffix alone provides no
+evidence for assigning it the Concrete Block Pattern. The ordinary series
+have no equivalent crane condition.
+
+Each of the 15 Bridge records has a zero segment length with an empty fixed
+segment list. In the inspected pre-change `BridgePreviewScene.BuildSceneAsync`,
+the no-fixed-segments branch passed this literal zero as the only preview span
+length. This gives the course no longitudinal extent. The ordinary quay wall
+pieces also require Raised and exclude LowTransition, so the original Edge and
+Elevated flags alone do not select a wall. `BridgeRoadContext.ApplyLevel` sets
+general flags while preserving side flags. This identifies two presentation
+issues by static inspection. It does not establish live rendering acceptance
+or warrant replacing the persisted native segment length.
+
+## Preview course
+
+In game build 1.7.0f1, NetInitializeSystem only overrides the network length
+range for an explicit bridge length above 0.1 m. Otherwise it retains the
+network maximum for the elevated length. For an ordinary preview, resolving
+this maximum before creating the span separates its endpoint nodes. Both side
+flags are raised to select continuous walls on the inverted first section
+and the non-inverted last section, independent of camera orientation. Native
+batching marks lower vertices for terrain sampling. The isolated preview
+keeps the original bottom vertices on asymmetric walls by clearing this
+flag on the packed draw copy only.
+The saved network retains its authored length and independent side conditions.

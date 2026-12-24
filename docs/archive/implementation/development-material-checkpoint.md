@@ -212,7 +212,7 @@ The following is the earlier, narrower68 validation, not the final69r3 contact a
 Candidate68 was installed with DLL SHA256
 `259C6491F80E6E457417387A2FB49F7A5C3FF6DDDD586B8CFB2233A45FA79245`.
 
-Lift02 now maps four complete measured central truss assemblies by `(k*x,y,z)`.
+Lift02 now maps four complete measured central truss assemblies by $(kx,y,z)$.
 Internal diagonals and connecting plates share each assembly's source-to-target span
 ratio; the outermost edge trusses retain their preceding transform. All LODs use
 original source coordinates and the corresponding native normal/tangent frame.
@@ -344,7 +344,7 @@ Live game acceptance remains pending.
 Candidate62-r4 was installed with DLL SHA256
 `2662FD84B3CA6DEBBDB74B735576E4DC3F4B166D0E06C64EBB0E350D045A1898`.
 
-Lift01 central trusses use each complete measured assembly's `x -> k*x`, including
+Lift01 central trusses use each complete measured assembly's $x\mapsto kx$, including
 U frames, Y frames and end crossbeams. The outermost edge trusses retain their
 original translation. Explicit source copies preserve shared-source attributes
 where center and edge members need distinct positions; native normal/tangent
@@ -352,7 +352,7 @@ frames follow the corresponding affine transform.
 
 Final validation covered 105 actual Plan cases, 20 native chains and 838,665
 central source-coordinate checks, including edge copies: zero mismatches in
-`x*k` or unchanged Y/Z. Outer mapping, native frames, UVs and bones passed;
+$xk$ or unchanged Y/Z. Outer mapping, native frames, UVs and bones passed;
 assembly inventory omissions were zero. These source/native fixtures do not
 replace live visual and animated acceptance.
 
@@ -432,7 +432,7 @@ Candidate59r2 was installed with DLL SHA256
 `6B7415B8A3AA4CA67F258D48428C87E53054AEA349F686317C57188C17E0B9DE`.
 
 Draw02's measured wall/slab contact now follows the actual high-rail anchor.
-A single physical split at original base-top Y=9.699951171875 keeps the lower wall
+A single physical split at original base-top $Y=9.699951171875$ keeps the lower wall
 sheared toward the rail and the upper wall vertical, avoiding the first59
 Shoulder intrusion. Coincident boundary vertices retain separate native frames;
 original edge attributes interpolate before the explicit frame correction.
@@ -470,7 +470,7 @@ Candidate58 was installed with DLL SHA256
 
 The common BridgeBuilder ScrollArea adds one native-sensitivity vertical wheel step
 before the native Scrollable wheel handler, changing total movement from
-`deltaY * input.scrollSensitivity` to `2 * deltaY * input.scrollSensitivity`.
+$\Delta Y\cdot\mathrm{input.scrollSensitivity}$ to $2\Delta Y\cdot\mathrm{input.scrollSensitivity}$.
 The original native default sensitivity is 1; the global setting is not changed.
 Road/track pickers (including upper/lower decks), bridge styles, filter dropdowns
 and saved-bridge lists share this wrapper. Native track/thumb dragging, horizontal
@@ -531,7 +531,7 @@ No new material payload was added.
 Candidate56r2 was installed with DLL SHA256
 `C74A0C240E2E5586EED8AB644FF8CC4356A3CC7DF93CF3BD5EE607DB1130BC81`.
 
-Draw02's 18 measured moving-base transverse supports use `x + sign(x) * delta`
+Draw02's 18 measured moving-base transverse supports use $x+\operatorname{sign}(x)\Delta$
 for their recorded near/middle vertices (4,624 / 2,554). The central longitudinal
 girder and its 160 adjoining closure-panel vertices retain their previous mapping.
 The native far merged shell is unchanged. No material, unrelated vertex or topology

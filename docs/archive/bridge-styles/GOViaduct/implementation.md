@@ -26,16 +26,16 @@ It supplies neither a network nor fees, lanes or unlocks.
 | Parameter | Description | Measured source meaning |
 | --- | --- | --- |
 | Overall length | 224 m | Source X from -112 to +112, including masonry ends |
-| Clear span | 164 m | Between inner foundation faces X=-82 and +82 |
-| Overall width | 32 m | Outer foundation envelope Z=-16 to +16 |
-| Usable reference width | Approximately 24 m | Actual full-detail running sheet Z=±11.199951171875; width 22.39990234375 m |
-| Steel-deck length | Not separately described | X=-91 to +91; 182 m |
+| Clear span | 164 m | Between inner foundation faces $X=-82$ and +82 |
+| Overall width | 32 m | Outer foundation envelope $Z=-16$ to +16 |
+| Usable reference width | Approximately 24 m | Actual full-detail running sheet $Z=\pm 11.199951171875$; width 22.39990234375 m |
+| Steel-deck length | Not separately described | $X=-91$ to +91; 182 m |
 | End-cap extension | Not separately described | 21 m beyond each steel-deck joint |
-| Running-sheet elevation | Not separately described | Source Y=9.5; target deck datum zero |
+| Running-sheet elevation | Not separately described | Source $Y=9.5$; target deck datum zero |
 
 The approximate description is not silently rounded into a geometry measurement. The 224/164
 values describe the reference source, not an invariant length imposed on every player-drawn edge.
-The source-to-construction frame is `(x,y,z)=(sourceZ,sourceY-9.5,-sourceX)`.
+The source-to-construction frame is $(x,y,z)=(\mathrm{sourceZ},\mathrm{sourceY}-9.5,-\mathrm{sourceX})$.
 
 ## 2. Immutable construction and native length adaptation
 
@@ -55,7 +55,7 @@ those states; each approach requires its corresponding state. The selected road 
 role. No movable Opening state is introduced.
 
 The native reference is the all-positive bridge family, not a dam: TrussArchBridge01/02/03
-use 128 m Front + 128 m Back, and SuspensionBridge01 uses 88 + 76 + 76 + 88 m.
+use 128 m Front + 128 m Back, and SuspensionBridge01 uses $88+76+76+88$ m.
 NetInitializeSystem gives all-positive segments proportional 0.6–1.4 length ranges;
 CourseSplitSystem distributes length consistently across their ordered roles. At scale s,
 the source steel joints are at ±91s and approach outer edges at ±112s. The original
@@ -74,7 +74,7 @@ cuts or omitted structural faces. Exclusive source-vertex ranges are:
 
 The remaining non-road faces belong to the steelwork. Each positive/negative approach is
 centered at its measured source station ±101.5 m and uses native longitudinal normalization.
-Each foundation is a continuous shaped block with source extent |X|=82–108 m, including
+Each foundation is a continuous shaped block with source extent $\lvert X\rvert=82\ldots 108$ m, including
 faces spanning the previously inspected 82/88/93/108 m stations. It is not several independent
 footings. The complete block stays rigid longitudinally relative to its measured steel-joint
 anchor ±91 m; its native object follows that joint at center-course phase 0 or 1. Width mapping
@@ -99,7 +99,7 @@ height envelope and native validation remain effective.
 The preceding restored graph had NodeOffset=21, Bridge reference length 224 and no fixed
 segments. GeometrySystem.CalculateCornerOffset does not reserve 21 m unconditionally at a
 free end, so its steel filled the road course and its combined rigid ends projected outside.
-An intermediate repair used 21 + 0 + 21, copying a dam's mixed-zero allocation; it pinned
+An intermediate repair used $21+0+21$, copying a dam's mixed-zero allocation; it pinned
 approach lengths and was superseded by the user-authorized proportional bridge allocation.
 Neither earlier graph is the current implementation.
 
@@ -123,7 +123,7 @@ were only cyclically reordered by native compression. The apparent missing faces
 lost by the split or writer, so adding caps or removing the visible strip was not justified.
 
 Native `BatchMeshHelpers.GenerateCompositionMesh` reverses local X and Z before longitudinal
-normalization. Its actual straight-course parameter is `t = 0.5 - localZ / referenceLength`.
+normalization. Its actual straight-course parameter is $t=0.5-\frac{\mathrm{localZ}}{\mathrm{referenceLength}}$.
 The earlier implementation assumed the opposite direction. It assigned positive-source-X
 approach part 1 to Front and negative-source-X part 2 to Back, putting the source outer
 closure faces at inner joints. The corrected assignments are part 2 Front and part 1 Back.
@@ -137,7 +137,7 @@ piece-object rule. Mesh-local transforms stay identity. This reproduces the netw
 without stretching the foundation or altering its source attributes.
 
 The independent straight-course oracle is now every-vertex correspondence:
-`world = (-sourceZ, sourceY - 9.5, sourceX * scale)` for network structure. Rigid foundations
+$\mathrm{world}=(-\mathrm{sourceZ},\mathrm{sourceY}-9.5,\mathrm{sourceX}\cdot\mathrm{scale})$ for network structure. Rigid foundations
 use the matching half-turn and their scaled joint station with unchanged local dimensions.
 At scales 0.6/0.8/1/1.2/1.4, all three LODs pass that oracle; source exterior closure faces
 remain at ±112s rather than ±91s, and the old reversed role assignment explicitly fails.
@@ -185,7 +185,7 @@ rename acceptance.
 | Middle | 19,722 | 13,012 | 12 | 13,000 |
 | Far | 782 | 548 | 6 | 542 |
 
-In that earlier recipe, only the measured Y=9.5 running-sheet faces were omitted. All other source faces occurred exactly
+In that earlier recipe, only the measured $Y=9.5$ running-sheet faces were omitted. All other source faces occurred exactly
 once across steel and masonry; the following repair supersedes that exclusion set. Source indices and attributes remain traceable. Attribute vertices
 are split where distinct measured affine differentials require separate normals/tangents; no
 triangles are added. Rigid side assemblies translate laterally. Roof ties adapt between their
@@ -269,18 +269,18 @@ The following grate exclusion was incomplete: it removed the upper sheets but mi
 separate lower rods. The November 18 investigation below supersedes its full-detail exclusion
 and triangle total. The outer-fascia and railing-atlas observations remain applicable.
 
-The first transverse member is a recessed original roadway grate: source |X|=88.1640625..91,
-Y=9.449951171875..9.5, Z=+-11.199951171875. Its relief lies below the exact planar-road
+The first transverse member is a recessed original roadway grate: source $\lvert X\rvert=88.1640625\ldots 91$,
+$Y=9.449951171875\ldots 9.5$, $Z=\pm 11.199951171875$. Its relief lies below the exact planar-road
 predicate, explaining why the earlier complete-face test retained it. LOD0 source faces
 47924..48069 and 49980..50125 (inclusive; 146 per end) are now omitted. LOD1 represents
 this area as planar road faces 3432/3433 and 3704/3705, already excluded; LOD2 merges it
 into the already excluded planar running sheet. No neighboring lower steel supports are removed.
 
-The second member is the outer roadway fascia at X=+-112, Y=8..9.5, crossing between the
+The second member is the outer roadway fascia at $X=\pm 112$, $Y=8\ldots 9.5$, crossing between the
 side rails. Its exact faces are LOD0 42/44/204/205 and LOD1 158/160/288/289. These are
 omitted while the longitudinal rails, side returns and deeper end wall remain. LOD2 merges
-that fascia into end-wall faces 14/17/22/25 extending to Y=-40.001953125. Those four faces
-are clipped offline at the full-detail measured Y=8 boundary, retaining six lower fragments
+that fascia into end-wall faces 14/17/22/25 extending to $Y=-40.001953125$. Those four faces
+are clipped offline at the full-detail measured $Y=8$ boundary, retaining six lower fragments
 with original winding and barycentrically interpolated native attributes. Runtime consumes
 recorded source triangle indices/weights and explicit face recipes; it performs no classification
 or clipping. No cap or double-sided material is introduced. Positive-end wall area changes
@@ -294,9 +294,9 @@ sequence, orientation, rigid foundations, water envelope, selected unlocks and B
 are unchanged.
 
 The striped inner rail maps to source LOD0 faces 81/82 and 141/142 (positive approach),
-X=91..112, Y=9.5..10.5, Z=+-11.10009765625. Their source V endpoints are 1 and
+$X=91\ldots 112$, $Y=9.5\ldots 10.5$, $Z=\pm 11.10009765625$. Their source V endpoints are 1 and
 0.9951171875. Native BatchMeshHelpers with DisableTextureTiling subtracts ceil(max V);
-the inspected shader recovers negative V with frac while zero stays zero. Thus the V=1
+the inspected shader recovers negative V with frac while zero stays zero. Thus the $V=1$
 vertex becomes zero while the adjacent vertex remains near 0.995, interpolating across the
 atlas instead of the intended narrow rail strip. This is not a source texture replacement issue.
 
@@ -331,9 +331,9 @@ position matched the preceding recorded recipe exactly, at width half-increment
 not a presumed stale owner or an LOD substitution.
 
 The retained lower rods are source LOD0 faces 48812..49315 and 50868..51371 inclusive,
-504 per end. Their measured source envelopes are X=-90.59765625..-88.59765625 and
-X=88.59765625..90.59765625 respectively, Y=9.340087890625..9.449951171875,
-Z=-10.800048828125..10.800048828125. Actual owner triangles corresponding to all
+504 per end. Their measured source envelopes are $X=-90.59765625\ldots -88.59765625$ and
+$X=88.59765625\ldots 90.59765625$ respectively, $Y=9.340087890625\ldots 9.449951171875$,
+$Z=-10.800048828125\ldots 10.800048828125$. Actual owner triangles corresponding to all
 1,008 source faces were present. These rods sit below the previously excluded upper
 sheets; a test derived only from the old exclusion list could not detect that incomplete
 semantic selection.
@@ -349,7 +349,7 @@ and UV values. Nine center resources change; the other 134 numerical resources r
 byte-identical, including every approach, foundation and reduced-LOD recipe.
 
 The regression independently identifies the complete source assembly within measured
-|X|=88.1..91, Y=9.3..9.5 and |Z|<11.21, then requires both ends' 146 upper-sheet plus
+$\lvert X\rvert=88.1\ldots 91$, $Y=9.3\ldots 9.5$ and $\lvert Z\rvert<11.21$, then requires both ends' 146 upper-sheet plus
 504 lower-rod faces to be absent. That domain is an offline test oracle, not a runtime
 selection rule. Middle-LOD faces 3432/3433 and 3704/3705 and the far-LOD planar running
 sheet remain absent. All-LOD source provenance, signed width mappings, orientation,

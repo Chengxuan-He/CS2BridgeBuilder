@@ -354,7 +354,7 @@ not proof that a thin rail is absent from the pixel/filter footprint.
 | Moving positive 4 | 79.9918 | Full-width end plate crossing:493. Preserve plate; moving rail span also reaches this end. |
 | Moving positive 6 | 79.2403 | Floor crossing:487 and moving rail span. Do not erase the row based on mask R. |
 | Fixed negative 380 | -79.8379 | Pixel-center lies on moving floor, outside the fixed generated-road interval. Preserve boundary neighborhood. |
-| Fixed negative 382 | -80.5936 | Side donor intersects non-rail side:2210 at x=2.112, y=10.1851; center is floor crossing:13. Preserve the side component; fixed rails remain separately identified. |
+| Fixed negative 382 | -80.5936 | Side donor intersects non-rail side:2210 at $x=2.112$, $y=10.1851$; center is floor crossing:13. Preserve the side component; fixed rails remain separately identified. |
 | Fixed negative 421 | -95.3295 | Side donor intersects non-rail side:2186; preserve it. Fixed rail span remains. |
 | Fixed negative 422 | -95.7074 | Side:2186 and actual central sleeper crossing:54 coexist. Preserve side geometry appearance; sleeper footprint remains to be separated. |
 | Fixed negative 423 | -96.0852 | Beyond near/middle and generated road extent; preserve filtering neighborhood. |
@@ -364,10 +364,10 @@ not proof that a thin rail is absent from the pixel/filter footprint.
 | Fixed positive 390 | 80.4014 | Actual sleeper crossing:53, fasteners side:1969/1974 and rail side:1815. Residual track appearance is real. |
 | Fixed positive 391 | 80.0257 | Full-width end plate crossing:30 and fixed rail side:1815 coexist. Preserve plate; no whole-row Ballast overwrite. |
 
-The measured rails occupy x=+/-[0.6812438965,0.8509368896], not the proposed
+The measured rails occupy $\lvert x\rvert\in [0.6812438965,0.8509368896]$, not the proposed
 outer Ballast donor coordinates around +/-1.6 to 2.1 m. Fixed rails span
-z=80.017578125..96.005859375 and its negative counterpart; moving rails span
--80..80. Sleepers have x=-1.3500061035..1.3500061035. The full-width end plates
+$z=80.017578125\ldots 96.005859375$ and its negative counterpart; moving rails span
+-80..80. Sleepers have $x=-1.3500061035\ldots 1.3500061035$. The full-width end plates
 extend beyond +/-3.39 m and are separate authored components. Thus a metallic
 outer donor does not demonstrate an unwanted rail pixel, while its presence also
 does not prove all central track contamination has been removed.
@@ -422,9 +422,9 @@ texture change was made for this regression. Reports are in
 `continuous-production13/`; explicit warm-cache/isolated-database scope remains.
 
 Smallest unresolved terminal counterexample: moving-negative row 230 maps to
-z=-79.8977 inside the moving road. The original near and middle contain both
-full-width end plate crossing:640 (z=-80.0078125..-79.86328125) and moving rails
-side:6270/6271 (x=+/-[0.6812438965,0.8509368896], z=-80..80). The apparent outer
+$z=-79.8977$ inside the moving road. The original near and middle contain both
+full-width end plate crossing:640 ($z=-80.0078125\ldots -79.86328125$) and moving rails
+side:6270/6271 ($\lvert x\rvert\in [0.6812438965,0.8509368896]$, $z=-80\ldots 80$). The apparent outer
 metal donor is therefore not demonstrably polluted: it may be the legitimate
 end plate. A full row of Ballast would erase the plate, while retaining the old
 central pixels leaves original track appearance. Existing center intersections

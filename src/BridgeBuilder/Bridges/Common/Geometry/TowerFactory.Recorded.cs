@@ -15,13 +15,6 @@ internal sealed partial class TowerFactory
 {
     // Inputs are temporary native descriptors reconstructed from offline measurements.
     // Every internal mesh supplies an immutable, vertex-ordered displacement table.
-    internal T CreateRecordedRender<T>(T source, string name, float halfDelta,
-        float[][] xCoefficients, float[][]? xScaleCoefficients = null,
-        Bounds3? placementBounds = null, float[][]? xShearYCoefficients = null,
-        float[][]? xShearZCoefficients = null) where T : RenderPrefab
-        => GenerationWork.Synchronous(() => CreateRecordedRenderAsync(source, name, halfDelta,
-            xCoefficients, xScaleCoefficients, placementBounds, xShearYCoefficients, xShearZCoefficients));
-
     internal async System.Threading.Tasks.Task<T> CreateRecordedRenderAsync<T>(T source, string name, float halfDelta,
         float[][] xCoefficients, float[][]? xScaleCoefficients = null,
         Bounds3? placementBounds = null, float[][]? xShearYCoefficients = null,

@@ -118,7 +118,7 @@ internal sealed class BridgePreviewObjectCourse : IDisposable
 
     internal Snapshot Add(NetGeometryPrefab deck, BridgeRoadContext? selected,
         BridgePreviewComposition.Piece[] edgePieces, NetCompositionData edgeData,
-        float start, float length, float elevation)
+        float start, float length, float elevation, PreviewSection section)
     {
         var snapshot = new Snapshot { EdgeData = edgeData, Pieces = edgePieces };
         var manager = _world.EntityManager;
@@ -144,9 +144,9 @@ internal sealed class BridgePreviewObjectCourse : IDisposable
             network.m_Flags |= GeometryFlags.StraightEdges | GeometryFlags.StraightEnds | GeometryFlags.RequireElevated |
                 GeometryFlags.SymmetricalEdges | GeometryFlags.SmoothSlopes;
             if (bridge.m_CanCurve) network.m_Flags &= ~GeometryFlags.StraightEdges;
-            if (bridge.m_BuildStyle is BridgeBuildStyle.Raised or BridgeBuildStyle.Quay)
+            if (bridge.m_BuildStyle == BridgeBuildStyle.Raised || section == PreviewSection.RaisedSides)
                 network.m_Flags |= GeometryFlags.ElevatedIsRaised;
-            if (bridge.m_BuildStyle == BridgeBuildStyle.Quay) network.m_Flags &= ~GeometryFlags.RequireElevated;
+            if (section == PreviewSection.RaisedSides) network.m_Flags &= ~GeometryFlags.RequireElevated;
         }
         manager.SetComponentData(prefab, network);
         manager.SetComponentEnabled<PrefabData>(prefab, true);
@@ -192,7 +192,7 @@ internal sealed class BridgePreviewObjectCourse : IDisposable
         return snapshot;
     }
 
-    internal async System.Threading.Tasks.Task CalculateAsync(NetGeometryPrefab deck)
+    internal async System.Threading.Tasks.Task CalculateAsync(NetGeometryPrefab deck, BridgePreviewEnds ends)
     {
         var manager = _world.EntityManager;
         using var environment = new MovableSamplingEnvironment(World.DefaultGameObjectInjectionWorld);
@@ -200,10 +200,15 @@ internal sealed class BridgePreviewObjectCourse : IDisposable
         // Native node selection must see a continuing network at the presentation cut.
         // Context roads remain hidden; their boundary object occurrences may belong to the visible course.
         // Give their distant nodes private identities, even when disjoint approaches overlap.
+        var first = _spans[0].StartNode;
+        var last = _spans[_spans.Count-1].EndNode;
         foreach (var span in _spans.ToArray())
         {
             void ContinueAt(Entity boundary, bool atStart)
             {
+                var endpoint = boundary == first ? ends.Start : boundary == last ? ends.End : PreviewEnd.Join;
+                // A reserved opening still needs native alignment context, never a visible road or cap.
+                if (endpoint.Free) return;
                 if (manager.GetBuffer<ConnectedEdge>(boundary).Length != 1) return;
                 var curve = manager.GetComponentData<Curve>(span.Owner);
                 var position = manager.GetComponentData<Node>(boundary).m_Position;
@@ -246,28 +251,36 @@ internal sealed class BridgePreviewObjectCourse : IDisposable
         _world.GetOrCreateSystemManaged<MovableNetworkGeometry>().Calculate(environment.Terrain, true, straightPreview: true);
         await helper.FinishPreviewNetworkAsync(environment.Terrain, _imports.Import(environment.Theme), environment.LeftHandTraffic,
             _imports.ImportConfiguration(environment.BuildingConfiguration));
+        var raisedSides = ends.Section == PreviewSection.RaisedSides;
         foreach (var snapshot in _spans)
         {
             var composition = manager.GetComponentData<Composition>(snapshot.Owner);
             snapshot.EdgeData = manager.GetComponentData<NetCompositionData>(composition.m_Edge);
             snapshot.StartData = manager.GetComponentData<NetCompositionData>(composition.m_StartNode);
             snapshot.EndData = manager.GetComponentData<NetCompositionData>(composition.m_EndNode);
-            snapshot.Pieces = Packed(snapshot.Pieces, composition.m_Edge);
-            snapshot.StartPieces = Packed(snapshot.StartPieces, composition.m_StartNode);
-            snapshot.EndPieces = Packed(snapshot.EndPieces, composition.m_EndNode);
+            snapshot.Pieces = Packed(snapshot.Pieces, composition.m_Edge, raisedSides);
+            snapshot.StartPieces = Packed(snapshot.StartPieces, composition.m_StartNode, raisedSides);
+            snapshot.EndPieces = Packed(snapshot.EndPieces, composition.m_EndNode, raisedSides);
             snapshot.Edge = manager.GetComponentData<EdgeGeometry>(snapshot.Owner);
             snapshot.Start = manager.GetComponentData<StartNodeGeometry>(snapshot.Owner).m_Geometry;
             snapshot.End = manager.GetComponentData<EndNodeGeometry>(snapshot.Owner).m_Geometry;
         }
     }
 
-    private BridgePreviewComposition.Piece[] Packed(BridgePreviewComposition.Piece[] source, Entity composition)
+    private BridgePreviewComposition.Piece[] Packed(BridgePreviewComposition.Piece[] source, Entity composition, bool raisedSides)
     {
         var buffer = _world.EntityManager.GetBuffer<NetCompositionPiece>(composition);
         var result = new BridgePreviewComposition.Piece[source.Length];
         for (var i = 0; i < source.Length; i++)
-            result[i] = new BridgePreviewComposition.Piece(source[i].Prefab, buffer[i],
+        {
+            var piece = buffer[i];
+            // The off-map preview has no shoreline terrain for the shader to sample.
+            // Keep the authored depth of asymmetric quay walls on the draw copy.
+            if (raisedSides && (piece.m_PieceFlags & NetPieceFlags.AsymmetricMeshX) != 0)
+                piece.m_PieceFlags &= ~NetPieceFlags.LowerBottomToTerrain;
+            result[i] = new BridgePreviewComposition.Piece(source[i].Prefab, piece,
                 source[i].SourcePath, source[i].RootSection, source[i].UnpackedComposition);
+        }
         return result;
     }
 

@@ -19,23 +19,25 @@ audit, and the game was not opened or controlled.
 
 A bridge width is its complete left-to-right span:
 
-```text
-bridgeWidth = maxX - minX
-```
+$$
+\begin{aligned}
+\mathrm{bridgeWidth}&=\mathrm{maxX}-\mathrm{minX}
+\end{aligned}
+$$
 
 Both endpoints are independently read from the retained model data and recorded. This is the input
 measurement definition, not an additional correction formula. No result is obtained from one side's
-x coordinate, `abs(x)`, or twice a one-sided boundary.
+x coordinate, $\lvert x\rvert$, or twice a one-sided boundary.
 
 The audit itself executes only these two formulae, in this order:
 
-```text
-widthIncrement =
-    (archetypeBridgeWidth - archetypeRoadWidth)
-    - (generatedBridgeWidth - generatedRoadWidth)
-
-newBridgeWidth = generatedBridgeWidth + widthIncrement
-```
+$$
+\begin{aligned}
+\mathrm{widthIncrement}&=(\mathrm{archetypeBridgeWidth}-\mathrm{archetypeRoadWidth}) \\
+&\quad-(\mathrm{generatedBridgeWidth}-\mathrm{generatedRoadWidth}) \\
+\mathrm{newBridgeWidth}&=\mathrm{generatedBridgeWidth}+\mathrm{widthIncrement}
+\end{aligned}
+$$
 
 `widthIncrement` is the increment of the complete span. It is not a per-side displacement. Every
 source token is parsed directly as IEEE-754 binary32 (`System.Single`), every operation is performed
@@ -45,9 +47,9 @@ normalization, forced zero or bridge-specific result override.
 
 A bridge is skipped if and only if:
 
-```text
-abs(widthIncrement) > 1.0f
-```
+$$
+\lvert\mathrm{widthIncrement}\rvert>1.0
+$$
 
 Positive zero is unchanged only when its raw bit pattern is `0x00000000`.
 
@@ -99,11 +101,11 @@ calculation using these final immutable parameters.
 
 ## Measurement selection
 
-- Object boundaries are the union of the exact `min.x + objectOffset.x` and
-  `max.x + objectOffset.x` values from the reviewed structural object identities and replacement
+- Object boundaries are the union of the exact $\mathrm{min.x}+\mathrm{objectOffset.x}$ and
+  $\mathrm{max.x}+\mathrm{objectOffset.x}$ values from the reviewed structural object identities and replacement
   meshes.
 - Overhead boundaries are the union of every reviewed section interval
-  `[offset.x - pieceWidth/2, offset.x + pieceWidth/2]`.
+  $\left[\mathrm{offset.x}-\frac{\mathrm{pieceWidth}}{2},\mathrm{offset.x}+\frac{\mathrm{pieceWidth}}{2}\right]$.
 - `Outer` is the union of the object and overhead intervals, not the greater absolute endpoint.
 - Road widths are complete top-level road-section allocations for the active straight bridge state.
   The CableStayed archetype's retained section collection contains mutually exclusive street-layout

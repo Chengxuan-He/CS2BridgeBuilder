@@ -382,7 +382,7 @@ internal static class BridgeDeferredRemoval
         var root = UnityEngine.Application.persistentDataPath;
         var directory = BridgeRemovalFiles.Match(root, owner);
         if (!BridgeFileAccess.Exists(directory)) return;
-        Prepare(owner, allowMap: false, batch: 0, reconfirm: false, requireMissingRoot: requireMissingRoot);
+        if (!Prepare(owner, allowMap: false, batch: 0, reconfirm: false, requireMissingRoot: requireMissingRoot)) return;
         BeginMutation(owner); // Failed creation already wrote an incomplete owner.
         Silent.Add(owner);
         Verified.Remove(owner);
@@ -408,16 +408,25 @@ internal static class BridgeDeferredRemoval
             { SilentLog.Error(error, "Incomplete creation discovery failed: " + owner); }
         }
     }
-    internal static void Prepare(string owner, bool allowMap = true, long batch = 0, bool reconfirm = true,
+    internal static bool Prepare(string owner, bool allowMap = true, long batch = 0, bool reconfirm = true,
         bool requireMissingRoot = false)
     {
 #if DEBUG
         if (BridgeRenderDiagnosticSession.ReadOnlyAssets)
-            throw new InvalidOperationException("Asset deletion is disabled in a diagnostic session.");
+            return false;
 #endif
-        BridgeRemovalFiles.Match(UnityEngine.Application.persistentDataPath, owner);
-        BridgeZipExport.Invalidate(owner);
-        var created = BridgeDeletionIntent.Accept(UnityEngine.Application.persistentDataPath, owner, reconfirm, requireMissingRoot);
+        if (!BridgeAssetInfo.IsPrefabName(owner) || BridgeDeletionIntent.Unavailable(owner)) return false;
+        BridgeDeletionIntent.Receipt? created;
+        try
+        {
+            BridgeZipExport.Invalidate(owner);
+            created = BridgeDeletionIntent.Accept(UnityEngine.Application.persistentDataPath, owner, reconfirm, requireMissingRoot);
+        }
+        catch (Exception failure) when (failure is not IOException)
+        {
+            SilentLog.Error(failure, "Cannot prepare bridge deletion: " + owner);
+            return false;
+        }
         // A canceled request can leave a queued visibility check. Its successor
         // must finish its own preflight before it may change the native menu.
         if (created.HasValue) PendingMenuHides.Remove(owner);
@@ -432,18 +441,29 @@ internal static class BridgeDeferredRemoval
         Verified.Remove(owner);
         if (allowMap) { MapConsent.Add(owner); Silent.Remove(owner); }
         else MapConsent.Remove(owner);
+        return true;
     }
-    internal static void Verify(string owner)
+    internal static bool Verify(string owner)
     {
-        if (!CanContinue(owner)) throw new InvalidOperationException("Bridge removal was canceled: " + owner);
-        BridgeDeletionIntent.Verify(UnityEngine.Application.persistentDataPath, owner);
+        if (!CanContinue(owner) || BridgeDeletionIntent.Unavailable(owner)) return false;
+        try
+        {
+            BridgeDeletionIntent.Verify(UnityEngine.Application.persistentDataPath, owner);
+            return true;
+        }
+        catch (Exception failure) when (failure is not IOException)
+        {
+            SilentLog.Error(failure, "Cannot verify bridge deletion: " + owner);
+            return false;
+        }
     }
-    internal static void Schedule(string owner)
+    internal static bool Schedule(string owner)
     {
-        Verify(owner);
+        if (!Verify(owner)) return false;
         if (!CanEditMap(owner)) Silent.Add(owner);
         Verified.Remove(owner);
         ReadyOwners.Add(owner);
         BridgeRuntimeRequests.Touch();
+        return true;
     }
 }

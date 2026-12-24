@@ -235,7 +235,7 @@ from bounds, topology, thresholds or name resemblance.
 
 - Apply contract section 8's explicit base, centred-post and Draw03 truss rules and section 5's
   measured Golden mappings; otherwise a part
-  reaching or crossing `x = 0` stretches against its own span and a side part translates rigidly.
+  reaching or crossing $x=0$ stretches against its own span and a side part translates rigidly.
 - Preserve tower height/depth outside the measured Golden ornament exception, side-part thickness
   and native behavior. Apply only the contracts' scoped topology, native representation and
   UV/material rules, including the verified prototype non-tiling exception.
@@ -249,7 +249,7 @@ command that measures and implements an arbitrary style automatically. Do not ch
 table without retaining the source evidence and documenting how to reproduce it.
 
 For the width audit, compare a real prototype with a real newly generated bridge. Measure complete
-left-to-right spans (`maxX - minX`) on the same basis. Ask your agent to perform and document the
+left-to-right spans ($\mathrm{maxX}-\mathrm{minX}$) on the same basis. Ask your agent to perform and document the
 required width calculation using the project's binary32 rules.
 The human creates the sample. A missing sample means the audit is incomplete, and a discrepancy
 outside the contract's allowed range needs investigation rather than a guessed correction.

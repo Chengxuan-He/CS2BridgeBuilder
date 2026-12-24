@@ -496,6 +496,22 @@
     "payloadBytes": 108
   },
   {
+    "source": "src/BridgeBuilder/Bridges/Types/Dam/DamBridgeGenerator.Banks.cs",
+    "resource": "Dam/Types_Dam_DamBridgeGenerator_Banks_cs.bin",
+    "originalSha256": "28FD548C5E4500273CC9F547EDBDDFF83C0FC741A6E346088EAB557332DE1870",
+    "counts": [
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "arrays": 0,
+    "payloadBytes": 88,
+    "verified": "Exact typed numerical bits and order against the unchunked original C# syntax"
+  },
+  {
     "source": "src/BridgeBuilder/Bridges/Types/Dam/DamBridgeGenerator.cs",
     "resource": "Dam/Types_Dam_DamBridgeGenerator_cs.bin",
     "originalSha256": "380AB0A9F4F8BF8678DE8A27A7A6C659F0CA5C1A5808C7EB6DA52BC93C12EBAA",

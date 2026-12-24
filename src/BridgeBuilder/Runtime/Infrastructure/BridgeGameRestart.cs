@@ -43,7 +43,6 @@ internal static class BridgeGameRestart
             });
             if (helper == null) { Mod.Log.Error("Game restart helper did not start; game left running."); return; }
             _scheduled = true;
-            Mod.Log.Info("Game restart scheduled after normal process exit.");
             GameManager.QuitGame();
         }
         catch (Exception exception)

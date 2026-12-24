@@ -50,20 +50,11 @@ internal sealed class BridgePreviewComposition : IDisposable
         if (selectedRoad != null) flags = selectedRoad.ApplyLevel(flags);
         // Auxiliary decks use the same edge composition path as the main deck.
         // A fixed segment's custom states must not turn it into a node preview.
-        if (!priceComposition && !nodeComposition) flags.m_General |= CompositionFlags.General.Edge;
-        var setStates = default(CompositionFlags);
-        foreach (var source in priceComposition || nodeComposition ? Array.Empty<NetEdgeStateInfo>() :
-            prefab.m_EdgeStates ?? Array.Empty<NetEdgeStateInfo>())
+        if (!priceComposition && !nodeComposition)
         {
-            if (source == null) continue;
-            var state = new NetGeometryEdgeState();
-            NetCompositionHelpers.GetRequirementFlags(source.m_RequireAll, out state.m_CompositionAll, out _);
-            NetCompositionHelpers.GetRequirementFlags(source.m_RequireAny, out state.m_CompositionAny, out _);
-            NetCompositionHelpers.GetRequirementFlags(source.m_RequireNone, out state.m_CompositionNone, out _);
-            NetCompositionHelpers.GetRequirementFlags(source.m_SetState, out state.m_State, out _);
-            if (NetCompositionHelpers.TestEdgeFlags(state, flags)) setStates |= state.m_State;
+            flags.m_General |= CompositionFlags.General.Edge;
+            flags = BridgeBuilder.Systems.BridgeRoadWidthSystem.ApplyEdgeStates(prefab, flags);
         }
-        flags |= setStates;
         if (selectedRoad != null) flags = selectedRoad.ApplyLevel(flags);
         var geometry = new List<NetGeometrySection>();
         AddSections(geometry, prefab.m_Sections, 0, "sections");

@@ -37,7 +37,7 @@
   },
   {
     "path": "src/Infrastructure/ExportReport.cs",
-    "sha256": "FD615051E82D5F410B5C92437655555654589B952F6F7E787B467EDFD020D021"
+    "sha256": "36A0DC8CE71FAF26C87DF8E12ACAEFB23201D490E1385BB72223289EE5FA4B61"
   },
   {
     "path": "src/Infrastructure/ExportSettings.cs",

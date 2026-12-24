@@ -24,7 +24,7 @@ Inspection of the installed HDRP reveals a concrete ordering hazard:
 - `BuildVisibleLightEntitiesForDots` gives ECS lights a data index offset by
   `s_NumUnityLightData`.
 - `PreprocessVisibleLights` takes the first
-  `min(sortedLightCounts, s_NumUnityLights)` sorted entries and indexes
+  $\min(\mathrm{sortedLightCounts},\mathrm{s\_NumUnityLights})$ sorted entries and indexes
   `HDLightRenderDatabase.hdAdditionalLightData` without checking their source.
 
 The old preview used one Point key and seven ProjectorBox fills. A city ECS Point
@@ -42,7 +42,7 @@ mod's light type, or camera lifecycle issue.
 
 Key direction, distance, illuminance and shadows are unchanged. Fills retain
 their directions and centre illuminance, using the same distant-point setup as
-the key (`candela = lux * distance squared`). Only the key has shadows/specular;
+the key ($\mathrm{candela}=\mathrm{lux}\cdot\mathrm{distance}^2$). Only the key has shadows/specular;
 fill range and fade cover the entire preview. Point fills approximate parallel
 box illumination, so appearance must be checked in game. No scene bridge lights,
 materials, mesh generation, automatic cleanup or global renderer state is changed.

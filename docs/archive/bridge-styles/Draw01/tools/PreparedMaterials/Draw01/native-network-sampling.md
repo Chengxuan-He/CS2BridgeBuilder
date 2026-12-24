@@ -36,7 +36,7 @@ their authored UV mapping. None of these vertices belongs to the underside UV
 correction table.
 
 These coordinates belong to the ordinary template-1 object VT atlas, not template
-17's signed-V encoding. Their finite mapping reaches the atlas-clamped V=0 edge;
+17's signed-V encoding. Their finite mapping reaches the atlas-clamped $V=0$ edge;
 expanding an extracted repeat region would replace that original behavior. Keep
 their actual authored UVs and original Surface, including the source LOD's UV
 differences. No source image, crop, mip, topology or position is modified.

@@ -6,10 +6,10 @@
     <AssemblyName>BridgeBuilder</AssemblyName>
     <RootNamespace>BridgeBuilder</RootNamespace>
     <!-- Public release version is specified by the user; CLR versions remain numeric. -->
-    <Version>26.12.17</Version>
-    <PackageVersion>26.12.17</PackageVersion>
-    <AssemblyVersion>26.12.17.0</AssemblyVersion>
-    <FileVersion>26.12.17.0</FileVersion>
+    <Version>26.12.24</Version>
+    <PackageVersion>26.12.24</PackageVersion>
+    <AssemblyVersion>26.12.24.0</AssemblyVersion>
+    <FileVersion>26.12.24.0</FileVersion>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <RestoreIgnoreFailedSources>true</RestoreIgnoreFailedSources>
@@ -25,10 +25,12 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="..\..\assets\bridgebake" LogicalName="BridgeBuilder.GpuBake" />
+    <EmbeddedResource Include="..\..\assets\preview.bundle" LogicalName="BridgeBuilder.PreviewGpu" />
     <EmbeddedResource Include="..\..\assets\roadgpu" LogicalName="BridgeBuilder.RoadGpu" />
     <EmbeddedResource Include="..\..\assets\MaterialPrograms\*.bundle" LogicalName="BridgeBuilder.MaterialProgram.%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\assets\BridgeBuilderPack.svg" LogicalName="BridgeBuilderPack.svg" />
     <EmbeddedResource Include="..\..\assets\HardcodedNumbers\**\*.bin" LogicalName="BridgeBuilder.Numbers.%(Filename)%(Extension)" WithCulture="false" />
+    <None Include="..\..\docs\publishing\Thumbnail.png" Link="Thumbnail.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\assets\BridgeNanpu.svg" Link="BridgeNanpu.svg" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\assets\BridgeLupu.svg" Link="BridgeLupu.svg" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\assets\BridgeDIYArtDecoOlympic.svg" Link="BridgeDIYArtDecoOlympic.svg" CopyToOutputDirectory="PreserveNewest" />
@@ -62,6 +64,7 @@
     <Reference Include="Colossal.Logging"><HintPath>$(GameManagedDir)\Colossal.Logging.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Colossal.Mathematics"><HintPath>$(GameManagedDir)/Colossal.Mathematics.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Colossal.PSI.Common"><HintPath>$(GameManagedDir)/Colossal.PSI.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="cohtml.Net"><HintPath>$(GameManagedDir)\cohtml.Net.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Colossal.UI"><HintPath>$(GameManagedDir)\Colossal.UI.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Colossal.UI.Binding"><HintPath>$(GameManagedDir)\Colossal.UI.Binding.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.AssetBundleModule"><HintPath>$(GameManagedDir)\UnityEngine.AssetBundleModule.dll</HintPath><Private>false</Private></Reference>
@@ -76,6 +79,7 @@
     <Reference Include="Unity.Mathematics"><HintPath>$(GameManagedDir)\Unity.Mathematics.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
   <Target Name="VerifyRoadGpuBundle" BeforeTargets="CoreCompile">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\..\tools\PreviewGpu\Verify.ps1&quot;" />
     <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\..\tools\RoadGpu\VerifyBundle.ps1&quot;" />
   </Target>
   <Target Name="VerifyMaterialPrograms" BeforeTargets="CoreCompile">

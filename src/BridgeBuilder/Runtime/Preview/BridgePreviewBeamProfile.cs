@@ -35,6 +35,78 @@ internal static class BridgePreviewBeamProfile
     private const float Weld = .0001f;
     private static (int,int) Key(float2 p) => ((int)Math.Round(p.x/Weld),(int)Math.Round(p.y/Weld));
 
+    // For a solid waterfront cut, local X is height and local Y is minus
+    // lateral position. Slice between the two measured wall skins at each
+    // height. This preserves inclined faces and steps without a bounding box.
+    internal static Strip[] Waterfront(IReadOnlyList<Edge> walls)
+    {
+        var levels = walls.SelectMany(e => new[] { e.A.x, e.B.x })
+            .Where(y => y < -Weld).Append(0f).Distinct().OrderBy(y => y).ToArray();
+        var strips = new List<Strip>();
+        for (var i = 1; i < levels.Length; i++)
+        {
+            var low = levels[i - 1];
+            var high = levels[i];
+            if (high - low < Weld) continue;
+            var mid = (low + high) * .5f;
+            var active = walls.Where(e => (e.A.x > mid) != (e.B.x > mid))
+                .OrderBy(e => e.Height(mid)).ToArray();
+            if (active.Length < 2) continue;
+            var left = active[0];
+            var right = active[active.Length - 1];
+            if (left.Height(mid) >= 0 || right.Height(mid) <= 0) continue;
+            strips.Add(new Strip(new(low, left.Height(low)), new(high, left.Height(high)),
+                new(high, right.Height(high)), new(low, right.Height(low)), left));
+        }
+        return strips.ToArray();
+    }
+
+    internal static bool Covers(Strip[] profile, float3 point, float station)
+    {
+        if (Math.Abs(point.z - station) > Weld || point.y > Weld) return false;
+        foreach (var s in profile)
+        {
+            if (point.y < s.A.x-Weld || point.y > s.B.x+Weld) continue;
+            float t = math.saturate((point.y-s.A.x)/(s.B.x-s.A.x));
+            if (-point.x >= math.lerp(s.A.y,s.B.y,t)-Weld &&
+                -point.x <= math.lerp(s.D.y,s.C.y,t)+Weld) return true;
+        }
+        return false;
+    }
+
+    // In cut coordinates X is elevation and Y is minus course X. The inner
+    // edge follows the existing dam batter, so the two solids share no floor area.
+    internal static Strip[] Footing(Strip[] profile, float outside)
+    {
+        var result = new List<Strip>();
+        foreach (var s in profile)
+        {
+            if (outside < 0)
+            {
+                if (-outside > Math.Max(s.C.y, s.D.y))
+                    result.Add(new Strip(s.D, s.C, new(s.B.x,-outside), new(s.A.x,-outside), s.Source));
+            }
+            else if (-outside < Math.Min(s.A.y, s.B.y))
+                result.Add(new Strip(new(s.A.x,-outside), new(s.B.x,-outside), s.B, s.A, s.Source));
+        }
+        return result.ToArray();
+    }
+
+    internal static Strip Floor(Strip start, Strip end, float near, float far)
+    {
+        var a = new float2(-start.D.y, near);
+        var b = new float2(-start.A.y, near);
+        var c = new float2(-end.A.y, far);
+        var d = new float2(-end.D.y, far);
+        var source = end.Source;
+        // Continue the wall sampling density across the floor width.
+        var u = source.Texture(end.A.x);
+        var v = u;
+        v.x += (b.x - a.x) * (source.V.x - source.U.x) / (source.B.x - source.A.x);
+        var floor = new Edge(a, b, u, v, source.Material, 2);
+        return new Strip(a, b, c, d, floor);
+    }
+
     internal static Strip[] Build(IReadOnlyList<Edge> source)
     {
         var points=new Dictionary<(int,int),float2>();

@@ -11,8 +11,8 @@ The inspected real owner is `b84d3f011-20d3-4880-802c-b9cb5e3add8a`, exported on
 2026-11-26 at 12:50:19 UTC with selected-road identifier
 `266a780e1fba364ff0f2338a893f91f4`. Its three native Geometry files were decoded with
 the installed game's PipelinePlugin. The road body has 2,852 triangles per LOD,
-including a combined Bottom/Side material batch. The outer fascia reaches X = ±11.75 m;
-the running surface reaches ±11.25 m. The previous underside reaches Y = -1.74 m.
+including a combined Bottom/Side material batch. The outer fascia reaches $X=\pm 11.75$ m;
+the running surface reaches ±11.25 m. The previous underside reaches $Y=-1.74$ m.
 
 The plate datum, -0.4411215186 m, comes from the lowest original Swing sleeper in the
 closed road frame. It is not a Lift02 dimension. At the inspected running-surface

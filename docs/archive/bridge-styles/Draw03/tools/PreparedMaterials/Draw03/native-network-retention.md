@@ -23,7 +23,7 @@ used U coordinates lie within [0,1]; every used V is strictly inside (-1,0), and
 the recorded physical chart traversal has no periodic-reset seams. Their UV0
 mapping is finite authoring in both directions, not a positive-V length rate.
 
-The inspected shader 581 vertex program selects `frac(V)` for these negative-V
+The inspected shader 581 vertex program selects $\operatorname{frac}(V)$ for these negative-V
 vertices. Retaining the original network material and encoded UVs keeps that
 branch and its worldspace texture family, mask-blue mixing and original mip
 behavior. There is no need to prove that a template-0 descriptor can reproduce

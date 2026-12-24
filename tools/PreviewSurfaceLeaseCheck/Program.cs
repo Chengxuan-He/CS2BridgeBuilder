@@ -129,13 +129,16 @@ delayed.Open(() => new FixtureDatabase());
 Check(retiring.Disposals == 1, "resumed rollback disposed exactly once");
 delayed.Close();
 
+Check(BridgeBuilder.Mod.Log.Warnings.Count == 0, "normal and resumed operations remain silent");
 var stopping = new FixtureDatabase();
 registry.RegisterGate = Task.Delay(160);
 Expect<InvalidOperationException>(() => delayed.Open(() => stopping));
 delayed.Close();
 registry.RegisterGate = null;
 Check(stopping.Disposals == 1 && registry.databases.Count == 0, "final shutdown drains incomplete registration");
-Check(BridgeBuilder.Mod.Log.Warnings.Any(s => s.Contains("registration resolved after") && s.Contains(" ms")), "slow registry timing");
+Check(BridgeBuilder.Mod.Log.Warnings.Count == 1 &&
+    BridgeBuilder.Mod.Log.Warnings[0].Contains("registration still pending at shutdown"),
+    "only the pending shutdown operation warns, never its completion");
 Console.WriteLine($"PASS {checks} production-source Surface and database lifecycle assertions (offline native lifecycle fixtures)");
 
 namespace BridgeBuilder

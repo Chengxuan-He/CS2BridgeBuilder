@@ -4,7 +4,7 @@
 
 `Draw01RoadFragmentData` records four partial replacements in far main mesh 0: faces
 24, 193, 351 and 516. The original triangles span the structural end and the old road end.
-Retain the lower triangle, ending at the measured underbody boundary Y=9.419189453125.
+Retain the lower triangle, ending at the measured underbody boundary $Y=9.419189453125$.
 The new boundary vertex lies at fraction 0.840514600276947 along each recorded low-to-high
 edge. The original vertices remain unchanged; the new vertex is appended.
 

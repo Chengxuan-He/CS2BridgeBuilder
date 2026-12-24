@@ -39,7 +39,7 @@ internal static class BridgeRecoveryLocation
         }
         catch (Exception exception)
         {
-            Mod.Log.Warn("Invalid bridge recovery directory: " + exception.Message);
+            Mod.Log.Warn(exception, "Invalid bridge recovery directory.");
             return false;
         }
     }
@@ -58,7 +58,7 @@ internal static class BridgeRecoveryLocation
         }
         catch (Exception exception)
         {
-            Mod.Log.Warn("Could not open bridge recovery directory: " + exception.Message);
+            Mod.Log.Warn(exception, "Could not open bridge recovery directory.");
             Mod.ShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get("RecoveryOpenFailed"));
         }
     }

@@ -18,8 +18,8 @@ arbitrary crop, receiver-dependent texture or triangle-fold sampling:
 
 | Unit | Original source | Source pixels | Physical period |
 | --- | --- | --- | --- |
-| Upper crossbeam painted strip | `LiftBridge05 Mesh`, material 0, domain 2133, faces 2501–2502 | 540 × 12 | 4 m × 0.060546875 m |
-| Deck soffit painted panel | `LiftBridge05_LOD1 Mesh`, material 0, domain 12386, faces 14670–14671 | 610 × 456 | 4 m × 3.000014000107 m |
+| Upper crossbeam painted strip | `LiftBridge05 Mesh`, material 0, domain 2133, faces 2501–2502 | $540\times 12$ | $4\,\mathrm{m}\times 0.060546875\,\mathrm{m}$ |
+| Deck soffit painted panel | `LiftBridge05_LOD1 Mesh`, material 0, domain 12386, faces 14670–14671 | $610\times 456$ | $4\,\mathrm{m}\times 3.000014000107\,\mathrm{m}$ |
 
 Both use original serialized Surface SHA256
 `40c466ebabd798b8bca9674788deefa14c10490f9f011f5377c8e48535bb984e`.

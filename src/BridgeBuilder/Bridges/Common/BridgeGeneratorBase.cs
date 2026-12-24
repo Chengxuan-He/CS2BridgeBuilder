@@ -19,12 +19,9 @@ namespace BridgeBuilder.Bridges;
 ///   <see cref="OverheadNetSections"/> the sections drawn above the deck - towers and cables;
 ///   <see cref="NetSubObjects"/>       the props anchored along the deck - pylons, portals.
 ///
-/// The road's own <c>m_Sections</c> are left exactly as they are. An earlier version appended the
-/// donor's elevated-only sections to get the deck edges too, and that is the one operation here that
-/// changes how the net tiles across its own width: the composition system lays sections side by side
-/// and computes their offsets, so sections authored for a different net at a different width are not
-/// a decoration but a second, conflicting layout. Everything still copied is additive - drawn above
-/// or anchored alongside - and cannot disturb the deck itself.
+/// Preserve the selected road sections unless the developer explicitly authorizes
+/// a change. Each pier wraps the generated deck in two native side sections
+/// whose widths contribute to the main network composition.
 ///
 /// Towers, cables and their LODs are private derived geometry owned by the generated bridge.
 /// Authored components are preserved and references to derived objects are remapped together.
@@ -58,6 +55,10 @@ internal abstract partial class BridgeGeneratorBase
     }
 
     protected virtual bool HasRecordedConstruction => false;
+    // Return the full prototype width when the deck layout must be packed again.
+    protected virtual float? PrepareRecordedDeck(NetGeometryPrefab target, BridgeStyleVariant variant,
+        TowerFactory factory) => null;
+
     protected virtual System.Threading.Tasks.Task ConstructRecordedAsync(
         NetGeometryPrefab target, BridgeStyleVariant variant, TowerFactory factory,
         float targetWidth, RoadEdge left, RoadEdge right)
@@ -165,11 +166,34 @@ internal abstract partial class BridgeGeneratorBase
         {
             var factory = _towers ?? throw new InvalidOperationException("Recorded construction requires the owned geometry factory.");
             factory.BeginBridge(StyleId, bridgeName: target.name);
+            var referenceWidth = PrepareRecordedDeck(target, variant, factory);
+            if (referenceWidth.HasValue)
+            {
+                // The registered selection still describes the input. Pack the actual
+                // generated sections with native edge flags before fitting any objects.
+                using var composition = new Runtime.BridgePreviewComposition();
+                var context = BridgeRoadGeneration.Find(target);
+                Game.Prefabs.NetCompositionHelpers.GetRequirementFlags(
+                    new[] { NetPieceRequirements.Edge, NetPieceRequirements.Elevated }, out var flags, out _);
+                if (context != null) flags |= context.Handedness;
+                var pieces = composition.Compose(target, flags, out var packed, includeOverhead: false);
+                targetWidth = packed.m_Width;
+                if (!(targetWidth > 0f && targetWidth <= float.MaxValue))
+                    throw new InvalidOperationException("The modified elevated deck has no measurable width.");
+                // Match the source reader's single contribution per lateral slot.
+                var slots = pieces.GroupBy(p => p.Composition.m_SectionIndex)
+                    .OrderBy(group => group.Key)
+                    .Select(group => group.OrderByDescending(p => p.Prefab.m_Width)
+                        .ThenByDescending(p => SectionNames.IsSidewalk(p.Prefab.name)).First().Prefab)
+                    .Select(piece => (piece.name, piece.m_Width)).ToArray();
+                BridgeRoadGeneration.SetPackedLayout(target, targetWidth, slots);
+                roadEdges = RoadEdgesOf(target as RoadPrefab, targetWidth);
+            }
             factory.MeasureFootways(roadEdges.Left, roadEdges.Right);
             factory.MeasureStructureWidths(targetWidth, targetWidth / 2f, targetWidth / 2f);
-            factory.MeasureStructureExtra(targetWidth - variant.RoadWidth);
+            factory.MeasureStructureExtra(targetWidth - (referenceWidth ?? variant.RoadWidth));
             await ConstructRecordedAsync(target, variant, factory, targetWidth, roadEdges.Left, roadEdges.Right);
-            if (target is RoadPrefab recordedRoadTarget) RemoveDeckRailings(recordedRoadTarget, style.Id);
+            if (!referenceWidth.HasValue && target is RoadPrefab recordedRoadTarget) RemoveDeckRailings(recordedRoadTarget, style.Id);
             return variant;
         }
 

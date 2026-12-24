@@ -562,7 +562,7 @@ Related requirements: [Movable Contract](movable-contract.md#movable-runtime-run
 - Runtime spatial tests for authored-part identification may compare `x`, `y` or `z` only with
   zero. Applying recorded construction coordinates and affine transforms is permitted; it is not
   runtime part identification.
-  For stretch versus translation, whether the authored part reaches or crosses `x = 0` is the
+  For stretch versus translation, whether the authored part reaches or crosses $x=0$ is the
   default decision, subject to the explicit base, centred-post, Lift01/Lift02 complete-assembly and complete Draw03 truss rules
   in contract section 8 and the measured Golden mappings in section 5.
   An independently authored vertical railing post centred on the bridge centreline retains its
@@ -573,7 +573,7 @@ Related requirements: [Movable Contract](movable-contract.md#movable-runtime-run
   constant to classify another family.
 - Treat the base as the complete structure immediately adjacent to and below the deck;
   its individually recorded side blocks need not cross the centre.
-  Transform its x coordinates with `x -> x + sign(x) * delta`, except for the explicit Lift01/Lift02 complete-assembly mapping and Draw03 complete
+  Transform its x coordinates with $x\mapsto x+\operatorname{sign}(x)\Delta$, except for the explicit Lift01/Lift02 complete-assembly mapping and Draw03 complete
   moving/fixed truss stretch in contract section 8. Do not
   misclassify bridge-pier columns, footings or foundations as the base.
 - Translate bridge-pier columns. Do not stretch them.
@@ -588,10 +588,10 @@ Related requirements: [Movable Contract](movable-contract.md#movable-runtime-run
   LOD and persistence conversions explicitly required by the general and specialist contracts.
   Derived tower, cable, piece and LOD prefabs remain unique to that generated bridge; compatible
   original materials and prepared constant resources retain their shared source identities.
-- Preserve the archetype-specific constant `bridge width - deck width`. The width definition and the
+- Preserve the archetype-specific constant $\text{bridge width}-\text{deck width}$. The width definition and the
   constant must come from a same-basis comparison of a real archetype and a real newly generated
   bridge, not runtime geometry inference or source arithmetic alone. Width is the complete
-  left-to-right span `maxX - minX`, and the audited width increment is the increment of that complete
+  left-to-right span $\mathrm{maxX}-\mathrm{minX}$, and the audited width increment is the increment of that complete
   span; it is not a per-side x-coordinate correction. If the absolute full-span width increment is
   greater than 1 m, do not change that bridge; report and record the bridge for review. Absence of a
   generated sample does not satisfy that skip condition:
@@ -607,7 +607,7 @@ Related requirements: [Movable Contract](movable-contract.md#movable-runtime-run
   their referenced light/effect prefabs without filtering by names or rebuilding effect fields. Keep
   rotations, parent-mesh indices, groups, probabilities and activation data unchanged. A mounted
   object's non-zero x position follows its parent mesh's rigid half-width displacement; an object on
-  `x = 0` remains centred. The recorded Golden ornament-mounted lamps instead follow the measured
+  $x=0$ remains centred. The recorded Golden ornament-mounted lamps instead follow the measured
   ornament XY mapping under [general contract sections 5](../specs/generation-spec.md#generation-5-a-generated-tower-differs-from-its-archetype-in-width-alone) and 15, with rotation and effects unchanged.
   Do not replace the selected road's ordinary street lighting with the
   archetype road's street lighting.

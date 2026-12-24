@@ -549,11 +549,7 @@ internal sealed class MovableSurfaceAtlas
             var pageSize=charts.SelectMany(c=>SampledChannels.Select(p=>Load(c.Source).GetTexture(p)))
                 .Where(t=>t!=null).Select(t=>Math.Max(t.width,t.height)).DefaultIfEmpty(32).Max();
             int pageLimit = SystemInfo.maxTextureSize;
-            if(charts.Count != 0 && pageSize>pageLimit)
-            {
-                Mod.Log.Warn($"Moving-road texture page constrained: style={styleId}; requested={pageSize}; limit={pageLimit}.");
-                pageSize=pageLimit;
-            }
+            if (charts.Count != 0) pageSize = Math.Min(pageSize, pageLimit);
             bool reportedOversize = false;
             Vector2Int FitPage(Chart c, float w, float h, int border=0)
             {

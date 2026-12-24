@@ -235,7 +235,7 @@ This increment supersedes the previous implementation-status paragraph, but does
 record visual acceptance or completion of the whole task.
 
 `MovableSurfaceAtlas` no longer fits a chart down to page capacity or retries packing
-at `0.9^attempt`. The one-page restriction is removed. `MovableTextureFootprint`
+at $0.9^{\mathrm{attempt}}$. The one-page restriction is removed. `MovableTextureFootprint`
 measures pixel-space derivatives of all sampled color, normal, mask and control
 channels, including the selected-road worldspace layer or its prototype replacement.
 It includes the correlation of oblique UV axes rather than taking the smaller of two

@@ -48,10 +48,10 @@ localized asset names are changed.
 Lift04Supports.py checks all six source Geometry hashes and emits index-specific
 column transforms and the measured footing span. Each column mesh contains two
 longitudinal supports. Each support has two rounded side lobes joined across the
-centre at X=+/-2.60003662109375. All cross-centre triangles use only those inner
+centre at $X=\pm 2.60003662109375$. All cross-centre triangles use only those inner
 boundary coordinates. Translating each side preserves every non-crossing triangle
 and the curved column cross-sections; the native connector triangles extend without
-new cuts. The separately authored footings span X=+/-12.162353515625 and stretch
+new cuts. The separately authored footings span $X=\pm 12.162353515625$ and stretch
 about the centre. Neither object is substituted for the mechanism's deck base.
 
 LOD0/1/2 columns contain 576/530/176 vertices and 512/460/128 triangles; footings
@@ -88,8 +88,8 @@ No user-facing text changes are introduced.
 ## Moving deck base (2026-10-20)
 
 Lift04DeckBase.py identifies native components 97/96/85 at LOD0/1/2 by audited
-membership and matching bounds X=+/-5, Y=7.503418..9.800049,
-Z=+/-79.84961. Every face belongs to original moving bone 2. The generated
+membership and matching bounds $X=\pm 5$, $Y=7.503418\ldots 9.800049$,
+$Z=\pm 79.84961$. Every face belongs to original moving bone 2. The generated
 immutable sign ranges cover 6592/4903/112 vertices and preserve the contract's
 base mapping x + sign(x)*delta. This is the road-adjacent structural base, not the
 separate column or footing. Exact centre vertices remain fixed; small nonzero
@@ -108,10 +108,10 @@ unconnected until the remaining Lift04 structure and road plans are assembled.
 
 Lift04RoadTops.py decodes the source binary Geometry and records 168 moving and
 32 fixed road-bed top triangles per detailed level. The moving faces retain bone 2
-and cover X=+/-4, Z=+/-79.849609375; fixed faces retain bone 0 and cover the two
+and cover $X=\pm 4$, $Z=\pm 79.849609375$; fixed faces retain bone 0 and cover the two
 80..96m end spans. Their projected areas are checked against those dimensions.
 LOD1 triangles 17291, 17292 and 17294 contain a native simplification vertex at
-Y=9.75927734375 instead of 9.71875; they are explicitly included rather than lost
+$Y=9.75927734375$ instead of 9.71875; they are explicitly included rather than lost
 by an equal-height test. Other shoulders, sides and undersides are excluded.
 Runtime verifies each recorded triangle's original indices before removal.
 
@@ -119,15 +119,15 @@ Lift04RoadPartitions records the matching original motion domain and the 0.15039
 joint gap at each end. It is distinct from the network's 168m segment length:
 the mechanism's authored node offset is 96m. Road geometry must retain this native
 mesh-space domain and original bone 2 instead of being assigned to a counterweight.
-LOD2 combines the road and shoulders at Y=9.800048828125, so this detailed mask
+LOD2 combines the road and shoulders at $Y=9.800048828125$, so this detailed mask
 intentionally rejects LOD2; its measured shell reconstruction remains unfinished.
 These helpers are not yet wired into a complete generator. No user-facing text,
 material references, persisted identities or existing saved bridges are changed.
 
 ## Counterweights and central housings (2026-10-20)
 
-Lift04Machinery.py records two counterweights spanning X=+/-5.272217 on original
-bone 1 and two central upper housings spanning X=+/-1.2853088 on fixed bone 0.
+Lift04Machinery.py records two counterweights spanning $X=\pm 5.272217$ on original
+bone 1 and two central upper housings spanning $X=\pm 1.2853088$ on fixed bone 0.
 These are separate from the moving road's bone 2. Each complete crossing part
 stretches about its own span, preserving Y/Z and all original bone attributes.
 The far mesh retains both simplified counterweights and omits the central housings.
@@ -147,7 +147,7 @@ maps. No user-facing strings or existing generated assets change in this stage.
 Lift04TowerFrames.py records components (1,622)/(1,583)/(5,155) in LOD0/1/2.
 They contain 2500/2369/178 vertices, all on fixed bone 0. The connected source
 contains side columns plus bottom transverse connectors. Exactly 96/96/32
-triangles cross X=0; every crossing triangle uses only X=+/-5.1018066 endpoints.
+triangles cross $X=0$; every crossing triangle uses only $X=\pm 5.1018066$ endpoints.
 Therefore translating the two indexed sides preserves every non-crossing triangle
 edge while extending the bottom connectors. It does not scale the column profiles.
 No vertex interpolation, triangle cuts or replacement material is required.
@@ -201,13 +201,13 @@ road pipeline is connected; compilation does not establish native acceptance.
 
 Lift04MovingSideFrames.py records detailed components (0,292,1002,1003) and
 (0,288,931,932). Their 4596/3596 vertices remain on original bone 2. All 364
-centre-touching faces per level use only X=0 and +/-5.3602295. The side geometry
+centre-touching faces per level use only $X=0$ and +/-5.3602295. The side geometry
 translates rigidly and the connecting faces extend with the original centre fixed.
 LOD2 merges these structures into a different assembly and is not accepted by
 this detailed helper.
 
 Lift04MovingEndFrames.py handles (21,1004)/(21,933)/(12,84), including the merged
-far assembly. The measured inner side-post boundary is X=+/-5.1359863. Original
+far assembly. The measured inner side-post boundary is $X=\pm 5.1359863$. Original
 vertices outside that boundary translate; interior vertices stretch between the
 boundaries. Offline subdivisions at those two planes separate the regimes without
 stretching post profiles. The 2328/1864/304 original vertices retain Y/Z and bone 2.
@@ -233,7 +233,7 @@ Lift04FixedBodies.py records components (269,880)/(266,820)/(83,165), covering
 remain fixed; Y/Z and native material slots are retained. Widening and winding
 checks pass at four deltas. The detailed road-top mask remains a separate stage.
 
-Lift04FarShoulders.py subdivides the fourteen measured far top faces at X=+/-4.
+Lift04FarShoulders.py subdivides the fourteen measured far top faces at $X=\pm 4$.
 Only their outer shoulders are emitted: 42 triangles and 56 edge-interpolated
 vertices. The central bed is removed for selected-road replacement. Adjacent
 outer platform strips, vertical walls and undersides remain untouched. The original
@@ -252,7 +252,7 @@ complete. No user-visible text or existing asset files are changed.
 
 Lift04UpperDetails.py supplies the remaining detailed platform rings and offset
 beams, 396/332 vertices on fixed bone 0. Platform opening sides translate beyond
-the measured X=+/-1.5881958 inner boundary; the middle strip stretches. Offset
+the measured $X=\pm 1.5881958$ inner boundary; the middle strip stretches. Offset
 beams use their own asymmetric span -5.158325..5.2872314, retaining the authored
 centre offset. Sixteen source faces per level are subdivided with 32 interpolated
 edge vertices. Native/widened top views were inspected. The native far mesh omits
@@ -285,7 +285,7 @@ The native debug-texture reader confirms row-major tiles followed by smaller mip
 The crop is blue-grey: an earlier research expectation of asphalt was incorrect,
 not evidence of a missing texture or broken source reference.
 
-The measured representative moving unit spans Z=64.72265625..68.529296875;
+The measured representative moving unit spans $Z=64.72265625\ldots 68.529296875$;
 fixed units span four metres. Lateral density is 160 pixels/metre, longitudinal
 density is respectively 167.6018471 and 159.5 pixels/metre. Sixteen source triangles
 from both sides and both ends agree with the periodic projections to below 0.002

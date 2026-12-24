@@ -48,7 +48,7 @@ internal sealed class BridgeRenameJournal
         BridgeFileAccess.RequireLedgerLocation(root, Path.GetDirectoryName(path)!);
         if (BridgeFileAccess.Exists(path) &&
             (File.GetAttributes(BridgeFileAccess.Native(path)) & FileAttributes.ReparsePoint) != 0)
-            throw new IOException("Unsafe bridge rename journal path.");
+            throw new BridgePathConflictException("Unsafe bridge rename journal path.");
     }
 
     internal void Publish(BridgeAssetInfo entry, string previous)

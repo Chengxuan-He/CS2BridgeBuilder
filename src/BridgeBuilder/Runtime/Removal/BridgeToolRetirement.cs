@@ -14,15 +14,20 @@ internal static class BridgeToolRetirement
     private static readonly FieldInfo EffectivePrefab = typeof(NetToolSystem)
         .GetField("m_Prefab", BindingFlags.Instance | BindingFlags.NonPublic)!;
 
-    internal static void Release(ToolSystem tools, NetToolSystem? netTool,
-        Func<PrefabBase, bool> owns, Func<NetPrefab> replacement)
+    internal static bool Release(ToolSystem tools, NetToolSystem? netTool,
+        Func<PrefabBase, bool> owns, Func<NetPrefab?> replacement)
     {
         if (tools.activePrefab != null && owns(tools.activePrefab)) tools.ActivatePrefabTool(null);
-        if (netTool == null) return;
+        if (netTool == null) return true;
         if ((netTool.prefab != null && owns(netTool.prefab))
             || (netTool.lane != null && owns(netTool.lane)))
-            netTool.prefab = replacement();
+        {
+            var fallback = replacement();
+            if (fallback == null) return false;
+            netTool.prefab = fallback;
+        }
         if (EffectivePrefab.GetValue(netTool) is PrefabBase effective && owns(effective))
             EffectivePrefab.SetValue(netTool, null);
+        return true;
     }
 }

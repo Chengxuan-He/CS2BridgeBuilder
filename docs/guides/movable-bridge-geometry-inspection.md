@@ -78,7 +78,7 @@ rigid seam constraints are a separate requirement.
 
 For widening, identify complete authored logical parts using the highest-detail evidence and
 transfer that classification to every LOD. Native bone membership alone is not a widening rule.
-The project contract's `x = 0` rule remains unchanged.
+The project contract's $x=0$ rule remains unchanged.
 
 ## Recorded execution
 

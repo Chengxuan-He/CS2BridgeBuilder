@@ -11,7 +11,7 @@ webs and end pieces over the full original Z extent. No face crosses membership.
 LOD2 contains no matching detailed ribs; no substitute geometry is fabricated.
 
 Four complete section envelopes are placed with equal clear gaps between the
-unchanged outer support inner edges x=+-3.78802490234375, expanded by signed delta.
+unchanged outer support inner edges $x=\pm 3.78802490234375$, expanded by signed delta.
 Each section moves rigidly; section width and original Y/Z remain unchanged.
 The original centres are not equally spaced, so delta zero also redistributes
 them, as authorized. At delta 10.25 each clear gap is 5.366497802734375 m.

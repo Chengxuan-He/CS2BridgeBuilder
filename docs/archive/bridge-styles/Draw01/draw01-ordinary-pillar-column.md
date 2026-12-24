@@ -52,8 +52,8 @@ Native inspection outputs: `Draw01-native-ordinary-pillar.png` and
 an open inner boundary. It is not the ordinary column or the structure immediately below the
 road deck. Source indices, materials and all non-position attributes are retained.
 
-The measured outer half-span is 3.1842041015625 m through Y = 2.001708984375 m and tapers to
-2.68353271484375 m at Y = 2.5 m. Offline generation computes each vertex's X displacement
+The measured outer half-span is 3.1842041015625 m through $Y=2.001708984375$ m and tapers to
+2.68353271484375 m at $Y=2.5$ m. Offline generation computes each vertex's X displacement
 coefficient against this height-dependent authored span. The far model retains that same
 profile; its simplified vertices do not redefine the part. Runtime consumes immutable
 coefficients and performs no height-based classification or source-span inference.
@@ -81,12 +81,12 @@ The retained emitter is `work/bridge-research/emit_draw01_netfooting.py` in the 
 `Draw01NetTopData`. The cap is a centre-crossing headstock, separate from the cylindrical column
 and from the road deck. Its own outer section supplies the width at each vertex height.
 The offline emitter intersects the highest-detail mesh edges with horizontal planes and computes
-`X / halfSpan(Y)` coefficients. It emits those immutable coefficients for every source vertex;
+$\frac{X}{\operatorname{halfSpan}(Y)}$ coefficients. It emits those immutable coefficients for every source vertex;
 runtime does not inspect height bands or infer part membership. Simplified LOD vertices use the
 same highest-detail envelope, clamped at its vertical ends for small proxy excursions.
 
-The authored cap occupies Y = -8 through -4 m. Its half-span grows from 2.2508544921875 m
-at the bottom to 7.4832763671875 m at Y = -5 m, then remains constant through the top.
+The authored cap occupies $Y=-8$ through -4 m. Its half-span grows from 2.2508544921875 m
+at the bottom to 7.4832763671875 m at $Y=-5$ m, then remains constant through the top.
 Intermediate spans are measured from intersected edges, not inferred from vertices sharing a
 height. The cylindrical column remains unchanged by this cap transformation.
 

@@ -4,7 +4,7 @@ The canonical source is `BXP Truss Viaduct - Train` from the installed Bridge Ex
 
 ## Recorded graph
 
-The carrier is the original train median bottom piece (26 vertices, 93 indices), with its original material and asymmetric lengthwise realization. It carries a seven-mesh structural object at 14 m intervals and at matching intersection/dead-end nodes. Its two native object conditions and curve-rotation behavior are retained. A separate node pier is positioned at Y=-2.5 m; its first/middle/last stacking arrangement, original bounds and native terraforming flags are retained.
+The carrier is the original train median bottom piece (26 vertices, 93 indices), with its original material and asymmetric lengthwise realization. It carries a seven-mesh structural object at 14 m intervals and at matching intersection/dead-end nodes. Its two native object conditions and curve-rotation behavior are retained. A separate node pier is positioned at $Y=-2.5$ m; its first/middle/last stacking arrangement, original bounds and native terraforming flags are retained.
 
 The structural support and native middle pier use the exact TrussArchBridge01 pillar geometry. The existing three-LOD measured membership tables are reused offline only after matching the actual geometry identities. This is reuse of identical source geometry, not borrowing another bridge's dimensions. Side columns translate rigidly. Recorded transverse memberships use their existing own-span coefficients. The separate footing translates by side. The six thin underside panels retain native artwork, original quaternion occurrences and their own-span width transform.
 

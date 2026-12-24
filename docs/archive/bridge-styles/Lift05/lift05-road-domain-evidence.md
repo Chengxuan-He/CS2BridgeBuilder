@@ -38,8 +38,8 @@ complete the same projected carriageway area as LOD0 and LOD2:
 `14720, 14721, 14722, 16639, 16640, 16657, 16658`.
 
 They remain entirely on bone 2, within the same central X/Z envelope. Their
-outer vertices at X=+3, Z=20 and X=-3, Z=-60 reach Y=9.7607421875 m;
-the other road vertices retain Y=9.800048828125 m. Their projected area is
+outer vertices at $X=+3$, $Z=20$ and $X=-3$, $Z=-60$ reach $Y=9.7607421875$ m;
+the other road vertices retain $Y=9.800048828125$ m. Their projected area is
 37.38281403126166 square metres. Thus the full middle carriageway contains
 128 faces, like the near source, while the far carriageway contains four.
 A horizontal-plane-only road-removal mask would leave these seven original
@@ -48,8 +48,8 @@ and preserve unrelated side/underside geometry.
 
 ## Far fixed-end incompatibility
 
-The LOD2 fixed-end upward sheet is at Y=10 m, spans X +/-10.699951171875 m,
-and reaches absolute Z=61.4501953125 through 84.25 m. Its twelve faces and
+The LOD2 fixed-end upward sheet is at $Y=10$ m, spans X +/-10.699951171875 m,
+and reaches absolute $Z=61.4501953125$ through 84.25 m. Its twelve faces and
 946.642822265625-square-metre projected area combine road and outer structural
 regions. It is not equivalent to the detailed fixed road. Removing all twelve
 faces would remove unrelated side regions; retaining the entire sheet would

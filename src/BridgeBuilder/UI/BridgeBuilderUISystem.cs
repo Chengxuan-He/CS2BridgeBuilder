@@ -24,6 +24,7 @@ public partial class BridgeBuilderUISystem : UISystemBase
     private ProxyAction? _toggleAction;
     private PrefabSystem _prefabSystem = null!;
     private ValueBinding<string> _title = null!;
+    private ValueBinding<string> _panelVisit = null!;
     private ValueBinding<bool> _panelOpen = null!;
     private ValueBinding<BridgeDeckUiItem[]> _decks = null!;
     private ValueBinding<BridgeStyleUiItem[]> _styles = null!;
@@ -38,6 +39,12 @@ public partial class BridgeBuilderUISystem : UISystemBase
     private long _seenRemovalBatch;
     private int _seenPreviewRevision = -1;
     private float _nextSourceCheck;
+    private ValueBinding<string> _previewReady = null!;
+    private ValueBinding<string> _previewModel = null!;
+    private ValueBinding<UnityEngine.Quaternion> _previewRotation = null!;
+    private ValueBinding<string> _previewCameraState = null!;
+    private ValueBinding<string> _detailToken = null!;
+    private ValueBinding<string> _detailImage = null!;
     private ValueBinding<string> _previewImage = null!;
     private ValueBinding<string> _previewStatus = null!;
     private ValueBinding<string> _previewKey = null!;
@@ -59,6 +66,7 @@ public partial class BridgeBuilderUISystem : UISystemBase
         _toggleAction = Mod.Setting?.GetAction(nameof(BridgeSetting.TogglePanel));
 
         _title = AddValue("Title", BridgeBuilder.Settings.UiStringCatalog.Current.Title, new BridgeStringWriter());
+        _panelVisit = AddValue("PanelVisit", string.Empty, new BridgeStringWriter());
         _panelOpen = AddValue("PanelOpen", false, new BridgeBoolWriter());
         _decks = AddValue("Decks", Array.Empty<BridgeDeckUiItem>(), new BridgeWritableArrayWriter<BridgeDeckUiItem>());
         _styles = AddValue("Styles", Array.Empty<BridgeStyleUiItem>(), new BridgeWritableArrayWriter<BridgeStyleUiItem>());
@@ -67,6 +75,26 @@ public partial class BridgeBuilderUISystem : UISystemBase
             new Dictionary<string, string>(), new BridgeTextWriter());
         _status = AddValue("Status", string.Empty, new BridgeStringWriter());
         _texts = AddValue("Texts", RuntimeUiText.ForLocale(UiStringCatalog.Current.LocaleId), new BridgeTextWriter());
+        _previewReady = AddValue("PreviewReadyToken", string.Empty, new BridgeStringWriter());
+        _previewModel = AddValue("PreviewModel", string.Empty, new BridgeStringWriter());
+        AddBinding(new TriggerBinding<string, string>(Group, "PreviewHover", BridgePreviewNavigation.HoverPatch,
+            new BridgeStringReader(), new BridgeStringReader()));
+        _previewRotation = AddValue("PreviewRotation", BridgePreviewCamera.ViewRotation, new BridgeRotationWriter());
+        _previewCameraState = AddValue("PreviewCameraState", "parallel", new BridgeStringWriter());
+        _detailToken = AddValue("PreviewDetailToken", string.Empty, new BridgeStringWriter());
+        _detailImage = AddValue("PreviewDetailImage", string.Empty, new BridgeStringWriter());
+        AddBinding(new TriggerBinding<string, string>(Group, "EnterPreview", EnterPreview,
+            new BridgeStringReader(), new BridgeStringReader()));
+        AddBinding(new TriggerBinding<string, string>(Group, "PreviewViewport",
+            (token, size) => { if (_panelOpen.value) BridgePreviewState.SetViewport(token, size, UnityEngine.SystemInfo.maxTextureSize); },
+            new BridgeStringReader(), new BridgeStringReader()));
+        AddBinding(new TriggerBinding<string, string>(Group, "PreviewCamera", BridgePreviewNavigation.Control,
+            new BridgeStringReader(), new BridgeStringReader()));
+        AddBinding(new TriggerBinding<string>(Group, "PreviewPointerEnter",
+            token => BridgePreviewState.SetCameraInput(token, true), new BridgeStringReader()));
+        AddBinding(new TriggerBinding<string>(Group, "PreviewPointerLeave",
+            token => BridgePreviewState.SetCameraInput(token, false), new BridgeStringReader()));
+        AddBinding(new TriggerBinding<string>(Group, "ExitPreview", BridgePreviewState.Exit, new BridgeStringReader()));
         _previewImage = AddValue("PreviewImage", string.Empty, new BridgeStringWriter());
         _previewStatus = AddValue("PreviewStatus", string.Empty, new BridgeStringWriter());
         _previewKey = AddValue("PreviewKey", string.Empty, new BridgeStringWriter());
@@ -80,8 +108,16 @@ public partial class BridgeBuilderUISystem : UISystemBase
             new BridgeRecipeReader()));
         AddBinding(new TriggerBinding<string>(Group, "PreviewExistingBridge", PreviewExistingBridge,
             new BridgeStringReader()));
-        AddBinding(new TriggerBinding(Group, "ClearPreview", BridgePreviewState.Clear));
-        AddBinding(new TriggerBinding<string>(Group, "PreviewViewportWidth", BridgePreviewState.SetViewportWidth, new BridgeStringReader()));
+        AddBinding(new TriggerBinding<string>(Group, "ClearPreview", visit =>
+        {
+            if (_panelOpen.value && visit == _panelVisit.value) BridgePreviewState.Clear();
+        }, new BridgeStringReader()));
+        AddBinding(new TriggerBinding<string>(Group, "PanelHidden", visit =>
+        {
+            if (_panelOpen.value || visit != _panelVisit.value || visit.Length == 0) return;
+            _panelVisit.Update(string.Empty);
+            BridgePreviewState.Clear();
+        }, new BridgeStringReader()));
         AddBinding(new TriggerBinding<string, string>(Group, "PreviewImageFailed", BridgePreviewState.ImageFailed,
             new BridgeStringReader(), new BridgeStringReader()));
 
@@ -98,6 +134,7 @@ public partial class BridgeBuilderUISystem : UISystemBase
 
         AddBinding(new TriggerBinding<string>(Group, "DeleteSelectedBridges", ConfirmSelection, new BridgeStringReader()));
         BindExport();
+        BindUpdateNotice();
 
         // OnGamePreload enables the system only when the GameMode.Game mask above matches. Keeping
         // it disabled until that callback also closes the short startup window before a mode exists.
@@ -107,6 +144,7 @@ public partial class BridgeBuilderUISystem : UISystemBase
     [Preserve]
     protected override void OnUpdate()
     {
+        if (_updateNoticePending) ShowUpdateNoticeWhenReady();
         PollExport();
         var batch = BridgeBulkRemoval.ActiveBatch;
         var batchChanged = batch != _seenRemovalBatch;
@@ -116,6 +154,15 @@ public partial class BridgeBuilderUISystem : UISystemBase
             // the rows immediately, even while a catalogue refresh is pending.
             HideRemovedRows(new HashSet<string>(BridgeBulkRemoval.Targets, StringComparer.Ordinal));
         }
+        if (BridgePreviewState.InDetail)
+        {
+            var rotation = BridgePreviewNavigation.ViewRotation;
+            if (!_previewRotation.value.Equals(rotation)) _previewRotation.Update(rotation);
+        }
+        var model = BridgePreviewResolve.ModelUrl;
+        if (_previewModel.value != model) _previewModel.Update(model);
+        string cameraState = BridgePreviewNavigation.CameraState;
+        if (_previewCameraState.value != cameraState) _previewCameraState.Update(cameraState);
         if (_panelOpen.value) RefreshAppearancePresets();
         else if (_presetReadFailure.HasValue) _presetReadFailure = null;
         if (_seenAppearanceRevision != BridgeAppearanceState.Revision)
@@ -149,6 +196,15 @@ public partial class BridgeBuilderUISystem : UISystemBase
         if (localeChanged || _seenPreviewRevision != BridgePreviewState.ResultRevision)
         {
             _seenPreviewRevision = BridgePreviewState.ResultRevision;
+            // Patch once while the main preview is becoming ready, outside the click path.
+            if (BridgePreviewState.ReadyToken.Length != 0 && _previewReady.value != BridgePreviewState.ReadyToken)
+            {
+                try { BridgePreviewNavigation.Install(); }
+                catch (Exception error) { BridgePreviewCleanup.Warn(error, "Preview input warmup failed."); }
+            }
+            _previewReady.Update(BridgePreviewState.ReadyToken);
+            _detailImage.Update(BridgePreviewState.DetailImage);
+            _detailToken.Update(BridgePreviewState.DetailToken);
             _previewImage.Update(BridgePreviewState.Image);
             _previewStatus.Update(BridgePreviewState.Status);
             _previewKey.Update(BridgePreviewState.Key);
@@ -192,6 +248,7 @@ public partial class BridgeBuilderUISystem : UISystemBase
 
     protected override void OnStopRunning()
     {
+        BridgePreviewState.Exit(BridgePreviewState.DetailToken);
         if (_toggleAction != null) _toggleAction.shouldBeEnabled = false;
         base.OnStopRunning();
     }
@@ -200,8 +257,10 @@ public partial class BridgeBuilderUISystem : UISystemBase
     {
         // Called only after the native tool accepted the formal prefab. Never toggle:
         // an asynchronous publication may finish after the player already closed the panel.
+        if (!_panelOpen.value) return;
         _panelOpen.Update(false);
-        BridgePreviewState.Clear();
+        BridgePreviewState.Exit(BridgePreviewState.DetailToken);
+        // Keep the main texture alive until the native transition unmounts.
     }
 
     private ValueBinding<T> AddValue<T>(string key, T initial, IWriter<T> writer)
@@ -223,37 +282,42 @@ public partial class BridgeBuilderUISystem : UISystemBase
         else Mod.ShowMessage(_title.value, RuntimeUiText.Get("RoadBuilderOpenFailed"));
     }
 
-    private void TogglePanel()
+    private void EnterPreview(string key, string request)
     {
-        var opening = !_panelOpen.value;
-        if (opening) _catalogLoading.Update(true);
-        _panelOpen.Update(opening);
-        if (opening)
+        int split = request.IndexOf('|');
+        string token = split < 0 ? request : request.Substring(0, split);
+        if (BridgePreviewState.InDetail || !_panelOpen.value || token.Length == 0 || token != BridgePreviewState.ReadyToken || key != BridgePreviewState.Key) return;
+        try
         {
-            BridgeRuntimeRequests.Enqueue(
-                new BridgeRuntimeRequest { Action = BridgeRuntimeAction.Refresh },
-                "Scanning");
+            BridgePreviewNavigation.Install();
+            BridgePreviewState.Enter(key, token);
+            if (split >= 0 && BridgePreviewState.InDetail)
+                BridgePreviewState.SetViewport(BridgePreviewState.DetailToken, request.Substring(split + 1),
+                    UnityEngine.SystemInfo.maxTextureSize);
         }
-        else BridgePreviewState.Clear();
+        catch (Exception error) { BridgePreviewCleanup.Warn(error, "Preview camera input failed."); }
     }
 
-    // The published six-field recipe carries the same style selection as the appearance key.
-    private static void ResolveQuasiSelection(BridgeRuntimeRequest request)
+    private void TogglePanel()
     {
-        var separator = request.StyleId.IndexOf('\n');
-        if (separator < 0) return;
-        var family = request.StyleId.Substring(0, separator);
-        if (!BridgeStyleDefinitions.IsQuasi(family)) return;
-        request.VariantName = request.StyleId.Substring(separator + 1);
-        request.StyleId = family;
+        if (_panelOpen.value)
+        {
+            CloseForBuild();
+            return;
+        }
+        _catalogLoading.Update(true);
+        _panelVisit.Update(System.Guid.NewGuid().ToString("N"));
+        _panelOpen.Update(true);
+        BridgeRuntimeRequests.Enqueue(
+            new BridgeRuntimeRequest { Action = BridgeRuntimeAction.Refresh },
+            "Scanning");
     }
 
     private void PreviewBridge(BridgeRuntimeRequest request)
     {
         if (!_panelOpen.value) return;
-        ResolveQuasiSelection(request);
         BridgePreviewState.Select(request.UpperDeckId, request.LowerDeckId, request.StyleId,
-            request.LowerDeckOpposite, request.VariantName);
+            request.LowerDeckOpposite);
         SelectAppearance(request);
     }
 
@@ -266,7 +330,6 @@ public partial class BridgeBuilderUISystem : UISystemBase
 
     private static void QueueCreate(BridgeRuntimeRequest request, bool buildAfterCreate)
     {
-        ResolveQuasiSelection(request);
         request.Action = BridgeRuntimeAction.Create;
         request.BuildAfterCreate = buildAfterCreate;
         BridgeRuntimeRequests.Enqueue(request, "Creating");
@@ -400,15 +463,23 @@ public partial class BridgeBuilderUISystem : UISystemBase
                         BridgeRuntimeRequests.Complete("DeleteMissing");
                         return;
                     }
-                    BridgeDeferredRemoval.Prepare(prefabName, !GameManager.instance.isGameLoading
+                    accepted = BridgeDeferredRemoval.Prepare(prefabName, !GameManager.instance.isGameLoading
                         && GameManager.instance.state == GameManager.State.WorldReady);
-                    accepted = true;
+                    if (!accepted)
+                    {
+                        BridgeRuntimeRequests.CompleteReportedFailure(BridgeDeferredRemoval.FailureStatus(prefabName, "DeleteIncomplete"));
+                        return;
+                    }
                     BridgeDeferredRemoval.Remember(prefabName,assetInfo.DisplayName,0);
                     BridgePreviewState.ClearExisting(prefabName);
                     RequestRefresh();
                     if (!BridgeDeferredRemoval.CanEditMap(prefabName))
                     {
-                        BridgeDeferredRemoval.Schedule(prefabName);
+                        if (!BridgeDeferredRemoval.Schedule(prefabName))
+                        {
+                            BridgeDeferredRemoval.Complete(prefabName, false);
+                            BridgeRuntimeRequests.CompleteReportedFailure(BridgeDeferredRemoval.FailureStatus(prefabName, "DeleteIncomplete"));
+                        }
                         return;
                     }
                     BridgeRuntimeRequests.Enqueue(new BridgeRuntimeRequest
@@ -469,9 +540,6 @@ public partial class BridgeBuilderUISystem : UISystemBase
                         Family = BridgeStyleDefinitions.Family(style.Id),
                         Icon = preview == null ? string.Empty : preview.RecordedIcon ?? ImageSystem.GetIcon(preview.Donor) ?? string.Empty,
                         Source = style.Source,
-                        Variants = BridgeStyleDefinitions.IsQuasi(style.Id)
-                            ? style.Variants.Where(item => item.IsAvailable).ToArray()
-                            : Array.Empty<BridgeStyleVariant>(),
                         SupportsSingle = style.Variants.Any(variant => variant.IsAvailable && !variant.IsDoubleDeck),
                         SupportsDouble = style.Variants.Any(variant => variant.IsAvailable && variant.IsDoubleDeck),
                     };
@@ -555,7 +623,6 @@ internal sealed class BridgeStyleUiItem : IJsonWritable
     internal string Icon { get; set; } = string.Empty;
     internal string Family { get; set; } = string.Empty;
     internal string Source { get; set; } = string.Empty;
-    internal BridgeStyleVariant[] Variants { get; set; } = Array.Empty<BridgeStyleVariant>();
     internal bool SupportsSingle { get; set; }
     internal bool SupportsDouble { get; set; }
     internal bool IsMovable { get; set; }
@@ -569,21 +636,6 @@ internal sealed class BridgeStyleUiItem : IJsonWritable
         writer.PropertyName("iconRatio"); writer.Write(BridgeCardIcon.Ratio(Icon, Id));
         Property(writer, "family", Family);
         Property(writer, "source", Source);
-        writer.PropertyName("variants");
-        JsonWriterExtensions.ArrayBegin(writer, Variants.Length);
-        for (int i = 0; i < Variants.Length; i++)
-        {
-            var variant = Variants[i];
-            var dictionary = GameManager.instance?.localizationManager?.activeDictionary;
-            var title = dictionary != null && dictionary.TryGetValue($"Assets.NAME[{variant.Name}]", out var text)
-                && !string.IsNullOrWhiteSpace(text) ? text : Name;
-            writer.TypeBegin("BridgeVariant");
-            Property(writer, "id", variant.Name);
-            Property(writer, "name", $"{title} · {i + 1} · {variant.RoadWidth:0.##} m");
-            Property(writer, "source", variant.Source.LocalizedLabel);
-            writer.TypeEnd();
-        }
-        writer.ArrayEnd();
         writer.PropertyName("supportsSingle"); writer.Write(SupportsSingle);
         writer.PropertyName("supportsDouble"); writer.Write(SupportsDouble);
         writer.PropertyName("isMovable"); writer.Write(IsMovable);
@@ -655,6 +707,19 @@ internal sealed class BridgeTextWriter : IWriter<IReadOnlyDictionary<string, str
             writer.Write(entry.Value);
         }
         writer.TypeEnd();
+    }
+}
+
+internal sealed class BridgeRotationWriter : IWriter<UnityEngine.Quaternion>
+{
+    public void Write(IJsonWriter writer, UnityEngine.Quaternion value)
+    {
+        writer.ArrayBegin(4);
+        writer.Write(value.x);
+        writer.Write(value.y);
+        writer.Write(value.z);
+        writer.Write(value.w);
+        writer.ArrayEnd();
     }
 }
 

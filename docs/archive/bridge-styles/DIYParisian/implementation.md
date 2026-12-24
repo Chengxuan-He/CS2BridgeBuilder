@@ -22,14 +22,14 @@ dimensions inferred from names or thumbnails.
 
 | Quantity | Measurement and boundary |
 | --- | --- |
-| Roadway width | 20.03125, upward sheet X = -10.015625 to +10.015625 |
-| Structure width | 24.49853515625, outer feet X = +/-12.249267578125 |
-| Long road/repeat reference | 45.9853515625, road sheet Z = +/-22.99267578125 |
-| Long complete structure | 45.994140625, Z = -22.99267578125 to +23.00146484375 |
+| Roadway width | 20.03125, upward sheet $X=-10.015625$ to +10.015625 |
+| Structure width | 24.49853515625, outer feet $X=\pm 12.249267578125$ |
+| Long road/repeat reference | 45.9853515625, road sheet $Z=\pm 22.99267578125$ |
+| Long complete structure | 45.994140625, $Z=-22.99267578125$ to +23.00146484375 |
 | Short complete structure | 33.125 at LOD0/1; LOD2 spans -16.578125 to +16.576171875 |
-| Road datum | Source Y = 20; generated structural Y = source Y - 20 + selected LowerHeight |
-| Wall bearing planes | Source Z = +/-20.8232421875 |
-| Complete rigid end interface | Source Z = +/-20.759765625 |
+| Road datum | Source $Y=20$; generated structural $Y=Y_{\mathrm{source}}-20+\mathrm{LowerHeight}_{\mathrm{selected}}$ |
+| Wall bearing planes | Source $Z=\pm 20.8232421875$ |
+| Complete rigid end interface | Source $Z=\pm 20.759765625$ |
 | Continuous piece reference length | 41.51953125 between rigid interfaces |
 | Road endpoint allowance | 2.23291015625 from interface to each road endpoint |
 
@@ -129,7 +129,7 @@ in native default composition without drawing the arch inside the node.
 
 Both the overhead structural piece and the node support use the selected elevated
 composition's LowerHeight. The sampled road's underside is -2 m, whereas its
-running surface is -0.2 m. The source slab top at Y=20 carries the selected road
+running surface is -0.2 m. The source slab top at $Y=20$ carries the selected road
 from below; adding the running-surface value again would be a second displacement.
 The original transverse end closures are retained at every LOD. Only selected-road
 pillar objects are replaced; unrelated elevated road attachments remain present.
@@ -276,8 +276,8 @@ Native inspection subsequently established that a single-edge terminal takes zer
 corner offset in `GeometrySystem.CalculateCornerOffset` (extract lines 816–1139).
 Consequently the preferred raw course length does **not** guarantee the original
 complete assembly dimensions. For a straight horizontal composed curve of length C, the rigid-road-end
-envelope is C + 4.4658203125; complete ornament bounds add another 0.0087890625.
-Detached source identity occurs at C = 41.51953125. Under the isolated zero-cut
+envelope is $C+4.4658203125$; complete ornament bounds add another 0.0087890625.
+Detached source identity occurs at $C=41.51953125$. Under the isolated zero-cut
 terminal premise, a raw course of 45.9853515625 instead gives that same composed
 length, a vault length factor of 1.107559507009126, and full structure extent
 50.4599609375. These values are derived endpoint algebra, not a run of the native
@@ -317,7 +317,7 @@ only for the continuous piece. End objects retain original Surfaces. All origina
 compressed signals/mips and required dependencies use existing native conversion
 and independent owner persistence; no new shader family or runtime pixel bake is added.
 UV0 stays strictly inside the source atlas (approximately U 0.02904–0.987,
-V 0.02792–0.973), so the separate GO V=1 correction is inapplicable.
+V 0.02792–0.973), so the separate GO $V=1$ correction is inapplicable.
 
 The complete two-prop kit graph has 35 local resources and 50 recorded edges,
 including implicit MidMips membership. Its only external references are two uses

@@ -24,7 +24,7 @@ internal static class BridgeInspectionRecoveryCopies
             RequireIsolated(game, new HashSet<string>(PathComparer) { source }, new[] { from, to }, BridgeMappingTarget.Local);
             if (!Directory.Exists(Native(source)) || WithinPhysical(from, to) || WithinPhysical(to, from)
                 || WithinPhysical(to, game) || HasNestedLinks(source, new HashSet<string>(PathComparer)))
-                throw new IOException("Legacy backup directory is not isolated: " + source);
+                throw new BridgePathConflictException("Legacy backup directory is not isolated: " + source);
             var target = Path.Combine(backup, "Legacy-" + Guid.NewGuid().ToString("N"));
             MovePayload(source, target);
             Mod.Log.Info("Moved legacy recovery copies outside game asset discovery: " + target);

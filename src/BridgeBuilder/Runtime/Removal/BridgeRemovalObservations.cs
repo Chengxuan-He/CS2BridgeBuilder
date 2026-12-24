@@ -19,10 +19,10 @@ internal sealed class BridgeRemovalObservations
         }
     }
 
-    internal void Apply(EntityManager manager, BridgeInstanceRemoval plan,
+    internal bool Apply(EntityManager manager, BridgeInstanceRemoval plan,
         IReadOnlyList<string> owners, Action beginMutation)
     {
-        plan.Apply(manager, () =>
+        return plan.Apply(manager, () =>
         {
             // Skip empty or rejected plans. Record the identities before the first
             // ECS write so a partially applied plan survives an exception too.

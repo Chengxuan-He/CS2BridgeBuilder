@@ -110,6 +110,8 @@ public sealed class Mod : IMod
         BridgeStartupAssetSystem.StopInspection();
         BridgeBuilder.Runtime.BridgeStartupRecovery.Stop();
         BridgeBuilder.Runtime.BridgeRailSeamPatch.Stop();
+        Runtime.BridgePreviewNavigation.Stop();
+        Runtime.BridgePreviewStage.StopLighting();
         Runtime.BridgeRenderBounds.Stop();
         BridgeUnlockSystem.Stop();
         if(!BridgeBuilder.Runtime.BridgePreparedMaterials.TryStop(out var preparedError))Log.Error("Prepared material shutdown: "+preparedError);
@@ -221,7 +223,7 @@ public sealed class Mod : IMod
             bindings.ShowConfirmationDialog(dialog, result => { if (result == 0) Runtime.BridgeGameRestart.Run(); });
             return true;
         }
-        catch (Exception exception) when (exception is not Runtime.BridgeRequiredFilePermissionException)
+        catch (Exception exception) when (!Runtime.BridgeFileAccess.RequiredPermission(exception))
         {
             failure = exception;
             return false;

@@ -98,7 +98,7 @@ internal static class BridgeAssetAppearance
         BridgeFileAccess.RequireOwnerWrite(game, root.name, destinations.SelectMany(path =>
         {
             if (BridgeAssetInfo.IsDependencyPath(path, root.name))
-                throw new IOException("A shared dependency cannot be recolored: " + path);
+                throw new BridgePathConflictException("A shared dependency cannot be recolored: " + path);
             return new[] { path, path + ".cid" };
         }));
     }
@@ -128,7 +128,7 @@ internal static class BridgeAssetAppearance
             if (Matches(source, colors, reset)) return;
             RequireOwnedColors(source);
             if (source.asset == null || string.IsNullOrEmpty(source.asset.path))
-                throw new IOException("Unowned palette target: " + source.name);
+                throw new BridgePathConflictException("Unowned palette target: " + source.name);
             var clone = PrefabGraphCloner.CopyProviderForEdit(source) ?? source.Clone(source.name);
             clone.asset = source.asset;
             if (source.TryGet<UIObject>(out var ui))

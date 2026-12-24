@@ -139,6 +139,13 @@ Console.WriteLine("PASS composite channel footprints and common periods; clamp a
         !cell.Unit.Points.SequenceEqual(units[0].Points) ||
         cell.Map(new Vector2(-2, 8), resized.Width, resized.Height) != new Vector2(-2, 8))
         throw new Exception("Structural page fitting lost an input, cropped a unit or changed its repeat coordinates.");
+    var separate = new MovableStructurePacking.Unit { Id = 999, Bounds = new Vector4(0, 0, 2, .5f) };
+    separate.Points.AddRange(units[0].Points);
+    var batchWarnings = new List<string>();
+    var pages = MovableStructurePacking.Pack(units.Append(separate), channels, 1027, batchWarnings.Add);
+    if (pages.Count != 2 || pages.Any(page => page.Width != 1024) || batchWarnings.Count != 1 ||
+        !batchWarnings[0].Contains($"Structural unit {units[0].Id}:"))
+        throw new Exception("Each oversized unit must fit, with only the first warning per batch.");
     var huge = MovableTextureFootprint.FitPage(float.MaxValue, 1e13f, 1027, warnings.Add, 16);
     for (int i = 0; i < 1000; ++i)
     {

@@ -122,7 +122,8 @@ Follow the constitution's [documentation language and publishing-description rul
 Use Markdown unless explicitly required otherwise. Use one H1 title and logically ordered H2
 sections. Keep headings descriptive and order content by responsibility and dependency; order
 workflow descriptions by execution. Use CommonMark lists and tables with consistent whitespace.
-Use code blocks for literal commands, formulas and diagrams. Mermaid flowcharts belong only in
+Follow the [mathematical notation rules](constitution.md#mathematical-notation) for formulas.
+Use code blocks for literal commands, source listings and diagrams. Mermaid flowcharts belong only in
 genuine workflow sections of specifications under `docs/specs/`. Every such section must include a
 flowchart reflecting its actual sequence, branches and exceptions. Flowcharts are prohibited in all
 non-specification documents and in non-workflow specification sections. Parameters, constraints,

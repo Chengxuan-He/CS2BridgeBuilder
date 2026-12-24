@@ -48,6 +48,12 @@ internal static class BridgeShutdownCleanup
         catch(Exception e) { BridgeDeferredRemoval.SilentLog.Error(e, "Shutdown observation unavailable; deletion records retained."); }
     }
 
+    internal static void CancelCleanup()
+    {
+        _normalShutdown = false;
+        Completed.Clear();
+    }
+
     internal static void Rechecking(string owner) => Completed.Remove(owner);
     internal static void ReportInterruptedBatch(string message)
     {
@@ -87,10 +93,15 @@ internal static class BridgeShutdownCleanup
         try
         {
             if (BridgeDeferredRemoval.Saving)
-                throw new InvalidOperationException("Serialization still active during shutdown.");
+            {
+                CancelCleanup();
+                records.Write(true, "Serialization still active during shutdown. Intent retained.");
+                return;
+            }
             // Mod disposal is the last readable-world boundary. It may only
             // revoke eligibility. File cleanup still requires the final event.
             _checkMap?.Invoke();
+            if (!_normalShutdown) return;
             _shutdownTasks = _tasks!.taskRegistry.Values.ToArray();
             if (Completed.Count != 0)
                 records.Write(false,"Normal shutdown committed; final Unity quit event retained; logicalOwners="+Completed.Count);

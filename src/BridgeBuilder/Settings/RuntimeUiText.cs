@@ -16,20 +16,110 @@ internal static class RuntimeUiText
 
     private static readonly Dictionary<string, string[]> Entries = new(StringComparer.Ordinal)
     {
-        ["CreationNotCommitted"] = new[]
+        ["UpdateNoticeTitle"] = new[]
         {
-            "Bridge creation failed.\n{0}",
-            "桥梁创建失败。\n{0}",
-            "橋梁建立失敗。\n{0}",
-            "Brückenerstellung fehlgeschlagen.\n{0}",
-            "No se pudo crear el puente.\n{0}",
-            "Échec de la création du pont.\n{0}",
-            "Creazione del ponte non riuscita.\n{0}",
-            "橋の作成に失敗しました。\n{0}",
-            "교량 생성에 실패했습니다.\n{0}",
-            "Nie udało się utworzyć mostu.\n{0}",
-            "Falha ao criar a ponte.\n{0}",
-            "Не удалось создать мост.\n{0}"
+            "What’s new",
+            "更新内容",
+            "更新內容",
+            "Neuerungen",
+            "Novedades",
+            "Nouveautés",
+            "Novità",
+            "更新情報",
+            "업데이트 소식",
+            "Nowości",
+            "Novidades",
+            "Что нового"
+        },
+        ["UpdateBxpHeading"] = new[]
+        {
+            "Bridge Expansion Pack migration",
+            "Bridge Expansion Pack 迁移提醒",
+            "Bridge Expansion Pack 移轉提醒",
+            "Wechsel von Bridge Expansion Pack",
+            "Migración de Bridge Expansion Pack",
+            "Migration de Bridge Expansion Pack",
+            "Migrazione da Bridge Expansion Pack",
+            "Bridge Expansion Pack の移行について",
+            "Bridge Expansion Pack 이전 안내",
+            "Migracja z Bridge Expansion Pack",
+            "Migração do Bridge Expansion Pack",
+            "Переход с Bridge Expansion Pack"
+        },
+        ["UpdateBxpText"] = new[]
+        {
+            "If you still use Bridge Expansion Pack, please switch to Bridge Expansion Pack Updated. The original pack is still supported. Some bridge styles require DLC.",
+            "如果你仍在使用 Bridge Expansion Pack，请切换到新版 Bridge Expansion Pack Updated。旧版目前仍受支持，部分桥型仍需相应的 DLC。",
+            "如果你仍在使用 Bridge Expansion Pack，請切換至新版 Bridge Expansion Pack Updated。舊版目前仍受支援，部分橋型仍需相應的 DLC。",
+            "Falls du noch Bridge Expansion Pack verwendest, wechsle bitte zu Bridge Expansion Pack Updated. Die alte Version wird weiterhin unterstützt. Manche Brückentypen erfordern DLCs.",
+            "Si aún usas Bridge Expansion Pack, cambia a Bridge Expansion Pack Updated. La versión original sigue siendo compatible. Algunos estilos requieren DLC.",
+            "Si vous utilisez encore Bridge Expansion Pack, passez à Bridge Expansion Pack Updated. La version d’origine reste compatible. Certains styles nécessitent des DLC.",
+            "Se usi ancora Bridge Expansion Pack, passa a Bridge Expansion Pack Updated. La versione originale è ancora supportata. Alcuni stili richiedono dei DLC.",
+            "Bridge Expansion Pack をお使いの方は、Bridge Expansion Pack Updated に移行してください。旧版も引き続き利用できます。一部の橋には別途 DLC が必要です。",
+            "아직 Bridge Expansion Pack을 사용 중이라면 Bridge Expansion Pack Updated로 전환해 주세요. 기존 버전도 계속 지원하며 일부 교량에는 DLC가 필요합니다.",
+            "Jeśli nadal używasz Bridge Expansion Pack, przejdź na Bridge Expansion Pack Updated. Pierwotna wersja jest nadal obsługiwana. Niektóre style wymagają DLC.",
+            "Se ainda usa o Bridge Expansion Pack, mude para o Bridge Expansion Pack Updated. A versão original continua compatível. Alguns estilos exigem DLC.",
+            "Если вы всё ещё используете Bridge Expansion Pack, перейдите на Bridge Expansion Pack Updated. Исходная версия по-прежнему поддерживается. Для некоторых стилей нужны DLC."
+        },
+        ["UpdateWaterfrontHeading"] = new[]
+        {
+            "Piers, quays and dams",
+            "码头、埠头与水坝",
+            "碼頭、碼頭區與水壩",
+            "Piers, Kais und Staudämme",
+            "Muelles, atracaderos y presas",
+            "Jetées, quais et barrages",
+            "Moli, banchine e dighe",
+            "埠頭・岸壁・ダム",
+            "부두, 방파제 및 댐",
+            "Mola, keje i zapory",
+            "Píeres, cais e barragens",
+            "Причалы, набережные и плотины"
+        },
+        ["UpdateWaterfrontText"] = new[]
+        {
+            "Bridge Builder can now generate piers, quays and dams. Filter bridge styles by “{0}”, “{1}” or “{2}”.",
+            "Bridge Builder 现已支持生成{0}、{1}和{2}。可在桥型列表中按类别筛选。",
+            "Bridge Builder 現已支援生成{0}、{1}和{2}。可在橋型清單中依類別篩選。",
+            "Mit Bridge Builder kannst du jetzt {0}, {1} und {2} erstellen. Filtere die Brückentypen nach Kategorie.",
+            "Bridge Builder ya permite crear muelles, atracaderos y presas. Filtra los estilos de puente por «{0}», «{1}» o «{2}».",
+            "Bridge Builder permet désormais de créer des jetées, des quais et des barrages. Filtrez les styles de pont par « {0} », « {1} » ou « {2} ».",
+            "Con Bridge Builder ora puoi creare moli, banchine e dighe. Filtra gli stili di ponte per «{0}», «{1}» o «{2}».",
+            "Bridge Builder で{0}・{1}・{2}を生成できるようになりました。橋の一覧で種類を絞り込めます。",
+            "이제 Bridge Builder에서 {0}, {1}, {2}을 생성할 수 있습니다. 교량 목록에서 유형별로 필터링하세요.",
+            "W Bridge Builder możesz teraz tworzyć mola, keje i zapory. Filtruj style mostów według kategorii „{0}”, „{1}” lub „{2}”.",
+            "Agora o Bridge Builder permite criar píeres, cais e barragens. Filtre os estilos de ponte por “{0}”, “{1}” ou “{2}”.",
+            "Теперь Bridge Builder создаёт объекты из категорий «{0}», «{1}» и «{2}»."
+        },
+        ["UpdatePreviewHeading"] = new[]
+        {
+            "Bridge preview",
+            "桥梁预览",
+            "橋梁預覽",
+            "Brückenvorschau",
+            "Vista previa del puente",
+            "Aperçu du pont",
+            "Anteprima del ponte",
+            "橋のプレビュー",
+            "교량 미리보기",
+            "Podgląd mostu",
+            "Prévia da ponte",
+            "Предпросмотр моста"
+        },
+        ["UpdatePreviewText"] = new[]
+        {
+            "Click the bridge preview to inspect the deck, piers and attachments up close. Drag with the middle mouse button to rotate. Use the arrow keys to pan or click the cube in the upper right to change views.",
+            "点击桥梁预览图，放大查看桥面、桥墩和附属设施。按住鼠标中键拖动可旋转视角，方向键可平移。点击右上角的导航立方体可快速切换视角。",
+            "點選橋梁預覽圖，放大查看橋面、橋墩和附屬設施。按住滑鼠中鍵拖曳可旋轉視角，方向鍵可平移。點選右上角的導覽立方體可快速切換視角。",
+            "Klicke auf die Brückenvorschau, um Fahrbahn, Pfeiler und Anbauten zu vergrößern. Ziehe mit der mittleren Maustaste zum Drehen. Verschiebe die Ansicht mit den Pfeiltasten oder wechsle sie mit dem Würfel oben rechts.",
+            "Haz clic en la vista previa para ver de cerca el tablero, las pilas y los accesorios. Arrastra con el botón central para girar. Usa las flechas para desplazar la vista o el cubo superior derecho para cambiar de ángulo.",
+            "Cliquez sur l’aperçu pour voir le tablier, les piles et les équipements de près. Faites glisser avec le bouton central pour pivoter. Utilisez les flèches pour déplacer la vue ou le cube en haut à droite pour changer d’angle.",
+            "Fai clic sull’anteprima per osservare da vicino impalcato, pile e accessori. Trascina con il pulsante centrale per ruotare. Usa le frecce per spostare la vista o il cubo in alto a destra per cambiare angolazione.",
+            "橋のプレビューをクリックすると、橋面や橋脚、付属設備を拡大表示できます。マウスの中ボタンを押しながらドラッグで回転、矢印キーで平行移動できます。右上のキューブをクリックすると視点が切り替わります。",
+            "다리 미리보기를 클릭하면 상판, 교각, 부속 시설을 확대해 볼 수 있습니다. 마우스 가운데 버튼을 누른 채 드래그하면 회전하고 방향키로 이동합니다. 오른쪽 위 큐브를 클릭하면 시점이 바뀝니다.",
+            "Kliknij podgląd mostu, aby obejrzeć z bliska pomost, filary i wyposażenie. Przeciągnij środkowym przyciskiem myszy, aby obrócić widok. Przesuwaj go strzałkami lub zmień kąt za pomocą sześcianu w prawym górnym rogu.",
+            "Clique na prévia da ponte para ver o tabuleiro, os pilares e os acessórios de perto. Arraste com o botão central para girar. Use as setas para mover a vista ou o cubo no canto superior direito para mudar o ângulo.",
+            "Нажмите на изображение моста, чтобы рассмотреть полотно, опоры и оборудование. Перетаскивайте мышь с зажатой средней кнопкой для поворота. Перемещайте вид стрелками или выберите ракурс на кубе справа вверху."
         },
         ["CreationFileWarning"] = new[]
         {
@@ -207,6 +297,191 @@ internal static class RuntimeUiText
             "Podczas eksportu zmienił się most lub miasto. Wybierz most ponownie i spróbuj jeszcze raz.",
             "A ponte ou a cidade mudou durante a exportação. Selecione a ponte novamente e tente de novo.",
             "Во время экспорта изменился мост или город. Снова выберите мост и повторите попытку."
+        },
+        ["CubeFront"] = new[]
+        {
+            "Front", "前", "前", "Vorne", "Frente", "Avant", "Fronte", "前", "앞", "Przód", "Frente", "Спереди"
+        },
+        ["CubeBack"] = new[]
+        {
+            "Back", "后", "後", "Hinten", "Atrás", "Arrière", "Retro", "後", "뒤", "Tył", "Trás", "Сзади"
+        },
+        ["CubeLeft"] = new[]
+        {
+            "Left", "左", "左", "Links", "Izq.", "Gauche", "Sinistra", "左", "왼쪽", "Lewo", "Esq.", "Слева"
+        },
+        ["CubeRight"] = new[]
+        {
+            "Right", "右", "右", "Rechts", "Der.", "Droite", "Destra", "右", "오른쪽", "Prawo", "Dir.", "Справа"
+        },
+        ["CubeTop"] = new[]
+        {
+            "Top", "顶", "頂", "Oben", "Arriba", "Haut", "Alto", "上", "위", "Góra", "Topo", "Сверху"
+        },
+        ["CubeBottom"] = new[]
+        {
+            "Bottom", "底", "底", "Unten", "Abajo", "Bas", "Basso", "下", "아래", "Dół", "Base", "Снизу"
+        },
+        ["PreviewTitle"] = new[]
+        {
+            "Preview - {0}", "预览 - {0}", "預覽 - {0}", "Vorschau - {0}", "Vista previa - {0}", "Aperçu - {0}",
+            "Anteprima - {0}", "プレビュー - {0}", "미리 보기 - {0}", "Podgląd - {0}", "Prévia - {0}", "Предпросмотр - {0}"
+        },
+        ["PreviewParallel"] = new[]
+        {
+            "Parallel", "平行", "平行", "Parallel", "Paralela", "Parallèle", "Parallela", "平行投影", "평행", "Równoległy", "Paralela", "Параллельная"
+        },
+        ["PreviewPerspective"] = new[]
+        {
+            "Perspective", "透视", "透視", "Perspektivisch", "Perspectiva", "Perspective", "Prospettiva", "透視投影", "원근", "Perspektywiczny", "Perspectiva", "Перспективная"
+        },
+        ["PreviewReset"] = new[]
+        {
+            "Reset camera", "相机复位", "重設攝影機", "Kamera zurücksetzen", "Restablecer cámara", "Réinitialiser la caméra", "Ripristina telecamera", "カメラをリセット", "카메라 초기화", "Resetuj kamerę", "Redefinir câmera", "Сбросить камеру"
+        },
+        ["SettingsPreview"] = new[]
+        {
+            "Preview",
+            "预览",
+            "預覽",
+            "Vorschau",
+            "Vista previa",
+            "Aperçu",
+            "Anteprima",
+            "プレビュー",
+            "미리 보기",
+            "Podgląd",
+            "Prévia",
+            "Предпросмотр"
+        },
+        ["PreviewScale"] = new[]
+        {
+            "Render scale (%)",
+            "渲染比例 (%)",
+            "算繪比例 (%)",
+            "Renderskalierung (%)",
+            "Escala de renderizado (%)",
+            "Échelle de rendu (%)",
+            "Scala di rendering (%)",
+            "レンダリング倍率 (%)",
+            "렌더링 비율 (%)",
+            "Skala renderowania (%)",
+            "Escala de renderização (%)",
+            "Масштаб рендеринга (%)"
+        },
+        ["PreviewScaleDescription"] = new[]
+        {
+            "Lower values reduce GPU load in both previews but soften details.",
+            "降低比例可减轻两处预览的 GPU 负担，但会降低清晰度。",
+            "降低比例可減輕兩處預覽的 GPU 負擔，但會降低清晰度。",
+            "Niedrigere Werte entlasten die GPU in beiden Ansichten, verringern aber die Schärfe.",
+            "Los valores bajos reducen la carga de la GPU y la nitidez en ambas vistas.",
+            "Une valeur plus basse réduit la charge du GPU et la netteté des deux aperçus.",
+            "Valori inferiori riducono il carico della GPU e la nitidezza di entrambe le viste.",
+            "下げると両方のプレビューで GPU 負荷が軽くなりますが、細部がぼやけます。",
+            "값을 낮추면 두 미리 보기에서 GPU 부하와 선명도가 낮아집니다.",
+            "Niższe wartości zmniejszają obciążenie GPU i ostrość obu podglądów.",
+            "Valores menores reduzem a carga da GPU e a nitidez das duas prévias.",
+            "При меньших значениях снижается нагрузка на GPU и чёткость обоих видов."
+        },
+        ["PreviewSmaaQuality"] = new[]
+        {
+            "Anti-aliasing quality", "抗锯齿质量", "反鋸齒品質", "Qualität der Kantenglättung", "Calidad del suavizado", "Qualité de l’anticrénelage", "Qualità antialiasing", "アンチエイリアスの品質", "안티앨리어싱 품질", "Jakość wygładzania krawędzi", "Qualidade da suavização de serrilhado", "Качество сглаживания"
+        },
+        ["PreviewAaOff"] = new[]
+        {
+            "Off", "关闭", "關閉", "Aus", "Desactivado", "Désactivé", "Disattivato", "オフ", "끄기", "Wyłączone", "Desativado", "Выкл."
+        },
+        ["PreviewAaLow"] = new[]
+        {
+            "Low", "低", "低", "Niedrig", "Baja", "Faible", "Bassa", "低", "낮음", "Niska", "Baixa", "Низкое"
+        },
+        ["PreviewAaMedium"] = new[]
+        {
+            "Medium", "中", "中", "Mittel", "Media", "Moyenne", "Media", "中", "중간", "Średnia", "Média", "Среднее"
+        },
+        ["PreviewAaHigh"] = new[]
+        {
+            "High", "高", "高", "Hoch", "Alta", "Élevée", "Alta", "高", "높음", "Wysoka", "Alta", "Высокое"
+        },
+        ["PreviewAaUltra"] = new[]
+        {
+            "Ultra", "超高", "極高", "Ultra", "Ultra", "Ultra", "Ultra", "最高", "매우 높음", "Ultra", "Ultra", "Ультра"
+        },
+        ["PreviewSmaaQualityDescription"] = new[]
+        {
+            "Smooth bridge edges in both previews.",
+            "平滑主界面和详情预览中的桥梁边缘。",
+            "平滑主畫面與詳細預覽中的橋梁邊緣。",
+            "Glättet Brückenkanten in beiden Ansichten.",
+            "Suaviza los bordes del puente en ambas vistas.",
+            "Lisse les contours du pont dans les deux aperçus.",
+            "Smussa i bordi del ponte in entrambe le viste.",
+            "両方のプレビューで橋の輪郭を滑らかにします。",
+            "두 미리 보기에서 다리 윤곽을 부드럽게 합니다.",
+            "Wygładza krawędzie mostu w obu podglądach.",
+            "Suaviza as bordas da ponte nas duas prévias.",
+            "Сглаживает контуры моста в обоих видах."
+        },
+        ["PreviewFov"] = new[]
+        {
+            "Field of view (FOV)",
+            "视场角（FOV）",
+            "視場角（FOV）",
+            "Sichtfeld (FOV)",
+            "Campo de visión (FOV)",
+            "Champ de vision (FOV)",
+            "Campo visivo (FOV)",
+            "視野角（FOV）",
+            "시야각 (FOV)",
+            "Pole widzenia (FOV)",
+            "Campo de visão (FOV)",
+            "Угол обзора (FOV)"
+        },
+        ["PreviewFovDescription"] = new[]
+        {
+            "Horizontal field of view in degrees for perspective previews only.",
+            "设置预览透视模式下的横向视场角，单位为度。平行模式不受影响。",
+            "設定預覽透視模式下的水平視場角，單位為度。平行模式不受影響。",
+            "Horizontales Sichtfeld in Grad für die perspektivische Vorschau.",
+            "Campo de visión horizontal en grados para la vista previa en perspectiva.",
+            "Champ de vision horizontal en degrés pour l’aperçu en perspective.",
+            "Campo visivo orizzontale in gradi per l’anteprima in prospettiva.",
+            "プレビューの透視投影時の水平視野角を度単位で設定します。",
+            "미리보기의 원근 모드에서 수평 시야각을 도 단위로 설정합니다.",
+            "Poziome pole widzenia w stopniach dla podglądu perspektywicznego.",
+            "Campo de visão horizontal em graus na prévia em perspectiva.",
+            "Горизонтальный угол обзора в градусах для предпросмотра в перспективе."
+        },
+        ["PreviewFps"] = new[]
+        {
+            "Preview frame limit (FPS)",
+            "预览帧率上限 (FPS)",
+            "預覽幀率上限 (FPS)",
+            "Bildratenlimit (FPS)",
+            "Límite de fotogramas (FPS)",
+            "Limite de fréquence (FPS)",
+            "Limite fotogrammi (FPS)",
+            "フレームレート上限 (FPS)",
+            "프레임 제한 (FPS)",
+            "Limit klatek (FPS)",
+            "Limite de quadros (FPS)",
+            "Ограничение частоты кадров (FPS)"
+        },
+        ["PreviewFpsDescription"] = new[]
+        {
+            "Limits camera updates in detail view. 0 follows the game.",
+            "限制详情页移动视角时的预览帧率。0 表示跟随游戏。",
+            "限制詳細預覽中移動視角時的幀率。0 表示跟隨遊戲。",
+            "Begrenzt die Bildrate bei Kamerabewegungen in der Detailansicht. 0 folgt dem Spiel.",
+            "Limita los FPS al mover la cámara en la vista detallada. 0 usa los del juego.",
+            "Limite les FPS en déplaçant la caméra en vue détaillée. 0 suit le jeu.",
+            "Limita gli FPS durante il movimento della telecamera nella vista dettagliata. 0 segue il gioco.",
+            "詳細画面でカメラ操作中の FPS を制限します。0 でゲームに合わせます。",
+            "상세 보기에서 카메라 이동 시 FPS를 제한합니다. 0이면 게임 설정을 따릅니다.",
+            "Ogranicza FPS podczas ruchu kamery w widoku szczegółowym. 0 oznacza tempo gry.",
+            "Limita os FPS ao mover a câmera na vista detalhada. 0 segue o jogo.",
+            "Ограничивает FPS при движении камеры в подробном виде. 0 — частота игры."
         },
         ["SettingsGeneral"] = new[]
         {
@@ -653,9 +928,17 @@ internal static class RuntimeUiText
         {
             "Bascule bridges", "开合桥", "開合橋", "Klappbrücken", "Puentes basculantes", "Ponts basculants", "Ponti basculanti", "跳ね橋", "도개교", "Mosty zwodzone", "Pontes basculantes", "Раскрывающиеся мосты"
         },
-        ["FamilyQuasi"] = new[]
+        ["FamilyQuay"] = new[]
         {
-            "Waterfront structures", "滨水设施", "濱水設施", "Uferbauwerke", "Obras ribereñas", "Ouvrages riverains", "Strutture sul lungofiume", "水辺の施設", "수변 시설", "Budowle nadwodne", "Estruturas à beira-d’água", "Прибрежные сооружения"
+            "Quays", "埠头", "碼頭區", "Kais", "Atracaderos", "Quais", "Banchine", "岸壁", "방파제", "Keje", "Cais", "Набережные"
+        },
+        ["FamilyPier"] = new[]
+        {
+            "Piers", "码头", "碼頭", "Piers", "Muelles", "Quais de plaisance et de service", "Moli", "埠頭", "부두", "Mola", "Píeres", "Причалы"
+        },
+        ["FamilyDam"] = new[]
+        {
+            "Dams", "水坝", "水壩", "Staudämme", "Presas", "Barrages", "Dighe", "ダム", "댐", "Zapory", "Barragens", "Плотины"
         },
         ["FamilySwing"] = new[]
         {
@@ -1545,21 +1828,6 @@ internal static class RuntimeUiText
             "Kamera podglądu nie ukończyła renderowania HDRP.",
             "A câmera de prévia não concluiu a renderização HDRP.",
             "Камера предпросмотра не завершила рендеринг HDRP."
-        },
-        ["RenderReadFailed"] = new[]
-        {
-            "Could not read the bridge preview image.",
-            "读取桥梁预览图像失败。",
-            "讀取橋梁預覽圖像失敗。",
-            "Brückenvorschaubild konnte nicht gelesen werden.",
-            "No se pudo leer la imagen del puente.",
-            "Impossible de lire l’image du pont.",
-            "Impossibile leggere l’immagine di anteprima.",
-            "橋のプレビュー画像を読み取れませんでした。",
-            "교량 미리보기 이미지를 읽을 수 없습니다.",
-            "Nie można odczytać obrazu podglądu.",
-            "Não foi possível ler a imagem de prévia.",
-            "Не удалось прочитать изображение моста."
         },
         ["RenderFailed"] = new[]
         {

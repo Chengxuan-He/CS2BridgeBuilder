@@ -4,7 +4,7 @@
 
 ## Actual geometry inspected
 
-The image intersects bone-4 triangles of mesh 0 at Z=0 for all three native LODs.
+The image intersects bone-4 triangles of mesh 0 at $Z=0$ for all three native LODs.
 Positions and indices come from compressed Geometry files through the native decoder;
 bone membership comes from the topology-matched native OBJ export. This is an archetype
 inspection, not a generated bridge or synthetic test mesh. The plotted range concentrates
@@ -29,12 +29,12 @@ The inner top comprises triangle ordinals 342, 343, 730 and 731, all assigned to
 
 Each inner-top triangle spans Y by exactly 0.0400390625 m in its stored vertex positions.
 The tiny authored center Z is preserved in this evidence rather than rewritten to zero.
-The inspection plane is Z=0; intersections, not an exact-zero vertex test, produce the
+The inspection plane is $Z=0$; intersections, not an exact-zero vertex test, produce the
 cross-section image.
 
 ## Replacement implication
 
-The near road plane candidate is at Y=9.800048828125, while the far inner top is higher
+The near road plane candidate is at $Y=9.800048828125$, while the far inner top is higher
 and meets retained shell edges at its own elevations. A simple top-face deletion followed
 by inserting near-height selected-road geometry does not establish a closed far shell.
 The final plan needs explicit generated road-side closure or another measured road-owned

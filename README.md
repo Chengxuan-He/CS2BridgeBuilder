@@ -109,8 +109,8 @@ The [generator router](src/BridgeBuilder/Bridges/BridgeGeneratorRouter.cs) lists
 | Base game (no external source entry) | ArcPedestrian, CoveredPedestrian, WoodenCovered, Suspension, Extradosed01, ExtradosedLarge, CableStayed, TrussArch01, TrussArch, TiedArch, Grand |
 | Bridges & Ports DLC | PedestrianDraw01, PedestrianDraw02, Draw01, Draw02, Draw03, Lift01, Lift02, Lift03, Lift04, Lift05, CoveredWood, Suspension01, Suspension02, SuspensionGolden, Extradosed02, Extradosed03, TrussArch02, TrussArch03 |
 | San Francisco Set DLC | GoldenGate |
-| [Bridge Expansion Pack](https://mods.paradoxplaza.com/mods/92245/Windows) | TrussViaduct, SuspensionDouble |
-| Bridge Expansion Pack and San Francisco Set DLC | ArtDecoViaduct, GoldenGateDouble |
+| [Bridge Expansion Pack Updated](https://mods.paradoxplaza.com/mods/172705/Windows) or [[Deprecated] Bridge Expansion Pack](https://mods.paradoxplaza.com/mods/92245/Windows) | TrussViaduct, SuspensionDouble |
+| Either edition of Bridge Expansion Pack and San Francisco Set DLC | ArtDecoViaduct, GoldenGateDouble |
 | [GO 224m Viaduct Bridge](https://mods.paradoxplaza.com/mods/166012/Windows) | GOViaduct |
 | [上海南浦大桥](https://mods.paradoxplaza.com/mods/162995/Windows) | Nanpu |
 | [卢浦大桥](https://mods.paradoxplaza.com/mods/151335/Windows) | Lupu |
@@ -178,6 +178,13 @@ existing bridges keep their saved display names and stable style IDs.
 | | Curved-Brace Tower Lift Bridge | |
 
 ### Managing saved bridges
+
+Click a ready bridge preview to inspect it. The floating navigator stays in the upper
+right while the bridge view expands. It fades in with the control bar over 260 ms.
+Click a cube face, edge or corner to change the viewing angle. The cube uses
+sans-serif face initials. The longer, solid-color arrows at the bottom right show orientation.
+Middle-drag to orbit or use the arrow keys to pan over the view or navigator. Closing the
+preview immediately returns to the previous panel.
 
 Management starts with one selected bridge. Its detail pane offers a preview, name and appearance editing, construction, ZIP export and deletion. A change to the construction inputs requires a new bridge.
 
@@ -652,7 +659,7 @@ from bounds, topology, thresholds or name resemblance.
 
 - Apply contract section 8's explicit base, centred-post and Draw03 truss rules and section 5's
   measured Golden mappings; otherwise a part
-  reaching or crossing `x = 0` stretches against its own span and a side part translates rigidly.
+  reaching or crossing $x=0$ stretches against its own span and a side part translates rigidly.
 - Preserve tower height/depth outside the measured Golden ornament exception, side-part thickness
   and native behavior. Apply only the contracts' scoped topology, native representation and
   UV/material rules, including the verified prototype non-tiling exception.
@@ -666,7 +673,7 @@ command that measures and implements an arbitrary style automatically. Do not ch
 table without retaining the source evidence and documenting how to reproduce it.
 
 For the width audit, compare a real prototype with a real newly generated bridge. Measure complete
-left-to-right spans (`maxX - minX`) on the same basis. Ask your agent to perform and document the
+left-to-right spans ($\mathrm{maxX}-\mathrm{minX}$) on the same basis. Ask your agent to perform and document the
 required width calculation using the project's binary32 rules.
 The human creates the sample. A missing sample means the audit is incomplete, and a discrepancy
 outside the contract's allowed range needs investigation rather than a guessed correction.

@@ -13,11 +13,11 @@ Do not stretch the recorded centre assembly or apply height-dependent transforms
 The reported filled triangles belong to SuspensionBridge03SupportEnd and
 SuspensionBridge03SupportMiddle, not the pylon. The native geometry and retained generated
 sample ba17e0bce-eb88-4dfa-8f6c-506d0507671f have matching index/vertex correspondence.
-A transverse cut at z=-4 shows the native panel and the generated panel's torn centre column.
+A transverse cut at $z=-4$ shows the native panel and the generated panel's torn centre column.
 Incompatible displacement at different heights caused the defect.
 
 GeometryMetaprogram --golden-support identifies the complete panel and connector islands
-offline against the full-detail side-truss inner face at x=±9.239746. Record exact membership,
+offline against the full-detail side-truss inner face at $x=\pm 9.239746$. Record exact membership,
 not that analysis threshold, in runtime data. All other upper pieces retain their recorded
 centre-crossing or side identity. The six maps contain End 82394/62783/3498 vertices and
 Middle 198956/166579/6352 vertices. Runtime validates exact mesh identity and vertex count;

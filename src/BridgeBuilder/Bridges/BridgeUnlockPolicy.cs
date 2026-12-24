@@ -85,10 +85,17 @@ internal static class BridgeUnlockPolicy
                         || (!network.isBuiltin && string.IsNullOrWhiteSpace(path))
                         || network.GetComponent<UnlockableBase>() != null
                         || manager.HasComponent<Game.Common.Created>(entity)
-                        || manager.HasComponent<Locked>(entity) || manager.HasBuffer<UnlockRequirement>(entity)
                         || !prefabs.TryGetPrefab<PrefabBase>(entity, out var registered)
                         || !ReferenceEquals(network, registered)) return null;
-                    return true;
+                    // PrefabSystem also derives gates from dependencies such as
+                    // ServiceObject. Native waterways inherit the transport gate.
+                    bool hasLock = manager.HasComponent<Locked>(entity);
+                    bool hasRules = manager.HasBuffer<UnlockRequirement>(entity);
+                    if (!hasLock && !hasRules) return true;
+                    if (!hasLock || !hasRules || !prefabs.IsUnlockable(network)
+                        || manager.GetBuffer<UnlockRequirement>(entity, true).Length == 0) return null;
+                    if (!manager.IsComponentEnabled<Locked>(entity)) return true;
+                    return BridgeNativeUnlock.EvaluateInitialized(network, prefabs, manager, reportFailure);
                 }
                 if (!manager.HasComponent<Locked>(entity) || !manager.IsComponentEnabled<Locked>(entity)) return true;
                 return BridgeNativeUnlock.Evaluate(network, prefabs, manager, reportFailure);

@@ -40,20 +40,6 @@ internal static class BridgeStyleCatalog
         get { lock (Gate) return _scanned; }
     }
 
-    // The catalogue stays immutable while a preview and a queued creation use different variants.
-    internal static BridgeStyle? Find(string? id, string variantName)
-    {
-        var style = Find(id);
-        if (!BridgeStyleDefinitions.IsQuasi(id)) return string.IsNullOrEmpty(variantName) ? style : null;
-        if (style == null || string.IsNullOrEmpty(variantName)) return null;
-        var variant = style.Variants.FirstOrDefault(item => item.Name == variantName && item.IsAvailable);
-        if (variant == null) return null;
-        var selected = new BridgeStyle(style.Id, style.NameSuffix, () => style.DisplayName,
-            style.AuthoredClearance, style.ArchetypeStructureAllowance);
-        selected.Add(variant);
-        return selected;
-    }
-
     internal static BridgeStyle? Find(string? id)
     {
         if (string.IsNullOrEmpty(id)) return null;
@@ -139,8 +125,11 @@ internal static class BridgeStyleCatalog
         var resources = PrefabCatalog.GetAll(prefabSystem).ToArray();
         BridgePrototypeSource.BindPorts(resources);
         bool ports = BridgePrototypeSource.RecordedPorts.IsAvailable;
-        AddQuasi("Quay", QuayBridgeGenerator.Variants(ports));
-        AddQuasi("Pier", PierBridgeGenerator.Variants(ports));
+        foreach (var series in QuayBridgeGenerator.Variants(ports)
+            .Where(v => v.Name != "HarborQuay01").GroupBy(v => QuayBridgeGenerator.Prototype(v.Name)))
+            AddQuasi(series.Key, series);
+        foreach (var series in PierBridgeGenerator.Variants(ports).GroupBy(v => PierBridgeGenerator.Prototype(v.Name)))
+            AddQuasi(series.Key, series);
         AddQuasi("Dam", DamBridgeGenerator.Variants(ports));
 
         void AddQuasi(string id, IEnumerable<BridgeStyleVariant> variants)
@@ -188,10 +177,11 @@ internal static class BridgeStyleCatalog
         void AddRecordedFixed(string id, bool road, string name, string anchorName, string icon, float roadWidth, float structureWidth,
             float? auxiliaryHeight = null, bool linkEndOffsets = false)
         {
-            var anchor = resources.FirstOrDefault(prefab => prefab.name == anchorName);
-            if (anchor == null) return;
-            byId[id].Add(new BridgeStyleVariant(name, road, icon, BridgePrototypeSource.Inspect(anchor), roadWidth, structureWidth, auxiliaryHeight, linkEndOffsets));
-            recorded.Add(id);
+            foreach (var anchor in resources.Where(prefab => prefab.name == anchorName))
+            {
+                byId[id].Add(new BridgeStyleVariant(name, road, icon, BridgePrototypeSource.Inspect(anchor), roadWidth, structureWidth, auxiliaryHeight, linkEndOffsets));
+                recorded.Add(id);
+            }
         }
 
         // Every net that some other prefab hangs underneath itself. Collected before anything is

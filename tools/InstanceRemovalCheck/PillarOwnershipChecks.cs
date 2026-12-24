@@ -2,6 +2,7 @@ using BridgeBuilder.Runtime;
 using Game.Common;
 using Game.Net;
 using Game.Objects;
+using SubObject = Game.Objects.SubObject;
 using Game.Prefabs;
 using Unity.Entities;
 
@@ -43,6 +44,89 @@ internal static class PillarOwnershipChecks
                 || (p == privateB && (network == second || network == Entity.Null));
         }
         BridgeInstanceRemoval Plan() => BridgeInstanceRemoval.Collect(m, [first, second], Private);
+        foreach (var keep in new[] { false, true })
+        {
+            var junction = NodeFor(first);
+            EdgeFor(first, NodeFor(first), junction);
+            var incident = EdgeFor(second, junction, NodeFor(second));
+            if (keep) EdgeFor(road, junction, NodeFor(road));
+            var support = Support(junction, privateB);
+            var batch = Plan();
+            check(batch.CanApply(m, out _), "second incident network can supply a private support");
+            var links = m.GetBuffer<ConnectedEdge>(junction).ToList();
+            m.Set(junction, links.Where(link => link.m_Edge != incident).ToList());
+            check(!batch.CanApply(m, out _), "a missing reverse edge link invalidates the second origin");
+            m.Set(junction, links);
+            batch.Apply(m);
+            foreach (var target in batch.DeletedEntities) m.Destroy(target);
+            check(!batch.IsComplete(m) && !m.HasComponent<Deleted>(support),
+                "native cleanup must drain the second support");
+            m.Destroy(support);
+            check(batch.IsComplete(m), "both incident networks drained");
+            if (keep)
+            {
+                var history = new BridgeInstanceRemoval.RetiredStructures();
+                history.Remember(batch);
+                var late = Support(junction, privateB);
+                var blockedOrigins = new HashSet<Entity>();
+                history.Recheck(m, Private, network => blockedOrigins.Add(network), _ => { });
+                check(blockedOrigins.SetEquals([second]), "returning support retains only its incident origin");
+                m.Destroy(late);
+            }
+        }
+        foreach (var keep in new[] { false, true })
+        {
+            var networks = Enumerable.Range(0, 8).Select(_ => m.Create(new PrefabData())).ToArray();
+            var junction = NodeFor(networks[0]);
+            var origins = new Dictionary<Entity, Entity>();
+            var edges = new List<Entity>();
+            foreach (var network in networks)
+            {
+                edges.Add(EdgeFor(network, NodeFor(network), junction));
+                origins.Add(Support(junction, m.Create(new PrefabData())), network);
+            }
+            m.Set(junction, new Owner { m_Owner = edges[3] });
+            if (keep) EdgeFor(road, junction, NodeFor(road));
+            bool Match(Entity network, Entity child) => origins.TryGetValue(child, out var origin)
+                && (network == Entity.Null || network == origin);
+            var batch = BridgeInstanceRemoval.Collect(m, networks.ToHashSet(), Match);
+            check(batch.Apply(m) && batch.DeletedEntities.Contains(junction) == !keep
+                && batch.UpdatedEntities.Contains(junction) == keep,
+                "eight bridge origins share one node with a retiring edge owner");
+            if (keep) check(!m.HasComponent<Owner>(junction) && m.GetComponentData<PrefabRef>(junction).m_Prefab == road,
+                "surviving road receives the junction once");
+            foreach (var target in batch.DeletedEntities) m.Destroy(target);
+            foreach (var child in origins.Keys)
+            {
+                check(!batch.IsComplete(m), "each of eight supports holds native cleanup open");
+                m.Destroy(child);
+            }
+            check(batch.IsComplete(m), "all eight supports drained");
+        }
+        // The last incident bridge edge may already be gone when the native
+        // junction still has the retiring prefab and its original supports.
+        var retained = NodeFor(first);
+        EdgeFor(road, retained, NodeFor(road));
+        var oldSupport = Support(retained, privateA);
+        var transfer = BridgeInstanceRemoval.Collect(m, [first], Private);
+        check(transfer.CanApply(m, out _) && transfer.Apply(m)
+            && m.GetComponentData<PrefabRef>(retained).m_Prefab == road,
+            "handoff preserves the original node origin without a remaining bridge edge");
+        check(!transfer.IsComplete(m) && !m.HasComponent<Deleted>(oldSupport),
+            "the former junction support waits for native release");
+        m.Destroy(oldSupport);
+        check(transfer.IsComplete(m), "late node handoff drained");
+
+        var exclusive = EdgeFor(first, NodeFor(first), NodeFor(first));
+        var borrowed = Support(exclusive, privateB);
+        var retirement = BridgeInstanceRemoval.Collect(m, [first], Private);
+        check(retirement.Apply(m) && !m.HasComponent<Deleted>(borrowed),
+            "exclusive instance ownership is independent of support asset origin");
+        foreach (var target in retirement.DeletedEntities) m.Destroy(target);
+        check(!retirement.IsComplete(m), "borrowed support instance is observed");
+        m.Destroy(borrowed);
+        check(retirement.IsComplete(m) && m.Exists(privateB), "borrowed asset is preserved");
+
         var shared = NodeFor(first);
         var edge = EdgeFor(first, NodeFor(first), shared);
         var surviving = EdgeFor(road, shared, NodeFor(road));

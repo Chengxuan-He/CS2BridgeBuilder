@@ -44,7 +44,7 @@ Use measured hardcoded prototypes, memberships, numerical `.bin` resources and c
 
 [CPU affine execution](../specs/generation-spec.md#generation-cpu-affine-geometry-execution) requires shared packed XYZ processing with ordered rounding, immutable snapshots, joined workers and owned native output. Deferred preparation acquires the request parameter scope only when construction begins; callbacks own copied output data. No permanent numerical caches, forced GC or promised immediate RSS decrease. Independent requests cannot clear one another's resources.
 
-[Continuous preview execution](preview-contract.md#preview-continuous-background-generation-and-asynchronous-native-dispatch) uses detached background computation and asynchronous native dispatch; no artificial frame slicing/6 ms budget. Preserve cancellation, native affinity, request-local reuse and measured viewport supersampling. Formal creation retains the same data semantics.
+[Continuous preview execution](preview-contract.md#preview-continuous-background-generation-and-asynchronous-native-dispatch) uses detached background computation and asynchronous native dispatch; no artificial frame slicing/6 ms budget. Preserve cancellation, native affinity, request-local reuse and measured viewport output with optional SMAA. Formal creation retains the same data semantics.
 
 ### Request lifecycle ownership
 
@@ -104,7 +104,7 @@ and saves owned prefabs through the owned-prefab writer. It then calls
 the dependency writer to persist the reachable native dependencies with their
 required identities. Native resource contents must be initialized and successfully written and
 closed before any subsequent read, unload/reload or dependency consumer relies on the file.
-Missing files, failed writes and failed native operations are errors, not successful generation.
+Required files must be complete. Immediate placement is independent of persistence.
 
 The generation owner must finish [current native unlock serialization](../specs/persistence-spec.md#native-unlocking-and-persistence)
 for every newly owned network before its first permanent save. This includes non-Network source
@@ -118,17 +118,15 @@ and self-check retain their own checks under [sections 17](persistence-contract.
 and [19](persistence-contract.md#generation-19-independent-native-persistence-and-additive-legacy-conversion).
 
 Follow the [export state rules](../specs/persistence-spec.md#operational-configuration).
-An existing unreadable or invalid state file stops permanent creation before UUID
-allocation. Catalogue refresh must still attempt Road Builder discovery independently.
+Keep invalid advisory history untouched and use the loaded catalogue and UUID reservations. Catalogue refresh must still attempt Road Builder discovery independently.
 
 Native publication registers owned dependencies before the root and returns with
 publication pending. The normally scheduled native prefab pipeline must initialize the graph;
 do not recursively drive game systems to force readiness. Completion runs in the main loop after
 the native `UnlockSystem` has propagated new dependency-group states, including while simulation
-is paused. A tail-of-`PrefabUpdate` callback is too early for that propagation. The callback checks live native
-entities, network archetypes/sections and menu registration. Only a ready result proceeds to
-asset-metadata commit, export-state recording and request completion. Create-and-build
-may then activate the native placement tool; it does not place a bridge automatically. Catalogue
+is paused. A tail-of-`PrefabUpdate` callback is too early for that propagation. The callback waits for native localization and checks the live prefab entities.
+A fully saved graph proceeds to metadata commit and export-state recording even when
+live registration is unavailable. Only a ready result may activate the placement tool. Catalogue
 and menu refresh follow completion. Post-commit UI refresh failure does not undo the saved bridge.
 
 ### Cancellation, failures and cleanup
@@ -268,9 +266,9 @@ with Bridge Builder enabled. Report source-file independence and mod-enabled col
 Runtime authored-part identification must not use a fixed, non-zero coordinate. Applying an
 explicitly recorded construction coordinate or transform is permitted. Comparisons of `x`, `y` or `z`
 with zero are valid runtime spatial tests with any comparison operator (`<`, `<=`, `>`, `>=`, `==`
-or `!=`); for the stretch-or-translate decision specifically, the `x = 0` axis remains the default
-classification boundary outside the explicit exceptions above. A test such as “translate this part when `x > 10 m`”,
-“this is a railing between `y = -0.5 m` and `y = 3 m`”, or the same test hidden behind a named constant,
+or `!=`); for the stretch-or-translate decision specifically, the $x=0$ axis remains the default
+classification boundary outside the explicit exceptions above. A test such as “translate this part when $x>10$ m”,
+“this is a railing between $y=-0.5$ m and $y=3$ m”, or the same test hidden behind a named constant,
 ratio, road-width fraction, bounding-box extent or family-specific fallback is forbidden. A small
 numeric tolerance may implement equality with an axis origin; it is not another boundary and may never
 be used to create a non-zero selection band.
@@ -288,13 +286,13 @@ coordinates. It may not inspect bounds, nearest vertices, connected components, 
 span, aspect ratio, mesh size or naming resemblance to guess which part it has. Missing or mismatched
 metadata is unsupported input to report, never permission to fall back to a geometric heuristic.
 
-Metaprogramming records which logical authored parts touch or cross `x = 0` and the exact
+Metaprogramming records which logical authored parts touch or cross $x=0$ and the exact
 membership of the explicit exceptions. It may not invent additional transform rules. Its purpose is to move
 the expensive geometric identification out of the game runtime, not to introduce another criterion.
 
 The highest-detail archetype mesh makes this decision once for itself and for every level of detail.
 An LOD is a representation of those same authored parts, not another archetype and not another vote on
-whether a part reaches `x = 0`. A coarse mesh may weld together parts which the full mesh keeps separate;
+whether a part reaches $x=0$. A coarse mesh may weld together parts which the full mesh keeps separate;
 its reduced topology must never turn a translated side truss, arch or railing into stretched material.
 Every LOD reuses the full-detail part profile. Diagnose inconsistent carried-range translation
 in development tests; it is not a runtime structural rejection gate.

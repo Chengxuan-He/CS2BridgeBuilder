@@ -58,7 +58,6 @@ public partial class BridgeGenerationSystem : GameSystemBase
     private bool _previewReleasePending;
     private BridgeInstanceRemoval? _pendingRemoval;
     private BridgeAssetInfo? _removingAsset;
-    private DateTime _removalStartedUtc;
     private bool _batchRefreshPending;
     private bool _activationLocked;
     private string _activationFailure = "ActivateFailed";
@@ -190,14 +189,11 @@ public partial class BridgeGenerationSystem : GameSystemBase
                 _removingAsset = null;
                 return;
             }
-            if (!BridgePrefabRetirement.ContextReady) { _removalStartedUtc = DateTime.UtcNow; return; }
+            if (!BridgePrefabRetirement.ContextReady) return;
             if (!BridgePrefabRetirement.Ready(EntityManager,_prefabSystem)) return;
             try
             {
                 if (_pendingRemoval.IsComplete(EntityManager)) CompleteRuntimeDeletion();
-                else if (DateTime.UtcNow - _removalStartedUtc > TimeSpan.FromSeconds(90))
-                    FailDeletion(_removingAsset?.PrefabName ?? "", "DeleteIncomplete",
-                        "Native network cleanup did not complete within 90 seconds; assets retained.");
             }
             catch (Exception exception)
             {
@@ -262,9 +258,10 @@ public partial class BridgeGenerationSystem : GameSystemBase
         if (_materialRead != null) return;
         try
         {
-            ResizePreviewIfNeeded();
-            RecolorPreviewIfNeeded();
+            // Resolve the previous camera submission before admitting this frame's pose.
             if (_previewWork == null) _previewRenderer?.Tick();
+            UpdatePreviewView();
+            RecolorPreviewIfNeeded();
         }
         catch (Exception error)
         {
@@ -484,30 +481,7 @@ public partial class BridgeGenerationSystem : GameSystemBase
         }
     }
 
-    internal static void WarnCreationIO(ExportReport report)
-    {
-        if (report.FileWarningShown) return;
-        try { RequireCreated(report); }
-        catch (System.IO.IOException failure)
-        {
-            report.FileWarningShown = true;
-            if (report.FileError != null) ShowFileWarning(report.FileError);
-            else Mod.ShowMessage(UiStringCatalog.Current.Title, RuntimeUiText.Get("CreationNotCommitted", failure.Message));
-            return;
-        }
-        WarnFileOnly(report);
-    }
-
-    // The durable commit, not the presence or severity of diagnostics, decides success.
-    internal static void RequireCreated(ExportReport report)
-    {
-        if (report.ExportedRoads > 0) return;
-        if ((report.FileError ?? report.FailureCause) is System.IO.IOException original)
-            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(original).Throw();
-        var reason = report.FailureCause is { } cause ? ExportReport.Reason(cause) : report.FailureDetails;
-        throw new System.IO.IOException(string.IsNullOrWhiteSpace(reason)
-            ? "No bridge was committed." : reason);
-    }
+    internal static void WarnCreationIO(ExportReport report) => WarnFileOnly(report);
 
     private static void WarnFileOnly(ExportReport report)
     {

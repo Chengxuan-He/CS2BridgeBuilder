@@ -2,6 +2,7 @@ using BridgeBuilder.Runtime;
 using Game.Common;
 using Game.Net;
 using Game.Objects;
+using SubObject = Game.Objects.SubObject;
 using Game.Prefabs;
 using Unity.Entities;
 

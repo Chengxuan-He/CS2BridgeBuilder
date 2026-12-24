@@ -40,7 +40,7 @@ are not independently proof. Texture motifs and disconnected repeated parts
 do not imply UV tiling within a part.
 
 Template 17 shader 581 distinguishes signed V in the vertex stage: nonnegative V
-is multiplied by network mapping length, while negative V uses `frac(V)`, U unchanged.
+is multiplied by network mapping length, while negative V uses $\operatorname{frac}(V)$, U unchanged.
 Only complete negative-V domains within one integer tile are enabled. Positive-V
 domains remain on the density path even when stored coordinates fit inside 0..1.
 `MovableCompositionDeformation.cs` reproduces the signed operation; structural Build

@@ -29,7 +29,6 @@ internal sealed class MovableRoadReplayCapture
             File.Move(marker,claimed);File.Delete(claimed);
             var capture=new MovableRoadReplayCapture(Path.Combine(root,DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")+"-"+Guid.NewGuid().ToString("N")));
             File.WriteAllText(Path.Combine(capture._folder,"request.txt"),"style="+style+"\ngraph="+graph+"\nassembly="+typeof(MovableRoadReplayCapture).Assembly.Location+"\n");
-            Mod.Log.Info("Road replay capture armed for this request: "+capture._folder);
             return capture;
         }
         catch(Exception e){Mod.Log.Warn(e, $"Road replay unavailable: style={style}; graph={graph}.");return null;}
@@ -77,7 +76,6 @@ internal sealed class MovableRoadReplayCapture
                 var bound=expected as MovableRoadGeometry.BoundTriangle[]??expected.ToArray();
                 using(var sha=SHA256.Create())writer.Write(sha.ComputeHash(MemoryMarshal.AsBytes(bound.AsSpan()).ToArray()));
             }
-            Mod.Log.Info("Road replay captured: "+path+"; input="+key.Triangles.Count+"; output="+expected.Count);
         }
         catch(Exception e){Mod.Log.Warn(e, $"Road replay failed: folder={_folder}; role={role}; lod={lod}. Generation unchanged.");}
     }

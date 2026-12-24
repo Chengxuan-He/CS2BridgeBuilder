@@ -3,7 +3,8 @@
 .bb-toolbar.bb-open { background-color: var(--selectedColor); }
 /* Reserve the native top toolbar, the 130rem bottom toolbar/status area, and
    the right-side 46rem service buttons. Use game-scaled rem at every resolution. */
-.bb-panel { position: absolute; top: 80rem; bottom: 160rem; left: 40rem; right: 100rem; display: flex; flex-direction: column; color: var(--textColor); background-color: transparent; border-radius: var(--panelRadius); box-shadow: none; overflow: visible; pointer-events: none; font-family: var(--fontFamily); font-size: var(--fontSizeM); }
+.bb-panel, .bb-detail-anchor { bottom: 160rem; left: 40rem; right: 100rem; }
+.bb-panel { position: absolute; top: 80rem; display: flex; flex-direction: column; color: var(--textColor); background-color: transparent; border-radius: var(--panelRadius); box-shadow: none; overflow: visible; pointer-events: none; font-family: var(--fontFamily); font-size: var(--fontSizeM); }
 .bb-header { flex: 0 0 56rem; display: flex; align-items: center; padding: 0 16rem; background-color: var(--sectionHeaderColor); border-bottom: 1rem solid var(--dividerColor); }
 .bb-title { min-width: 0; display: flex; align-items: center; font-size: var(--fontSizeXL); margin-right: auto; }
 .bb-title img { width: 32rem; height: 32rem; margin-right: 10rem; }
@@ -55,7 +56,9 @@
    for the 1024 x 512 image. Cohtml's content-box percentage sizing cannot use a
    zero-height padding wrapper as the containing block for a 100%-height image. */
 .bb-preview-image { position: relative; width: 100%; height: 200rem; padding: 0; flex: 0 0 auto; overflow: hidden; }
-.bb-model-preview .bb-preview-image img { position: relative; flex: 0 0 auto; margin: 0; padding: 0; border-width: 0; }
+.bb-preview-highlight { position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border: 0; background-color: rgba(60,194,255,0.13); pointer-events: none; z-index: 2; opacity: 0; }
+.bb-preview-image:hover .bb-preview-highlight, .bb-preview-highlight.bb-highlight-on { opacity: 1; }
+.bb-model-preview .bb-preview-image img { pointer-events: none; position: relative; flex: 0 0 auto; margin: 0; padding: 0; border-width: 0; }
 .bb-preview-loading { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .bb-spinner { width: 36rem; height: 36rem; border: 4rem solid rgba(255,255,255,.2); border-top-color: #fff; border-radius: 50%; animation: bb-spin .8s linear infinite; }
 @keyframes bb-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -112,7 +115,6 @@
 .bb-manage-detail label, .bb-manage-detail .bb-text-input { flex-shrink: 0; }
 .bb-manage-detail label { margin: 12rem 0 6rem; }
 .bb-manage-detail code { display: block; padding: 10rem; user-select: text; background-color: var(--toolbarFieldColor); font-size: var(--fontSizeS); overflow-wrap: break-word; }
-.bb-note { margin: 12rem 0; color: var(--textColorDisabled); }
 .bb-actions { display: flex; flex-shrink: 0; margin-top: 12rem; }
 .bb-actions button { flex: 1 1 0; min-width: 0; }
 .bb-actions button + button { margin-left: 8rem; }
@@ -133,7 +135,8 @@
 .bb-panel .bb-right, .bb-panel .bb-manage-right { position: fixed; top: 80rem; right: 100rem; bottom: auto; left: auto; flex: 0 0 auto; width: calc(75vh - 180rem); height: calc(100vh - 240rem); margin: 0; padding: 12rem; box-sizing: border-box; background-color: var(--panelColorDark); border-radius: var(--panelRadius); pointer-events: auto; }
 .bb-panel .bb-header, .bb-panel .bb-road-column, .bb-panel .bb-right, .bb-panel .bb-manage-list, .bb-panel .bb-manage-right { coh-simple-opacity: on; }
 .bb-white-icon { display: block; flex-shrink: 0; width: 32rem; height: 32rem; background-color: #fff; mask-image: url("coui://bridgebuilderui/BridgeBuilderToolbar.svg"); mask-size: contain; mask-position: center; mask-repeat: no-repeat; filter: none; box-shadow: none; pointer-events: none; }
-.bb-title .bb-white-icon { margin-right: 10rem; }
+.bb-title .bb-white-icon,
+.bb-detail-header .bb-white-icon { margin-right: 10rem; }
 .bb-toolbar { filter: none; box-shadow: none; }
 /* Longer translations must not push the close control outside the left panel. */
 .bb-header .bb-title { flex: 0 1 34%; overflow: hidden; }
@@ -156,9 +159,60 @@
 
 /* Place the native picker above the gameplay management panel. */
 .bb-export-browser-layer { z-index: 100; }
+.bb-main-hidden, .bb-main-hidden * { visibility: hidden !important; pointer-events: none !important; }
+.bb-detail-anchor { position: fixed; top: 146rem; /* Main top + 56rem controls + 10rem gap. */ z-index: 90; pointer-events: none; color: var(--textColor); font-family: var(--fontFamily); font-size: var(--fontSizeM); }
+.bb-detail-box { position: absolute; }
+/* Offset by the control height plus gap. Cohtml can drop bottom: calc(100% + ...). */
+.bb-detail-box .bb-detail-controls { position: absolute; z-index: 1; top: -66rem; left: 0; width: 100%; height: 56rem; box-sizing: border-box; pointer-events: auto; }
+.bb-detail-controls .bb-detail-header { display: flex; flex-direction: row; align-items: center; padding: 0 12rem; box-sizing: border-box; background-color: var(--panelColorDark); }
+.bb-detail-header > span { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; coh-font-fit-mode: shrink; font-size: var(--fontSizeL); }
+.bb-detail-header .bb-camera-button, .bb-detail-header .bb-detail-close { border-radius: 0 !important; display: flex; align-items: center; justify-content: center; height: 36rem; box-sizing: border-box; margin-left: 4rem; color: var(--textColor); background-color: var(--sectionBackgroundColor); }
+.bb-detail-header .bb-camera-button { flex: 0 0 120rem; width: 120rem; min-width: 120rem; padding: 0 10rem; font-size: var(--fontSizeM); white-space: nowrap; }
+.bb-camera-label { min-width: 0; flex: 0 1 auto; white-space: nowrap; text-align: center; coh-font-fit-mode: shrink; }
+.bb-detail-header .bb-camera-button.bb-camera-selected { background-color: var(--selectedColor) !important; }
+.bb-detail-header .bb-camera-button.bb-camera-enabled:hover,
+.bb-detail-header .bb-detail-close:hover { background-color: #466582 !important; }
+.bb-detail-header .bb-camera-button.bb-camera-enabled.bb-camera-selected:hover { background-color: #28a5ce !important; }
+.bb-detail-header .bb-detail-close { flex: 0 0 36rem; margin-left: 12rem; width: 36rem; padding: 0; font-size: 28rem; }
+.bb-detail-motion { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: left top; pointer-events: auto; }
+.bb-detail-motion .bb-detail-panel { width: 100%; height: 100%; }
+.bb-detail-panel .bb-detail-content { background-color: var(--panelColorDark); position: relative; flex: 1 1 auto; min-height: 0; width: 100%; padding: 0; }
+.bb-detail-viewport { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.bb-detail-content img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.bb-detail-box .bb-detail-navigator { position: absolute; right: 12rem; top: 12rem; width: 156rem; height: 136rem; z-index: 1; opacity: 0; pointer-events: auto; }
+.bb-view-cube { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: auto; }
+
+.bb-cube-model { position: absolute; left: 0; top: 0; width: 156rem; height: 136rem; pointer-events: auto; }
+/* Two crops of the same live texture keep the cube and arrows in sync. */
+.bb-view-cube { overflow: hidden; }
+.bb-detail-axes { position: absolute; right: 12rem; bottom: 12rem; width: 156rem; height: 156rem; overflow: hidden; pointer-events: none; opacity: 0; z-index: 1; }
+.bb-view-cube img, .bb-detail-axes img { position: absolute; left: 0; width: 156rem; height: 292rem; max-height: none; pointer-events: none; }
+.bb-view-cube img { top: 0; }
+.bb-detail-axes img { bottom: 0; }
+.bb-detail-pending { opacity: 0; }
+.bb-detail-pending, .bb-detail-pending * { pointer-events: none !important; }
 
 .bb-directory-option-host { width: 100%; min-width: 0; }
 
+.bb-news-panel.bb-news-panel { width: 50vw; height: 50vh; box-sizing: border-box; display: flex; flex-direction: column; }
+.bb-news-panel .bb-news-content { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; padding: 16rem; }
+.bb-news-content > div:empty { display: none; }
+.bb-news-title { display: flex; flex-direction: row; align-items: center; justify-content: center; }
+.bb-news-title .bb-white-icon { width: 26rem; height: 26rem; margin-right: 10rem; }
+.bb-news { flex: 1 1 0; width: 100%; min-height: 0; display: flex; flex-direction: row; align-items: stretch; pointer-events: auto; }
+.bb-news-cover { flex-shrink: 0; width: auto; height: 100%; max-width: 52%; object-fit: contain; align-self: center; border-radius: 5rem; }
+.bb-news-details { flex: 1 1 0; min-width: 0; margin-left: 20rem; display: flex; flex-direction: column; }
+.bb-news-release { flex-shrink: 0; display: flex; flex-direction: row; align-items: center; padding-bottom: 8rem; margin-bottom: 10rem; border-bottom: 1rem solid rgba(170,210,240,0.35); }
+.bb-news-summary { font-size: 28rem; font-weight: bold; line-height: 36rem; color: white; }
+.bb-news-copy { display: flex; flex-direction: column; width: 100%; text-align: left; padding-right: 6rem; box-sizing: border-box; }
+.bb-news-section { flex-shrink: 0; }
+.bb-news-section + .bb-news-section { margin-top: 14rem; padding-top: 14rem; border-top: 1rem solid rgba(170,210,240,0.22); }
+.bb-news-heading { color: #79dcff; font-size: var(--fontSizeL); font-weight: bold; line-height: 1.3; margin-bottom: 5rem; }
+.bb-news-body { font-size: var(--fontSizeM); line-height: 1.4; white-space: normal; color: #f1f6fc; }
+.bb-news-actions { width: 100%; flex-shrink: 0; margin-top: 12rem; display: flex; flex-direction: row; justify-content: flex-end; }
+.bb-news-actions .bb-news-ok { width: 144rem; height: 38rem; color: white; background-color: #167da3; border-radius: 4rem; font-size: var(--fontSizeM); }
+.bb-news-actions .bb-news-ok:hover, .bb-news-actions .bb-news-ok:focus-visible { background-color: #249ec6; }
+.bb-news-actions .bb-news-ok:active { background-color: #115e80; }
 .bb-export-success-path { width: 100%; min-width: 0; white-space: pre-wrap; overflow-wrap: break-word; word-break: break-all; text-align: left; }
 
 .bb-export-folder-error { margin-top: 8rem; color: #ffb4ab; font-size: 14rem; text-align: left; white-space: pre-wrap; }
@@ -167,7 +221,7 @@
 .bb-appearance { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; margin-top: 12rem; overflow: hidden; }
 /* The native scroller is absolutely positioned inside a flex slot. Its parent
    must have a real height: max-height alone collapses this attached panel. */
-.bb-appearance-attached { position: absolute; right: auto; top: 0; width: 440rem; height: auto; max-height: 100%; box-sizing: border-box; margin: 0; padding: 12rem; background-color: var(--panelColorDark); border-radius: var(--panelRadius); pointer-events: auto; transform-origin: right top; }
+.bb-appearance-attached { position: absolute; right: auto; top: 0; width: 440rem; height: auto; max-height: 100%; box-sizing: border-box; margin: 0; padding: 12rem; background-color: var(--panelColorDark); border-radius: var(--panelRadius); pointer-events: auto; transform-origin: center top; }
 .bb-appearance-colors, .bb-appearance-tools { display: flex; align-items: center; }
 .bb-appearance-colors { flex-direction: row; flex-wrap: nowrap; margin-left: 15rem; margin-right: 15rem; }
 .bb-appearance-content { flex: 0 0 auto; padding: 0; }

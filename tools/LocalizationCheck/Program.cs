@@ -3,7 +3,7 @@ using System.Linq;
 using BridgeBuilder.Settings;
 using BridgeBuilder.Runtime;
 
-// Tests only localization/state. No game binaries, geometry or persistent assets.
+// Offline localization, state and camera math. No game binaries or persistent assets.
 internal static class Program
 {
     private static void Check(bool condition, string message)
@@ -11,8 +11,155 @@ internal static class Program
         if (!condition) throw new InvalidOperationException(message);
     }
 
+    private static void CheckViewCube()
+    {
+        var motion = new BridgePreviewAnimation();
+        int count = 0;
+        for (int x = -1; x <= 1; x++)
+        for (int y = -1; y <= 1; y++)
+        for (int z = -1; z <= 1; z++)
+        {
+            string command = $"view:{x+1}{y+1}{z+1}";
+            if (command == "view:111") continue;
+            Check(BridgePreviewAnimation.TryView(command, 37f, out float a, out float b), command);
+            double yaw = a * Math.PI / 180, pitch = b * Math.PI / 180;
+            double length = Math.Sqrt(x*x+y*y+z*z);
+            Check(Math.Abs(-Math.Sin(yaw)*Math.Cos(pitch)-x/length)<1e-6 &&
+                Math.Abs(Math.Sin(pitch)-y/length)<1e-6 &&
+                Math.Abs(-Math.Cos(yaw)*Math.Cos(pitch)-z/length)<1e-6, "Wrong direction " + command);
+            if (x == 0 && z == 0) Check(a == 37f, "Pole lost heading");
+            count++;
+        }
+        foreach (var invalid in new[] {"view:111","view:333","view:11","view:1120","bad:0000",""})
+            Check(!BridgePreviewAnimation.TryView(invalid, 0, out _, out _), "Invalid cube target");
+        foreach (bool perspective in new[] {false,true})
+        {
+            if (perspective)
+            {
+                motion.Switch(true, 0);
+                Check(!motion.BeginView(.1), "Cube interrupted dolly");
+                motion.Sample(.4);
+                motion.Published();
+            }
+            double p = motion.Strength;
+            Check(motion.BeginView(1) && motion.Navigating && !motion.BeginView(1.1) &&
+                !motion.BeginReset(1.1) && !motion.Switch(!perspective, 1.1), "View lock");
+            Check(motion.Sample(1.2)==p && Math.Abs(motion.Progress-.5)<1e-10, "View midpoint");
+            motion.Published();
+            Check(motion.Locked && motion.Sample(1.4)==p && motion.Locked, "Early view unlock");
+            motion.Published();
+            Check(!motion.Locked && !motion.Moving, "View did not stop");
+        }
+        Console.WriteLine($"PASS {count} cube directions, poles, malformed targets and animation locks");
+    }
+
+    private static void CheckCameraAnimations()
+    {
+        var motion = new BridgePreviewAnimation();
+        Check(!motion.Moving && motion.Strength == 0, "Parallel default");
+        Check(motion.Switch(true, 0) && !motion.Switch(true, .08), "Duplicate camera command");
+        Check(Math.Abs(motion.Sample(.1) - .103515625) < 1e-10, "Quintic easing");
+        Check(motion.Sample(.2) == .5, "Dolly midpoint");
+        Check(motion.Switch(false, .22) && motion.Sample(.22) == .5, "Interrupted dolly jumped");
+        Check(Math.Abs(motion.Sample(.42) - .25) < 1e-10, "Reverse midpoint");
+        Check(motion.Sample(.63) == 0 && !motion.Moving, "Parallel idle");
+        motion.Switch(true, 1);
+        Check(motion.Sample(1.4) == 1 && !motion.Moving, "Perspective idle");
+        motion.Switch(false, 2);
+        Check(motion.Sample(2.2) > 0 && motion.Sample(2.41) == 0 && !motion.Moving, "Reverse endpoint");
+        motion.Published();
+        foreach (bool perspective in new[] { false, true })
+        {
+            if (perspective)
+            {
+                motion.Switch(true, 0);
+                Check(!motion.BeginReset(.1), "Reset interrupted dolly");
+                motion.Sample(.4);
+                motion.Published();
+            }
+            double projection = motion.Strength;
+            Check(motion.BeginReset(1) && motion.Locked && motion.Resetting, "Reset did not lock");
+            Check(!motion.BeginReset(1.1) && !motion.Switch(!perspective, 1.1), "Reset interrupted");
+            Check(motion.Sample(1.2) == projection && Math.Abs(motion.Progress - .5) < 1e-10,
+                "Reset changed projection or timing");
+            Check(motion.ResetZoom(4f) == 2f && motion.ResetZoom(.25f) == .5f, "Geometric zoom");
+            motion.Published();
+            Check(motion.Moving && motion.Locked, "Intermediate reset unlocked");
+            Check(motion.Sample(1.4) == projection && !motion.Moving && motion.ResetZoom(4f) == 1f,
+                "Reset endpoint");
+            Check(motion.Locked && !motion.Switch(!perspective, 1.41), "Reset unlocked before publication");
+            motion.Published();
+            Check(!motion.Locked && !motion.Resetting, "Reset did not unlock");
+            motion.BeginReset(2);
+            motion.Reset();
+            Check(!motion.Locked && motion.State == "parallel", "Visit inherited a reset");
+        }
+        motion.Switch(true, 3);
+        Check(motion.Locked, "Dolly must lock input immediately");
+        motion.Sample(3.2);
+        motion.Published();
+        Check(motion.Locked && motion.Moving, "Intermediate frame unlocked input");
+        motion.Sample(3.41);
+        Check(motion.Locked && !motion.Moving, "Endpoint unlocked before publication");
+        motion.Published();
+        Check(!motion.Locked, "Published endpoint retained lock");
+        motion.Switch(false, 4);
+        motion.Sample(4.2);
+        motion.Switch(true, 4.2);
+        Check(motion.Locked && motion.Moving, "Reversal lost lock");
+        motion.Reset();
+        Check(motion.Strength == 0 && !motion.Moving && !motion.Locked, "New visit retained projection");
+
+        var setting = new BridgePreviewFov();
+        Check(setting.Sample(72, 0, 0) == 72 && setting.Sample(120, 1, 0) == 72, "FOV edit jumped");
+        Check(setting.Sample(120, 1, .2) == 96 && setting.NeedsFrame(120), "FOV midpoint");
+        Check(setting.Sample(30, .5, .2) == 96 && setting.Sample(30, .5, .7) == 30 && !setting.NeedsFrame(30), "FOV retarget or idle");
+        Check(setting.Sample(120, 0, .8) == 120 && !setting.NeedsFrame(120), "Parallel visit retained lens");
+        // Native RenderingUtils.CalculateDistanceFactor for a representative lane.
+        double Range(bool decal) => Math.Pow(2, (128 - BridgePreviewProjection.DistanceLod(decal, 96)) / 6d);
+        Check(BridgePreviewProjection.DistanceLod(false, 96) == 96, "Changed non-decal lane LOD");
+        const double aspect = 16d / 9;
+        foreach (bool toPerspective in new[] { true, false })
+        {
+            Check(motion.Switch(toPerspective, 0), "Projection switch rejected");
+            for (int frame = 0; frame <= 48; frame++)
+            {
+                var p = motion.Sample(frame / 120d);
+                var lens = BridgePreviewProjection.Lens(p, 100, 120, 1, 241, 72, aspect, 221);
+                Check(lens.Distance + 221 < Range(true), "Lane decal faded during switch");
+                motion.Published();
+            }
+        }
+        Console.WriteLine("PASS lane decal distance range in both projection directions");
+        foreach (int fov in new[] { 30, 72, 120 })
+        foreach (double z in new[] { 0.0, 5.0, 120.0, 2000.0 })
+        foreach (double zoom in new[] { .1, 1.0, 10.0 })
+        for (int i = 0; i <= 400; i++)
+        {
+            const double radius = 100;
+            double p = i / 400d;
+            var lens = BridgePreviewProjection.Lens(p, radius, z, zoom, 2*z + 1, fov, aspect, z + 101);
+            if (p > 0) Check(Math.Abs(1 / lens.Distance - lens.K) * (z + 101) <= 1d / 512 + 1e-10, "HDRP eye diverged from projection");
+            Check(lens.Distance + z + 101 < Range(true), "Projected marking exceeded preview range");
+            double near = p > 0 && p < 1 ? Math.Max(.01, lens.Distance - (z + 101)) : .01;
+            double far = lens.Distance + z + 101;
+            var depth = BridgePreviewProjection.Depth(lens.K, lens.Distance, near, far);
+            double W(double q) => depth.W + lens.K * q;
+            double Z(double q) => (depth.A * q + depth.B) / W(q);
+            Check(W(near) > 0 && Math.Abs(Z(near) + 1) < 1e-8 && Math.Abs(Z(far) - 1) < 1e-8, "Depth mapping");
+            Check(Math.Abs(W(lens.Distance) - 1) < 1e-10, "Pivot drift");
+            if (z <= 5) Check(Math.Abs(lens.Height - 110*zoom) < 1e-9, "Unnecessary framing change");
+            if (zoom == 1) Check(lens.Distance > z && lens.Height * W(lens.Distance-z) >= radius, "Near end cropped");
+            if (i == 400) Check(Math.Abs(lens.Height / lens.Distance - Math.Tan(fov*Math.PI/360)/aspect) < 1e-10, "Horizontal FOV endpoint");
+            if (i > 0) Check(Math.Abs(Math.Tan(lens.VerticalFov*Math.PI/360)*aspect - p*Math.Tan(fov*Math.PI/360)) < 1e-6, "Unity vertical FOV");
+        }
+        Console.WriteLine("PASS camera timing, dolly reversal, reset in both projections, locks, idle and 14436 projection samples");
+    }
+
     private static void Main()
     {
+        CheckCameraAnimations();
+        CheckViewCube();
         Check(UiStringCatalog.ForLocale("en-US").StyleName("DIYTruss") == "Burrard Street Truss Arch Bridge"
             && UiStringCatalog.ForLocale("zh-HANS").StyleName("DIYTruss") == "布勒街桁架拱桥", "Burrard truss arch requested names");
         Check(BridgeBuilder.Bridges.BridgeStyleDefinitions.Family("DIYTruss") == "Arch"
@@ -23,6 +170,13 @@ internal static class Program
                     "Both non-Network decks retain native bridge naming for every network kind");
         foreach(var locale in RuntimeUiText.LocaleIds)
         {
+            var labels = RuntimeUiText.ForLocale(locale);
+            var notice = RuntimeUiText.Format(locale, "UpdateWaterfrontText", labels["FamilyPier"], labels["FamilyQuay"], labels["FamilyDam"]);
+            Check(!string.IsNullOrWhiteSpace(labels["UpdateNoticeTitle"]) && notice.Contains("Bridge Builder")
+                && notice.Contains(labels["FamilyPier"]) && notice.Contains(labels["FamilyQuay"])
+                && notice.Contains(labels["FamilyDam"]) && !notice.Contains("{") && new[] { "UpdatePreviewHeading", "UpdatePreviewText",
+                    "UpdateBxpHeading", "UpdateBxpText", "UpdateWaterfrontHeading" }
+                    .All(key => !string.IsNullOrWhiteSpace(labels[key])), "Update notice: " + locale);
             var success=RuntimeUiText.ForLocale(locale)["RemoveAllBridgesDone"];
             Check(!string.IsNullOrWhiteSpace(success) && !success.Contains('\n'),"Concise bulk success: "+locale);
         }
@@ -44,12 +198,27 @@ internal static class Program
             var key="Family"+BridgeBuilder.Bridges.BridgeStyleDefinitions.Family(definition.Id);
             foreach(var locale in RuntimeUiText.LocaleIds) Check(RuntimeUiText.ForLocale(locale).ContainsKey(key),"Missing family: "+key+"/"+locale);
         }
-        Check(BridgeBuilder.Bridges.BridgeStyleDefinitions.All.Count == 50, "Only 50 concrete style definitions");
-        foreach (var id in new[] { "Quay", "Pier", "Dam" })
+        Check(BridgeBuilder.Bridges.BridgeStyleDefinitions.All.Count == 58, "Only 58 concrete style definitions");
+        var waterfront = new[] { "Quay", "QuayShallow", "QuayDeep", "Pier", "LeisurePier02",
+            "LeisurePier03", "LeisurePier04", "FerryPier", "FishingPier", "OilPier" };
+        foreach (var locale in RuntimeUiText.LocaleIds)
+        {
+            var labels = waterfront.Select(UiStringCatalog.ForLocale(locale).StyleName).ToArray();
+            Check(labels.Distinct().Count() == waterfront.Length && labels.All(label =>
+                !string.IsNullOrWhiteSpace(label) && !waterfront.Contains(label) && !label.Any(char.IsDigit)),
+                "Distinct waterfront display names without internal IDs or series numbers: " + locale);
+            var families = RuntimeUiText.ForLocale(locale);
+            Check(families["FamilyQuay"] != families["FamilyPier"], "Distinct waterfront filters: " + locale);
+        }
+        Check(waterfront.Select(UiStringCatalog.ForLocale("zh-HANS").StyleName).SequenceEqual(new[] {
+            "混凝土方块埠头", "浅层交错埠头", "深度交错埠头", "木制娱乐码头",
+            "混凝土娱乐码头（混凝土支柱）", "混凝土娱乐码头（金属支柱）", "实心混凝土娱乐码头",
+            "摆渡终点站码头", "渔港码头", "石油港口码头" }), "Grouped game names for piers and quays");
+        foreach (var id in waterfront.Append("Dam"))
         {
             Check(BridgeBuilder.Bridges.BridgeStyleDefinitions.All.Count(x => x.Id == id) == 1, "One entry per category");
             Check(BridgeBuilder.Bridges.BridgeStyleDefinitions.CanList(id)
-                && BridgeBuilder.Bridges.BridgeStyleDefinitions.Family(id) == "Quasi"
+                && BridgeBuilder.Bridges.BridgeStyleDefinitions.Family(id) == (id.StartsWith("Quay") ? "Quay" : id == "Dam" ? "Dam" : "Pier")
                 && !BridgeBuilder.Bridges.BridgeStyleDefinitions.SupportsDeckMode(id, true), "Single-deck waterfront category");
         }
         foreach (var id in new[] { "PedestrianDraw", "Draw", "Lift" })
@@ -67,7 +236,7 @@ internal static class Program
         foreach (var nativeName in new[] { "PedestrianDrawBridge", "DrawBridge", "Bascule", "LiftBridge" })
             Check(BridgeBuilder.Bridges.BridgeStyleDefinitions.Match(nativeName) == null, "Generic root must not guess a numbered archetype: " + nativeName);
         foreach (var definition in BridgeBuilder.Bridges.BridgeStyleDefinitions.All)
-            _ = definition.Sources;
+            Check(definition.Dependencies.All(group => group.Length > 0), "Empty dependency group: " + definition.Id);
         foreach (var family in new[] { ("Draw", "DrawBridge", 3), ("Lift", "LiftBridge", 5), ("PedestrianDraw", "PedestrianDrawBridge", 2) })
         for (var i = 1; i <= family.Item3; i++)
         {
@@ -173,23 +342,25 @@ internal static class Program
             Check(BridgeBuilder.Mod.Log.Messages.Count == count + 1, "Footer reads duplicated error logs");
         }
         var beforeResizeRevision = BridgePreviewState.Revision;
-        BridgePreviewState.SetViewportWidth("701");
-        Check(BridgePreviewState.ViewportWidth == 702 && BridgePreviewState.Revision == beforeResizeRevision, "viewport resize regenerated geometry");
-        BridgePreviewState.SetViewportWidth("2147483647");
-        Check(BridgePreviewState.ViewportWidth == 2048, "viewport allocation not bounded");
-        BridgePreviewState.SetViewportWidth("NaN"); BridgePreviewState.SetViewportWidth("0");
-        Check(BridgePreviewState.ViewportWidth == 2048, "invalid viewport changed target");
-        BridgePreviewState.SetViewportWidth("1");
-        Check(BridgePreviewState.ViewportWidth == 64, "viewport minimum not bounded");
+        BridgePreviewState.SetViewport("", "12000x8000", 6000);
+        Check(BridgePreviewState.Viewport == (6000, 3000), "Preview exceeds hardware limit");
+        BridgePreviewState.SetViewport("", "701x351", 16384);
+        var mainSize = BridgePreviewState.Viewport;
+        Check(mainSize == (700, 350) && BridgePreviewState.Revision == beforeResizeRevision, "viewport resize regenerated geometry or lost main 2:1 ratio");
+        BridgePreviewState.SetViewport("", "NaN", 16384);
+        BridgePreviewState.SetViewport("", "100x0", 16384);
+        Check(BridgePreviewState.Viewport == mainSize, "invalid viewport changed target");
         BridgePreviewState.Select("Road", "", "Suspension");
         var errorRevision = BridgePreviewState.Revision;
+        BridgePreviewState.Enter(BridgePreviewState.Key, "");
+        Check(!BridgePreviewState.InDetail, "Uninitialized world accepted a click");
         var errorsBefore = BridgeBuilder.Mod.Log.Messages.Count;
         BridgePreviewState.Publish(errorRevision - 1, "", "PreviewInvalid");
         Check(BridgeBuilder.Mod.Log.Messages.Count == errorsBefore && BridgePreviewState.Loading, "Stale preview changed state or logged");
         // The operation already reported the actual cause. Publishing its translated
         // status, including a repeated callback, must not report a second failure.
         foreach (var stage in new[] { "PreviewFailed", "PreviewBuildFailed", "PreviewAssemblyFailed",
-                     "RenderFailed", "RenderReadFailed", "RenderTimeout" })
+                     "RenderFailed", "RenderTimeout" })
         {
             BridgePreviewState.Publish(errorRevision, "", stage);
             BridgePreviewState.Publish(errorRevision, "", stage);
@@ -203,6 +374,42 @@ internal static class Program
             "Invalid preview selection must log its stage and input once");
         BridgePreviewState.Publish(errorRevision, "image", "PreviewReady");
         Check(BridgeBuilder.Mod.Log.Messages.Count == errorsBefore + 1, "Successful preview emitted error");
+        var readyToken = BridgePreviewState.ReadyToken;
+        BridgePreviewState.Enter("stale-key", readyToken);
+        BridgePreviewState.Enter(BridgePreviewState.Key, "stale");
+        Check(!BridgePreviewState.InDetail, "Stale world accepted a click");
+        BridgePreviewState.Enter(BridgePreviewState.Key, readyToken);
+        var visit = BridgePreviewState.DetailToken;
+        Check(visit.Length > 0 && BridgePreviewState.AwaitingDetailSize && BridgePreviewState.DetailImage == "",
+            "Detail displayed an enlarged main image before measurement");
+        Check(!BridgePreviewState.HasCameraInput, "Detail captured input outside the viewport");
+        BridgePreviewState.SetCameraInput(visit, true);
+        BridgePreviewState.SetCameraInput("obsolete", false);
+        Check(BridgePreviewState.HasCameraInput, "Stale leave cancelled camera input");
+        BridgePreviewState.SetViewport("obsolete", "1400x880", 16384);
+        Check(BridgePreviewState.AwaitingDetailSize, "Stale measurement admitted");
+        BridgePreviewState.SetViewport(visit, "3532x1856", 16384);
+        Check(BridgePreviewState.Viewport == (3296, 1854), "Detail capture did not resize");
+        BridgePreviewState.SetViewport(visit, "3532x1849", 16384);
+        Check(BridgePreviewState.Viewport == (3280, 1845), "Height change ignored");
+        BridgePreviewState.PublishDetail(visit, "rotated");
+        Check(BridgePreviewState.Image == "image" && BridgePreviewState.DetailImage == "rotated", "Detail replaced main image");
+        BridgePreviewState.Exit(visit);
+        BridgePreviewState.SetViewport(visit, "1300x700", 16384);
+        Check(BridgePreviewState.Viewport == mainSize, "Detail resize leaked to main view");
+        BridgePreviewState.Enter(BridgePreviewState.Key, readyToken);
+        BridgePreviewState.SetCameraInput(visit, true);
+        Check(!BridgePreviewState.HasCameraInput, "Reopened detail retained previous input");
+        BridgePreviewState.PublishDetail(visit, "late");
+        BridgePreviewState.Exit(visit);
+        Check(BridgePreviewState.InDetail && BridgePreviewState.DetailImage == "" &&
+            BridgePreviewState.Revision == errorRevision, "Previous visit changed the new one");
+        BridgePreviewState.SetViewport(BridgePreviewState.DetailToken, "701x351", 16384);
+        Check(!BridgePreviewState.AwaitingDetailSize && BridgePreviewState.DetailImage == "" &&
+            BridgePreviewState.Viewport == (624, 351), "Detail failed to fit 16:9 independently of the main frame");
+        BridgePreviewState.PublishDetail(BridgePreviewState.DetailToken, "fresh");
+        Check(BridgePreviewState.DetailImage == "fresh" && BridgePreviewState.Image == "image", "Fresh capture missing");
+        BridgePreviewState.Exit(BridgePreviewState.DetailToken);
         BridgePreviewState.ImageFailed("stale-key", "image");
         BridgePreviewState.ImageFailed(BridgePreviewState.Key, "stale-image");
         Check(BridgeBuilder.Mod.Log.Messages.Count == errorsBefore + 1, "Stale image error emitted error");
@@ -234,7 +441,7 @@ internal static class Program
             foreach (var entry in RuntimeUiText.ForLocale(locale))
             {
                 Check(!string.IsNullOrWhiteSpace(entry.Value), "Blank translation");
-                _ = RuntimeUiText.Format(locale, entry.Key, name, uuid);
+                _ = RuntimeUiText.Format(locale, entry.Key, name, uuid, locale);
             }
             foreach (var kind in new[] { "Road", "Pedestrian", "Train", "Subway", "Tram" })
                 Check(!string.IsNullOrEmpty(text.DeckKindName(kind)), "Missing network type");

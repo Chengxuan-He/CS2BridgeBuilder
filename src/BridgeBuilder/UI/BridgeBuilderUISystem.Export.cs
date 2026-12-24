@@ -55,7 +55,7 @@ public partial class BridgeBuilderUISystem
         try
         {
             var selection = Selection(owner, forExport: true);
-            if (!batch && selection.Length != 1) throw new IOException("Invalid selection.");
+            if (!batch && selection.Length != 1) throw new InvalidOperationException("Invalid selection.");
             var directory = Mod.Setting?.DefaultExportDirectory ?? BridgeZipExport.DefaultDirectory;
             string filename = batch ? "Bridges-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture)
                 : selection[0].DisplayName;

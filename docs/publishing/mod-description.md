@@ -6,12 +6,12 @@ Bridge Builder combines available roads or tracks with supported bridge styles i
 
 ### Features
 
-*   Non-movable suspension, cable-stayed, truss-arch, tied-arch and covered wooden styles, depending on installed content and supported prototypes.
+*   Fixed structures include suspension, cable-stayed, truss-arch and tied-arch bridges, covered wooden bridges, piers, quays and dams, depending on installed content and supported prototypes.
 *   Custom movable bridges: bascule, lift, swing and pedestrian styles from supported DLC and optional source mods.
 *   Independent upper and lower roads or tracks on supported double-deck styles, including opposite deck directions.
 *   Search and filter networks and bridge styles. Use Create to save a bridge, or Create and build to enter construction mode when it is unlocked.
 *   Preview, rename, export, build and delete saved bridges from the management panel. Use Multi-select to export several bridges or delete them after confirmation.
-*   Continuous asynchronous preview generation and viewport-sized rendering with antialiasing. Actual waiting time depends on the selected content and hardware.
+*   Continuous asynchronous preview generation and viewport-sized rendering with adjustable antialiasing. Click the preview to rotate or pan the camera and switch between parallel and perspective views. Actual waiting time depends on the selected content and hardware.
 *   Native-material-based shaders with current-skeleton binding for supported movable surfaces and decals, with owner-local persisted dependencies.
 *   A multilingual interface and configurable shortcut (Ctrl+B by default). Bridges normally inherit their source unlock requirements; the settings can bypass development-point restrictions.
 
@@ -22,8 +22,10 @@ Bridge Builder combines available roads or tracks with supported bridge styles i
   * [Street Studio Public V2](https://mods.paradoxplaza.com/mods/165677/Windows)
 
 * Bridge assets
-  * [Bridge Expansion Pack](https://mods.paradoxplaza.com/mods/92245/Windows)
-  * [Bridge Expansion Pack: B&P](https://mods.paradoxplaza.com/mods/124160/Windows)
+  * [Bridge Expansion Pack Updated](https://mods.paradoxplaza.com/mods/172705/Windows)
+  * [Bridge Expansion Pack: B&P Updated](https://mods.paradoxplaza.com/mods/172706/Windows)
+  * [[Deprecated] Bridge Expansion Pack](https://mods.paradoxplaza.com/mods/92245/Windows)
+  * [[Deprecated] Bridge Expansion Pack: B&P](https://mods.paradoxplaza.com/mods/124160/Windows)
   * [GO 224m Viaduct Bridge](https://mods.paradoxplaza.com/mods/166012/Windows)
   * [上海南浦大桥](https://mods.paradoxplaza.com/mods/162995/Windows)
   * [卢浦大桥](https://mods.paradoxplaza.com/mods/151335/Windows)
@@ -49,7 +51,7 @@ Bridge Builder combines available roads or tracks with supported bridge styles i
 
 ### Notes
 
-Every source registered for a style must be installed, enabled and natively available. Missing required content hides only the affected styles.
+Install and enable the required content for each style. For styles from Bridge Expansion Pack, use Bridge Expansion Pack Updated or the original pack. Both B&P editions are optional. Missing required content hides only the affected styles.
 
 Bridges &amp; Ports DLC is not required to use Bridge Builder. Only bridge styles that use its content require it.
 
@@ -82,12 +84,12 @@ Bridge Builder 可在《城市：天际线 II》中将可用道路或轨道与�
 
 ### 功能
 
-*   提供已支持的悬索桥、斜拉桥、桁架拱桥、系杆拱桥及木廊桥；可用桥型取决于已安装内容和支持的原型。
+*   提供已支持的悬索桥、斜拉桥、桁架拱桥、系杆拱桥、木廊桥、码头、埠头及水坝；可用桥型取决于已安装内容和支持的原型。
 *   自定义活动桥梁：支持来自所需 DLC 和可选来源模组的开启桥、升降桥、平转桥及行人活动桥型。
 *   支持的双层桥可以分别选择上下层道路或轨道，并设置相反方向。
 *   搜索和筛选路网与桥型；“创建”保存桥梁，“创建并建造”在桥梁已解锁时进入建造模式。
 *   在管理面板预览、重命名、导出、建造和删除已保存桥梁。使用“批量选择”可一次导出多座桥梁，或在确认后批量删除。
-*   连续后台生成与异步调度预览，按可见预览区域渲染并保留抗锯齿；实际耗时取决于内容与硬件。
+*   连续后台生成与异步调度预览，按可见预览区域渲染，支持调节抗锯齿质量。点击预览图可旋转、平移视角并切换平行或透视投影；实际耗时取决于内容与硬件。
 *   对受支持的活动桥表面和贴花使用原生材质着色器加当前骨骼绑定，并保存每座桥独立的依赖资源。
 *   多语言界面和可配置快捷键（默认 Ctrl+B）。通常继承原型解锁条件；设置中可取消发展点数限制。
 
@@ -98,8 +100,10 @@ Bridge Builder 可在《城市：天际线 II》中将可用道路或轨道与�
   * [Street Studio Public V2](https://mods.paradoxplaza.com/mods/165677/Windows)
 
 * 桥梁资产
-  * [Bridge Expansion Pack](https://mods.paradoxplaza.com/mods/92245/Windows)
-  * [Bridge Expansion Pack: B&P](https://mods.paradoxplaza.com/mods/124160/Windows)
+  * [Bridge Expansion Pack Updated](https://mods.paradoxplaza.com/mods/172705/Windows)
+  * [Bridge Expansion Pack: B&P Updated](https://mods.paradoxplaza.com/mods/172706/Windows)
+  * [[Deprecated] Bridge Expansion Pack](https://mods.paradoxplaza.com/mods/92245/Windows)
+  * [[Deprecated] Bridge Expansion Pack: B&P](https://mods.paradoxplaza.com/mods/124160/Windows)
   * [GO 224m Viaduct Bridge](https://mods.paradoxplaza.com/mods/166012/Windows)
   * [上海南浦大桥](https://mods.paradoxplaza.com/mods/162995/Windows)
   * [卢浦大桥](https://mods.paradoxplaza.com/mods/151335/Windows)
@@ -125,7 +129,7 @@ Bridge Builder 可在《城市：天际线 II》中将可用道路或轨道与�
 
 ### 注意事项
 
-桥型登记的每个来源均须已安装、启用且原生可用。缺失所需内容只会隐藏相关桥型。
+请安装并启用桥型所需的内容。使用 Bridge Expansion Pack 系列桥型时，建议切换到 Bridge Expansion Pack Updated，原版仍受支持。两个 B&P 版本均为可选内容。缺失所需内容只会隐藏相关桥型。
 
 使用 Bridge Builder 不需要 Bridges &amp; Ports DLC；只有使用该 DLC 内容的桥梁样式才需要安装它。
 
@@ -158,12 +162,12 @@ Bridge Builder 可在《Cities: Skylines II》中將可用道路或軌道與已�
 
 ### 功能
 
-*   提供已支援的懸索橋、斜張橋、桁架拱橋、繫桿拱橋及木廊橋；可用橋型取決於已安裝內容和支援的原型。
+*   提供已支援的懸索橋、斜張橋、桁架拱橋、繫桿拱橋、木廊橋、碼頭、碼頭區及水壩；可用橋型取決於已安裝內容和支援的原型。
 *   自訂活動橋梁：支援來自所需 DLC 和選用來源模組的開啟橋、升降橋、平轉橋及行人活動橋型。
 *   支援的雙層橋可以分別選擇上下層道路或軌道，並設定相反方向。
 *   搜尋和篩選路網與橋型；「建立」儲存橋梁，「建立並建造」在橋梁已解鎖時進入建造模式。
 *   在管理面板預覽、重新命名、匯出、建造和刪除已儲存橋梁。使用「批次選取」可一次匯出多座橋梁，或在確認後批次刪除。
-*   連續背景生成與非同步排程預覽，依可見預覽區域渲染並保留抗鋸齒；實際耗時取決於內容與硬體。
+*   連續背景生成與非同步排程預覽，依可見預覽區域渲染，支援調整抗鋸齒品質。點選預覽圖可旋轉、平移視角並切換平行或透視投影；實際耗時取決於內容與硬體。
 *   對受支援的活動橋表面和貼花使用原生材質著色器加目前骨骼綁定，並儲存每座橋獨立的相依資源。
 *   多語言介面和可設定快捷鍵（預設 Ctrl+B）。通常繼承原型解鎖條件；設定中可取消發展點數限制。
 
@@ -174,8 +178,10 @@ Bridge Builder 可在《Cities: Skylines II》中將可用道路或軌道與已�
   * [Street Studio Public V2](https://mods.paradoxplaza.com/mods/165677/Windows)
 
 * 橋梁資產
-  * [Bridge Expansion Pack](https://mods.paradoxplaza.com/mods/92245/Windows)
-  * [Bridge Expansion Pack: B&P](https://mods.paradoxplaza.com/mods/124160/Windows)
+  * [Bridge Expansion Pack Updated](https://mods.paradoxplaza.com/mods/172705/Windows)
+  * [Bridge Expansion Pack: B&P Updated](https://mods.paradoxplaza.com/mods/172706/Windows)
+  * [[Deprecated] Bridge Expansion Pack](https://mods.paradoxplaza.com/mods/92245/Windows)
+  * [[Deprecated] Bridge Expansion Pack: B&P](https://mods.paradoxplaza.com/mods/124160/Windows)
   * [GO 224m Viaduct Bridge](https://mods.paradoxplaza.com/mods/166012/Windows)
   * [上海南浦大桥](https://mods.paradoxplaza.com/mods/162995/Windows)
   * [卢浦大桥](https://mods.paradoxplaza.com/mods/151335/Windows)
@@ -201,7 +207,7 @@ Bridge Builder 可在《Cities: Skylines II》中將可用道路或軌道與已�
 
 ### 注意事項
 
-橋型登記的每個來源均須已安裝、啟用且原生可用。缺少所需內容只會隱藏相關橋型。
+請安裝並啟用橋型所需的內容。使用 Bridge Expansion Pack 系列橋型時，建議切換至 Bridge Expansion Pack Updated，原版仍受支援。兩個 B&P 版本均為選用內容。缺少所需內容只會隱藏相關橋型。
 
 使用 Bridge Builder 不需要 Bridges &amp; Ports DLC；只有使用該 DLC 內容的橋梁樣式才需要安裝它。
 

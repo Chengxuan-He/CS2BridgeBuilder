@@ -18,7 +18,7 @@ The user permits dynamically generated shaders saved with their bridge, but stil
 
 ## Original six-texture layered sampling
 
-A second Player probe generates a 2,092-byte pixel program from the source coordinate/material recipe. It samples the original six BC7 texture payloads with their complete mip chains and original dimensions: three 1024x4096 base maps and three 1024x1024 world maps. No texture is rebaked or downsampled. A 256x128 diagnostic coordinate texture carries 32,768 barycentrically evaluated points from the actual saved mesh `work/uv137/output-0-2.npz`, over X=[-8,8], Z=[10,18]. This texture is a test input, not a proposed production bridge resource.
+A second Player probe generates a 2,092-byte pixel program from the source coordinate/material recipe. It samples the original six BC7 texture payloads with their complete mip chains and original dimensions: three 1024x4096 base maps and three 1024x1024 world maps. No texture is rebaked or downsampled. A 256x128 diagnostic coordinate texture carries 32,768 barycentrically evaluated points from the actual saved mesh `work/uv137/output-0-2.npz`, over $X\in [-8,8]$, $Z\in [10,18]$. This texture is a test input, not a proposed production bridge resource.
 
 The material function uses evaluated base UV.xy and world XZ*0.4000000059604645, with base Mask.B as the blend weight. It emits linear color, the blended tangent-space normal before final normalization, and smoothness/metallic/AO plus blend weight. Normal decoding follows the inspected native R*A/G encoding. The test is a horizontal-plane material-function slice; it does not implement all HDRP lighting, weather, decals, native moving bones, VT streaming, passes or arbitrary shader protocols.
 

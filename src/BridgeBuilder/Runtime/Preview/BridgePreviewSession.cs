@@ -23,19 +23,25 @@ internal sealed class BridgePreviewSession : IDisposable
     private ObjectGeometryPrefab[]? _objectCandidates;
     private readonly Dictionary<NetGeometryPrefab, BridgeRoadContext> _roadContexts = new();
 
-    internal BridgePreviewSession() => Name = "tmp" + Guid.NewGuid().ToString("D");
+    internal BridgePreviewSession(string styleId = "")
+    {
+        Name = "tmp" + Guid.NewGuid().ToString("D");
+        StyleId = styleId;
+    }
 
     // Existing bridges are borrowed by identity, never cloned or regenerated.
     // Their prefab/geometry ownership remains with the game and asset database;
     // the empty ownership sets below can only release private render resources.
-    internal BridgePreviewSession(NetGeometryPrefab existing)
+    internal BridgePreviewSession(NetGeometryPrefab existing, string styleId)
     {
         Name = existing.name;
+        StyleId = styleId;
         Root = existing;
         IsBorrowed = true;
     }
 
     internal string Name { get; }
+    internal string StyleId { get; }
     internal bool IsBorrowed { get; }
     internal PreviewGeometry Geometry { get; } = new();
     internal NetGeometryPrefab? Root { get; private set; }

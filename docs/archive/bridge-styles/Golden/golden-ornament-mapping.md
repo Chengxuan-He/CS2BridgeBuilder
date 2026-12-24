@@ -19,10 +19,14 @@ are `-11.492676` and `11.492676`; full span is `22.985352` metres.
 
 For the existing width increment `extra`, the mapping is:
 
-    s = (22.985352 + extra) / 22.985352
-    x' = s * x
-    y' = 111.63672 + s * (y - 111.63672)
-    z' = z
+$$
+\begin{aligned}
+s&=\frac{22.985352+\mathrm{extra}}{22.985352} \\
+x'&=sx \\
+y'&=111.63672+s(y-111.63672) \\
+z'&=z
+\end{aligned}
+$$
 
 The original source positions are used directly, not the already widened mesh.
 An unchanged width preserves native coordinates exactly. An invalid or collapsed
@@ -36,7 +40,7 @@ height-band, connected-component or nearest-vertex classification.
 `asset-anatomy.txt` identifies `SuspensionBridge03NetPillar` child entries 16–33
 as the eighteen ornament-mounted lamps, all parent mesh 0. Their positions follow
 the same mapping; the shared lamp geometry, rotation, effect, parent and probability
-remain unchanged. Entries 16 and 25 retain exact x=0
+remain unchanged. Entries 16 and 25 retain exact $x=0$
 centering. Other mounted objects retain their existing rigid displacement.
 
 ## Verification boundary

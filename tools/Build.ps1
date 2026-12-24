@@ -7,6 +7,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
+& (Join-Path $projectRoot 'tools/PreviewGpu/Verify.ps1')
 & (Join-Path $projectRoot 'tools/RoadGpu/VerifyBundle.ps1')
 & (Join-Path $projectRoot 'tools/MaterialShaders/VerifyPrograms.ps1')
 # Regenerated mechanism recipes must use the shared selected-road appearance merge.
@@ -122,8 +123,10 @@ foreach ($assembly in @(
     'Unity.Collections.dll',
     'Colossal.AssetPipeline.dll',
     'Colossal.AssetPipeline.Native.dll',
+    'cohtml.Net.dll',
     'Colossal.UI.dll',
     'Colossal.UI.Binding.dll',
+    'Unity.InputSystem.dll',
     'UnityEngine.CoreModule.dll',
     'UnityEngine.AssetBundleModule.dll',
     'UnityEngine.ImageConversionModule.dll',
@@ -159,6 +162,10 @@ $arguments = @(
     '/target:library',
     ('/resource:' + (Join-Path $projectRoot 'assets\BridgeBuilderPack.svg') + ',BridgeBuilderPack.svg'),
     ('/resource:' + (Join-Path $projectRoot 'assets\bridgebake') + ',BridgeBuilder.GpuBake'),
+    ('/resource:' + (Join-Path $projectRoot 'tools\PreviewGpu\Smaa\Area.bin') + ',BridgeBuilder.Smaa.Area.bin'),
+    ('/resource:' + (Join-Path $projectRoot 'tools\PreviewGpu\Smaa\Search.bin') + ',BridgeBuilder.Smaa.Search.bin'),
+    ('/resource:' + (Join-Path $projectRoot 'tools\PreviewGpu\Smaa\LICENSE.txt') + ',BridgeBuilder.Smaa.LICENSE.txt'),
+    ('/resource:' + (Join-Path $projectRoot 'assets\preview.bundle') + ',BridgeBuilder.PreviewGpu'),
     ('/resource:' + (Join-Path $projectRoot 'assets\roadgpu') + ',BridgeBuilder.RoadGpu'),
     '/deterministic+',
     ('/pathmap:' + $projectRoot + '=.'),
@@ -192,6 +199,7 @@ Copy-Item -LiteralPath $uiModule -Destination $output -Force
 Copy-Item -LiteralPath (Join-Path $projectRoot 'src\BridgeBuilder\UI\BridgeBuilder.css') -Destination $output -Force
 Copy-Item -LiteralPath (Join-Path $projectRoot 'assets\BridgeBuilder.svg') -Destination $output -Force
 Copy-Item -LiteralPath (Join-Path $projectRoot 'assets\BridgeBuilderToolbar.svg') -Destination $output -Force
+Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\publishing\Thumbnail.png') -Destination $output -Force
 foreach ($fieldIcon in @('BridgeBuilderPack.svg', 'BridgeBuilderSearch.svg', 'BridgeBuilderFilter.svg', 'BridgeBuilderArrowDown.svg', 'BridgeNanpu.svg', 'BridgeLupu.svg', 'BridgeDIYArtDecoOlympic.svg', 'BridgeDIYParisian.svg', 'BridgeDIYTruss.svg', 'BridgeDIYTrussApproach.svg', 'BridgeDIYArtDecoFourthStreet.svg', 'BridgeArchedTruss.svg', 'BridgeArchedTrussDouble.svg', 'BridgeArchedTrussHollow.svg')) {
     Copy-Item -LiteralPath (Join-Path $projectRoot "assets\$fieldIcon") -Destination $output -Force
 }

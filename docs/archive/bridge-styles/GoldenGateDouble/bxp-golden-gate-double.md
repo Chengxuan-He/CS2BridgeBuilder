@@ -8,7 +8,7 @@ auxiliary network children remain excluded by the catalogue's lower-deck scan.
 Evidence from the existing BridgeBuilder asset-anatomy.txt:
 
 - BXP Golden Gate Bridge Subway begins at line 72118; its AuxiliaryNets references
-  BXP Golden Gate Bridge Subway Track, with y=-8.3 and InvertWhen=Never.
+  BXP Golden Gate Bridge Subway Track, with $y=-8.3$ and InvertWhen=Never.
 - BXP Golden Gate Bridge Train begins at line 84744 and carries its own train auxiliary.
 - Both root prefabs have ContentPrerequisite=SanFranciscoSet and
   AssetPackItem=Bridge Asset Pack Filter. BXP is the owner; the DLC is a dependency.

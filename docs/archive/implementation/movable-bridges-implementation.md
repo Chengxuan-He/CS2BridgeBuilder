@@ -486,7 +486,7 @@ conditions. The built-in pillar placeholder retains native reverse references.
 The measured road width is 8 m: two 3 m tram strips and two 1 m shoulders. The old
 30 m entry counted incompatible branches and is corrected in the shared table and
 generator constant. Evidence: native section IDs 121114/121115 and the fixed
-carriageway X=-4..4; zero-width side sections and intersection median add no width.
+carriageway $X=-4\ldots 4$; zero-width side sections and intersection median add no width.
 
 There are now six routed movable styles (Draw01, Draw02, Draw03, Lift01, Lift05,
 PedestrianDraw02), but only Draw01 is user-accepted. Release compilation, 26 exact
@@ -629,7 +629,7 @@ covers every surviving vertex exactly once and passes four-width winding checks:
 This does not complete selected-sidewalk compatibility, narrowing, far LOD or routing.
 
 Draw03 fixed platforms now preserve lateral supports rigidly and stretch the measured
-central wall between X=+/-10.37841796875 m. Near/middle maps cover 3,236/2,951 original
+central wall between $X=\pm 10.37841796875$ m. Near/middle maps cover 3,236/2,951 original
 vertices. Near requires no subdivision; middle restores the same part boundary through
 20 source faces and 30 interpolated edge vertices. Offline widened views, area/winding
 and four-width checks pass. Original road-region replacement and far/full assembly remain open.
@@ -687,7 +687,7 @@ road appearance and full routing remain incomplete; no new completed style is cl
 Draw03 now has a network assembly stage joining its measured section branches, bridge
 properties, mechanism states and three structural placements. Factory ownership is retained,
 and selected-network outside connections keep their full original rules instead of inheriting
-the prototype road's Y=5 anchor. Release and localization checks pass. Render construction,
+the prototype road's $Y=5$ anchor. Release and localization checks pass. Render construction,
 road/paint conversion, barrier correspondence and full generator routing remain incomplete;
 this stage does not add an accepted style or a new generator route.
 
@@ -775,7 +775,7 @@ source-resolution helper without treating their routes as visual acceptance.
 Lift01's two tower roof grids now share the joined-part plan with the 52 U frames. Outer
 bars translate rigidly and central connecting strips widen between measured asymmetric
 inner boundaries. The joined plan also covers both rounded end platforms, whose curved
-ends translate rigidly outside X=+/-9.082763671875 m. Combined counts are 28,225 / 18,714
+ends translate rigidly outside $X=\pm 9.082763671875$ m. Combined counts are 28,225 / 18,714
 original vertices and 1,088 / 752 subdivided original faces for near/middle LODs. Area,
 rigidity and winding checks pass. Both top housings now retain their distinct measured
 near/middle bounds. Final assembly, far-LOD and width compatibility remain unfinished.
@@ -826,13 +826,13 @@ road bases and rigid side groups. Whole-face membership, exact cross-LOD envelop
 four width/winding checks pass. See the Lift01 implementation document for measured spans.
 The tables await the complete render assembler; far geometry and joined frames remain open.
 
-Lift01 road-adjacent base shells now use the required `x + sign(x) * delta` mapping.
+Lift01 road-adjacent base shells now use the required $x+\operatorname{sign}(x)\Delta$ mapping.
 The two fixed shells and the single moving shell are reviewed crossing groups 3, 13 and 487.
 Six adjacent end lips (30, 31, 32, 33, 493, 640) use the same base mapping; all nine parts
 have identical near/middle bounds. `Lift01Bases.py` emits 4,240 / 4,026 vertex memberships;
 recorded centre vertices stay fixed, and each side translates without Y/Z changes. Checks at
 delta -0.5, 0, 2 and 8 m preserve winding and nondegenerate source faces. The nearest noncentre
-base vertex is 2 m from the centre, so delta <= -2 m remains an explicit unsupported narrowing
+base vertex is 2 m from the centre, so $\Delta\le -2$ m remains an explicit unsupported narrowing
 case rather than collapsing the base. These maps do not scale piers or substitute their footing
 for the road-adjacent base. Complete structural coverage and far-shell adaptation remain open.
 
@@ -995,8 +995,8 @@ Outstanding geometry prerequisites remain substantive:
   input. Broader narrowing support remains unresolved, not verified by the width tests.
   `PedestrianDraw02JoinedSupports` now handles the four joined groups: two end supports
   and two hinge cradles. Offline source projections identify the cap's inner column
-  bevel at X=+/-3.63031005859375 m and the cradle's inner arm flange at
-  X=+/-2.03131103515625 m. Side envelopes translate while central spans stretch;
+  bevel at $X=\pm 3.63031005859375$ m and the cradle's inner arm flange at
+  $X=\pm 2.03131103515625$ m. Side envelopes translate while central spans stretch;
   each LOD retains 556 original vertices and introduces 172 measured edge vertices
   across 92 source faces. Original surface area, winding and Y/Z preservation pass.
   `PedestrianDraw02RenderAssembly.CreateMechanism` combines all four maps, removes
@@ -1008,7 +1008,7 @@ Outstanding geometry prerequisites remain substantive:
   flow through the existing render graph factory. The complete generator route,
   ordinary approaches/supports and native execution remain outstanding.
 
-Native Draw02 LOD2's broad top is at Y=10.52832, while its near road datum is Y=9.800049.
+Native Draw02 LOD2's broad top is at $Y=10.52832$, while its near road datum is $Y=9.800049$.
 The existing native UV and cross-section inspection shows an opaque shell with retained side/end
 neighbors. Top-face removal alone is not a complete replacement. Do not use the candidate face
 lists as a complete semantic mask, stretch entire bone groups, or register placeholder generators.
@@ -1409,9 +1409,9 @@ See `Draw01-mechanism-deployment-20261016.md` in task outputs. No human acceptan
 
 Offline inspection of the actual Draw01 main mesh now covers top, side and end projections at
 all three LODs, with explicit face-ordinal candidates retained in the research record. The central
-upward road plane is at extracted Y=9.800049 in LOD0/LOD1, while LOD2 replaces much of the top
-with planes at Y=10.021484 and Y=10.047119. The coarse underside also has different topology.
-LOD0's Y=10 candidates extend to X=10.600098, beyond the ordinary side surface, demonstrating
+upward road plane is at extracted $Y=9.800049$ in LOD0/LOD1, while LOD2 replaces much of the top
+with planes at $Y=10.021484$ and $Y=10.047119$. The coarse underside also has different topology.
+LOD0's $Y=10$ candidates extend to $X=10.600098$, beyond the ordinary side surface, demonstrating
 that height alone includes unrelated fixed structure. These measurements must not become
 runtime classification rules or automatic removal masks. Curb faces, UV/material identity and
 authored-part correspondence still require explicit classification. The report and native
@@ -1480,7 +1480,7 @@ attachments still require their own persistent native representation; they are n
 fade. Reinspection of native fragment `572/24` corrected two differences: horizontally coincident
 endpoints now use the native local projection instead of being rejected, and height/endpoint fades
 remain independent. `Sample.ChannelOpacity` follows the native per-channel operation
-`1 - pow(clamp(1 - materialOpacity * heightFade, (1 - endFade) * 0.001, 1), endFade)`.
+$1-\operatorname{clamp}(1-\mathrm{materialOpacity}\cdot\mathrm{heightFade},(1-\mathrm{endFade})\cdot0.001,1)^{\mathrm{endFade}}$.
 The albedo, normal and mask channels have separate material opacities; a single multiplied fade
 cannot replace them. Camera-distance fade is excluded from persistent texture data.
 The Release build passed and 12 installed files matched the build after a verified 18-file backup;
@@ -1684,7 +1684,7 @@ scope. No game launch or visual-generation unit test was performed.
 Three additional independently measured network-data classes are implemented: Draw03 (33 entries),
 PedestrianDraw01 (9 entries) and PedestrianDraw02 (9 entries). Each emitter checked all native
 occurrence groups before producing its section branches. Draw03 retains its segment length 152
-and pillar Y=-6.550000190734863 / Z=5 or 0. Both pedestrian variants retain only node state 51
+and pillar $Y=-6.550000190734863$ / $Z=5$ or 0. Both pedestrian variants retain only node state 51
 and three object placements; no road-specific node states or outside-connection object is added.
 
 Each source was authored and compiled on its own isolated style branch, then integrated into dev.
@@ -2084,7 +2084,7 @@ candidate frame data covers 19536/12248/542 retained moving vertices, but is not
 It exposes four far-LOD mixed faces (24, 193, 351, 516): each includes both the old road end
 and the structural end surface. The existing 72-face moving-road removal set is therefore
 not a complete far road replacement by itself. Its whole-face mask remains useful, but needs
-four explicit partial replacements. Keep the region below the measured Y=9.419189 boundary;
+four explicit partial replacements. Keep the region below the measured $Y=9.419189$ boundary;
 do not remove the lower structure or lower an original vertex silently.
 
 Native raw-channel inspection verifies identical normal, tangent and bone bytes at each
@@ -2107,7 +2107,7 @@ vertices. No runtime part classification or cut-plane discovery is introduced.
 [Draw01 fragment data](../bridge-styles/Draw01/draw01-road-fragments.md), integrated as dev commit `50c45a7` from
 bridge/draw-01 `2b7c25a`, supplies four far moving-end replacements. Direct application of these
 records to the native exported mesh produces 1122 vertices from 1118 originals. Faces
-24/193/351/516 keep their winding and lower structure; the new upper edge is Y=9.419189453125.
+24/193/351/516 keep their winding and lower structure; the new upper edge is $Y=9.419189453125$.
 Actual native-face projections were inspected at original width and a full width increase of
 8 m. This is offline inspection, not C# execution or human game acceptance.
 
@@ -2116,7 +2116,7 @@ The preceding deployment used `artifacts/backups/draw01-road-fragments-20261016-
 output during this inspection. No runtime code or existing bridge was changed by the inspection.
 
 Fixed-approach correspondence remains separate. High/middle-detail fixed supporting faces
-extend to Y=9.800049 from Y=9.199951, so the moving-end cut height cannot be applied across the
+extend to $Y=9.800049$ from $Y=9.199951$, so the moving-end cut height cannot be applied across the
 fixed bridgehead. Far outer walls, pier ends, inner returns and rear caps merge several authored
 parts. Retained fragments must follow the high-detail structure rather than a height-only
 candidate filter. Complete structural plans, selected-road appearance/markings, final generator
@@ -2131,10 +2131,10 @@ subdivided collinear edges finds 56/54/26 interval incidences (48/46/2 non-ident
 Counts represent incidences, not unique authored parts. The offline overlap tolerance is 1e-7 m;
 no tolerance-based discovery enters the runtime generator.
 
-Near/middle center support joins carriageway undersides at Y=9.5, Z=85.892578125. Inner sidewalk
-walls join road bottoms at Y=9.800048828125; outer walls and building details join at Y=10.
-Far center caps instead reach Y=9.800048828125 at Z=83.708984375/90.099609375, while sidewalk
-interfaces reach Y=10.047119140625. Far face 173 and retained 311/313 also share overlapping
+Near/middle center support joins carriageway undersides at $Y=9.5$, $Z=85.892578125$. Inner sidewalk
+walls join road bottoms at $Y=9.800048828125$; outer walls and building details join at $Y=10$.
+Far center caps instead reach $Y=9.800048828125$ at Z=83.708984375/90.099609375, while sidewalk
+interfaces reach $Y=10.047119140625$. Far face 173 and retained 311/313 also share overlapping
 positive-side road-edge intervals. This confirms that whole-edge or one-to-one face matching is
 insufficient and that a single fixed cut height would discard retained structure.
 
@@ -2145,11 +2145,11 @@ installed files and existing bridges are unchanged in this inspection.
 
 ## Draw01 fixed rear-cap asymmetry (2026-10-16)
 
-Actual longitudinal sections distinguish the high-detail front center support (Y=9.5) from
-its rear at Z=90 (Y=9.199951171875). The far center envelope reaches Y=9.800048828125 at both
+Actual longitudinal sections distinguish the high-detail front center support ($Y=9.5$) from
+its rear at $Z=90$ ($Y=9.199951171875$). The far center envelope reaches $Y=9.800048828125$ at both
 ends and therefore cannot use one uniform high-detail structural cut. The positive-X rear
-cap also retains a control-building-side slope from X=6.2816162109375/Y=9.199951171875 to
-X=6.5/Y=10. Native face 3757 and its exact negative-Z counterpart 11651 establish that slope
+cap also retains a control-building-side slope from X=6.2816162109375/$Y=9.199951171875$ to
+X=6.5/$Y=10$. Native face 3757 and its exact negative-Z counterpart 11651 establish that slope
 at both bridge ends. A transverse mirrored clipping recipe would remove authored structure.
 
 This is measured profile evidence for the unfinished fixed-fragment construction. The native
@@ -2183,7 +2183,7 @@ is not completion of Draw01 or of the other nine movable generators.
 [Measured rear fragments](../bridge-styles/Draw01/draw01-fixed-rear-fragments.md) now replace ten far main-mesh cap
 triangles at both ends with fourteen retained triangles and twenty explicitly measured edge
 vertices. The center and negative-X rear caps retain their high-detail structural upper boundary
-Y=9.199951171875. Native edge channels confirm equal normal/tangent/bone bytes; new UVs use the
+$Y=9.199951171875$. Native edge channels confirm equal normal/tangent/bone bytes; new UVs use the
 existing interpolation path. Actual native source and retained polygon projections were inspected.
 Positive-X sloped rear caps 317/646 remain separate, as do the unfinished front and inner returns.
 
@@ -2219,7 +2219,7 @@ changed, so no bridges were removed. Offline native-fragment inspection is not i
 
 [Central front records](../bridge-styles/Draw01/draw01-fixed-front-fragments.md) replace eight far main-mesh faces
 with twelve retained triangles and sixteen measured edge vertices. The structural ceiling is
-the high/middle carriageway underside at Y=9.5; the far pier's own +/-83.708984375 Z planes
+the high/middle carriageway underside at $Y=9.5$; the far pier's own +/-83.708984375 Z planes
 are preserved. The taller sidewalk inner walls are separate from this center-cap operation.
 Native normal/tangent/bone bytes match along every construction edge, and source winding is
 preserved. The actual native source and retained polygons were inspected at both ends.
@@ -2236,7 +2236,7 @@ open; none of the ten movable styles is claimed complete.
 ## Draw01 inner approach-wall fragments (2026-10-16)
 
 [Inner-wall records](../bridge-styles/Draw01/draw01-fixed-inner-fragments.md) replace far faces 119/282/447/606,
-retaining the high/middle wall-top elevation Y=9.800048828125. Four measured edge vertices
+retaining the high/middle wall-top elevation $Y=9.800048828125$. Four measured edge vertices
 replace only the old raised road-facing corners; the original lower and opposite corners stay.
 Adjoining lower faces 118/281/446/605 remain, and separate curb faces are already included in
 whole-road removal. Native edge attributes and source winding were inspected for all four.
@@ -2336,8 +2336,8 @@ sign mapping can replace the remaining authored-part decomposition. The reproduc
 inventory is `work/bridge-research/draw01_footing_parts.py` in the research workspace; its
 native projections and exhaustive correspondence report are retained in the chat outputs.
 
-The protective rail's front/back straight-run endpoints are at absolute X=6.6650390625 and
-6.6082763671875 respectively, before its rigid bends and longitudinal returns. X=4 is an
+The protective rail's front/back straight-run endpoints are at absolute $X=6.6650390625$ and
+6.6082763671875 respectively, before its rigid bends and longitudinal returns. $X=4$ is an
 interior subdivision, not a measured part boundary. The centered post has a measured half-span
 of 0.1361236572265625 m, exposing a stricter potential narrowing limit under the existing
 own-span rule. No new guard or transform was installed from these candidate observations.
@@ -2416,7 +2416,7 @@ LOD0/1: overlapping posts, rails and walls can have distinct displacement fields
 location. Unrestricted projection visibly leans side posts and was rejected. Restricting
 transfer to the 40 recorded corresponding sets removes 200 ambiguities per level but leaves
 four wall T-junctions. Near vertices 348/404/1424/1480 and middle 389/445/1390/1446 lie at
-X=+/-3.20001220703125, Y=2, Z=+/-77.693359375, on another source triangle's edge through X=4.
+$X=\pm 3.20001220703125$, $Y=2$, $Z=\pm 77.693359375$, on another source triangle's edge through $X=4$.
 Competing coefficients of approximately +/-0.80000305 and +/-1 would split that source seam.
 
 The actual-source +8 m candidate also exposes the central post becoming a wide plate under
@@ -2431,7 +2431,7 @@ No runtime code, installed payload or existing bridges changed in this inspectio
 
 Native faces 158/186 and their opposite-end counterparts establish the footing cap's 4 m
 transverse half-span. The +/-3.20001220703125 vertices of the adjoining top triangles are
-T-junctions on those edges, not endpoints defining the cap span. The candidate now uses X/4
+T-junctions on those edges, not endpoints defining the cap span. The candidate now uses $\frac{X}{4}$
 on that cap edge, preserving the raw geometry/topology and resolving all four near and four
 middle ambiguities. The separately stacked column retains its own 3.2 m front-wall span.
 
@@ -2977,7 +2977,7 @@ The source bone array is fixed root 0, negative-Z leaf 1 (connection 100), posit
 
 Each tree covers fixed road, an end gap, a moving leaf, the central gap, the other moving
 leaf, the other end gap and fixed road, in increasing Z order. Every split transforms the
-recorded seam to local Z=0. No coordinate threshold identifies source road roles at runtime.
+recorded seam to local $Z=0$. No coordinate threshold identifies source road roles at runtime.
 The supplied closed-node geometry determines the finite outer extent; these trees do not
 create extra approaches or derive their extent from the hinge position.
 
@@ -3155,9 +3155,9 @@ remain unfinished. These measurements do not claim completion of any movable gen
 
 ## Lift01 far inner-top identification (2026-10-16)
 
-Actual native bone-4 cross-sections at Z=0 were inspected for all three LODs. Far mesh
-triangles 342, 343, 730 and 731 form the inner top, sloping from Y=10.240234375 at the
-center to Y=10.2001953125 at its ends. The preceding horizontal-candidate instrument
+Actual native bone-4 cross-sections at $Z=0$ were inspected for all three LODs. Far mesh
+triangles 342, 343, 730 and 731 form the inner top, sloping from $Y=10.240234375$ at the
+center to $Y=10.2001953125$ at its ends. The preceding horizontal-candidate instrument
 excluded them because their stored Y span is 0.0400390625. This resolves that instrument's
 missing-road-plane observation without treating missing candidates as missing geometry.
 See [Lift01 cross-section review](../bridge-styles/Lift01/lift01-native-deck-cross-section-review.md).
@@ -3202,8 +3202,8 @@ is claimed by this class.
 Also inspected all five pedestrian main-mesh LODs: PedestrianDraw01 has three, while
 PedestrianDraw02 has two. Exact native binary indices match the bone-group OBJ exports.
 See [pedestrian surface candidates](../audits/pedestrian-native-surface-candidates.md). PedestrianDraw01
-far moving tops occur at Y=10.10009765625 versus near/middle Y=10, while PedestrianDraw02
-retains Y=10 candidates at both LODs. Those groups still need semantic/UV review and are
+far moving tops occur at $Y=10.10009765625$ versus near/middle $Y=10$, while PedestrianDraw02
+retains $Y=10$ candidates at both LODs. Those groups still need semantic/UV review and are
 not accepted removal masks.
 
 Release build and immediate deployment passed. Eighteen original installed files were
@@ -3216,9 +3216,9 @@ and human near/far, motion, shipping and cold-load acceptance remain unverified.
 ## PedestrianDraw02 nonrectangular motion interfaces (2026-10-16)
 
 Native top-region inspection shows a fixed central tongue inside the moving wings. Its
-near positive start is Z=59.3623046875, X=+-1.9114990234375, while the moving wings reach
-Z=64.470703125 with inner boundaries X=+-1.9168701171875. The moving central end is
-Z=59.3564453125. Therefore one longitudinal hinge cut cannot classify this road surface;
+near positive start is $Z=59.3623046875$, $X=\pm 1.9114990234375$, while the moving wings reach
+$Z=64.470703125$ with inner boundaries $X=\pm 1.9168701171875$. The moving central end is
+$Z=59.3564453125$. Therefore one longitudinal hinge cut cannot classify this road surface;
 measured two-dimensional boundaries and gaps are required. See the
 [PedestrianDraw02 top-region review](../bridge-styles/PedestrianDraw02/pedestrian-draw02-native-top-region-review.md).
 
@@ -3228,7 +3228,7 @@ changed evidence and documentation only; complete generators and acceptance rema
 
 ## PedestrianDraw02 exact top boundary loops (2026-10-16)
 
-Extracted exact-position boundary loops for fixed and both moving Y=10 candidate groups
+Extracted exact-position boundary loops for fixed and both moving $Y=10$ candidate groups
 at both main LODs. Near moving leaves each form one 32-edge loop; near fixed candidates
 form two 26-edge platform loops and two separate eight-edge islands. Every boundary vertex
 has degree two and no candidate edge has more than two incident faces. Ordered native
@@ -3242,7 +3242,7 @@ Complete road/structure integration and all generator acceptance remain outstand
 ## PedestrianDraw02 material/UV separation evidence (2026-10-16)
 
 Resolved both main LODs' shared native surfaces and decoded the actual main albedo VT tiles
-and UV0. The moving Y=10 candidates share one atlas rectangle, but that rectangle also
+and UV0. The moving $Y=10$ candidates share one atlas rectangle, but that rectangle also
 contains vertical platform/end closures. Its near selection includes 64 nonhorizontal
 faces; LOD1 includes 68. Thus neither material identity nor a UV rectangle can be promoted
 wholesale to a deletion mask. The main template is opaque; old top faces cannot be retained
@@ -3261,7 +3261,7 @@ per moving leaf. There are no branch vertices or nonmanifold projected edges wit
 these selected regions.
 
 This supersedes the earlier horizontal-only road coverage. Twelve LOD1 road triangles
-include raised vertices at Y=10.050048828125; omitting them would create artificial
+include raised vertices at $Y=10.050048828125$; omitting them would create artificial
 holes. Separate control-building atlas islands are not road surfaces. Shared-atlas
 vertical end faces remain outside this top-face membership and require explicit
 closure ownership before removal. Native height variation is preserved, not flattened.
@@ -3289,7 +3289,7 @@ assumption but does not complete structural replacement or any final generator r
 
 ## PedestrianDraw02 moving-tip face contact (2026-10-16)
 
-Exact rational Y=10 intersections with the native constant-X side triangles resolve most
+Exact rational $Y=10$ intersections with the native constant-X side triangles resolve most
 of the four remaining edge-only contact intervals. Contact occurs inside triangle faces,
 not solely along matching edges. Near residual intervals are approximately 13–15 micrometres;
 LOD1 residuals are approximately 0.03467 m. These are authored mesh-0 differences and must
@@ -3908,7 +3908,7 @@ sources are rejected before their metadata is copied.
 
 The recorded roots were confirmed in the native audit as DrawBridge01 Mesh,
 DrawBridge01Pillar Mesh and DrawBridge01PillarBase Mesh. The main root and LOD1
-native bounds have Y = [0, 16.399999618530273] m; they describe the closed geometry,
+native bounds have $Y\in [0, 16.399999618530273]$ m; they describe the closed geometry,
 not a full opening envelope. The native standing/stack path described below supplies additional
 object bounds. Complete movement and culling still require in-game verification; temporary
 sampling bounds must not be presented as that verification.
@@ -3931,7 +3931,7 @@ It is not a replacement animation envelope or a custom culling implementation.
 Native source evidence in the extracted game code:
 
 - `Game.Prefabs/ObjectInitializeSystem.cs`, StackOrder.Last branch: for an upward standing
-  object, the initializer raises the working mesh maximum Y to at least `m_LegSize.y + 0.1f`
+  object, the initializer raises the working mesh maximum Y to at least $\mathrm{m\_LegSize.y}+0.1$
   before calculating the last stack range. The recorded native leg size is 80 m vertically.
 - The same initializer's `UpdateStackBounds` records native start/end overlaps and stack ranges.
 - `Game.Objects/SubObjectSystem.cs` sets instance stack ranges from those prefab ranges and

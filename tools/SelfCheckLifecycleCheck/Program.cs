@@ -349,6 +349,8 @@ p.RequestManualCheck();
 p.Tick();
 Check(BridgeBuilder.Mod.Messages.Count == 0 && BridgeInspectionLog.Events.Count(s => s.StartsWith("Bridge self-check result:")) == 1,
     "A pending notice survives a new request");
+Check(!BridgeInspectionLog.Events.Any(s => s.Contains("cacheTraversals=") || s.Contains("cacheHeaders=")),
+    "Self-check summaries omit cache statistics");
 BridgeBuilder.Mod.ThrowNotice = BridgeBuilder.Mod.RejectNotice = false;
 p.Tick();
 Check(BridgeBuilder.Mod.Messages.Count == 1 && p.Enabled, "The original notice is delivered before queued work");

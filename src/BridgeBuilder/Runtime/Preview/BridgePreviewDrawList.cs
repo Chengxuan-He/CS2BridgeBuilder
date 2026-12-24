@@ -25,11 +25,13 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
             SubMesh = subMesh;
             Transform = transform;
             Properties = properties;
-            LocalBounds = localBounds ?? mesh.bounds;
+            _localBounds = localBounds;
             Source = source ?? mesh.name;
         }
         internal string Source { get; }
-        internal Bounds LocalBounds { get; }
+        private readonly Bounds? _localBounds;
+        // Deformed network bounds are finalized after draw collection, before staging.
+        internal Bounds LocalBounds => _localBounds ?? Mesh.bounds;
         internal Mesh Mesh { get; }
         internal Material Material { get; }
         internal int SubMesh { get; }
@@ -38,6 +40,7 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
     }
 
     private readonly BridgePreviewRenderResources _resources;
+    private readonly List<(Mesh Mesh, Matrix4x4 Transform, BridgePreviewFraming.LocalEnvelope Envelope)> _culling = new();
     private readonly List<Draw> _draws = new();
     private readonly HashSet<ObjectGeometryPrefab> _objectPath = new();
     private readonly Dictionary<ObjectGeometryPrefab, BridgePreviewObjectLayout> _objectLayouts = new();
@@ -72,12 +75,13 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
         return await _lanes.BuildAsync(lanes, leftHandTraffic, matrix, _resources, _draws, domain);
     }
 
-    internal async System.Threading.Tasks.Task<bool> AddNativeCompositionAsync(BridgePreviewComposition.Piece[] pieces, NetCompositionData data,
+    internal bool AddNativeComposition(BridgePreviewComposition.Piece[] pieces, NetCompositionData data,
         BatchDataHelpers.CompositionParameters parameters, Colossal.Mathematics.Bounds3 worldBounds,
-        Matrix4x4 deckTransform, float elevation, float? beamCapStation = null, bool reverseCap = false)
+        Matrix4x4 deckTransform, float elevation, float? beamCapStation = null, bool reverseCap = false,
+        DeckSurfaces? waterfront = null, bool first = false, bool last = false, bool nodeCut = false)
     {
         if (!Array.Exists(pieces, p => BridgePreviewNetMesh.Visible(p.Composition))) return true;
-        var faces = beamCapStation.HasValue ? new List<BridgePreviewNetMesh.SourceFace>() : null;
+        var faces = beamCapStation.HasValue || (waterfront != null && !nodeCut) ? new List<BridgePreviewNetMesh.SourceFace>() : null;
         if (!_network.Build(pieces, data, _resources, Math.Max(data.m_Width, 1f), out var mesh, out var materials, out var properties,
             resolvedFaces: faces)) return false;
         var matrices = new[] { parameters.m_CompositionMatrix0, parameters.m_CompositionMatrix1,
@@ -94,20 +98,36 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
         for (int corner = 0; corner < 8; corner++)
             bounds.Encapsulate(inverse.MultiplyPoint3x4(new Vector3((corner & 1)==0?worldBounds.min.x:worldBounds.max.x,
                 (corner & 2)==0?worldBounds.min.y:worldBounds.max.y, (corner & 4)==0?worldBounds.min.z:worldBounds.max.z)));
-        mesh.bounds = bounds;
-        for(int sub=0;sub<mesh.subMeshCount;sub++){var descriptor=mesh.GetSubMesh(sub);descriptor.bounds=bounds;mesh.SetSubMesh(sub,descriptor,UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds);}
         var matrix = deckTransform * Matrix4x4.Translate(new Vector3(0,-elevation,0)) * nativeTransform;
         var source = "native-composition flags=" + data.m_Flags + " pieces="
             + string.Join(" | ", pieces.Select(p => p.Prefab.name + ":" + p.Composition.m_PieceFlags));
-        for (int sub = 0; sub < mesh.subMeshCount; sub++)
-            if (mesh.GetIndexCount(sub) != 0) _draws.Add(new Draw(mesh, materials[sub], sub, matrix, properties, source: source));
-        // Native bounds are conservative culling volumes, not the visible silhouette.
-        // Evaluate the same composition deformation as the shader for framing only.
+        // The native network height range can omit structure below the road.
+        // Extend it with the same deformed points used for visible framing.
         var deformation = new MovableCompositionDeformation(parameters, new float3(0, elevation, 0));
-        IncludeMeshView(mesh, deckTransform, deformation);
-        if (beamCapStation.HasValue)
-            await AddBeamCapAsync(mesh, materials, pieces, faces!, deformation, deckTransform, beamCapStation.Value, reverseCap);
-        Encapsulate(bounds, matrix, includeView: false); return true;
+        void Publish()
+        {
+            for (int sub = 0; sub < mesh.subMeshCount; sub++)
+                if (mesh.GetIndexCount(sub) != 0) _draws.Add(new Draw(mesh, materials[sub], sub, matrix, properties, source: source));
+            var envelope = new BridgePreviewFraming.LocalEnvelope(bounds);
+            _culling.Add((mesh, matrix, envelope));
+            IncludeMeshView(mesh, deckTransform, deformation, envelope);
+        }
+        var receiver = Receiver;
+        if (waterfront == null && !beamCapStation.HasValue) Publish();
+        else _closures.Add(async () =>
+        {
+            if (waterfront != null)
+            {
+                if (!nodeCut)
+                    await AddSolidEndsAsync(mesh, materials, pieces, faces!, deformation, deckTransform, waterfront, first, last);
+                if (first) RemoveCoveredFaces(mesh, deformation, waterfront, true);
+                if (last) RemoveCoveredFaces(mesh, deformation, waterfront, false);
+            }
+            if (beamCapStation.HasValue)
+                await AddBeamCapAsync(mesh, materials, pieces, faces!, deformation, deckTransform, beamCapStation.Value, reverseCap, receiver);
+            Publish();
+        });
+        return true;
     }
 
     internal async System.Threading.Tasks.Task<bool> AddRenderPrefabAsync(RenderPrefab prefab, Matrix4x4 transform, BridgePreviewOpenPose? pose = null)
@@ -148,7 +168,7 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
     }
 
     internal async System.Threading.Tasks.Task<bool> AddObjectAsync(ObjectGeometryPrefab prefab, Matrix4x4 transform, ObjectStack? alignedStack = null,
-        float objectElevation = 0f)
+        float objectElevation = 0f, bool carried = false, bool support = false)
     {
         // Reject recursive ownership rather than walking a corrupt graph forever.
         if (!_objectPath.Add(prefab))
@@ -161,6 +181,9 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
             // batching, not a complete tower to draw at its authored origin.
             var layoutFound = TryObjectLayout(prefab, out var layout);
             var movable = prefab.GetComponent<MoveableBridge>();
+            bool building = prefab is BuildingPrefab || prefab is BuildingExtensionPrefab;
+            support |= building || prefab.Has<PillarObject>() || layoutFound && layout.HasStack;
+            var objectStart = _draws.Count;
             var tileCounts = new int3(1);
             var offsets = float3.zero;
             var scales = new float3(1f);
@@ -203,9 +226,15 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
                         }
                         _resources.EnableProceduralAnimation(mesh);
                     }
+                    var firstDraw = _draws.Count;
                     if (!await AddRenderPrefabAsync(mesh, transform * local, pose)) return false;
+                    if (!carried && pose == null && support)
+                        for (int i = firstDraw; i < _draws.Count; i++)
+                            _supportDraws.Add(_draws[i]);
                 }
             }
+            if (building && !carried && movable == null && _draws.Count > objectStart)
+                _buildings.Add((Receiver, _draws.GetRange(objectStart, _draws.Count - objectStart)));
             // Authored children are part of the created object, not independent
             // icons. Follow their local placement; a freshly built bridge has no
             // damaged/destroyed/construction object state.
@@ -228,7 +257,8 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
                     var local = Matrix4x4.TRS(position, child.m_Rotation, Vector3.one);
                     if (movable != null && movable.active)
                         local = AttachmentPose(prefab, child.m_ParentMesh) * local;
-                    if (!await AddObjectAsync(geometry, transform * local, objectElevation: childElevation))
+                    if (!await AddObjectAsync(geometry, transform * local, objectElevation: childElevation,
+                            carried: carried || (movable != null && movable.active && child.m_ParentMesh >= 0), support: support))
                     {
                         return false;
                     }
@@ -270,7 +300,7 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
     }
 
     private void IncludeMeshView(Mesh mesh, Matrix4x4 transform,
-        MovableCompositionDeformation? deformation = null)
+        MovableCompositionDeformation? deformation = null, BridgePreviewFraming.LocalEnvelope? envelope = null)
     {
         var positions = mesh.vertices;
         var selectors = deformation == null ? Array.Empty<Color32>() : mesh.colors32;
@@ -280,9 +310,14 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
         var view = Matrix4x4.Rotate(Quaternion.Inverse(BridgePreviewCamera.ViewRotation)) * transform;
         _viewContributions.Add(new BridgePreviewFraming.Contribution(token =>
         {
-            Vector3 Point(int index) => view.MultiplyPoint3x4(deformation == null ? positions[index] :
-                deformation.Evaluate(positions[index], Vector3.up, new Vector4(1, 0, 0, 1),
-                    Vector4.zero, selectors[index]).Position);
+            Vector3 Point(int index)
+            {
+                if (deformation == null) return view.MultiplyPoint3x4(positions[index]);
+                var vertex = deformation.Evaluate(positions[index], Vector3.up, new Vector4(1, 0, 0, 1),
+                    Vector4.zero, selectors[index], out var local);
+                envelope!.Include(local);
+                return view.MultiplyPoint3x4(vertex.Position);
+            }
             return BridgePreviewFraming.Measure(positions.Length,indices,Point,token);
         }));
     }
@@ -325,6 +360,19 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
         _viewContributions.Clear();
         ViewBounds = await GenerationWork.Background("preview visible framing batch",
             token => BridgePreviewFraming.MeasureBatch(contributions,token));
+        foreach (var (mesh, transform, envelope) in _culling)
+        {
+            var local = envelope.Bounds;
+            mesh.bounds = local;
+            for (int sub = 0; sub < mesh.subMeshCount; sub++)
+            {
+                var descriptor = mesh.GetSubMesh(sub);
+                descriptor.bounds = local;
+                mesh.SetSubMesh(sub, descriptor, UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds);
+            }
+            Encapsulate(local, transform, includeView: false);
+        }
+        _culling.Clear();
     }
 
     public void Dispose()
@@ -332,7 +380,14 @@ internal sealed partial class BridgePreviewDrawList : IDisposable
         if (_disposed) return;
         _disposed = true;
         _draws.Clear();
+        _culling.Clear();
         _viewContributions.Clear();
+        _closures.Clear();
+        _bottoms.Clear();
+        _supportDraws.Clear();
+        _buildings.Clear();
+        _seats.Clear();
+        Receiver = null;
         _objectPath.Clear();
         _objectLayouts.Clear();
         foreach (var pose in _openPoses.Values) BridgePreviewCleanup.Dispose(pose);

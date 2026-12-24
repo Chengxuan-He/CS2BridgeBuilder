@@ -193,7 +193,7 @@ internal static class BridgeDependencyCopies
         catch (Exception exception) when (exception is not UnauthorizedAccessException)
         {
             error = $"Dependency persistence failed: owner={owner}; CID={activeCid}; phase={phase}; {exception.GetType().Name}: {exception.Message}";
-            failed?.Invoke(exception is IOException ? exception : new InvalidOperationException(error, exception));
+            failed?.Invoke(exception);
             return false;
         }
     }

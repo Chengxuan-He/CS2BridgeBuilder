@@ -4,7 +4,7 @@
 
 Draw01FixedRearFragmentData records partial replacements for far main-mesh faces
 316/319/320/321/322 and 644/645/648/649/650. These are the central and negative-X rear
-caps at both ends. High-detail retained rear faces establish Y=9.199951171875 as their
+caps at both ends. High-detail retained rear faces establish $Y=9.199951171875$ as their
 upper structural boundary; the far envelope merges road-facing material above it.
 
 Twenty explicitly measured edge vertices and fourteen retained triangles replace the ten

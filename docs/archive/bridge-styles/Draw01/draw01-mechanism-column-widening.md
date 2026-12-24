@@ -28,8 +28,8 @@ interior panel points as side parts. Each was projected offline onto the corresp
 high-detail surface, and its interpolated displacement was inspected against that
 panel's measured span. Runtime stores only reviewed coefficients and vertex ordinals.
 
-Examples: far vertices 13/17/19/22 at X=-0.23682403564453125 belong to the front wall,
-with coefficient -0.07400722801685333. Vertices 40/129 at X=0.80438232421875 belong to
+Examples: far vertices 13/17/19/22 at $X=-0.23682403564453125$ belong to the front wall,
+with coefficient -0.07400722801685333. Vertices 40/129 at $X=0.80438232421875$ belong to
 the rear wall, with coefficient 0.2010955810546875. The negative-end counterparts are
 recorded independently. The largest native LOD2-to-high-surface projection distance is
 0.27947408216308495 m. This is native simplification evidence, not a runtime tolerance.

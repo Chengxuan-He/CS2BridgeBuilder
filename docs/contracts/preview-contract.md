@@ -55,9 +55,13 @@ including rails and sleepers, under the [lane boundary specification](../specs/p
 It owns any temporary clipped mesh and its disposal; the native lane/topology owner remains
 unchanged. Track and non-road network inputs share these responsibilities.
 
-Destroy renderers and release render resources before disposing their owning meshes, surface leases
-and temporary database. Apply cleanup on success, failure, cancellation, selection change and panel
-closure. Borrowed game assets and existing bridges must survive preview disposal unchanged.
+The preview session owns the [preview world](../specs/preview-spec.md#preview-world-and-navigation)
+across both views. View transitions change input ownership and camera state within that session.
+Finishing, failing or cancelling a capture releases its transient resources while preserving
+the live world. Unwind incomplete initialization on failure or cancellation. When the bridge
+changes or the mod interface closes, invalidate publication immediately and retire the world
+once. Respect outstanding GPU leases. Destroy renderers and release render resources before
+disposing their owning meshes, surface leases and temporary database. Borrowed game assets and existing bridges must survive preview disposal unchanged.
 
 The temporary surface owner must preserve native VT reservation reachability while balancing
 every acquired lease, including cancellation and failed acquisition cleanup. Follow the
@@ -77,8 +81,14 @@ commit crosses the separate [asset color persistence boundary](../specs/persiste
 The general permission for necessary initial private material realization above does not permit
 new copies on each color edit. Selection identity and monotonically ordered completed appearance revisions govern publication.
 The renderer owns progress during continuous edits, coalescing pending samples without starving
-intermediate completed frames. The UI owns decoded front/back image handoff and must retain the
+intermediate completed frames. The UI owns live texture binding and must retain the
 front until its replacement is ready, under the color-only refresh specification.
+
+The preview renderer owns the GPU working targets and completed main and detail outputs
+under the [GPU presentation specification](../specs/preview-spec.md#gpu-presentation-for-both-views).
+The live image provider serves only its own current URLs. Retire its callbacks on replacement
+or closure. Keep UI-owned textures valid until the native image manager releases its final
+reference. Never release a texture still used by the UI or expose incomplete GPU work.
 
 ## Existing material selection
 
@@ -91,7 +101,9 @@ resources. No preview-only fallback may change appearance or texel density.
 ## Continuous background generation and asynchronous native dispatch
 
 Preview generation runs continuously on detached background computation and asynchronously dispatched native operations. Do not split ready generation work across frames or impose a 6 ms generation pump budget. Ordinary stage boundaries check cancellation and record diagnostics without forcing a frame yield. Keep dependent pure CPU computations together on workers; native snapshots, Unity/ECS calls and publication remain on the game thread through the engine synchronization context. Worker completion wakes the native dispatcher asynchronously; do not wait for the mod generation system's next tick solely to consume a ready result. A fallback update drain may support environments without a host context. Only actual GPU/render completion that requires engine frame progress may wait for later updates. Never block or busy-wait the game thread for workers. Never run the complete mixed native generation routine through Task.Run.
-Every resumed step verifies request cancellation and world lifetime before accessing native state. A changed selection, closed preview or world change invalidates the old result immediately. Do not publish it, begin another request on its temporary state, or dispose resources while its GPU request still uses them. Complete required native cleanup, release its private graph and generation-parameter scope, then start the latest selection. Cancellation is not a generation error and must not display a failure for a superseded selection.
+Exiting interactive preview invalidates only its pending view results and retains the bridge session. The following cancellation rules apply to the entire bridge request only when its lifetime ends.
+
+Every resumed step verifies request cancellation and world lifetime before accessing native state. A changed bridge selection, closed mod interface or host world change invalidates the old result immediately. Do not publish the invalidated bridge result, begin another request on its temporary state, or dispose resources while its GPU request still uses them. Complete required native cleanup, release its private graph and generation-parameter scope, then start the latest selection. Cancellation is not a generation error and must not display a failure for a superseded selection.
 
 Keep formal creation behavior and independently persisted output unchanged. A synchronous compatibility entry may use the same operations without frame yields; it must never synchronously wait for a continuation scheduled to the thread it blocks. Never run Unity/ECS generation wholesale through `Task.Run`, use nested player-loop pumping, or fake responsiveness with an unrelated animation.
 

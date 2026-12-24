@@ -101,7 +101,7 @@ internal static class BridgeZipExport
         internal Export(string source) : this(new[] { source }, false) { }
         internal Export(string[] sources, bool batch = true)
         {
-            if (sources.Length == 0 || (!batch && sources.Length != 1)) throw new IOException("Invalid export selection.");
+            if (sources.Length == 0 || (!batch && sources.Length != 1)) throw new ArgumentException("Invalid export selection.");
             _batch = batch;
             _sources = new string[sources.Length];
             for (int i = 0; i < sources.Length; i++)
@@ -112,7 +112,7 @@ internal static class BridgeZipExport
                     _sources[i] = source;
                     var id = Path.GetFileName(source);
                     if (!Owners.Add(id) || (batch && (id.Length != 37 || id[0] != 'b' || !Guid.TryParseExact(id.Substring(1), "D", out _))))
-                        throw new IOException("Invalid bridge directory.");
+                        throw new BridgePathConflictException("Invalid bridge directory.");
                     if (BridgeFileAccess.BlockedOwner(id)) throw new OperationCanceledException();
                 }
                 catch (Exception error) { Describe(error, "selection", sources.Length, sources[i]); throw; }
@@ -158,17 +158,17 @@ internal static class BridgeZipExport
     {
         export.Check();
         if (!IsValidFolderName(folder))
-            throw new IOException("Choose a valid single top-level folder name.");
+            throw new BridgePathConflictException("Choose a valid single top-level folder name.");
         destination = Path.GetFullPath(destination);
         if (!destination.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
-            throw new IOException("The destination must have a .zip extension.");
+            throw new BridgePathConflictException("The destination must have a .zip extension.");
         // The mutation hooks cover the mod's own edits, even same-size rapid changes.
         // Detect added, removed and externally modified files before publishing as well.
         var groups = sources.Select(source => (Source: source, Files: Inventory(export.Track("inventory", source)))).ToArray();
         // The inventory accepts only ordinary owner trees, so comparing their roots also
         // covers all descendants, including destinations reached through an external alias.
         if (sources.Any(source => BridgeFileAccess.WithinPhysical(destination, export.Track("destination-check", source))))
-            throw new IOException("The destination cannot be inside the bridge directory.");
+            throw new BridgePathConflictException("The destination cannot be inside the bridge directory.");
         export.Shared("destination");
         if (File.Exists(BridgeFileAccess.Native(destination))) throw new IOException("The destination already exists. Choose another filename.");
         foreach (var group in groups)

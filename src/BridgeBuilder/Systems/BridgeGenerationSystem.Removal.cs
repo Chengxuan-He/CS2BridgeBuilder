@@ -30,7 +30,7 @@ public partial class BridgeGenerationSystem
 
     private IReadOnlyList<string> RemoveByName(string exportName, ExportStateStore state, ExportReport report)
     {
-        BridgeDeferredRemoval.Verify(exportName);
+        if (!BridgeDeferredRemoval.Verify(exportName)) return Array.Empty<string>();
         var removed = new List<string>();
         var loaded = PrefabCatalog.GetAll(_prefabSystem).Distinct().ToArray();
         var roots = RemovalRoots(exportName, loaded).ToArray();
@@ -45,16 +45,25 @@ public partial class BridgeGenerationSystem
             return removed;
         }
         var tools = World.GetOrCreateSystemManaged<ToolSystem>();
-        BridgeToolRetirement.Release(tools, World.GetExistingSystemManaged<NetToolSystem>(),
+        if (!BridgeToolRetirement.Release(tools, World.GetExistingSystemManaged<NetToolSystem>(),
             p => roots.Contains(p),
             () => loaded.OfType<RoadPrefab>().FirstOrDefault(p => p.isBuiltin
-                && _prefabSystem.TryGetEntity(p, out _))
-                ?? throw new InvalidOperationException("No registered built-in road can replace the retained tool selection."));
+                && _prefabSystem.TryGetEntity(p, out _))))
+        {
+            report.Warning("No registered road is available to release the selected tool.");
+            return removed;
+        }
         // Native serialization and streaming may still read these prefabs after ECS deletion.
         // Keep their instances and files intact until the verified late normal-shutdown boundary.
         if (BridgePreviewState.ClearExisting(exportName) || BridgePreviewState.Selection == null) ClearPreview();
         if (roots.Length != 0) BridgeDeferredRemoval.BeginMutation(exportName);
-        foreach (var root in roots) HideRemovedBridge(root);
+        foreach (var root in roots)
+            if (!BridgeRemovalMenu.TryHide(EntityManager, _prefabSystem, root, out _))
+            {
+                report.Warning("Inconsistent network registration: " + root.name);
+                return removed;
+            }
+        if (!BridgeDeferredRemoval.Schedule(exportName)) return removed;
         foreach (var root in roots)
         {
             state.Remove(root.name);
@@ -64,7 +73,6 @@ public partial class BridgeGenerationSystem
         if (!removed.Contains(exportName)) removed.Add(exportName);
         if (removed.Count > 0)
             World.GetOrCreateSystemManaged<BridgePublicationSystem>().RefreshMenus(report);
-        BridgeDeferredRemoval.Schedule(exportName);
         return removed;
     }
 
@@ -92,7 +100,5 @@ public partial class BridgeGenerationSystem
 
     }
 
-    private void HideRemovedBridge(PrefabBase root) =>
-        BridgeRemovalMenu.Hide(EntityManager, _prefabSystem, root);
 
 }

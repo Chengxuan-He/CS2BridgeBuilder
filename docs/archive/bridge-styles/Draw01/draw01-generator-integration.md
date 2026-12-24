@@ -248,7 +248,7 @@ identify the GPU/API and report each road/decal pass's combined bake/readback/na
 These are combined wall-clock timings, not isolated GPU profiling results.
 
 The user separately approved native longitudinal streetlight mounting stations. Draw01 now
-places selected-road lamp rows at the archetype's recorded z=-60, -20, 20, 60 stations,
+places selected-road lamp rows at the archetype's recorded $z\in\{-60,-20,20,60\}$ stations,
 retaining the selected model, lateral position, height, rotation, group and probability.
 Repeated incident-node candidates for the same source producer and lateral row retain the
 first selected variant in native order. Other attachments retain their native selection path.

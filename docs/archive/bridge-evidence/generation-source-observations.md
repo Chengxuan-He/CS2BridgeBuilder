@@ -98,7 +98,7 @@ Each variant must use the conditions established by its own archetype evidence:
 Source: [movable-spec.md](../../specs/movable-spec.md).
 
 For DrawBridge03 specifically, `m_NodeOffset = 96 m` and the main object's recorded mesh bounds
-extend from `z = -96 m` to `+96 m`. Hinge positions are approximately
+extend from $z=-96$ m to `+96 m`. Hinge positions are approximately
 `(0, 4.045972, +75.383911)` and `(0, 4.045972, -75.383904)`. These are different measurements:
 the fixed-node extent, model bounds and moving-leaf extent must not be equated. Rounded values in
 this prose must not become implementation constants; use the full measured transforms and bind data.
@@ -219,7 +219,7 @@ Source: [generation specification](../../specs/generation-spec.md).
 **Draw03 complete deck-base truss exception:** the user requires the moving deck-base
 trusses to stretch rather than translate. Near/middle measured parts 0 and 1 form one
 positive-leaf base; part 88 is the negative-leaf base. Use their full authored span
-[-12.5, 12.5] m: `x' = x + (x / 12.5) * delta`, preserving Y/Z, topology, materials
+[-12.5, 12.5] m: $x'=x+\frac{x}{12.5}\Delta$, preserving Y/Z, topology, materials
 and original bones. Do not stretch the positive halves independently.
 The complete moving under-deck truss (five longitudinal frames,
 diagonals and connectors, 1,498 measured components per near/middle LOD) uses the
@@ -228,7 +228,7 @@ centre-member stretching for these recorded vertices. Use `Draw03Truss.py` data;
 do not classify components at runtime.
 Fixed approaches are explicitly included: First300, Second300, Last300 and
 Edge350 structural families scale their local X and native piece widths by
-`1 + delta / 12.5` in every LOD. The Side50 railing remains rigid and follows
+$1+\frac{\Delta}{12.5}$ in every LOD. The Side50 railing remains rigid and follows
 the resulting native layout. Do not put the entire width increment in First300,
 or apply the old independent central-brace mapping afterward. Piers and mechanism
 axles retain their separate mappings. All Y/Z, materials, bones and topology remain.
@@ -357,8 +357,8 @@ Source: [road width design](../../specs/generation-spec.md).
 The shipped Sidewalk With Parking 5 selects Sidewalk 3.5 for Elevated/Tunnel/Raised/Lowered
 (requirements 11/12/13/14, checked against the native enum and serialized Prefab).
 For the inspected Medium Road Divided, elevated surface width is
-3.5 + 3 + 3 + 2 + 3 + 3 + 3.5 = 21 m; ground default is 24 m.
-The inspected five-lane highway uses 2 + 5 * 4 + 2 = 24 m.
+$3.5+3+3+2+3+3+3.5=21$ m; ground default is 24 m.
+The inspected five-lane highway uses $2+5\times4+2=24$ m.
 These are source examples, not hardcoded exceptions. Harbor and bicycle variants follow
 their actual requirements; the parking sidewalk's bicycle-5 alternative excludes Elevated,
 while its 3.5 m elevated alternative can itself select bicycle-3.5.

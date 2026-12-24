@@ -3,12 +3,15 @@ using UnityEngine;
 
 namespace BridgeBuilder.Runtime;
 
-/// <summary>Owns an offscreen, orthographic true-isometric camera and its target.</summary>
+/// <summary>Owns the offscreen main and detail camera and its target.</summary>
 internal sealed class BridgePreviewCamera : IDisposable
 {
     private readonly GameObject _object;
+    internal static int CurrentFov => Mathf.Clamp(Mod.Setting?.PreviewFov ?? 72, 30, 120);
+    private readonly BridgePreviewFov _fov = new();
+    internal bool FovChanged => _fov.NeedsFrame(CurrentFov);
     internal Camera Camera { get; }
-    internal RenderTexture Target { get; }
+    internal RenderTexture Target { get; private set; } = null!;
     private bool _disposed;
 
     internal BridgePreviewCamera(string prefix, int width, int height)
@@ -26,7 +29,7 @@ internal sealed class BridgePreviewCamera : IDisposable
             Camera.clearFlags = CameraClearFlags.SolidColor;
             Camera.backgroundColor = Color.clear;
             // Keep scene radiance in HDR until the preview's own exposure and
-            // tonemapping have run. The final PNG target remains ordinary SDR.
+            // tonemapping have run. The live UI texture contains premultiplied SDR.
             Camera.allowHDR = true;
             Camera.allowMSAA = false;
             Camera.useOcclusionCulling = false;
@@ -46,32 +49,64 @@ internal sealed class BridgePreviewCamera : IDisposable
         }
     }
 
+    internal void Resize(int width, int height)
+    {
+        Camera.targetTexture = null;
+        Target.Release();
+        Target.width = width;
+        Target.height = height;
+        Camera.aspect = (float)width / height;
+        Target.Create();
+        Camera.targetTexture = Target;
+    }
+
     internal static Quaternion ViewRotation => Quaternion.Euler(
         Mathf.Atan(1f / Mathf.Sqrt(2f)) * Mathf.Rad2Deg, 45f, 0f);
 
     internal void Frame(Bounds bounds, Vector3 origin)
     {
-        // Bounds are already measured in the fixed camera basis.
-        var rotation = ViewRotation;
-        Camera.transform.rotation = rotation;
-        var viewExtent = bounds.extents;
-        Camera.orthographicSize = Mathf.Max(0.01f,
-            Mathf.Max(viewExtent.y, viewExtent.x / Camera.aspect) * 1.1f);
-        var distance = Mathf.Max(1f, viewExtent.z * 2f + 1f);
-        Camera.transform.position = origin + rotation * bounds.center - Camera.transform.forward * distance;
-        Camera.nearClipPlane = 0.01f;
-        Camera.farClipPlane = distance + viewExtent.z + 1f;
+        FrameDetail(bounds, origin, ViewRotation, Vector3.zero, 1f, 0d);
     }
 
-    internal void SetSampleOffset(float x, float y)
+    internal void FrameDetail(Bounds bounds, Vector3 origin, Quaternion rotation, Vector3 pan, float zoom, double strength)
     {
-        // Offsets are in render-target pixels, not world units. Reset before each
-        // sample so offsets never accumulate or change the bridge framing.
+        var extent = bounds.extents;
+        float radius = Mathf.Max(extent.y, extent.x / Camera.aspect);
+        var offset = pan * Mathf.Max(0.01f, radius * 1.1f);
+        var pivot = origin + ViewRotation * bounds.center + offset;
+        float reach = extent.magnitude + offset.magnitude + 1f;
+        float orthoDistance = Mathf.Max(1f, extent.z * 2f + 1f);
+        if (rotation != ViewRotation || pan != Vector3.zero)
+            orthoDistance = Mathf.Max(orthoDistance, reach);
+
+        double fov = _fov.Sample(CurrentFov, strength, Time.realtimeSinceStartupAsDouble);
+        var lens = BridgePreviewProjection.Lens(strength, radius, extent.z, zoom, orthoDistance, fov, Camera.aspect, reach);
+        float distance = (float)lens.Distance;
+        Camera.transform.rotation = rotation;
+        Camera.transform.position = pivot - Camera.transform.forward * distance;
+        Camera.orthographic = strength == 0d;
+        Camera.orthographicSize = (float)lens.Height;
+        Camera.fieldOfView = lens.VerticalFov;
+        Camera.nearClipPlane = strength > 0d && strength < 1d ? Mathf.Max(0.01f, distance - reach) : 0.01f;
+        Camera.farClipPlane = distance + reach;
+        Camera.ResetCullingMatrix();
         Camera.ResetProjectionMatrix();
-        var projection = Camera.projectionMatrix;
-        projection.m03 += 2f * x / Target.width;
-        projection.m13 += 2f * y / Target.height;
+        if (strength == 0d || strength == 1d) return;
+
+        // Unity camera space faces -Z. Encode the virtual eye in clip W so
+        // orthographic framing needs neither an enormous translation nor a zero FOV.
+        var depth = BridgePreviewProjection.Depth(lens.K, lens.Distance, Camera.nearClipPlane, Camera.farClipPlane);
+        var projection = new Matrix4x4
+        {
+            m00 = (float)(1d / (Camera.aspect * lens.Height)),
+            m11 = (float)(1d / lens.Height),
+            m22 = (float)-depth.A,
+            m23 = (float)depth.B,
+            m32 = (float)-lens.K,
+            m33 = (float)depth.W
+        };
         Camera.projectionMatrix = projection;
+        Camera.cullingMatrix = projection * Camera.worldToCameraMatrix;
     }
 
     public void Dispose()

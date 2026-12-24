@@ -111,6 +111,7 @@ internal static class MovableStructurePacking
         Action<string>? warn = null)
     {
         var pages=new List<Page>();
+        bool reportedOversize = false;
         foreach(var group in units.GroupBy(u=>(u.Triangle,u.Bounds,u.A,u.B,u.C)))
         {
             var first=group.First();
@@ -129,16 +130,15 @@ internal static class MovableStructurePacking
             // units. Only the page resolution changes when a unit exceeds the
             // native limit. Every source face retains its full sample domain.
             var density=footprint.NativeDensity;
-            var fitted=MovableTextureFootprint.FitPage(density.x,density.y,limit,message=>
+            var fitted = MovableTextureFootprint.FitPage(density.x, density.y, limit, out bool oversized);
+            if (oversized && !reportedOversize)
             {
-                var detail=$"Structural unit {unit.Id}: {message}";
-                if(warn!=null)warn(detail);
+                reportedOversize = true;
 #if UNITY_EDITOR
-                else UnityEngine.Debug.LogWarning(detail);
-#else
-                else System.Diagnostics.Trace.TraceWarning(detail);
+                warn ??= message => UnityEngine.Debug.LogWarning(message);
 #endif
-            });
+                warn?.Invoke($"Structural unit {unit.Id}: requested={density.x:R}x{density.y:R}; limit={limit}; output={fitted.x}x{fitted.y}.");
+            }
             int width=fitted.x,height=fitted.y;
             var cell=new Cell(unit){W=width,H=height,Ids=group.Select(u=>u.Id).ToArray()};
             var page=new Page{Width=width,Height=height};

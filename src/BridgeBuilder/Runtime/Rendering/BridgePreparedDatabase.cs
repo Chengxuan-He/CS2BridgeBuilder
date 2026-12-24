@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Colossal.IO.AssetDatabase;
@@ -13,7 +12,6 @@ internal sealed class BridgePreparedDatabase
     private ILocalAssetDatabase? _active, _pending;
     private Task? _registration;
     private Task<bool>? _removal;
-    private readonly Stopwatch _elapsed = new();
     private bool _busy;
 
     internal ILocalAssetDatabase Open(Func<ILocalAssetDatabase> create)
@@ -28,7 +26,6 @@ internal sealed class BridgePreparedDatabase
             {
                 var registry = AssetDatabase.global;
                 _pending = create();
-                _elapsed.Restart();
                 try { _registration = registry.RegisterDatabase(_pending); }
                 catch (Exception failure) { Rollback(failure); throw; }
             }
@@ -49,8 +46,7 @@ internal sealed class BridgePreparedDatabase
     {
         var task = _registration!;
         _registration = null;
-        try { task.GetAwaiter().GetResult(); }
-        finally { ReportElapsed("registration"); }
+        task.GetAwaiter().GetResult();
     }
 
     private void Rollback(Exception failure)
@@ -72,7 +68,7 @@ internal sealed class BridgePreparedDatabase
             _active = null;
             if (_registration != null)
             {
-                if (!_registration.IsCompleted) Mod.Log.Warn(Pending("registration").Message);
+                if (!_registration.IsCompleted) Mod.Log.Warn("Native prepared database registration still pending at shutdown.");
                 try { FinishRegistration(); }
                 catch (Exception failure)
                 {
@@ -98,37 +94,22 @@ internal sealed class BridgePreparedDatabase
             return;
         }
         var registry = AssetDatabase.global;
-        if (_removal == null)
-        {
-            _elapsed.Restart();
-            _removal = registry.UnregisterDatabase(database);
-        }
+        _removal ??= registry.UnregisterDatabase(database);
         if (!_removal.IsCompleted)
         {
             if (!shutdown) throw Pending("removal");
-            Mod.Log.Warn(Pending("removal").Message);
+            Mod.Log.Warn("Native prepared database removal still pending at shutdown.");
         }
         var task = _removal;
         _removal = null;
-        try
-        {
-            // Native false means absent. Confirm before disposal if an API
-            // implementation declined a removal while keeping the handle.
-            if (!task.GetAwaiter().GetResult() && registry.databases.Any(item => ReferenceEquals(item, database)))
-                throw new InvalidOperationException("Native prepared database removal was declined.");
-        }
-        finally { ReportElapsed("removal"); }
+        // Native false means absent. Confirm before disposal if an API
+        // implementation declined a removal while keeping the handle.
+        if (!task.GetAwaiter().GetResult() && registry.databases.Any(item => ReferenceEquals(item, database)))
+            throw new InvalidOperationException("Native prepared database removal was declined.");
         database.Dispose();
         _pending = null;
     }
 
-    private InvalidOperationException Pending(string phase) =>
-        new($"Native prepared database {phase} pending after {_elapsed.ElapsedMilliseconds} ms.");
-
-    private void ReportElapsed(string phase)
-    {
-        _elapsed.Stop();
-        if (_elapsed.ElapsedMilliseconds >= 100)
-            Mod.Log.Warn($"Native prepared database {phase} resolved after {_elapsed.ElapsedMilliseconds} ms.");
-    }
+    private static InvalidOperationException Pending(string phase) =>
+        new($"Native prepared database {phase} pending.");
 }

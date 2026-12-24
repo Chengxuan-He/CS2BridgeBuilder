@@ -16,3 +16,11 @@ tools/MaterialShaders/NativeDecalTranscription.py -text whitespace=cr-at-eol,-bl
 tools/MaterialShaders/NativeDecalVertex.hlsl -text whitespace=cr-at-eol,-blank-at-eof
 tools/MaterialShaders/NativeInstanceSkeleton.hlsl -text whitespace=cr-at-eol,-blank-at-eof
 tools/MaterialShaders/NativeNetworkVertex.hlsl -text whitespace=cr-at-eol,-blank-at-eof
+
+# Preserve preview shader and producer fingerprints across checkouts.
+tools/PreviewGpu/BuildPreview.py -text
+tools/PreviewGpu/PreviewResolve.compute -text
+assets/preview.bundle binary
+tools/PreviewGpu/Smaa/SMAA.hlsl -text whitespace=-blank-at-eol
+tools/PreviewGpu/Smaa/LICENSE.txt -text whitespace=cr-at-eol
+tools/PreviewGpu/Smaa/*.bin binary

@@ -7,6 +7,15 @@ namespace BridgeBuilder.Runtime;
 
 internal static class BridgePreviewFraming
 {
+    // One detached accumulator per composition. The renderer needs coordinates
+    // before the native instance transform, while camera fitting uses view space.
+    internal sealed class LocalEnvelope
+    {
+        internal Bounds Bounds;
+        internal LocalEnvelope(Bounds native) => Bounds = native;
+        internal void Include(Vector3 local) => Bounds.Encapsulate(local);
+    }
+
     // Ordered contributions preserve rounding when deferred meshes and immediate bounds interleave.
     internal readonly struct Contribution
     {

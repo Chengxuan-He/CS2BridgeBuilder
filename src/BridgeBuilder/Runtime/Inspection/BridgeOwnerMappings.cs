@@ -149,16 +149,17 @@ internal sealed class BridgeOwnerMappings
                 {
                     var path = _temporary.Pop();
                     if (!Exists(path)) continue;
-                    if (!WithinPhysical(path, _stage)) throw new IOException("Stage escaped its directory: " + path);
+                    if (!WithinPhysical(path, _stage)) throw new BridgePathConflictException("Stage escaped its directory: " + path);
                     if (Directory.Exists(Native(path))) Directory.Delete(Native(path), false);
                     else File.Delete(Native(path));
                 }
             }
             catch (Exception rollback)
             {
-                if (failure is UnauthorizedAccessException || rollback is UnauthorizedAccessException)
-                    throw new BridgeRequiredFilePermissionException("restore bridge mapping", _stage, new AggregateException(failure, rollback));
-                throw new IOException("Mapping rollback incomplete, retained " + _stage + ": " + failure.Message, rollback);
+                failure.Data["RollbackFailure"] = rollback;
+                failure.Data["RetainedStage"] = _stage;
+                if (BridgeFileAccess.IsPermission(failure) || BridgeFileAccess.IsPermission(rollback))
+                    BridgeFileAccess.MarkPermission(failure, "restore bridge mapping", _stage);
             }
             throw;
         }

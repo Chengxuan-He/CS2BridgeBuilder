@@ -16,7 +16,7 @@ internal sealed partial class BridgeRoadWidthSystem : SystemBase
     internal float Read(NetGeometryPrefab road, ICollection<string>? breakdown,
         List<(string Name, float Width)>? allocations = null, bool extensions = false,
         CompositionFlags? selectedFlags = null, System.Action<float>? lowerHeight = null,
-        System.Action<NetPiecePrefab>? observeSelectedPiece = null)
+        System.Action<NetPiecePrefab>? observeSelectedPiece = null, System.Action<float>? surfaceHeight = null)
     {
         var prefabs = World.GetExistingSystemManaged<PrefabSystem>();
         if (prefabs == null || !prefabs.TryGetEntity(road, out var entity)
@@ -124,6 +124,33 @@ internal sealed partial class BridgeRoadWidthSystem : SystemBase
         // Native selected-road envelope, including its authored section/piece offsets.
         // This read precedes bridge-owned overhead/support generation.
         lowerHeight?.Invoke(data.m_HeightRange.min);
+        if (surfaceHeight != null)
+        {
+            // Use the outer surfaces, not a raised median or the bridge underside.
+            var left = float.MaxValue;
+            var right = float.MinValue;
+            float leftY = 0f, rightY = 0f;
+            foreach (var piece in pieces.AsArray())
+            {
+                if ((piece.m_PieceFlags & NetPieceFlags.Surface) == 0 || piece.m_Size.x <= 0f) continue;
+                var h = widths[piece.m_Piece].m_SurfaceHeights;
+                var inverted = (piece.m_SectionFlags & NetSectionFlags.Invert) != 0;
+                var start = piece.m_Offset.x - piece.m_Size.x / 2f;
+                var end = piece.m_Offset.x + piece.m_Size.x / 2f;
+                if (start < left)
+                {
+                    left = start;
+                    leftY = piece.m_Offset.y + (inverted ? h.y : h.x);
+                }
+                if (end > right)
+                {
+                    right = end;
+                    rightY = piece.m_Offset.y + (inverted ? h.x : h.y);
+                }
+            }
+            // Both sides meet a single rigid head. Seat it at the lower lip.
+            surfaceHeight(System.Math.Min(leftY, rightY));
+        }
         if (details == null) return componentTotal;
         foreach (var piece in pieces.AsArray())
         {
@@ -164,7 +191,13 @@ internal sealed partial class BridgeRoadWidthSystem : SystemBase
     {
         NetCompositionHelpers.GetRequirementFlags(
             new[] { NetPieceRequirements.Edge, NetPieceRequirements.Elevated }, out var flags, out _);
-        flags |= handedness;
+        return ApplyEdgeStates(road, flags | handedness);
+    }
+
+    // Evaluate every rule against the same input. Applying a match immediately
+    // would let later rules depend on the declaration order.
+    internal static CompositionFlags ApplyEdgeStates(NetGeometryPrefab road, CompositionFlags flags)
+    {
         var setStates = default(CompositionFlags);
         foreach (var source in road.m_EdgeStates ?? System.Array.Empty<NetEdgeStateInfo>())
         {
@@ -176,9 +209,7 @@ internal sealed partial class BridgeRoadWidthSystem : SystemBase
             NetCompositionHelpers.GetRequirementFlags(source.m_SetState, out state.m_State, out _);
             if (NetCompositionHelpers.TestEdgeFlags(state, flags)) setStates |= state.m_State;
         }
-        flags |= setStates;
-        return flags;
-
+        return flags | setStates;
     }
 
     private static string FlagText(CompositionFlags flags) =>

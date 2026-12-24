@@ -38,7 +38,7 @@ Far triangle 287 has original vertex indices `295, 335, 292`:
 | 335 | 2.3353271484375 | 0.46680450439453125 | 77.30859375 |
 | 292 | -3.19525146484375 | 3.47662353515625 | 76.984375 |
 
-At Y = 2.5, both nominal detailed central-post boundaries, X = +/-0.1361236572265625,
+At $Y=2.5$, both nominal detailed central-post boundaries, $X=\pm 0.1361236572265625$,
 lie inside this single far triangle. The current candidate's vertex displacement coefficients
 are approximately `0.98051280, 0.35175684, -0.47940478`. Barycentric interpolation at the two
 boundary locations produces approximately `-0.0199857783` and `0.0208596784`.
@@ -210,7 +210,7 @@ are offline diagnostic tolerances, not runtime classification parameters.
 
 The largest measured-to-measured separation is 2.8770266500 m inside original far
 face 287. It occurs between detailed wall group 0 and side-post group 110, including
-source faces 159 and 111. The boundary lies at original X = 1.863861083984375 m.
+source faces 159 and 111. The boundary lies at original $X=1.863861083984375$ m.
 The wall spans the centre and stretches; the separate positive-side post translates.
 Selecting one projected surface at each original far location cuts the background
 wall at the post footprint, so the two regions pull apart when transformed independently.
@@ -243,7 +243,7 @@ The earlier 3.357 m local displacement must therefore not be described as a visi
 not inspect every point inside each separating region.
 
 Inspection of the uncovered cases exposes another incorrect correspondence: original
-far face 92 is near Z = -92.27 m, but its projected source group 658 is a front-side
+far face 92 is near $Z=-92.27$ m, but its projected source group 658 is a front-side
 post at Z between -77.3828125 and -77.19921875 m. Same-end filtering alone does not
 exclude a roughly 15 m projection through the assembly.
 
@@ -354,7 +354,7 @@ flipped sampling visibly places unrelated atlas regions on them. This observatio
 direct sampling used by the preceding diagnostics; it is not a native-shader acceptance result.
 
 The original far geometry already fills some detailed railing openings. In a recorded orthographic
-window X = [-7, 7] m and Y = [2.1, 3.4] m on the positive-Z assembly, the 1,200 by 600 projection
+window $X\in [-7, 7]$ m and $Y\in [2.1, 3.4]$ m on the positive-Z assembly, the 1,200 by 600 projection
 contains 66,500 sampled window pixels. LOD0 covers 42,056; LOD2 covers all 66,500. Thus 24,444
 pixels (approximately 36.8% of this window) have far geometry without detailed projected geometry.
 Their sampled native far alpha ranges from 36 to 255. These counts measure projected geometry,
@@ -427,7 +427,7 @@ compressed candidate records, and `Draw01-footing-normal-depth-texture-candidate
 The extracted highest-detail central post (group 100, faces 100–109) has native X bounds
 `[-0.1361236572265625, 0.1361236572265625]`. Its complete width is therefore
 `0.272247314453125 m`. The retained candidate applies the contract's centre-crossing rule:
-`x' = x + (delta / 2) * x / 0.1361236572265625`, where delta is the complete bridge-width change.
+$x'=x+\frac{\Delta}{2}\cdot\frac{x}{0.1361236572265625}$, where delta is the complete bridge-width change.
 
 This yields the following exact endpoint relationship, independently of any far partition:
 
@@ -514,7 +514,7 @@ experiment does not alter original materials, but that alone does not establish 
 | Fill only the 39 originally uncovered probe boundaries | 39 | 1 |
 
 The complete-strip native-albedo image removes the obvious holes in this view but introduces a
-wide horizontal wood-coloured patch below the railing, approximately around X=-4 m. Its boundary
+wide horizontal wood-coloured patch below the railing, approximately around $X=-4$ m. Its boundary
 UV mapping has rank one: extending a sampled boundary line into an area stretches its baked
 appearance across that area. Reusing original material references cannot correct this artifact.
 The sparse variant retains visible holes near the upper railing despite covering almost all
@@ -542,13 +542,13 @@ are not classifications inferred from texture colour. Both modes retain raster o
 
 The comparison reveals an additional defect beyond gaps: several far post regions become hidden
 by other widened regions. In the 1200 by 600 diagnostic, positive-end group 110 (post originally
-around X=2 m) has 2,029 visible far pixels before widening and only 13 after +8 m complete width.
+around $X=2$ m) has 2,029 visible far pixels before widening and only 13 after +8 m complete width.
 Its high-detail counterpart has 1,834 visible pixels in both renders. Group 120 falls from 2,075
 to 67 far pixels, while its high-detail count changes only from 1,834 to 1,703 due to rasterization
 and occlusion. These counts describe this view, not physical part area or acceptance.
 
 A separate barycentric ray intersection confirms a concrete case without nearest-pixel matching.
-Both hits below are at generated `(x, y) = (6, 1.2)` with complete width change +8 m; the camera
+Both hits below are at generated $(x,y)=(6,1.2)$ with complete width change +8 m; the camera
 looks along increasing Z from inside the positive-end assembly:
 
 | Candidate region | Original far face / cell | Original source point X | Unchanged Z | Sampled native RGBA | Widened normal Z |
@@ -580,8 +580,8 @@ Retained measurements include `draw01-footing-post-visible-pixels.json`,
 
 `draw01_footing_occlusion_correspondence.py` rechecks the preceding two points against the original
 high-detail mesh and both retained partition candidates. The original high-detail ray at `(2, 1.2)`
-hits post face 111 first, at Z=77.19921875 with width coefficient 1. At
-`(3.744167622163704, 1.2)` it hits wall face 150 first, at Z=77.3828125 with coefficient
+hits post face 111 first, at $Z=77.19921875$ with width coefficient 1. At
+`(3.744167622163704, 1.2)` it hits wall face 150 first, at $Z=77.3828125$ with coefficient
 0.5639580944590741. These are different authored parts; classifying the wall point as a side post
 merely to avoid the overlap would contradict that evidence.
 

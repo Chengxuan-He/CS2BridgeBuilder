@@ -67,7 +67,7 @@ For the compatible non-VT Default path, the inspected `571-2701.asm` applies one
 affine UV mapping and immediately samples the texture family. Hardware Repeat
 wraps the complete bound texture. A scale/offset alone therefore wraps the whole
 atlas, not an island. Required sampling is
-`islandOrigin + islandExtent * frac(localUV)`; that additional local-wrap stage
+$\mathrm{islandOrigin}+\mathrm{islandExtent}\cdot\operatorname{frac}(\mathrm{localUV})$; that additional local-wrap stage
 was not found in this path. Repeating UV only at vertices is not equivalent on
 triangles that cross a period.
 

@@ -15,6 +15,8 @@ namespace BridgeBuilder.Bridges;
 /// </summary>
 internal sealed class BridgePrototypeSource
 {
+    private const string BxpUpdatedId = "172705";
+    private const string BxpPortsUpdatedId = "172706";
     private const string BxpBaseId = "92245";
     private const string BxpPortsId = "124160";
     private readonly PrefabBase? _prefab;
@@ -238,7 +240,7 @@ internal sealed class BridgePrototypeSource
         return pack.isBuiltin ? "DLC/asset pack: " + name : "Mod: " + name;
     }
 
-    private static bool IsBxp(string? id) => id == BxpBaseId || id == BxpPortsId;
+    private static bool IsBxp(string? id) => id == BxpUpdatedId || id == BxpPortsUpdatedId || id == BxpBaseId || id == BxpPortsId;
 
     // Titles are presentation only. Official-page evidence for recorded fallbacks is in
     // docs/archive/audits/source-mod-titles.md; author-published titles remain intact.
@@ -258,6 +260,8 @@ internal sealed class BridgePrototypeSource
                 && IsPublishedTitle(assetTitle, id!)) return assetTitle;
             switch (id)
             {
+                case BxpUpdatedId: return "Bridge Expansion Pack Updated";
+                case BxpPortsUpdatedId: return "Bridge Expansion Pack: B&P Updated";
                 case BxpBaseId: return "Bridge Expansion Pack";
                 case BxpPortsId: return "Bridge Expansion Pack: B&P";
                 case "166012": return "GO 224m Viaduct Bridge";

@@ -7,7 +7,7 @@ general XYZ matrices. Embedded typed arrays retain their BBN1 layout and measure
 this is CPU numerical work, separate from GPU texture composition. Independent movable
 LOD plans run after main-thread input snapshots and finish before native asset construction.
 Vertex batches contain up to 2,048 items; small batches and nested calls execute serially.
-Parallel groups are bounded to at most `max(1, processorCount - 1)` workers.
+Parallel groups are bounded to at most $\max(1,\mathrm{processorCount}-1)$ workers.
 These are implementation settings, not a requirement to parallelize dependent topology work.
 
 `MovableRenderAssembly` reports `snapshotMs`, `parallelPlanMs`, `levels` and `totalMs`.

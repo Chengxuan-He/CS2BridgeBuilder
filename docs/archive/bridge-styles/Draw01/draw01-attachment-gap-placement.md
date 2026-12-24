@@ -4,7 +4,7 @@
 
 The selected-road pole at the measured central opening gap is omitted, not moved.
 This supersedes the previous nearest-streetlight-station workaround. That workaround
-moved a TrainPowerPole01 from Z=0 to one of Draw01's lamp stations while the native
+moved a TrainPowerPole01 from $Z=0$ to one of Draw01's lamp stations while the native
 wire curves retained their original layout. A tie was resolved toward the first
 station, also introducing longitudinal asymmetry. Lamp stations are not wire anchors.
 

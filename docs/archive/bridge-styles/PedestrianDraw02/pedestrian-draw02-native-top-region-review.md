@@ -3,7 +3,7 @@
 ![Native horizontal top regions](images/PedestrianDraw02-native-top-regions.png)
 
 Gray denotes bone 0, teal bone 1 and ochre bone 2. The plot includes exactly horizontal
-upward faces at Y=10 from native mesh 0. It is an offline candidate inspection, not a
+upward faces at $Y=10$ from native mesh 0. It is an offline candidate inspection, not a
 rendered generated bridge. Missing polygons in LOD1 may be nonhorizontal simplifications;
 the plot is not evidence that the native model has holes.
 
@@ -18,11 +18,11 @@ Both main LODs have moving-region extrema:
 
 These bounds do not describe rectangular leaves. In LOD0 the positive fixed platform
 has a central tongue with X boundaries -1.9114990234375 and +1.9114990234375, beginning
-at Z=59.3623046875. Moving side wings instead reach Z=64.470703125. The adjacent moving
-inner boundaries are X=-1.9168701171875 and +1.9168701171875; their central end is at
-Z=59.3564453125. Outer moving vertices at X=+-3.68646240234375 have a separate station
-at Z=59.3623046875. Fixed outer strips extend from X=+-3.68646240234375 to +-4 and begin
-at Z=59.984375. The fixed platform spans the whole top at Z=65.125 and beyond.
+at $Z=59.3623046875$. Moving side wings instead reach $Z=64.470703125$. The adjacent moving
+inner boundaries are $X=-1.9168701171875$ and +1.9168701171875; their central end is at
+$Z=59.3564453125$. Outer moving vertices at $X=\pm 3.68646240234375$ have a separate station
+at $Z=59.3623046875$. Fixed outer strips extend from $X=\pm 3.68646240234375$ to +-4 and begin
+at $Z=59.984375$. The fixed platform spans the whole top at $Z=65.125$ and beyond.
 
 The central and lateral gaps therefore differ. Their exact planes and the small diagonal
 transitions must be obtained from the actual triangle edges; a single seam at the largest

@@ -23,7 +23,7 @@ internal static class BridgeDeletionIntent
     private static void RequireAvailable(string owner)
     {
         if (Unavailable(owner))
-            throw new IOException("Unconfirmed bridge owner mapping: " + owner);
+            throw new BridgePathConflictException("Unconfirmed bridge owner mapping: " + owner);
     }
 
     internal static bool Contains(string root, string owner)

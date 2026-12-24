@@ -24,6 +24,11 @@ static class Check {
    Need(ReferenceEquals(ca,BridgeRoadGeneration.Find(clone)),"clone context mismatch");
    captured=scope.Capture();
    Need(ReferenceEquals(ca,captured[clone]),"captured preview context not identical");
+   BridgeRoadGeneration.SetPackedLayout(clone,28.5f,new[]{("left",3f),("road",22.5f),("right",3f)});
+   var packed=scope.Capture()[clone];
+   Need(packed.SurfaceHeight==-0.2f && packed.LowerHeight==-1f && packed.Width==28.5f && packed.Sections.Length==3 && packed.ExtensionWidth==0f,"packed width lost");
+   Need(ReferenceEquals(ca,BridgeRoadGeneration.Find(a)) && ReferenceEquals(ca,captured[clone]) &&
+        ReferenceEquals(ca,BridgeRoadGeneration.Find(ca.SourceEntity)) && packed!=ca,"modified source or earlier capture");
    Need(BridgeRoadGeneration.ForSampling(new Entity(123456))==null,"unrelated network reused selected context");
    var unrelated=new NetGeometryPrefab();BridgeRoadGeneration.RegisterClone(new NetGeometryPrefab(),unrelated);
    Need(BridgeRoadGeneration.Find(unrelated)==null,"missing clone source acquired a context");

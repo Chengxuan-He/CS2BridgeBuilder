@@ -42,7 +42,7 @@ internal static class BridgeInspectionPermissions
                 pending = null;
             }
             catch (UnauthorizedAccessException error)
-            { permissionFailed = true; throw new BridgeRequiredFilePermissionException(operation, root, error); }
+            { permissionFailed = true; BridgeFileAccess.MarkPermission(error, operation, root); throw; }
             catch (Exception error)
             {
                 BridgeInspectionLog.Error(error, "Bridge inspection startup IO prerequisite unavailable: " + root);
@@ -55,7 +55,7 @@ internal static class BridgeInspectionPermissions
                     try { File.Delete(BridgeFileAccess.Native(pending)); }
                     catch (UnauthorizedAccessException error)
                     {
-                        if (!permissionFailed) throw new BridgeRequiredFilePermissionException("delete probe", pending, error);
+                        if (!permissionFailed) { BridgeFileAccess.MarkPermission(error, "delete probe", pending); throw; }
                         BridgeInspectionLog.Error(error, "Permission probe cleanup also denied: " + pending);
                     }
                     catch (Exception error) { BridgeInspectionLog.Error(error, "Inspection probe cleanup: " + pending); }

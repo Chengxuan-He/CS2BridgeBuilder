@@ -23,7 +23,7 @@ Every projected boundary vertex has degree two; no selected projected edge has m
 
 ## Correction to the horizontal-only inventory
 
-LOD1 includes twelve road triangles with vertices at Y = 10.050048828125 m. A Y = 10 m horizontal-only filter omitted them and produced incomplete road outlines. The complete membership supersedes that filter for top-face coverage. The small height variation remains authored LOD geometry; identical XZ projection does not justify modifying its Y values.
+LOD1 includes twelve road triangles with vertices at $Y=10.050048828125$ m. A $Y=10$ m horizontal-only filter omitted them and produced incomplete road outlines. The complete membership supersedes that filter for top-face coverage. The small height variation remains authored LOD geometry; identical XZ projection does not justify modifying its Y values.
 
 The fixed road has 108 triangles, the positive moving leaf has 84, and the negative moving leaf has 84 at each LOD. Preserve the notched two-dimensional hinge boundary and its authored clearances. A single longitudinal split cannot reproduce this boundary. Vertical end faces share this atlas but are excluded from this top-face membership; their ownership and closure must be handled explicitly before removal.
 

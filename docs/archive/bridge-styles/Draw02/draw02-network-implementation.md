@@ -25,7 +25,7 @@ The DrawBridge02 network record from the installed game 1.6.2f1 is implemented i
 
 `ConvertSections` preserves each selected-road occurrence through the shared subsection conversion. `ApplyBridge` reproduces Draw02 segment, water-clearance and construction arrangement fields. `AddMechanismStates` appends the measured edge/node states to a private selected-road clone. `Placements` requires the generated Draw02 pillar and mechanism, plus the selected road outside connection, and retains the four authored placements.
 
-Unlike Draw01, the two Draw02 pillar placements use native Y=-0.9449999928474426, with Z=2.5 and Z=0 respectively. No Draw01 dimensions are substituted. All rotations, placement modes, flags and state-match values come from the Draw02 record.
+Unlike Draw01, the two Draw02 pillar placements use native $Y=-0.9449999928474426$, with $Z=2.5$ and $Z=0$ respectively. No Draw01 dimensions are substituted. All rotations, placement modes, flags and state-match values come from the Draw02 record.
 
 The original network-data increment was uncalled at that stage. The current source has
 `Draw02BridgeGenerator` and `Draw02NetworkAssembly`, which calls `Draw02NetworkData` for section
@@ -72,7 +72,7 @@ stacking bounds. It consumes `Draw02SourceRenders` and the immutable displacemen
 unfinished; this helper alone does not enable Draw02 creation.
 
 The source column consists of a front transverse wall, a ribbed rear wall, side returns and the
-negative-X control-room projection. The front clear span ends at X = +/-14.75; the rear centre
+negative-X control-room projection. The front clear span ends at $X=\pm 14.75$; the rear centre
 rib face spans +/-0.75, with the other ribs carried on their respective sides. Footing transverse
 interiors meet side returns at +/-15. These are Draw02 measurements, not Draw01 constants.
 The offline metaprogram also identifies side-facing coarse wall triangles and propagates rigid
@@ -178,9 +178,9 @@ the removal stage; it has not generated or visually validated a bridge.
 
 `Draw02TransverseMembers` records the 18 isolated transverse braces and 18 directly-under-road
 base strips in each of LOD0 and LOD1. The offline emitter identifies the native stations at
-Z = +/-4, 12, 20, 28, 36, 44, 52, 60 and 68 metres, then emits indexed Float32 coefficients.
+$\lvert Z\rvert\in\{4,12,20,28,36,44,52,60,68\}$ metres, then emits indexed Float32 coefficients.
 Braces stretch about the centre using each highest-detail member's own measured half-span.
-Base strips use X + sign(X) * delta. LOD1 retains those LOD0 spans even where simplification
+Base strips use $X+\operatorname{sign}(X)\Delta$. LOD1 retains those LOD0 spans even where simplification
 removed a 0.05 m outer cap; it does not renormalize the truncated member.
 
 The maps cover 5488/3352 original vertices. Offline checks cover disjoint membership, all 36
@@ -209,13 +209,13 @@ Release compilation, localization checks and deployment hash verification passed
 ## Moving shell replacement fragments (2026-10-19)
 
 `Draw02MovingShell` records source-triangle fragments for replacing the road-bearing upper skin
-of the two primary moving shell assemblies. Native cross-section inspection at Z=40 confirms that
+of the two primary moving shell assemblies. Native cross-section inspection at $Z=40$ confirms that
 the near/middle shell includes inner curbs above the road, while the far proxy raises the entire
-road to Y=10.5283203125. Top-only removal does not remove the proxy's residual side closures.
+road to $Y=10.5283203125$. Top-only removal does not remove the proxy's residual side closures.
 
-The offline recipe cuts the near/middle shell above the measured base top Y=9.699951171875.
+The offline recipe cuts the near/middle shell above the measured base top $Y=9.699951171875$.
 Their outer railings are separate native components. For LOD2 it first preserves the outer strips
-at X=+/-9.64990234375, including faces coplanar with those boundaries, then removes the raised
+at $X=\pm 9.64990234375$, including faces coplanar with those boundaries, then removes the raised
 interior above the same base top. Original positions/channels remain untouched; recorded edge
 interpolation supplies retained fragments through `MovableStructureModel`.
 
@@ -235,11 +235,11 @@ the recorded coefficient times the half-width delta through `Plan.constructedX`.
 interpolate widened endpoint positions to determine their X or classify geometry at runtime.
 
 This distinction matters at the under-road end closures: LOD0's inner girders are connected
-through the closure at Z=78.5..78.69921875, Y=9.330810546875..9.699951171875. The closure uses
+through the closure at $Z=78.5\ldots 78.69921875$, $Y=9.330810546875\ldots 9.699951171875$. The closure uses
 the base sign mapping while each side girder translates rigidly. The centre-reaching faces
 do not make the combined topology a single member to stretch. Interpolating endpoint sign
 weights instead of applying the construction point's recorded coefficient misplaces 8/8/6
-boundary vertices at LOD0/LOD1/LOD2; at delta=8 the largest errors are 6.29344/6.29344/5.05757 m.
+boundary vertices at LOD0/LOD1/LOD2; at $\Delta=8$ the largest errors are 6.29344/6.29344/5.05757 m.
 
 Offline checks cover finite coordinates, unchanged Y/Z, zero-delta identity and exact side
 displacement at deltas -0.5, 0, 2 and 8. Release compilation and all twelve localization checks
@@ -262,7 +262,7 @@ Emitter geometry invariants, Release compilation and all twelve localization che
 
 ## Prototype road separation (2026-10-19)
 
-The composed shell plan now removes the original lane separators at X=-3, 0 and 3 on each
+The composed shell plan now removes the original lane separators at $X=-3$, 0 and 3 on each
 leaf: six measured components per near/middle LOD, with 500/320 vertices per component and
 1512/960 triangles in total. The far proxy contains no separate separator components. This
 removal affects prototype road layout only; structural rails and independently sampled selected-road
@@ -399,7 +399,7 @@ evaluated selected road in mechanism coordinates. Draw02 sampling now shares tha
 physical/appearance partition selection and the material patch recipe. The left and right
 sidewalk UV origins use their respective selected outer edges; the measured prototype gradient
 0.3448246832512522 per metre remains unchanged. This preserves density while accommodating
-asymmetric sidewalk widths instead of assuming both outer edges are at +/- (9.5 + delta).
+asymmetric sidewalk widths instead of assuming both outer edges are at $\pm(9.5+\Delta)$.
 The original symmetric layout yields the previous UV origins within numerical precision.
 An absent sidewalk has no corresponding evaluated surface and does not acquire replacement
 geometry from this layout class.
@@ -421,7 +421,7 @@ enter the factory-owned persistence graph; no runtime controller or mechanism ch
 The shared helper is the former Draw01 implementation with only its class/location changed.
 
 The structural investigation also confirms that the independent near/middle long parts around
-X=+/-3 m are the already removed lane separators, not sidewalk rails. Outer railing components
+$X=\pm 3$ m are the already removed lane separators, not sidewalk rails. Outer railing components
 remain separate in those LODs; the far shell preserves its recorded outer strips. Fixed-platform
 side faces still need their measured closure treatment. Build and localization checks pass;
 barrier behavior in a generated Draw02 remains part of the later native batch acceptance.
@@ -443,7 +443,7 @@ source-wrapper parameters were changed to explicit roots/LOD arrays to fit this 
 
 This is a connected implementation increment, not a completion or visual acceptance claim.
 Fixed-platform side closures and selected sidewalk geometry remain under investigation. The
-central linkage still rejects half-width deltas <= -0.200000762939453125 m; that narrowing
+central linkage still rejects half-width deltas $\le-0.200000762939453125$ m; that narrowing
 limitation must not be reported as general road-width support. Build and localization checks
 pass; execution, native rendering/motion and cold-load checks remain unverified until the
 requested batch acceptance. Other mechanism generators remain outstanding.
@@ -469,7 +469,7 @@ narrowing limitation. Native batch acceptance remains pending.
 The previous top-removal table selected entire upward planes. The fixed service platforms
 outside the measured road corridor share the sidewalk top plane, so that table also removed
 48 LOD0 and 40 LOD1 exterior platform triangles. These platforms are part of the fixed
-structure, outside X = +/-9.5 m; selected-road conversion cannot replace them. This is distinct
+structure, outside $X=\pm 9.5$ m; selected-road conversion cannot replace them. This is distinct
 from the unresolved adaptation of sidewalk slabs inside the road corridor.
 
 `Draw02RoadTops.py` now retains those original faces. The native far proxy combines road and
@@ -557,7 +557,7 @@ measured BottomInner/BottomOuter/BottomEdge variants (families 0..6, nineteen LO
 meshes) lie below the selected road: maximum Y is -0.3000030517578125 m or lower.
 The 3.5 m BottomEdge allocation is load-bearing understructure, not an authored
 walkable slab. Families 7/8 are the 0.6 m exterior side/safety structure, with native
-Y=-0.9499969482421875..1.5 m. Their occurrences sit outside the complete road
+$Y=-0.9499969482421875\ldots 1.5$ m. Their occurrences sit outside the complete road
 allocation in the recorded overhead section layout. Neither classification alone
 authorizes deletion when an elevated road has no Sidewalk section.
 

@@ -13,7 +13,7 @@ static class AtomicLocaleCheck
         var previous = AssetDatabase.user;
         var db = AssetDatabase.user = new Database();
         var owner = "b" + Guid.NewGuid();
-        var entry = new BridgeAssetInfo(owner, "Initial publication");
+        var entry = new BridgeAssetInfo(owner, "Initial publication", "Dam");
         var path = BridgePrefabPersistence.ResourcePath(owner + "-en-US", "Locales").Path;
         var folder = Path.GetDirectoryName(path)!;
         Directory.CreateDirectory(folder);
@@ -60,6 +60,26 @@ static class AtomicLocaleCheck
         Require(BridgeNativePresentation.Save(entry, out var error), error);
         Require(db.Items.OfType<LocaleAsset>().Single(a => a.path == path).id.guid.ToString() == original,
             "Native registration changed the orphan sidecar's identity");
+        void CheckDam(string label)
+        {
+            foreach (var asset in db.Items.OfType<LocaleAsset>())
+            {
+                var text = asset.data.entries;
+                Require(text[$"Assets.NAME[{owner}_PowerPlant]"] == label &&
+                    text[$"Assets.NAME[{owner}]"] == label &&
+                    text[$"Assets.DESCRIPTION[{owner}_PowerPlant]"] == text[$"Assets.DESCRIPTION[{owner}]"] &&
+                    !text.ContainsKey("Assets.NAME[HydroelectricPowerPlant01]"),
+                    "Dam tooltip must follow its owner without changing the native power plant");
+            }
+        }
+        CheckDam(entry.DisplayName);
+        var rootCid = Path.Combine(BridgePrefabPersistence.Root, owner, "Prefabs", "Bridge.Prefab.cid");
+        Directory.CreateDirectory(Path.GetDirectoryName(rootCid)!);
+        File.WriteAllText(rootCid, Guid.NewGuid().ToString("N"));
+        var renamed = new BridgeAssetInfo(owner, "Renamed dam", "Dam");
+        Require(BridgeNativePresentation.Save(renamed, out error, () => true, entry.DisplayName), error);
+        CheckDam(renamed.DisplayName);
+        Console.WriteLine("PASS dam root and private plant names, descriptions and rename in all 12 locales");
         var complete = Directory.GetFiles(folder).ToDictionary(file => file, File.ReadAllBytes);
         Require(complete.Count == 24 && db.Items.Count == 12 && db.dataSource.Paths.Count == 12,
             "Expected 12 complete registered locale pairs");

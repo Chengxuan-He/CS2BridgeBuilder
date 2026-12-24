@@ -7,8 +7,8 @@
 
 The far emitter now checks the complete composed 536-triangle output after each
 of its four width transforms, rather than checking only source clipping. All 140
-retained deck-level upward triangles at Y=10.356689453125 m stay wholly outside
-X=+/-(12.5 + half-width delta), within source interpolation tolerance of 2 micrometres.
+retained deck-level upward triangles at $Y=10.356689453125$ m stay wholly outside
+$X=\pm(12.5+\text{half-width delta})$, within source interpolation tolerance of 2 micrometres.
 Checks pass at half-width deltas -0.1, 0, 2 and 8 m. Thus the retained far shoulder
 does not cover the selected carriageway or sidewalk in these cases. The far shell
 has no independent raised joint counterpart to add or separately resize.
@@ -56,8 +56,8 @@ not independent sidewalk-only slabs. The retained source components are near
 Each side contributes 14 triangles. The centre contributes 12 near / 10 middle
 triangles, giving 160/152 total joint triangles. Vertex ownership is exclusive to
 these components, and none of their faces overlap the existing road-removal mask.
-The sidewalk top is Y=10.208984375 m, with an inner step at |X|=9.389892578125 m.
-The carriageway bevel extends to |X|=9.407958984375 m at its lower edge; this
+The sidewalk top is $Y=10.208984375$ m, with an inner step at $\lvert X\rvert=9.389892578125$ m.
+The carriageway bevel extends to $\lvert X\rvert=9.407958984375$ m at its lower edge; this
 0.01806640625 m bevel must not be mistaken for an additional sidewalk width.
 
 The current own-span end-strip transform still stretches these sidewalk ends with
@@ -74,7 +74,7 @@ adds no UI text or runtime behavior and does not establish game acceptance.
 `Draw03BridgeGenerator` now connects the reconstructed source graph, closed-pose
 sampling, road preparation, all-LOD mechanism structure, paint, stacking supports,
 ordinary pillars, fixed approaches and native network assembly. The source road
-width is 25 m and the closed road frame is Y=10 m. Sampling replaces Bottom and
+width is 25 m and the closed road frame is $Y=10$ m. Sampling replaces Bottom and
 Side layers. Column and footing use the Draw03 support API's explicit false/true
 footing argument, rather than another style's opposite boolean convention.
 
@@ -96,7 +96,7 @@ binary was replaced and no existing generated asset was changed by this incremen
 
 Current correction (2026-10-21): the first-strip-only widening described below is
 superseded by the user's complete fixed-truss stretch requirement. Families 0–3
-scale local X and native piece widths by `1 + halfWidthDelta / 12.5`; family 4
+scale local X and native piece widths by $1+\frac{\mathrm{halfWidthDelta}}{12.5}$; family 4
 retains its width. Native layout distributes the scale across all structural
 strips, with no centre-gap expansion. The old central-brace override is no longer
 called. All three LODs retain source topology, Y/Z, materials and native behavior.
@@ -134,21 +134,21 @@ no native-game acceptance is claimed or requested before the bridge batch.
 
 `Draw03ApproachGeometry.py` now emits the five-family, three-LOD geometry plan.
 The connected first-strip shell includes the road-bottom base/end closure and
-attached longitudinal members. Its measured bridge-centre vertices stay at X=0;
+attached longitudinal members. Its measured bridge-centre vertices stay at $X=0$;
 all positive-side shell vertices translate by the half-width delta. This applies
 the base sign mapping instead of scaling the entire connected shell. It also keeps
 side longitudinal members and the independent connector bodies rigid. The central
 V braces use their separate own-span maps. All other strip meshes retain their
 local coordinates and depend on the native section cursor for rigid translation.
 
-The first-strip origin must move from 1.5 to 1.5 + delta/2, and only its width
+The first-strip origin must move from 1.5 to $1.5+\frac{\Delta}{2}$, and only its width
 increases by delta. The other four positive-side origins move by delta. Mirrored
 occurrences produce the opposite side. These placement requirements are still to
 be wired through the approach layout/assembler, not inferred at runtime.
 
 The first shell has 605/410/120 vertices and 164/100/22 centre vertices at LOD0/1/2.
-The nearest non-centre detailed shell coordinate is X=2 m. The plan rejects
-half-width delta <= -2 m rather than publishing an intersecting base; unrestricted
+The nearest non-centre detailed shell coordinate is $X=2$ m. The plan rejects
+$\text{half-width delta}\le-2$ m rather than publishing an intersecting base; unrestricted
 narrow-road compatibility remains unfinished. End-only triangles number 16/14/8,
 with 289/192/96 remaining shell triangles in the first strip. All fifteen original
 mesh vertex and triangle counts are preserved; no subdivisions are introduced.
@@ -169,8 +169,8 @@ profiles per station, representing the same complete mirrored brace. The near/mi
 half-span is 2.626800537109375 m; far retains its authored 2.62939453125 m extent.
 
 The transform operates in first-strip local coordinates. Its native positive-half
-origin is X=1.5 m. When the strip width increases by the bridge half-width delta,
-its origin moves by delta/2; the emitted local transform subtracts that displacement
+origin is $X=1.5$ m. When the strip width increases by the bridge half-width delta,
+its origin moves by $\frac{\Delta}{2}$; the emitted local transform subtracts that displacement
 so the complete brace still stretches about the bridge centre according to its own
 span. The native inverted occurrence supplies the opposite half. The eventual layout
 caller must retain this origin contract. No prototype Prefab lookup or runtime
@@ -189,7 +189,7 @@ at every LOD. Release compilation and localization checks pass. This stage has n
 user-visible text and does not alter existing assets or persistence.
 
 The combined first/second/last strips also contain a connected end/longitudinal shell
-spanning X=-9 to +9 m. Connectivity alone must not classify that entire shell as one
+spanning $X=-9$ to +9 m. Connectivity alone must not classify that entire shell as one
 stretchable part. Its end closures and longitudinal members still require separate
 mapping before the full approach assembler and final Draw03 route can be connected.
 Human native-game validation remains deferred to the bridge batch.
@@ -197,8 +197,8 @@ Human native-game validation remains deferred to the bridge batch.
 ## Ordinary pillar assembly and approach inputs (2026-10-20)
 
 `Draw03FarNetPillars.py` records the native merged far top/column shells. The detailed
-side-part envelopes are X=+/-4.672607421875 m for the top rim and
-X=+/-0.373199462890625 m for the side-brace endpoints. Far faces crossing these
+side-part envelopes are $X=\pm 4.672607421875$ m for the top rim and
+$X=\pm 0.373199462890625$ m for the side-brace endpoints. Far faces crossing these
 boundaries are subdivided offline; original vertices and surfaces remain intact,
 and new edge vertices retain interpolated source channels. Outside regions translate
 rigidly while the merged central connection region extends between the boundaries.
@@ -273,7 +273,7 @@ unchanged. Native materials, UVs and other vertex channels follow the existing g
 writer. No original prototype network Prefab is needed by this stage.
 
 `Draw03FarSupports.py` records the detailed inner side-body envelopes at
-X=+/-11.728759765625 m (column moulding) and +/-10.161376953125 m (footing toe).
+$X=\pm 11.728759765625$ m (column moulding) and +/-10.161376953125 m (footing toe).
 All detailed side-body vertices lie outside these envelopes. The native coarse shell
 merges parts across these boundaries, so only crossing faces are subdivided. Outer
 regions translate rigidly; the central connecting region extends between the two
@@ -371,8 +371,8 @@ faces into the research file `draw03-support-panel-profiles.json`.
 
 Neither detailed level has a face spanning both nonzero sides of the centre seam.
 Both far meshes omit all detailed centre vertices. The column's far inner wall
-vertices also move to approximately X=+/-9.6604 at Z=83.205078125, whereas its
-detailed inner column boundary is X=+/-12.1201171875 at that wall. Consequently a
+vertices also move to approximately $X=\pm 9.6604$ at $Z=83.205078125$, whereas its
+detailed inner column boundary is $X=\pm 12.1201171875$ at that wall. Consequently a
 sign-only far mapping would deform full-span faces, and copying detailed vertex
 ranges is invalid. This evidence must inform the separate far boundary recipe;
 the audit does not authorize a uniform scale, inferred runtime classification or
@@ -382,7 +382,7 @@ claim that far support generation is finished.
 
 The implementation preserves selected-road sections and their own condition groups through the shared subsection converter. It also applies the recorded Bridge fields, appends native edge/node states to a private selected-road clone, and returns the four measured object placements with caller-supplied private pillar/mechanism and selected-road outside connection.
 
-Draw03 has segment length 152, water elevation 10, and two pillar placements at native Y=-6.550000190734863 with Z=5 and Z=0. These are independent measurements; Draw01/Draw02 offsets are not reused. Every placement rotation, mode and flag is retained.
+Draw03 has segment length 152, water elevation 10, and two pillar placements at native $Y=-6.550000190734863$ with $Z=5$ and $Z=0$. These are independent measurements; Draw01/Draw02 offsets are not reused. Every placement rotation, mode and flag is retained.
 
 The source was authored on `bridge/draw-03` in an isolated worktree. The unchanged shared subsection converter is supplied from dev for compilation, without copying another bridge's uncommitted source. Only this new Draw03 source and document belong to the style commit.
 
@@ -398,7 +398,7 @@ through the existing persistence ownership path. The two original pillar offsets
 
 `StructurePlacements` deliberately excludes the prototype's outside-connection entry.
 The selected network retains its own connection object, position, rotation and conditions;
-the prototype road's Y=5 anchor is not imposed on another selected network. Existing
+the prototype road's $Y=5$ anchor is not imposed on another selected network. Existing
 non-elevated attachments also survive, while elevated support placements are replaced.
 Existing selected-network edge/node state arrays are extended rather than overwritten.
 
@@ -428,7 +428,7 @@ The old 78 m road-width entry counted the three mutually exclusive section branc
 parallel strips. The audited network 118597 contains eleven lateral groups, each repeated
 for three conditions. Native pieces 79451/79454/79457 have width 3 m and piece 79448 has
 width 3.5 m: six carriageways plus two sidewalks give 25 m. The two 0.5 m outward strips
-(piece 79460) are excluded from road-surface width. Main-mesh sidewalk tops end at X=+/-12.5 m,
+(piece 79460) are excluded from road-surface width. Main-mesh sidewalk tops end at $X=\pm 12.5$ m,
 providing an independent geometric cross-check. `DrawBridge03` now uses this 25 m value;
 unmeasured BXP variants are not changed. This affects new variant selection/width fitting,
 not saved bridge geometry or UUID/CID identities.
@@ -443,8 +443,8 @@ measured width without claiming that its catalogue or generator route is complet
 ## Native road motion boundaries
 
 `Draw03RoadPartitions.py` verifies the original near Geometry hash and reads its native
-triangle/bone records. At each of Y=10 and Y=10.199951171875 m, forty top faces belong
-to each moving leaf. Their hinge ends lie at Z=+/-80.015625 m; the fixed top faces begin
+triangle/bone records. At each of $Y=10$ and $Y=10.199951171875$ m, forty top faces belong
+to each moving leaf. Their hinge ends lie at $Z=\pm 80.015625$ m; the fixed top faces begin
 at +/-80.041015625 m. The centre half-gap is 0.02740478515625 m for carriageway and
 0.02741241455078125 m for sidewalk. These independent Draw03 measurements are not
 inferred from skeleton bounds, which also contain structures beyond the road edges.
@@ -501,8 +501,8 @@ Release and localization checks pass; full structural/render integration remains
 ## Rollers and full-width leaf axles
 
 The positive-leaf axle is disconnected at a 0.000049591064453125 m source coordinate
-seam: its left half ends at X=-0.00002288818359375 m and right half begins at
-X=0.000026702880859375 m. The negative-leaf counterpart is connected. Offline inspection
+seam: its left half ends at $X=-0.00002288818359375$ m and right half begins at
+$X=0.000026702880859375$ m. The negative-leaf counterpart is connected. Offline inspection
 of the cylindrical parts therefore supersedes raw connected-component side classification:
 both positive halves are excluded from rigid side ranges and handled as one full-width axle.
 No source vertex is welded or moved to close that original coordinate seam.
@@ -510,7 +510,7 @@ No source vertex is welded or moved to close that original coordinate seam.
 `Draw03Shafts.py` emits six own-span maps: four fixed rollers (crossing records 4, 5,
 92, 93), the negative leaf axle (91), and the positive axle assembled from near parts
 268/270 or middle parts 272/274. Fixed rollers span 24.5615234375 m; each leaf axle spans
-X=+/-13.215576171875 m. The six parts retain bones 0/0/0/0/2/1 and cover 23,016 near
+$X=\pm 13.215576171875$ m. The six parts retain bones 0/0/0/0/2/1 and cover 23,016 near
 and 16,937 middle vertices. Each part stretches over its own recorded span, preserving
 native Y/Z, source triangles and all non-position channels. Four-width checks verify full
 face ownership, unchanged bone membership and positive winding. This resolves the detached
@@ -557,7 +557,7 @@ intact. The four-width geometry checks and Release/localization checks pass afte
 
 `Draw03Bases.py` records crossing components 0, 1, 3, 88 and 90: two positive-leaf
 base halves, the negative-leaf base and the two fixed end bases. These are the bodies
-immediately below the road, spanning X=+/-12.5 m and Y=7.562744140625 to approximately
+immediately below the road, spanning $X=\pm 12.5$ m and $Y=7.562744140625$ to approximately
 9.96924 m. They are not the lower fixed support platforms. Near/middle bounds match
 exactly, despite different tessellation. The tables cover 19,436/19,858 vertices and
 retain original bones 1/1/0/2/0 and complete source triangle membership.
@@ -617,8 +617,8 @@ no new user-facing text or persistence changes were introduced.
 
 `Draw03FixedPlatforms.py` now handles records 6/94 separately from the road-adjacent
 bases. Source plan and elevation views identify the central wall's original panel edges
-at X=+/-10.37841796875 m. The detailed mesh already has complete rings there, including
-the front/back wall planes at |Z|=83.205078125 and 88 m. Lateral shoulders, rounded
+at $X=\pm 10.37841796875$ m. The detailed mesh already has complete rings there, including
+the front/back wall planes at $\lvert Z\rvert=83.205078125$ and 88 m. Lateral shoulders, rounded
 ends and support legs retain their shapes under rigid translation. The connecting wall
 uses its own measured span; the entire connected platform is not uniformly stretched.
 
@@ -641,8 +641,8 @@ native road regions, merged far structures and complete generator integration re
 `Draw03RoadReplacement.py` records the complete original moving road/curb regions
 (crossing records 74/162, 128 faces each) and the in-corridor fixed road/curb regions
 (records 2/89, 28 faces each). Both detailed LODs therefore remove 312 faces. These
-regions occupy |X| <= 12.5 m between Y=10 and 10.199951171875 m. Each fixed region
-starts at |Z|=80.041015625 m. Selection is offline; emitted runtime records validate
+regions occupy $\lvert X\rvert\le 12.5$ m between $Y=10$ and 10.199951171875 m. Each fixed region
+starts at $\lvert Z\rvert=80.041015625$ m. Selection is offline; emitted runtime records validate
 source triangle indices and never infer membership from coordinates or materials.
 
 The fixed records also contain exterior edges. None of their triangles crosses the
@@ -670,12 +670,12 @@ native rendering, motion, persistence or cold-load acceptance.
 `Draw03FarStructure.py` consumes the original 684-vertex, 448-triangle far main mesh.
 Its six parts are two fixed platform shells, two side control rooms and two moving
 leaf shells. Native bones remain 0/0/0/0/2/1. Control rooms translate rigidly; the fixed
-platforms use the detailed central wall boundary at X=+/-10.37841796875 m. Their lateral
+platforms use the detailed central wall boundary at $X=\pm 10.37841796875$ m. Their lateral
 supports and rounded ends translate rigidly. Each moving proxy uses its own original
 half-width (12.992919921875 or 12.923583984375 m), preserving native asymmetry and Y/Z.
 
-Forty-eight broad top faces at Y=10.356689453125 contain road and exterior shoulders.
-Only their interiors inside X=+/-12.5 m are removed; each retains measured outer fragments.
+Forty-eight broad top faces at $Y=10.356689453125$ contain road and exterior shoulders.
+Only their interiors inside $X=\pm 12.5$ m are removed; each retains measured outer fragments.
 Constructed shoulder-edge vertices translate rigidly with the side, preserving shoulder
 width. Fixed platform faces spanning the central-wall boundary receive separate necessary
 subdivision. The complete recipe contains eighty fragment replacements and 160 interpolated
@@ -727,7 +727,7 @@ The approach piece meshes are not the complete fixed structure. The main mechani
 also contains 92 bone-zero end-truss components in each detailed LOD: longitudinal
 beams, diagonal members and riveted bearing/connection plates. These were previously
 left on rigid side translation or independent centre-member stretching. They now
-use the same `x + (x / 12.5) * delta` mapping as the complete deck truss, through
+use the same $x+\frac{x}{12.5}\Delta$ mapping as the complete deck truss, through
 `Draw03Truss.py` and its DLL-embedded membership ranges. This adds 4,680 near and
 4,239 middle vertices without changing their bone, Y/Z, UVs, materials or topology.
 The far native mesh represents these details as one merged support shell; it contains

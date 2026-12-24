@@ -182,7 +182,7 @@ immutable total/span, and a custom epsilon range would be a policy-changing work
 GeometrySystem (`artifacts/native-bridge-lengths/native/Game.Net.GeometrySystem.cs`)
 uses the maximum of edge and node composition offsets, together with node shape, intersections,
 minimum offsets and slope/width terms. For example, `LimitHeightDelta` includes
-`max(edge.NodeOffset,node.NodeOffset) + abs(slope)*edge.Width*0.25`. Do not treat NodeOffset as a
+$\max(\mathrm{edge.NodeOffset},\mathrm{node.NodeOffset})+\lvert\mathrm{slope}\rvert\cdot\mathrm{edge.Width}\cdot0.25$. Do not treat NodeOffset as a
 constant length subtracted from both ends in all configurations. Deforming structure and rigid
 endpoint objects must use the same realized native geometry.
 
@@ -204,9 +204,9 @@ selects and composes `NetPieceObjects`, respecting section requirements, offsets
 cross-sectional deduplication. Spacing X is a deduplication distance; Z is the longitudinal interval,
 not a command to repeat in a 2D grid. SecondaryObjectSystem.CreateSecondaryEdgeObjects (`artifacts/native-bridge-lengths/native/Game.Objects.SecondaryObjectSystem.cs`)
 uses the actual composed curve length, phase range, minimum length, probability and orientation.
-Without the avoidance-spacing branch, ordinary count is `floor(L/s+0.5)` with its small-count
+Without the avoidance-spacing branch, ordinary count is $\left\lfloor\frac{L}{s}+0.5\right\rfloor$ with its small-count
 fallback and step `L/count`; EvenSpacing adjusts endpoint contributions, subtracts one count and
-uses `L/(count+1)` with a half-step phase. Endpoint contributions are bounded by `s/3`, not by a
+uses $\frac{L}{\mathrm{count}+1}$ with a half-step phase. Endpoint contributions are bounded by $\frac{s}{3}$, not by a
 fixed source NodeOffset. Avoid-spacing, flags and node object arbitration remain native behavior.
 For example, an ordinary 64 m curve with interval 14 and phase zero gives five candidate stations
 at 0, 12.8, 25.6, 38.4 and 51.2 m before offsets, not a 14 m constant grid. This numerical example

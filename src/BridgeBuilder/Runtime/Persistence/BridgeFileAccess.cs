@@ -13,6 +13,19 @@ namespace BridgeBuilder.Runtime;
 // File.Exists/Directory.Exists hide access errors, which must never authorize asset retirement.
 internal static class BridgeFileAccess
 {
+    internal static void MarkPermission(Exception error, string operation, string path)
+    {
+        if (!error.Data.Contains("CS2Mods.Shared.FilePermission"))
+            error.Data["CS2Mods.Shared.FilePermission"] = operation + ": " + path;
+    }
+
+    internal static bool IsPermission(Exception error) =>
+        error is UnauthorizedAccessException || (error is System.Security.SecurityException &&
+            error.Data.Contains("CS2Mods.Shared.FilePermission"));
+
+    internal static bool RequiredPermission(Exception error) =>
+        error is BridgeRequiredFilePermissionException || error.Data.Contains("CS2Mods.Shared.FilePermission");
+
     internal static StringComparison PathComparison => Path.DirectorySeparatorChar == '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
     internal static StringComparer PathComparer => Path.DirectorySeparatorChar == '\\' ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
     internal static string Logical(string path) => path.StartsWith(@"\\?\UNC\", PathComparison)
@@ -131,28 +144,28 @@ internal static class BridgeFileAccess
         catch (FileNotFoundException) { return false; }
         catch (DirectoryNotFoundException) { return false; }
         catch (Exception error) when (error is UnauthorizedAccessException or System.Security.SecurityException)
-        { throw new BridgeRequiredFilePermissionException("read", path, error); }
+        { MarkPermission(error, "read", path); throw; }
         catch { ReadFailures++; throw; }
     }
     internal static string ReadText(string path)
     {
         try { return File.ReadAllText(Native(path)); }
         catch (Exception error) when (error is UnauthorizedAccessException or System.Security.SecurityException)
-        { throw new BridgeRequiredFilePermissionException("read", path, error); }
+        { MarkPermission(error, "read", path); throw; }
         catch { ReadFailures++; throw; }
     }
     internal static byte[] ReadBytes(string path)
     {
         try { return File.ReadAllBytes(Native(path)); }
         catch (Exception error) when (error is UnauthorizedAccessException or System.Security.SecurityException)
-        { throw new BridgeRequiredFilePermissionException("read", path, error); }
+        { MarkPermission(error, "read", path); throw; }
         catch { ReadFailures++; throw; }
     }
     internal static FileStream OpenRead(string path)
     {
         try { return File.OpenRead(Native(path)); }
         catch (Exception error) when (error is UnauthorizedAccessException or System.Security.SecurityException)
-        { throw new BridgeRequiredFilePermissionException("read", path, error); }
+        { MarkPermission(error, "read", path); throw; }
         catch { ReadFailures++; throw; }
     }
 

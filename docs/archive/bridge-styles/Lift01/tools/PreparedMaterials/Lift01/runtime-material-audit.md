@@ -40,7 +40,7 @@ cannot simply be deleted under the no-new-material rule.
 ### Selected-road periodic units are not shared for Lift01
 
 `MovableSurfaceAtlas.Compose` marks genuinely periodic selected-road charts at
-the `period > 0` branch. The later `periodicUnits` dictionary initializes its key
+the $\mathrm{period}>0$ branch. The later `periodicUnits` dictionary initializes its key
 to the chart object. Its value-based recipe key is only built when
 `c.NativeRoad && c.RoadSource != null` and the prototype-asphalt replacement applies.
 Lift01's `RoadSource` is null, so its selected-road periodic charts retain object

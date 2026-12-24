@@ -42,7 +42,7 @@ Prototype: `PedestrianBridgeCoveredWood01 Section` in `PedestrianBridgeCoveredWo
 | LOD1 | PedestrianBridgeCoveredWood01Cover_LOD1_9a6210a3c2b36fe34abf99311c03c593.Geometry | 6563 | 189 |
 | LOD2 | PedestrianBridgeCoveredWood01Cover_LOD2_d4af66f1043b4287b5d5484901b2057b.Geometry | 444 | 0 |
 
-The full-detail prototype has 17 separate rectangular central columns. Each has left/right bounds `[-0.08231163, 0.08231163]` m and vertical bounds `[0.15230179, 4.4311523]` m. The columns run along the bridge; every complete column crosses x=0. Corresponding LOD1 vertices inherit the full-detail coordinate classification. Prototype LOD2 has no central columns, only roof-centerline vertices at x=0; additional LOD components must not be invented.
+The full-detail prototype has 17 separate rectangular central columns. Each has left/right bounds `[-0.08231163, 0.08231163]` m and vertical bounds `[0.15230179, 4.4311523]` m. The columns run along the bridge; every complete column crosses $x=0$. Corresponding LOD1 vertices inherit the full-detail coordinate classification. Prototype LOD2 has no central columns, only roof-centerline vertices at $x=0$; additional LOD components must not be invented.
 
 The actual old generated sample is the user-created `一块板六车道_CoveredWood`, on a 40 m road. Its original export report records a structural widening of 32 m. The actual files are `PedestrianBridgeCoveredWood01 Section 32 Piece.Geometry` and its two LODs. They were read before cleanup and retained at `C:/Users/admin/Documents/Codex/2026-09-01/qi/outputs/trussarch01-before-fix-20260919/BridgeBuilder`.
 
@@ -53,7 +53,7 @@ Vertex correspondence showed that the same rectangular column in full detail and
 1. Added `GeometryMetaprogram --covered-wood-columns <Blob.cok>` to identify the 17 columns in the actual prototype, review centerline crossing and constant rectangular boundaries, and emit exact vertex ranges and prototype spans.
 2. LOD1 vertex identities inherit the full-detail prototype classification; LOD2 explicitly records empty ranges, preserving prototype simplification.
 3. `CoveredWoodColumnData` stores generated immutable parameters. Runtime uses no height threshold, topology inference or nearest-point search.
-4. `CoveredWoodGeometry` stretches each recorded complete column against its own constant span, applying the same rule at every height to remove the wedge. Under the then-applied contract rule for parts crossing x=0, 32 m of widening added 32 m to the original complete column width; it did not force thin columns or resize below-deck piers to road width. This first-revision behavior was superseded as described above.
+4. `CoveredWoodGeometry` stretches each recorded complete column against its own constant span, applying the same rule at every height to remove the wedge. Under the then-applied contract rule for parts crossing $x=0$, 32 m of widening added 32 m to the original complete column width; it did not force thin columns or resize below-deck piers to road width. This first-revision behavior was superseded as described above.
 5. Other parts, y/z coordinates, indices, materials and original vertex channels are preserved. Missing or mismatched mappings return failure before writing the affected geometry. No explicit runtime throw was added.
 
 ## Validation limits

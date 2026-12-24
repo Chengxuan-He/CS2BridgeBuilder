@@ -92,7 +92,8 @@ internal sealed class ExportReport
             {
                 firstCause ??= cause;
                 // A general security exception says nothing about the resource involved.
-                // File APIs translate explicit access denials at the operation boundary.
+                // Only explicit file operations can identify a file security denial.
+                if (cause is System.Security.SecurityException && cause.Data.Contains("CS2Mods.Shared.FilePermission")) return cause;
                 if (cause is not (InvalidDataException or EndOfStreamException or FileLoadException)
                     && cause is (IOException or UnauthorizedAccessException)) return cause;
                 innerCause = null;

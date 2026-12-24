@@ -28,7 +28,7 @@ the measured lane centers, narrow-lane crop limits, native density and gap phase
 
 1. Each real lane or gap interval receives an unbanded immutable native unit from
    `Draw03RoadWearUnits.ForBand`.
-2. The plane at each interior band endpoint is `dot(V, position) + V.w - end = 0`.
+2. The plane at each interior band endpoint is $\operatorname{dot}(V,\mathrm{position})+V_w-\mathrm{end}=0$.
    A balanced binary tree passes these actual appearance boundaries to the existing
    road clipper. It never inserts planes for individual texture repeats.
 3. The clipper preserves interpolated position, normal, tangent, original UV/color
@@ -47,7 +47,7 @@ receiver coordinates are not new material keys.
 The entire road layout is not a repeated pattern. Its first and last appearance
 domains extend the outer gap's affine map beyond their bounds. This retains the
 gap's density and local phase through endpoint roundoff, rather than wrapping all
-lanes at normalized V=0/1. The collected actual source span covers all LOD vertices;
+lanes at normalized $V=0$ or $V=1$. The collected actual source span covers all LOD vertices;
 physical clipping and subsequent interpolation cannot create a new lateral extremum
 except for float rounding. Sidewalk patches and no-car-lane inputs remain unchanged.
 

@@ -20,10 +20,10 @@ internal sealed class BridgeAssetEdits
         var prefix = Path.GetFullPath(BridgeFileAccess.Logical(gameRoot)).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
         var logical = BridgeFileAccess.LogicalUnder(path, gameRoot);
         if (!logical.StartsWith(prefix, BridgeFileAccess.PathComparison))
-            throw new IOException("Palette backup source outside game storage: " + path);
+            throw new BridgePathConflictException("Palette backup source outside game storage: " + path);
         var target = Path.Combine(backup, "Appearance", logical.Substring(prefix.Length));
         if (BridgeFileAccess.WithinAssetStorage(target, gameRoot))
-            throw new IOException("Palette backup aliases asset storage.");
+            throw new BridgePathConflictException("Palette backup aliases asset storage.");
         var bytes = BridgeFileAccess.ReadBytes(path);
         Directory.CreateDirectory(BridgeFileAccess.Native(Path.GetDirectoryName(target)!));
         using var output = new FileStream(BridgeFileAccess.Native(target), FileMode.CreateNew, FileAccess.Write, FileShare.None);
@@ -79,9 +79,9 @@ internal sealed class BridgeAssetEdits
             catch (Exception error) { errors.Add(error); }
         }
         if (errors.Count == 1) return;
-        var details = new AggregateException("Asset edit failed and rollback was incomplete.", errors);
-        var denied = errors.OfType<UnauthorizedAccessException>().FirstOrDefault();
-        if (denied != null) throw new BridgeRequiredFilePermissionException("restore", denied.Message, details);
-        throw details;
+        failure.Data["RollbackFailures"] = errors.Skip(1).ToArray();
+        if (errors.Any(BridgeFileAccess.IsPermission))
+            BridgeFileAccess.MarkPermission(failure, "restore", failure.Message);
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
     }
 }

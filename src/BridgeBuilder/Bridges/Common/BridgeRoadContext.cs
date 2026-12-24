@@ -16,7 +16,7 @@ internal sealed class BridgeRoadContext
     internal readonly CompositionFlags Flags;
     internal readonly CompositionFlags Handedness;
     internal readonly float Width, ExtensionWidth;
-    internal readonly float LowerHeight;
+    internal readonly float LowerHeight, SurfaceHeight;
     internal readonly (string Name, float Width)[] Sections;
 
     internal BridgeRoadContext(NetGeometryPrefab source, PrefabSystem prefabs,
@@ -30,14 +30,30 @@ internal sealed class BridgeRoadContext
             prefabs.EntityManager.GetComponentData<NetGeometryData>(SourceEntity).m_Flags, leftHandTraffic);
         Flags = BridgeRoadWidthSystem.ElevatedFlags(source, Handedness);
         var sections = new List<(string Name, float Width)>();
-        var lowerHeight = 0f;
+        float lowerHeight = 0f, surfaceHeight = 0f;
         Width = widths.Read(source, null, sections, selectedFlags: Flags,
-            lowerHeight: value => lowerHeight = value);
+            lowerHeight: value => lowerHeight = value, surfaceHeight: value => surfaceHeight = value);
         if (!(Width > 0f && Width <= float.MaxValue))
             throw new InvalidOperationException($"No measurable elevated surface for '{source.name}'.");
         LowerHeight = lowerHeight;
+        SurfaceHeight = surfaceHeight;
         Sections = sections.ToArray();
         ExtensionWidth = widths.Read(source, null, extensions: true, selectedFlags: Flags);
+    }
+
+    // Only the clone owns the packed layout. The source entity continues to
+    // identify the original road for sampling and dependency resolution.
+    internal BridgeRoadContext(BridgeRoadContext source, float width, (string Name, float Width)[] sections)
+    {
+        Source = source.Source;
+        SourceEntity = source.SourceEntity;
+        Flags = source.Flags;
+        Handedness = source.Handedness;
+        LowerHeight = source.LowerHeight;
+        SurfaceHeight = source.SurfaceHeight;
+        Width = width;
+        Sections = sections;
+        ExtensionWidth = 0f; // Already included in the packed width.
     }
 
     // Native CompositionSelectSystem.GetHandednessFlags. This request snapshot
@@ -130,6 +146,13 @@ internal sealed class BridgeRoadGeneration : IDisposable
     }
     internal IReadOnlyDictionary<NetGeometryPrefab, BridgeRoadContext> Capture()
         => new Dictionary<NetGeometryPrefab, BridgeRoadContext>(_sources);
+    internal static void SetPackedLayout(NetGeometryPrefab clone, float width, (string Name, float Width)[] sections)
+    {
+        var context = Find(clone);
+        if (context != null && !ReferenceEquals(clone, context.Source))
+            _current!._sources[clone] = new BridgeRoadContext(context, width, sections);
+    }
+
     internal static void RegisterClone(NetGeometryPrefab source, NetGeometryPrefab clone)
     {
         var context = Find(source);

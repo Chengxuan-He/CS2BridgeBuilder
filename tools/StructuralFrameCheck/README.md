@@ -4,7 +4,7 @@
 vertex index / direction Jacobian pairs. Coordinates are exactly those of the
 plan's `SourcePositions` and `Positions`; this is not a world-space transform.
 The style supplies the corresponding measured position deformation. A shear
-`x' = x + s(y - anchor)` uses an identity matrix with `m01 = s`, without translation.
+$x'=x+s(y-\mathrm{anchor})$ uses an identity matrix with $m_{01}=s$, without translation.
 Finite signed and collapsed Jacobians are accepted. A collapsed transform retains
 the source frame when its direction cannot be recovered; a reflection adjusts tangent
 handedness. Membership

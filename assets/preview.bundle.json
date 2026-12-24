@@ -1,0 +1,10 @@
+{
+  "tools/PreviewGpu/BuildPreview.py": "d9d34c129e2ccd2c97223bc59ea0417d3a497b79dc6d7882d735cf3b17b0b692",
+  "tools/PreviewGpu/PreviewResolve.compute": "ca42edd8a422a7920514b1b05bfb0a7d6ddcf828156619a64d11d086665ece7f",
+  "assets/bridgebake": "5e287bda928ae89a0e2e1e2126644ec9be58a9379dff604238934bb984d77605",
+  "assets/preview.bundle": "2d986ac21b950368a9eddddf94e8abc7497952424233dfa367b106263d6407f6",
+  "tools/PreviewGpu/Smaa/SMAA.hlsl": "4db53d92ef0b45661f8450303589ffabce93c352cae4282a6f32dd2b80efbeb9",
+  "tools/PreviewGpu/Smaa/Area.bin": "35065cef2a02cabcad711d6bf430239ae64e27d71c4e4fa06f29cce2c992f0d2",
+  "tools/PreviewGpu/Smaa/Search.bin": "3694eae5e9d44b8ebb4415a13f8c7b94dc08a2fc86658434d771c4610fe5744d",
+  "tools/PreviewGpu/Smaa/LICENSE.txt": "2b848b67ba50ac40b53e11cf1ccdaee2a190ca83b4652cba695a5f1ce81f52ae"
+}

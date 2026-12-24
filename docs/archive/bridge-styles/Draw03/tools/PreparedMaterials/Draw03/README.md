@@ -72,12 +72,13 @@ An existing receiver triangle wholly inside one band can reuse its complete
 immutable unit without cuts. For a lane band `[min,max]` contained in the native
 unit `[fullMin,fullMax]`, its local band coordinate `q` becomes:
 
-```text
-unitV = (min - fullMin) / (fullMax - fullMin)
-      + q * (max - min) / (fullMax - fullMin)
-```
+$$
+\begin{aligned}
+\mathrm{unitV}&=\frac{\mathrm{min}-\mathrm{fullMin}}{\mathrm{fullMax}-\mathrm{fullMin}}+q\frac{\mathrm{max}-\mathrm{min}}{\mathrm{fullMax}-\mathrm{fullMin}}
+\end{aligned}
+$$
 
-For the empty-area band, retain `unitV = q * repeatY`. Keep the measured
+For the empty-area band, retain $\mathrm{unitV}=q\cdot\mathrm{repeatY}$. Keep the measured
 longitudinal projection. Narrower lane bands use a subrange of the full texture;
 they do not need a different crop or material. The common composer needs a
 per-existing-triangle patch override before chart aggregation and prepared-key

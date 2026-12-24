@@ -90,7 +90,10 @@ const context = vm.createContext({ window: {
         if (path === "game-ui/game/components/selected-info-panel/selected-info-sections/visual-customize-section/visual-customize-section.module.scss" && name === "classes") return {};
         if (path === "game-ui/common/panel/themes/panel-transition.module.scss" && name === "classes") return {};
         if (path === "game-ui/common/panel/panel.module.scss" && name === "classes") return {};
+        if (path === "game-ui/common/panel/themes/dark-opaque.module.scss" && name === "classes") return { content: "dark" };
         const appearance = {
+            "game-ui/common/panel/dialog/dialog.tsx": "Dialog",
+            "game-ui/common/panel/panel.tsx": "Panel",
             "game-ui/common/animations/transition-coordinator.tsx": "TransitionCoordinator",
             "game-ui/common/animations/class-name-transition.tsx": "ClassNameTransition",
             "game-ui/common/focus/focus-disabled.tsx": "FocusDisabled",
@@ -133,6 +136,44 @@ context.bridges = [{ prefabName: prefabId, displayName: custom, upperDeckId: "Tr
 for (let column = 0; column < locales.length; column++) {
     activeTexts = Object.fromEntries([...entries].map(([key, row]) => [key, row[column]]));
     state = [];
+    assert.equal(render("UpdateNotice()").length, 0);
+    bindings.UpdateNoticeVersion = "26.12.24";
+    const [dialog] = render("UpdateNotice()");
+    const news = collect(dialog.props.content);
+    assert.equal(dialog.props.buttons, undefined);
+    assert.equal(dialog.type, "native-Dialog");
+    assert.match(dialog.props.theme.panel, /\bbb-news-panel\b/);
+    assert.equal(dialog.props.theme.content, "dark bb-news-content");
+    assert(dialog.props.title.children.includes("Bridge Builder 26.12.24"));
+    const [cover, details] = news.find(n => n.props.className === "bb-news").children;
+    assert.equal(cover.type, "img");
+    assert.equal(cover.props.src, "coui://bridgebuilderui/Thumbnail.png");
+    const [release, features, actions] = details.children;
+    assert.equal(actions.props.className, "bb-news-actions");
+    assert.equal(release.children[0].props.className, "bb-news-summary");
+    assert.equal(release.children.length, 1);
+    assert.equal(features.type, vm.runInContext("ScrollArea", context));
+    assert.equal(collect(features).filter(n => n.props.className === "bb-news-section").length, 3);
+    const newsText = cls => news.filter(n => n.props.className === cls).map(n => n.children[0]);
+    assert.deepEqual(newsText("bb-news-summary"), [activeTexts.UpdateNoticeTitle]);
+    assert.deepEqual(newsText("bb-news-stage"), []);
+    assert.deepEqual(newsText("bb-news-heading"), [activeTexts.UpdateBxpHeading, activeTexts.UpdateWaterfrontHeading, activeTexts.UpdatePreviewHeading]);
+    assert.deepEqual(newsText("bb-news-body"), [activeTexts.UpdateBxpText,
+        activeTexts.UpdateWaterfrontText.replace("{0}", activeTexts.FamilyPier).replace("{1}", activeTexts.FamilyQuay).replace("{2}", activeTexts.FamilyDam),
+        activeTexts.UpdatePreviewText]);
+    assert(activeTexts.UpdateBxpHeading.includes("Bridge Expansion Pack"));
+    assert(activeTexts.UpdateBxpText.includes("Bridge Expansion Pack Updated"));
+    assert(activeTexts.UpdateBxpText.replace("Bridge Expansion Pack Updated", "").includes("Bridge Expansion Pack"));
+    assert.doesNotMatch([...newsText("bb-news-heading"), ...newsText("bb-news-body")].join(" "), /BXP/i);
+    const ok = actions.children[0];
+    assert.equal(ok.children[0], activeTexts.OK);
+    for (const dismiss of [ok.props.onSelect, dialog.props.onClose]) {
+        triggers = [];
+        dismiss();
+        assert.deepEqual(triggers, [["BridgeBuilder", "DismissUpdateNotice"]]);
+    }
+    delete bindings.UpdateNoticeVersion;
+    triggers = [];
     const search = render('SearchBox({ value: "query", onChange: () => {}, label: "Search networks" })');
     const searchInput = search.find(n => n.type === "input");
     assert.equal(searchInput.props.placeholder, activeTexts.SearchPlaceholder);
@@ -148,13 +189,14 @@ for (let column = 0; column < locales.length; column++) {
     assert(!panel.some(n => n.type === "button" && n.children.includes(activeTexts.Refresh)), "No manual refresh button");
     assert(panel.some(n => n.props["aria-label"] === activeTexts.Close));
     state = [];
+    assert.equal(activeTexts.PreviewTitle, activeTexts.SettingsPreview + " - {0}");
     const preview = render('ModelPreview({ upperId: "", lowerId: "", styleId: "", ready: false })');
     assert(!preview.some(n => n.children.some(child => typeof child === "string" && child.length)), "Preview must have no visible text");
     assert(!preview.some(n => n.props.className === "bb-spinner"), "Idle preview must not spin");
     for (const double of [false, true]) for (const kind of ["Train", "Subway", "Tram"]) {
         state = [double, kind, double ? "Road" : "", "style", custom, true];
         const create = render('CreateView({ decks, styles, status: "" })');
-        assert(create.some(n => n.type?.name === "ModelPreview" && n.props.ready && n.props.upperId === kind));
+        assert(create.some(n => n.type?.name === "ModelPreview" && n.props.ready && n.props.upperId === kind && n.props.bridgeName === custom));
         assert(create.some(n => n.type === "input" && n.props.value === custom));
         for (const [label, action] of [["Create", "CreateBridge"], ["CreateBuild", "CreateAndBuildBridge"]]) {
             const button = create.find(n => n.type === "button" && n.children.includes(activeTexts[label]));
@@ -167,20 +209,16 @@ for (let column = 0; column < locales.length; column++) {
                 "Only enqueue the chosen action; closing/activation must wait for backend success");
         }
     }
-    context.waterfront = [{ id: "Pier", name: "Pier", supportsSingle: true, supportsDouble: false,
-        variants: [{ id: "LeisurePier01Small01", name: "Leisure" }, { id: "Ferry Pier", name: "Ferry" }] }];
-    state = [false, "Road", "", "Pier", "", false];
+    context.waterfront = ["Pier", "FerryPier"].map(id => ({ id, name: id, supportsSingle: true, supportsDouble: false }));
+    state = [false, "Road", "", "FerryPier", "", false];
     const pierView = 'CreateView({ decks, styles: waterfront })';
-    const pier = render(pierView);
-    const variants = pier.find(n => n.type?.name === "FilterBox" && n.props.value === "LeisurePier01Small01");
-    assert(variants && variants.props.options.length === 2);
-    variants.props.onChange("Ferry Pier");
     const selected = render(pierView);
-    assert(selected.some(n => n.type?.name === "ModelPreview" && n.props.styleId === "Pier\nFerry Pier"));
+    assert(selected.some(n => n.type?.name === "ModelPreview" && n.props.styleId === "FerryPier"));
+    assert(!selected.some(n => n.type?.name === "FilterBox" && n.props.label === "FerryPier"));
     triggers = [];
     selected.find(n => n.type === "button" && n.children.includes(activeTexts.Create)).props.onClick();
-    assert.equal(triggers[0][2].styleId, "Pier\nFerry Pier");
-    context.waterfront[0].variants.pop();
+    assert.equal(triggers[0][2].styleId, "FerryPier");
+    context.waterfront.pop();
     assert(render(pierView).find(n => n.type === "button" && n.children.includes(activeTexts.Create)).props.disabled,
         "Do not silently substitute another service after DLC loss");
     for (const lower of ["Road", "Train"]) {
@@ -392,16 +430,20 @@ assert.equal(render("ManageView({ bridges, styles })").find(n => n.type?.name ==
     context.renameRows = [{ ...context.bridges[0], displayName: "Harbor" }, context.bridges[1]];
     const manager = mount("ManageView({ bridges: renameRows, styles })");
     const field = () => manager().find(node => node.type === "input")?.props;
+    const previewName = () => manager().find(node => node.type?.name === "ModelPreview").props.bridgeName;
+    assert.equal(previewName(), "Harbor");
     manager().find(node => node.type?.name === "SearchBox").props.onChange("Harbor");
     field().onChange({ target: { value: "N" } });
     context.renameRows = [{ ...context.renameRows[0], displayName: "N" }, context.bridges[1]];
     assert.equal(field().value, "N", "Matching card and active field must remain while typing");
     field().onChange({ target: { value: "New" } });
     bindings.RenameFailure = { revision: "1", owner: prefabId, attempted: "Ne", saved: "N" };
+    assert.equal(previewName(), "New");
     assert.equal(field().value, "New", "Earlier failed rename overwrote later typing");
     bindings.RenameFailure = { revision: "2", owner: "r222", attempted: "New", saved: "Other" };
     assert.equal(field().value, "New", "Other bridge failure changed this draft");
     bindings.RenameFailure = { revision: "3", owner: prefabId, attempted: "New", saved: "N" };
+    assert.equal(previewName(), "N");
     assert.equal(field().value, "N", "Rejected name must revert to the saved value");
     field().onBlur();
     assert(!field(), "Search must apply again when editing ends");
@@ -481,7 +523,7 @@ const failedPreview = render('ModelPreview({ upperId: "Road", styleId: "style", 
 assert(!failedPreview.some(n => n.props.className === "bb-spinner"));
 assert(!failedPreview.some(n => n.children.some(child => typeof child === "string" && child.length)));
 bindings.PreviewImage = "data:image/png;base64,test";
-state = [false, 0, [{key: bindings.PreviewKey, image: bindings.PreviewImage}, {key:"",image:""}], { width: 1024, height: 512 }, 1024, true];
+state = [false, 0, [{key: bindings.PreviewKey, image: bindings.PreviewImage}, {key:"",image:""}], { width: 1024, height: 512 }, false, "1024x512", true];
 const readyPreview = render('ModelPreview({ upperId: "Road", styleId: "style", ready: true })');
 assert(readyPreview.some(n => n.type === "img" && n.props.alt === ""));
 assert(!readyPreview.some(n => n.props.className === "bb-spinner"));
@@ -509,7 +551,7 @@ for (const double of [false, true]) {
     assert.equal(render('CreateView({ decks, styles, status: "" })')
         .find(n => n.type === "native-checkbox").props.checked, true, "Clicking the label must also toggle the checkbox");
 }
-assert(uiSource.includes('[upperId, lowerId, styleId, prefabName, lowerDeckOpposite, ready]'));
+assert(uiSource.includes('[upperId, lowerId, styleId, prefabName, lowerDeckOpposite, ready, panelVisit, open]'));
 console.log("PASS direction toggle, preview selection invalidation and immutable creation recipes");
 
 // Optional Road Builder handoff must preserve both decks and the player's name.

@@ -29,7 +29,7 @@ try {
  serializer.Enabled = false;
  GameManager.instance.Saving(false); Check(BridgeDeferredRemoval.Saving, "overlapping saves keep the gate closed");
  GameManager.instance.Saving(false); Check(!BridgeDeferredRemoval.Saving, "completion releases the gate");
- foreach(var path in new string?[]{null,""," ",Path.Combine(imported,second,"Road.Surface"),Path.Combine(imported,owner+"-suffix","Road.Surface")})
+ foreach(var path in new string?[]{null,""," ","bad\0path",Path.Combine(imported,second,"Road.Surface"),Path.Combine(imported,owner+"-suffix","Road.Surface")})
   Check(BridgeOwnedDirectoryRemoval.AssetPath(sandbox,owner,path)==null,"pathless and foreign assets excluded before normalization");
  var ownedSurface=Path.Combine(imported,owner,"Appearance","Road.Surface");
  Check(BridgeOwnedDirectoryRemoval.AssetPath(sandbox,owner,ownedSurface)==Path.GetFullPath(ownedSurface),"owned nested surface selected even before file exists");
@@ -52,7 +52,7 @@ try {
  }
  Directory.CreateDirectory(Path.Combine(imported,"nested",owner));
  Check(BridgeOwnedDirectoryRemoval.Owners(sandbox).Order().SequenceEqual(new[]{owner,second}.Order()),"only exact immediate owner directories selected");
- try { BridgeDeferredRemoval.Prepare("../outside"); throw new Exception("Traversal accepted"); } catch(InvalidDataException) { }
+ Check(!BridgeDeferredRemoval.Prepare("../outside"), "traversal rejected without exception");
  var unrelated=Path.Combine(imported,"other.txt");File.WriteAllText(unrelated,"keep");
  GameManager.instance.isGameLoading=true;
  GameManager.instance.userInterface!.appBindings=null;
@@ -82,7 +82,7 @@ try {
  Check(BridgeBulkRemoval.Targets.SequenceEqual(new[]{owner}) && BridgeDeletionIntent.Contains(sandbox,owner)
     && !BridgeDeletionIntent.Contains(sandbox,second),"exact consent and no additional owners");
  int beforeCheck = BridgeBuilderUISystem.Verifications;
- BridgeBulkRemoval.Update(()=>throw new IOException("selected preflight refused"));
+ BridgeBulkRemoval.Update(()=>BridgeBulkRemoval.RejectMap("selected preflight refused"));
  Check(BridgeBuilderUISystem.Verifications == beforeCheck && Mod.Log.Lines.Last().Contains(owner)
      && Mod.Log.Lines.Last().Contains("selected preflight refused"),
      "preflight diagnostics use the rollback result without a UI query");
@@ -92,10 +92,11 @@ try {
  foreach (bool lateNetwork in new[]{true,false})
  {
      var committed = new List<string>();
-     void Commit(IReadOnlyList<string> ids)
+     string? Commit(IReadOnlyList<string> ids)
      {
-         if (lateNetwork) throw new IOException("late network");
+         if (lateNetwork) return "late network";
          committed.AddRange(ids);
+         return null;
      }
      Check(BridgeBulkRemoval.RequestSelection([owner,second],"selected",()=>true),"reconfirm selected owners");
      ui.Reply!(0);
@@ -222,19 +223,17 @@ try {
  Check(BridgeDeferredRemoval.Pending(owner)&&BridgeDeferredRemoval.Pending(second),"second schedules while first waits");
  BridgeDeferredRemoval.Complete(second,true);BridgeBulkRemoval.Completed(second,true);
  GameManager.instance.Saving(true);
- typeof(BridgeBulkRemoval).GetField("_progress",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static)!.SetValue(null,DateTime.UtcNow.AddMinutes(-4));
  beforeCheck = BridgeBuilderUISystem.Verifications;
  int beforePause = Mod.Messages.Count;
  BridgeBulkRemoval.Update(()=>0);GameManager.instance.Saving(false);
- Check(Mod.Messages.Count == beforePause && BridgeDeferredRemoval.Pending(owner), "save suspends timeout and preserves work");
- typeof(BridgeBulkRemoval).GetField("_progress",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static)!.SetValue(null,DateTime.UtcNow.AddMinutes(-4));
- BridgeBulkRemoval.Update(()=>0);
- Check(Mod.Messages.Last()=="RemoveAllBridgesFailed" && Mod.Log.Lines.Last().Contains("remainingCount=1")
-   && Mod.Log.Lines.Last().Contains(owner) && !Mod.Log.Lines.Last().Contains(second) && !Mod.Log.Lines.Last().Contains(third)
-   && !BridgeStartupRecovery.Retired.Contains(owner) && Directory.Exists(Path.Combine(imported,third)),"timeout after resumption logs precise remaining owner");
- Check(BridgeBuilderUISystem.Verifications == beforeCheck, "timeout reporting must not invoke the UI");
- BridgeDeferredRemoval.Resume();
- Check(!BridgeDeferredRemoval.Pending(owner) && !BridgeDeferredRemoval.CanContinue(owner), "terminal failure cannot retry on the next inspection");
+ for (int frame=0;frame<10000;frame++) BridgeBulkRemoval.Update(()=>0);
+ Check(Mod.Messages.Count == beforePause && BridgeDeferredRemoval.Pending(owner)
+   && BridgeDeferredRemoval.CanContinue(owner) && BridgeBuilderUISystem.Verifications == beforeCheck,
+   "long native cleanup preserves work without expiring the batch");
+ BridgeDeferredRemoval.Complete(owner,true);
+ BridgeBulkRemoval.Completed(owner,true);
+ Check(BridgeBuilderUISystem.Verifications == beforeCheck+1 && Directory.Exists(Path.Combine(imported,third)),
+   "late completion verifies once and leaves newer owners alone");
  BridgeRemovalFiles.Clear(sandbox,third);
  BridgeDeletionIntent.Cleanup(sandbox,second);
  BridgeBulkRemoval.RequestConfirmation();ui.Reply!(0);BridgeBulkRemoval.Update(()=>0);

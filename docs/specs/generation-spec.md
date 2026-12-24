@@ -15,23 +15,21 @@ register temporary objects for disposal. Preserve the original file failure for 
 
 This policy takes precedence over earlier failure reporting rules for interactive generation, including movable sampling, cloning, persistence and native publication. Apply it to every style and both decks. Keep offline diagnostics and test assertions strict.
 
-- Permanent creation has two terminal outcomes. A committed bridge may carry silent
-  recovery warnings. An attempt ending without a committed bridge must raise a standard
-  `System.IO.IOException` at the result boundary, even when earlier stages only returned
-  a warning or false. Handle that failure once at the UI boundary. Keep preview and
-  deferred work outside this terminal check.
-- Rethrow an existing I/O failure with its original stack. Otherwise signal the missing
-  creation output directly with a plain `IOException` and the recorded reason. Never
-  wrap another exception. Retain original diagnostics separately. Only attribute a
-  failure to file access when observed. Show one localized failure notification even
-  for validation, ownership or native publication failures. Preserve real access denials.
+- Every valid supported request must create a complete bridge unless file access
+  fails. Only verified file permission or read/write failures may trigger a creation
+  failure notice. Preserve the original cause and follow the
+  [persistence failure contract](persistence-spec.md#persistence-failure-contract).
+  Keep preview, cancellation and stale selections outside this outcome.
 - Stop a write that violates ownership without touching the destination. Keep the winning state snapshot when a concurrent writer has changed it. Leave an already committed bridge available.
 - Decide movable render-graph success after model release. If release triggers rollback, return no prefabs and report failure. Preserve any earlier failure. Count release failures and capture their first cause in the release loop.
 - Keep the [creation failure context](logging-spec.md#failure-context-and-slow-creation) through asynchronous continuations. Slow phases do not cancel a bridge or open a dialog.
 - During cancellation and preview replacement, release independent resources even if one disposer fails. Clear retired references and report cleanup problems to the log. Never surface errors from superseded work in the next request.
 - For unsupported optional content log a warning without a dialog. Use the native default effect placement and colour for unsupported lamp settings, a compatible road surface for unsupported shader slots, and fit oversized structural units to the native texture page. Keep supported inputs unchanged. Preserve pre-existing mechanism lighting conditions. Borrow the style's read-only `Road/NativeAsphalt.Surface` for unsupported road materials. Reduce only oversize BC7 page axes, retaining the full UV domain and all faces. Keep authored attributes where a degenerate UV frame cannot define a new direction.
 - Normalize sets whose members would collapse on native reload to native default equality on the private output only. Preserve source objects, references and ownership. Never mutate the selected road or another bridge.
-- If required geometry, dependencies or registration cannot safely be produced even with defaults, signal the failed creation outcome, release the busy state and retain failed-creation cleanup. Never publish a partial bridge or report success before native registration. A failed automatic tool activation leaves the bridge available in management. Preserve native unlock notices and manual build behavior.
+- Preserve required geometry and dependencies. Treat any incomplete internal output
+  as a defect and protect the existing files. After the complete graph is saved,
+  finish metadata even when live registration or activation is unavailable.
+  Only activate a ready bridge. Preserve native unlock notices and manual build behavior.
 
 ### Reuse of derived road sections
 
@@ -44,6 +42,34 @@ destinations coincide follow [Prefab path planning](persistence-spec.md#road-chi
 Apply the same derivation to preview and permanent creation.
 
 ## Generation workflow
+
+```mermaid
+flowchart TD
+    Request{"Request"} -->|Preview existing bridge| Borrow["Borrow the loaded network graph and style"]
+    Request -->|New preview or permanent creation| Input["Resolve style, road or track inputs and deck options"]
+    Input --> Route["Select generator, measure elevated contexts and choose deck roles"]
+    Route --> Clone["Clone primary deck and any coordinated auxiliary input"]
+    Clone --> Style{"Style implementation"}
+    Style -->|Fixed bridge| Fit["Fit structure, supports and attachments to the selected deck"]
+    Style -->|Quay, Pier or Dam| Bank["Apply the family generator for walls, platforms or dam structures"]
+    Style -->|Movable bridge| Move["Sample the running surface and assemble the mechanism"]
+    Fit --> Assemble["Finish deck arrangement and collect private prefab dependencies"]
+    Bank --> Assemble
+    Move --> Assemble
+    Assemble --> Target{"Output"}
+    Target -->|Preview| Temporary["Retain the result in the preview session"]
+    Temporary --> Scene["Assemble the per-style preview course and frame the visible model"]
+    Borrow --> Scene
+    Target -->|Permanent| Save["Persist owned dependencies and prefab products"]
+    Save --> Publish["Complete metadata and handle native registration and activation as available"]
+```
+
+The overview follows successful model requests. Existing-bridge previews enter
+[complete bridge assembly](preview-spec.md#complete-bridge-assembly) directly.
+New previews and permanent creation share composition. Only the preview branch constructs
+the illustrative course, presentation cuts and camera framing. Permanent placement uses
+the resulting network and the game's actual course. For failure handling see
+[creation warnings and defaults](#creation-warnings-and-defaults).
 
 The [request lifecycle contract](../contracts/generation-contract.md#request-lifecycle-ownership)
 owns scheduling, file preparation, temporary/permanent identity, publication and cleanup. The following
@@ -743,7 +769,7 @@ E --> F["Main thread constructs native geometry from owned AoS output"]
 ```
 
 Express measured coordinate transformations as affine parameter matrices:
-`position = origin + C0*p0 + C1*p1 + C2*p2`. X, Y and Z each have their own row;
+$\mathrm{position}=\mathrm{origin}+C_0p_0+C_1p_1+C_2p_2$. X, Y and Z each have their own row;
 constant axes are zero-coefficient rows. Width parameters may be distinct for the
 upper deck, lower deck and structure. Preserve measured branch/domain membership,
 anchors and arithmetic order. Do not replace piecewise rules with a global scale,
@@ -968,7 +994,7 @@ move the part's outer edge by half the extra width, so the two agree wherever pa
 Do not split the stretch/translate decision by vertex position or half the road width. Such a
 boundary can cut through one authored leg and give its vertices incompatible displacements.
 Classify the complete part under rule 8. Outside the explicit base mapping, do not apply
-`sign(x)` translation to a continuous centre-crossing member: the discontinuity opens a gap.
+$\operatorname{sign}(x)$ translation to a continuous centre-crossing member: the discontinuity opens a gap.
 
 Outside the measured Golden ornament exception, tower height and depth are untouched by construction.
 Mesh part offsets move by the same shift as the
@@ -987,7 +1013,7 @@ The mapping must satisfy these consequences:
   Concrete source spans and gaps are retained in the [suspension measurement audit](../archive/bridge-evidence/generation-source-observations.md#suspension-tower-and-cable-measurements).
 
   The tower's width is derived from this, not from the road. Solving
-  `towerOuter + extra/2 == cableOuter + distance` gives the widening directly, and it comes out the same
+  $\mathrm{towerOuter}+\frac{\mathrm{extra}}{2}=\mathrm{cableOuter}+\mathrm{distance}$ gives the widening directly, and it comes out the same
   whichever part is measured because the archetype satisfies all three distances at once. The deck's
   width minus the tower's authored road width gives the same answer when the tower and cables share
   an archetype; it does not establish the required gap when their sources differ. For bridge types
@@ -1100,7 +1126,7 @@ visual acceptance remain unchanged. See the [movable road conversion](movable-sp
 
 ## Pedestrian movable truss assemblies
 
-PedestrianDraw02's central truss uses `(x', y', z') = (k * x, y, z)` as one
+PedestrianDraw02's central truss uses $(x',y',z')=(kx,y,z)$ as one
 complete measured assembly. Derive `k` from that assembly's original and target
 transverse spans; its internal braces and connectors share the same map rather
 than their individual spans or side translations. Identify membership offline
@@ -1124,12 +1150,12 @@ against actual output; automated checks do not establish game acceptance.
 
 ## Lift01 and Lift02 complete central truss assemblies
 
-The complete central trusses of Lift01 and Lift02 use `(x', y', z') = (k * x, y, z)`,
+The complete central trusses of Lift01 and Lift02 use $(x',y',z')=(kx,y,z)$,
 except the measured outermost
 edge trusses, which retain their original mapping. Identify each complete assembly
 offline, including internal diagonals, connection plates and members lying entirely
 on one side of the centre. Do not stretch each small connector by its own span or
-translate an internal diagonal merely because it does not cross X=0.
+translate an internal diagonal merely because it does not cross $X=0$.
 
 For each physically distinct assembly, derive `k` from its corresponding original
 and target assembly spans at the measured outer-edge connections. All its internal
@@ -1198,7 +1224,7 @@ is, not which mesh the part belongs to.
 
 ## Default classification and explicit measured exceptions
 
-The default authored-part decision is whether the complete part reaches or crosses `x = 0`:
+The default authored-part decision is whether the complete part reaches or crosses $x=0$:
 crossing parts stretch against their own span; side parts translate rigidly. Apply the recorded
 deck-adjacent base, longitudinal girder and rib mappings, measured hinge sections, centred posts, complete transverse assemblies and tower ornament mappings before that default. All are measured offline and apply at every LOD.
 Do not invent other family-specific boundaries or overrides. Check recorded mapping consistency
@@ -1224,8 +1250,12 @@ those data without slicing, topology searches or part reclassification.
 Outside the explicit exceptions, use `d` for half the extra width and `s` for the
 recorded positive half-span (axis-to-end reach) of the crossing member, not its full width:
 
-    does not cross    (x, y, z)  ->  (x + sgn(x) * d,  y, z)
-    crosses           (x, y, z)  ->  (x * (s + d) / s, y, z)
+$$
+\begin{aligned}
+\text{Does not cross:}\quad(x,y,z)&\mapsto(x+\operatorname{sgn}(x)d,y,z) \\
+\text{Crosses:}\quad(x,y,z)&\mapsto\left(x\frac{s+d}{s},y,z\right)
+\end{aligned}
+$$
 
 The first has no stop at the centre, and no part of the tower is held back so that another can avoid
 reaching it. The second uses the complete member's own recorded reach, not a height-dependent tower envelope.
@@ -1246,7 +1276,7 @@ highest-detail mesh and every LOD; modifying another structure is not an impleme
 request.
 
 **Outside the explicit Draw03 truss exception, the deck-adjacent base uses
-`x -> x + sign(x) * d`.** Apply the complete displacement to its recorded side blocks.
+$x\mapsto x+\operatorname{sign}(x)d$.** Apply the complete displacement to its recorded side blocks.
 Classify the complete base offline; its individual blocks need not cross the centre. It is also the part seen against the road: when it
 is a metre out, the bridge is a metre out, whatever the rest of the tower is doing. Nothing about
 another part of the same tower may reduce the `d` it is carried by.
@@ -1275,7 +1305,7 @@ The two cases, and why each is what it is:
 Both move their outer edge by the same half of the same number, so parts that met still meet, and the
 distances of rule 5 hold whichever branch a part takes.
 
-A component that only touches the centre — one that reaches x = 0 and lies on a single side — counts as
+A component that only touches the centre — one that reaches $x=0$ and lies on a single side — counts as
 crossing. Translating it would open a gap against the component mirroring it. Scaling leaves its vertex
 at zero where it is and moves the far end out, so the two halves stay together.
 
@@ -1322,12 +1352,16 @@ being asked for:
 
 Every bridge generated by this mod preserves a bridge-type-specific width allowance:
 
-    archetype constant = archetype bridge width - archetype deck width
-    generated bridge width - generated deck width = archetype constant
+$$
+\begin{aligned}
+\text{archetype constant}&=\text{archetype bridge width}-\text{archetype deck width} \\
+\text{generated bridge width}-\text{generated deck width}&=\text{archetype constant}
+\end{aligned}
+$$
 
 "Bridge width" and "deck width" must use the same documented geometric boundaries in both terms and
-in both objects. Width is always the complete left-to-right span `maxX - minX`. The audit must measure
-and record both bounds; it is forbidden to substitute one side's x coordinate, `abs(x)`, or twice a
+in both objects. Width is always the complete left-to-right span $\mathrm{maxX}-\mathrm{minX}$. The audit must measure
+and record both bounds; it is forbidden to substitute one side's x coordinate, $\lvert x\rvert$, or twice a
 one-sided boundary for width. A tower width may not be compared with a road-surface width in one
 object and an outer railing or visible-deck width in the other. Asymmetric roads must retain separate
 recorded left and right boundaries where a single total width would hide the mismatch.
@@ -1353,11 +1387,13 @@ report an absent sample as a skipped bridge, compliant bridge or final unchanged
 For an existing generated sample, the audit executes exactly these two formulae, in this written
 order:
 
-    widthIncrement =
-        (archetypeBridgeWidth - archetypeRoadWidth)
-        - (generatedBridgeWidth - generatedRoadWidth)
-
-    newBridgeWidth = generatedBridgeWidth + widthIncrement
+$$
+\begin{aligned}
+\mathrm{widthIncrement}&=(\mathrm{archetypeBridgeWidth}-\mathrm{archetypeRoadWidth}) \\
+&\quad-(\mathrm{generatedBridgeWidth}-\mathrm{generatedRoadWidth}) \\
+\mathrm{newBridgeWidth}&=\mathrm{generatedBridgeWidth}+\mathrm{widthIncrement}
+\end{aligned}
+$$
 
 All four width inputs are complete spans. `widthIncrement` is the increment of the complete generated
 bridge span, not a displacement to apply independently at each side. All four measured inputs, both
@@ -1366,7 +1402,7 @@ binary32, emit round-trip text and the raw bit pattern, and prohibit decimal pro
 display-value reuse, epsilon, tolerance, normalization, forced zero and bridge-specific result
 overrides. A positive-zero result is unchanged only when its raw bit pattern is exactly `0x00000000`.
 
-If `abs(widthIncrement) > 1.0f`, where `widthIncrement` is the complete-span increment, do not change
+If $\lvert\mathrm{widthIncrement}\rvert>1.0$, where `widthIncrement` is the complete-span increment, do not change
 source code, generated assets or geometry for that bridge as part of the invariant pass. Record the
 bridge type, archetype, selected road, both bridge left/right bounds, all four input bit patterns, the
 width-increment and new-width bit patterns, and the reason it was skipped. A large
@@ -1415,8 +1451,8 @@ Tower-mounted objects must remain attached when the tower width changes. The rec
 ornament lamps follow [section 5](generation-spec.md#generation-5-a-generated-tower-differs-from-its-archetype-in-width-alone)'s ornament map; the following rigid rule applies to other mounts. `m_ParentMesh` identifies the
 authored mesh part whose displacement applies. A child object standing at non-zero x is a rigid side
 part and its x position moves by the same signed half-width delta as that parent mesh; a child at
-`x = 0` remains on the centre line. Its y and z coordinates, rotation, parent-mesh index, group,
-probability and activation data do not change. This uses only comparison with `x = 0` and does not
+$x=0$ remains on the centre line. Its y and z coordinates, rotation, parent-mesh index, group,
+probability and activation data do not change. This uses only comparison with $x=0$ and does not
 permit a non-zero runtime coordinate heuristic or any geometric guessing.
 
 The user-selected road remains the deliberate road-structure difference allowed by rule 3. Its
@@ -1519,6 +1555,10 @@ follows [section 13](../contracts/development-contract.md#generation-13-deploy-c
 
 ## New bridge styles require immediate UI synchronization, generator routing and multilingual names
 
+Apply the [UI entry restriction](ui-spec.md#new-style-integration) to every new prototype.
+Only add the entry through existing controls. Any further UI changes require an
+explicit user request for the additional functionality.
+
 Whenever a new bridge style is created, immediately synchronize the UI and connect the new style
 to the generator router. Complete both in the same implementation increment. This applies to
 fixed and movable bridges alike. A completed generator without a working creation-panel entry is
@@ -1563,7 +1603,8 @@ Bridge Builder uses explicit stable style IDs, supported deck modes and generato
 Runtime discovery supplies available prototype variants; an installed prefab alone does not enable
 an unsupported generator. Register each style's ordered required-source array under the
 [DLC and mod compatibility rules](cross-environment-spec.md#dlc-and-mod-compatibility). Bind the
-first entry as the direct source, retain every additional requirement and use the complete array
+first group to eligible direct donors in priority order. Keep `dependencies[0][0]` as the
+primary source. Require one active candidate per group and an active matching donor
 for catalogue admission, preview and both creation actions, including direct and queued requests.
 Base-game styles declare an empty array. Generated bridges are excluded from source selection.
 
@@ -1574,6 +1615,17 @@ Base-game styles declare an empty array. Generated bridges are excluded from sou
 | `OverheadNetSections` | Additional authored sections such as cables and trusses |
 | `NetSubObjects` | Towers, piers and other objects with prototype-specific placement rules |
 | `AuxiliaryNets` | Additional networks with native ownership, offset and inversion behavior |
+
+Preserve the selected transport cross-section by default. Only an explicit developer
+request may authorize a change, limited to the named styles and requested sections.
+Apply the change to the generated copy only. Never mutate the source network.
+When authorized, apply the cross-section change before passing the road to the
+generator. Pass the modified road and its newly measured elevated width together.
+Use that pair for geometry, end placement, preview and permanent generation.
+The original measurement may select a prototype but must not drive fitting after
+the layout changes. Count each added section once.
+
+The [native side sections on all piers](quasi-bridge-spec.md#pier) are one such exception.
 
 These components form a graph, not a universal list that can be copied blindly. Preserve each
 prototype's behavior and references while replacing the selected road structure and deriving the
@@ -1774,7 +1826,7 @@ The count pass computes allocation sizes; it must not validate original or evalu
 
 Preview lane preparation must batch owned mesh snapshots and keep packed-frame decoding with dependent deformation in one worker dispatch under the preview specification, preserving native affinity, cancellation and output ordering.
 
-Preview capture follows the viewport-sized capture section of the preview specification: use measured physical viewport pixels, preserve supersampling and full framing, and rerender existing draw data on resize without bridge regeneration.
+Preview capture follows the viewport-sized capture section of the preview specification: use measured physical viewport pixels, apply the preview graphics settings and preserve full framing, and rerender existing draw data on resize without bridge regeneration.
 
 Preview generation uses continuous detached background computation and asynchronous engine-thread dispatch under the preview specification. Ordinary generation stages must not force frame yields or use a 6 ms frame budget; only genuine GPU/render completion waits require later engine updates. Preserve cancellation, native affinity and owned input lifetimes.
 

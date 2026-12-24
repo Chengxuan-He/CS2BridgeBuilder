@@ -11,6 +11,9 @@
 <Reference Include="Unity.Collections"><HintPath>$(GameManagedDir)/Unity.Collections.dll</HintPath></Reference>
 <Reference Include="Colossal.Mathematics"><HintPath>$(GameManagedDir)/Colossal.Mathematics.dll</HintPath></Reference>
 <Reference Include="UnityEngine.CoreModule"><HintPath>$(GameManagedDir)/UnityEngine.CoreModule.dll</HintPath></Reference>
+<Compile Include="../../src/BridgeBuilder/Runtime/Preview/BridgePreviewBottom.cs" Link="BridgePreviewBottom.cs" />
+<Compile Include="../../src/BridgeBuilder/Runtime/Preview/BridgePreviewEnds.cs" Link="BridgePreviewEnds.cs" />
+<Compile Include="../../src/BridgeBuilder/Runtime/Preview/BridgePreviewFraming.cs" Link="BridgePreviewFraming.cs" />
 </ItemGroup></Project>
 
 

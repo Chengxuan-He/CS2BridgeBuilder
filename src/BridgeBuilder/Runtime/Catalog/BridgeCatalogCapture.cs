@@ -71,7 +71,7 @@ internal static class BridgeCatalogCapture
             foreach (var style in BridgeStyleCatalog.Styles)
                 Row(styles, style.Id, style.DisplayName, style.IsInstalled,
                     style.Variants.Any(v => v.IsAvailable && !v.IsDoubleDeck),
-                    style.Variants.Any(v => v.IsAvailable && v.IsDoubleDeck), string.Join("|", style.Sources),
+                    style.Variants.Any(v => v.IsAvailable && v.IsDoubleDeck), string.Join("&", style.Dependencies.Select(group => string.Join("|", group))),
                     string.Join("|", style.Variants.Select(v => v.Name + ":available=" + v.IsAvailable + ":double=" + v.IsDoubleDeck)));
             foreach (var deck in DeckCatalog.Decks)
             {

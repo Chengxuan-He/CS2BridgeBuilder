@@ -50,7 +50,7 @@ internal static class BridgeReceiverMigration
             {
                 var relative = BridgeFileAccess.Logical(pair.Key).Substring(BridgeFileAccess.Logical(Application.persistentDataPath).Length).TrimStart('\\', '/');
                 var saved = Path.Combine(backup, "Receivers", relative);
-                if (BridgeFileAccess.WithinAssetStorage(saved, Application.persistentDataPath)) throw new IOException("Receiver backup aliases asset storage.");
+                if (BridgeFileAccess.WithinAssetStorage(saved, Application.persistentDataPath)) throw new BridgePathConflictException("Receiver backup aliases asset storage.");
                 Directory.CreateDirectory(BridgeFileAccess.Native(Path.GetDirectoryName(saved)!));
                 File.WriteAllBytes(BridgeFileAccess.Native(saved), pair.Value);
             }

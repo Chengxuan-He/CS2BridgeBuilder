@@ -31,7 +31,11 @@ internal sealed class MovableCompositionDeformation
     }
 
     internal MovableRoadGeometry.Vertex Evaluate(Vector3 position, Vector3 normal, Vector4 tangent,
-        Vector4 texture, Color32 selector)
+        Vector4 texture, Color32 selector) =>
+        Evaluate(position, normal, tangent, texture, selector, out _);
+
+    internal MovableRoadGeometry.Vertex Evaluate(Vector3 position, Vector3 normal, Vector4 tangent,
+        Vector4 texture, Color32 selector, out float3 localPosition)
     {
         var left = _matrices[selector.r];
         var right = _matrices[selector.g];
@@ -75,6 +79,7 @@ internal sealed class MovableCompositionDeformation
         var rightPoint = math.mul(right, weights).xyz;
         var point = math.lerp(leftPoint, rightPoint, lateral);
         point.y += p.y;
+        localPosition = point;
         var leftTangent = math.mul(left, derivative).xyz;
         var rightTangent = math.mul(right, derivative).xyz;
         var fallback = math.normalizesafe(leftTangent + rightTangent, new float3(0f, 0f, 1f));
