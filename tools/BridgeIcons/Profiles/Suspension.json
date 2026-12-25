@@ -1,0 +1,54 @@
+{
+  "style": "Suspension",
+  "reference": 2,
+  "factor": 1.3,
+  "variants": [
+    {
+      "source": "FiveLaneSuspension.svg",
+      "sha256": "D6D344AE83CD99FAF152BAF63317EB7C0CD968ED84F1BF7C2D74FE40EA7BC662",
+      "width": 24,
+      "projection": "Types_Suspension_Icon5",
+      "alternateWidth": [
+        17,
+        0.5
+      ],
+      "centerFrame": [
+        32,
+        32,
+        32,
+        1
+      ],
+      "nativeMarks": true,
+      "decks": [
+        {
+          "corners": [
+            6.546,
+            22.928,
+            50.512,
+            51.198,
+            60.46,
+            47.31,
+            16.55,
+            19.79
+          ],
+          "after": 0,
+          "remove": []
+        }
+      ]
+    }
+  ],
+  "aliases": [
+    {
+      "source": "TwoLaneSuspension.svg",
+      "sha256": "9EE455E5AB892C283D6B141A1D9D1820135182F4B4054FEBB62C0F0221C2D006"
+    },
+    {
+      "source": "ThreeLaneSuspension.svg",
+      "sha256": "1388E2BA42C409C076B91A78AE45BC37D4B416CC4190AE5DEA012E7ED679D32B"
+    },
+    {
+      "source": "FourLaneSuspension.svg",
+      "sha256": "AF1DDB53F1A3280AAB98845BC74DEE5B0681836122469C3FD3D357CFCDE7AD22"
+    }
+  ]
+}

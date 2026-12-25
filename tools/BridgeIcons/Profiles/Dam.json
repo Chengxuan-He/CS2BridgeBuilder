@@ -1,0 +1,24 @@
+{
+  "style": "Dam",
+  "reference": 32,
+  "factor": 0.4,
+  "wideFactor": 0.84,
+  "variants": [
+    {
+      "widthFloor":false,
+      "source": "Dam.svg",
+      "sha256": "C8706EBDBB3E3BE55AB52DB97ECB664753EE4D242D1927E7DD1DAB83C5D25703",
+      "width": 15,
+      "near": [2],
+      "far": [0, 1, 4],
+      "lateral": [[], [], [], [1, -1, -1, 1]],
+      "decks": [
+        {
+          "corners": [6.1, 16.12, 43.12, 41.663, 49.493, 38.32, 12.519, 13.756],
+          "after": 5,
+          "remove": [5]
+        }
+      ]
+    }
+  ]
+}

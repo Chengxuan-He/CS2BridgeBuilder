@@ -1,0 +1,30 @@
+{
+  "style": "Quay",
+  "reference": 8,
+  "factor": 0.25,
+  "variants": [
+    {
+      "widthFloor":false,
+      "source": "QuaySmallWide01.svg",
+      "sha256": "B03BE37716821DF78FA38FE90B77170E257ACFF718312B3F3136A7279A7EF667",
+      "width": 8,
+      "decks": [{"corners":[3.652,18.081,33.668,43.195,60.907,27.254,31.036,2.154],"after":4,"remove":[4]}],
+      "near": [5],
+      "far": [2,6],
+      "fixed": [7,8,9,10,11,12,13,14,15],
+      "utilities": [[7,10,11],[8,12,13],[9,14,15]],
+      "utilityLayout": {
+        "axis": [29.137,55.51,63.527,35.111],
+        "pitch": 6,
+        "centers": [[44.490929,46.544859],[49.834436,43.448366],[54.834436,40.351374]]
+      },
+      "lateral": [[-1,-1,1,1],[1,1,-0.4,-0.4,-0.1,1,1,1,1],[],[1,1,-1,-1,1]]
+    }
+  ],
+  "aliases": [
+    {"source":"QuayLarge01.svg","sha256":"64D04ABD02D9F256530B1B129E250853E69E30076EDF0FA8678DF253EB4F32A0"},
+    {"source":"QuaySmall01.svg","sha256":"BCCF0894C81853A1C55B6044CEBCAB01158B98A43070A0C8CC94530E37039609"},
+    {"source":"QuayMedium01.svg","sha256":"8D342EE4C8B4B8825DC80A435FDEBA97EC4A94EBF9744F3BDCDBB8F8D4186977"},
+    {"source":"QuaySmallWithBikeLanes01.svg","sha256":"4E8CECB9B9A61F0C6C58561FB4FC675906FCDA8C390CFCF3E2BC9B08B77A2340"}
+  ]
+}

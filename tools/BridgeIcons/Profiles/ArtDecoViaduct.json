@@ -1,0 +1,36 @@
+{
+  "style": "ArtDecoViaduct",
+  "reference": 25,
+  "factor": 0.36,
+  "variants": [
+    {
+      "source": "Art Deco Viaduct - 6 Lanes.png",
+      "sha256": "4DA752DFC065F9901AD04C74D097729F17751652325FDED57D9CE48487E03F53",
+      "recordedIcon": "assetdb://global/9eb341f8d09f1db23c86a0d75b585096",
+      "width": 25,
+      "decks": [
+        {
+          "corners": [3, 17, 45, 44.32200058078496, 61, 37.59722053565405, 19, 11.2],
+          "after": 49,
+          "remove": [50, 51, 52, 53, 54, 55, 56]
+        }
+      ],
+      "artworkSha256": "E3028F70B5E5FCA9981F1972BE6D255B86ACF7635F4ADE9C1658751FD01BB154",
+      "association": "Verified six-lane PNG with 25 m carriageway, two transverse bents and paired stepped fluted piers. Preserve both pairs as rigid shafts. Trim the source turnaround caps at the span ends and use the native longitudinal slopes. Remove the catalogue pavement markings and sidewalks together.",
+      "near": [46, 47, 57, 58, 59, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102],
+      "far": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 60, 61, 62],
+      "lateral": [
+        [], [], [], [], [], [], [], [], [], [],
+        [], [], [], [], [], [], [], [], [], [],
+        [1, -1, -1, 1], [1, -1, -1, 1], [1, -1, -1, 1],
+        [], [], [], [], [], [], [], [], [], [],
+        [], [], [], [], [], [], [], [], [], [],
+        [1, -1, -1, 1], [1, -1, -1, 1], [1, -1, -1, 1],
+        [], [], [1, -1, -1, 1], [1, 1, -1, -1]
+      ]
+    }
+  ],
+  "aliases": [
+    {"source":"Art Deco Viaduct - Train - 4 Tracks.png","sha256":"5BF41FCAC7A199AA000371E3FFCAE9484170958FE788E727DC0136C90F0ECBF7","recordedIcon":"assetdb://global/3ad612c180a17e94cf7aa8bcadff5704"}
+  ]
+}

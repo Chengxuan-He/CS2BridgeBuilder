@@ -560,6 +560,12 @@ H -->|No| J[Keep the bridge available in management and retain the UI]
 
 ## Catalogue image dimensions
 
+Resolve [bridge image priority](bridge-icon-spec.md#scope-and-presentation) before
+measuring the selected resource. For Art Deco Viaduct and GO Viaduct, test the
+packaged illustration in the picker, its recorded fallback and a committed bridge
+icon in management. Changing the card size must scale the complete SVG uniformly,
+including its [lane markings and arrows](bridge-icon-spec.md#lane-markings-and-arrows).
+
 Catalogue card images use a fixed appropriate display height and an explicit width calculated
 as height multiplied by the source image's intrinsic width/height ratio. Resolve the intrinsic
 dimensions from the actual native image resource or vector dimensions/viewBox in the backend,

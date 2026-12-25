@@ -1,0 +1,28 @@
+{
+  "style": "LeisurePier02",
+  "reference": 3,
+  "factor": 0.4,
+  "variants": [
+    {
+      "widthFloor":false,
+      "source": "LeisurePier02Medium.svg",
+      "sha256": "8B804427EA9C1158EA77A293E0BD4719295B9B1877F3F0ACC54F06E220B95A62",
+      "width": 7,
+      "decks": [
+        {
+          "corners": [11.05,25.1,40.15,49.3,52.85,40.3,24.65,15.4],
+          "after": 9,
+          "remove": [4,10,11,12,13,14,15,16,25]
+        }
+      ],
+      "near": [0,1,19,20,21,22,23,24],
+      "far": [5,6,7,8,9,18],
+      "fixed": [2],
+      "lateral": [null,null,null,[1,1,-1,-1,1],null,null,null,null,null,null,null,null,null,null,null,null,null,[1,1,-1,-1]]
+    }
+  ],
+  "aliases": [
+    {"source":"LeisurePier02Small.svg","sha256":"8C55F82490343C60D82C650CE92AE2291AC2018C2FA5E44FCDF9F123807FA27E"},
+    {"source":"LeisurePier02Large.svg","sha256":"8F606FFA3273AFD3BA34E077B48623F5D67FE7F21CFE8730CD00BD1E341CB2FA"}
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "style": "Suspension01",
+  "reference": 13,
+  "factor": 0.65,
+  "variants": [
+    {
+      "source": "SuspensionBridge01.svg",
+      "sha256": "1796F00CF317A34AC9257C1B8232150FBD8A8B1BDF186A01610796C71DB8EC18",
+      "width": 13,
+      "association": "BridgeTowers records the 13 m single deck. The native file's group is named SuspensionBridge02. Path_1602 includes the fascia. Path_1603 and Path_1604 are the inset pavement and stripe. The paired footings (0/1) and tower returns and fronts (8/9, 15/16) span both deck edges. Keep the arch crown centered, the legs and cables on their respective sides and the cap and inset aligned with both legs.",
+      "near": [2, 3, 7, 12, 14],
+      "far": [13],
+      "lateral": [
+        [1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1],
+        [1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1],
+        [],
+        [],
+        [-1, 1, 1, 1, -1, -1],
+        [],
+        [],
+        [],
+        [-1, -1, -1, 1, 1, -1, -1, 1, 1, -1, -1, -1, -1, -1],
+        [1, 1, 1, 1, 1, 0, 0, -1, -1, -1, 1, 1, -1, -1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1],
+        [1, -1, -1, 1],
+        [1, -1, -1, 1],
+        [],
+        [],
+        [],
+        [-1, -1, -1, 1, 1, -1, -1, 1, 1, -1, -1, -1, -1, -1],
+        [1, 1, 1, 1, 1, 0, 0, -1, -1, -1, 1, 1, -1, -1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1],
+        [1, -1, -1, 1],
+        [1, -1, -1, 1]
+      ],
+      "decks": [
+        {
+          "corners": [3.642, 28.882, 51.062, 58.914, 58.785, 56.231, 12.869, 26.102],
+          "after": 4,
+          "remove": [5, 6]
+        }
+      ]
+    }
+  ]
+}

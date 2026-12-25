@@ -141,7 +141,12 @@ flowchart TD
     Attach -->|No| Second["Attach second deck if requested using archetype arrangement"]
     Reuse --> Graph["Collect cloned and factory-created nodes and normalize private identities"]
     Second --> Graph
-    Graph --> Exit["Return preview result OR prepare owned graph for persistence"]
+    Graph --> Purpose{Private preview?}
+    Purpose -->|Yes| Exit["Return private result and captured road context"]
+    Purpose -->|No| Prepare["Prepare owned products, appearance, pack and native presentation"]
+    Prepare --> Icon["Compose the custom SVG for the selected variant and decks"]
+    Icon -->|Success| Plan["Assign the root icon before planning native persistence"]
+    Icon -->|Failure| Error
     Graph -.-> Error
 ```
 
@@ -157,9 +162,12 @@ and keep the private clone separate from the source throughout both paths.
 Follow [trusted internal execution](../constitution.md#repository-trusted-internal-execution)
 for composed arrays and copied fields. Keep mandatory native reference handling before
 the preview and permanent handoffs, including separately serialized private children.
-Fixed icon application, ownership checks and permanent-only unlock preparation occur before the
-owned-node result is handed to preview or persistence. Style overrides may specialize the fixed
-operations; the router must not substitute another family.
+Preserve the prototype presentation during assembly. Complete ownership checks and
+permanent-only unlock preparation before the graph handoff. Style overrides may specialize
+the fixed operations. Keep the selected generator family. After the preview return, every
+permanent style follows the [icon workflow](bridge-icon-spec.md#composition-workflow).
+Only the owned main network receives the generated icon, after native presentation
+preparation and before persistence planning.
 
 Fixed structural derivation reads the corresponding source meshes for each LOD and applies the
 recorded part memberships: ordinary central parts stretch over their measured span, side parts
@@ -2052,7 +2060,9 @@ flowchart TD
     Result -->|Preview| Private["Retain private result and captured road context"]
     Borrow --> Render["Build preview scene and render current revision"]
     Private --> Render
-    Result -->|Create| Save["Save owned prefab graph; persist native dependencies"]
+    Result -->|Create| Icon["Prepare presentation and compose the owned root SVG"]
+    Icon -->|Success| Save["Save owned prefab graph; persist native dependencies"]
+    Icon -->|Failure| Failed
     Save --> Register["Register prefabs; await scheduled native initialization"]
     Register --> Ready{"Native initialization ready"}
     Ready -->|Yes| Verify{"Original network identities, bytes and pending metadata match?"}

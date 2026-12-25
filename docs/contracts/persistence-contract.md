@@ -179,6 +179,13 @@ does not remove the need to assign it on the clone. Preserve the player's name, 
 identities, style and creation history. A cold reread after a successful migration must require
 no further metadata or missing-description writes.
 
+The [published prototype icon upgrade](../specs/self-check-spec.md#published-prototype-icons)
+is a file-only scalar edit. It does not use the shared Prefab graph writer or
+create a replacement Prefab. Preserve the serialized metadata, graph, identity
+sidecar and every field outside the owned root's `UIObject.m_Icon` value.
+Do not generalize this write scope to other fields, dependencies or the
+[shared pack icon](../specs/persistence-spec.md#catalogue-refresh-and-shared-pack-ownership).
+
 `src/BridgeBuilder/Runtime/Catalog/BridgeNativePresentation.cs` prepares native presentation, saves native
 locale data and validates existing/migrated serialized references for manager-dependent types and UI paths.
 Normal creation prepares native presentation before saving and does not call that additional

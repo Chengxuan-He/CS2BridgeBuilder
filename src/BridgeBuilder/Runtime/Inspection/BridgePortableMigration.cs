@@ -98,7 +98,8 @@ internal static class BridgePortableMigration
                     var icon = variant?.RecordedIcon ?? variant?.Donor.GetComponent<UIObject>()?.m_Icon;
                     if (BridgePresentationIcons.Unavailable(icon))
                     {
-                        if (BridgePresentationIcons.MissingPackaged(icon)) followUp = FollowUp.Retry;
+                        // Missing presentation input cannot establish broken geometry or ownership.
+                        followUp = FollowUp.Retry;
                         error = "Original bridge icon unavailable: " + source.name;
                         return false;
                     }

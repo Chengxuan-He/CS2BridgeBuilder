@@ -276,6 +276,12 @@ public partial class BridgeGenerationSystem
             {
                 BridgeNativePresentation.Prepare(node.Target);
             }
+            report.Stage("bridge-icon");
+            var widths = World.GetOrCreateSystemManaged<BridgeRoadWidthSystem>();
+            var icon = BridgeSvgFactory.PermanentDataUri(style.Id, PrototypeIcon(variant),
+                BridgeIconSource.Read, (uri, artwork) => widths.BridgeSvg(style.Id, uri, artwork,
+                    upper.Prefab, chosen?.Prefab, variant, products));
+            clone.AddOrGetComponent<UIObject>().m_Icon = icon;
             report.Stage("plan-prefabs");
             var plan = BridgePrefabPersistence.PlanNew(nodes, products, directory!);
             report.Stage("save-prefabs");
@@ -318,11 +324,11 @@ public partial class BridgeGenerationSystem
 
 
 
-    /// <summary>
-    /// The generated bridge is presented as the selected bridge design, not as another copy of its
-    /// carried road. The icon URI remains owned by the archetype's content; catalogue selection has
-    /// already rejected that donor when its DLC or mod prerequisite is unavailable.
-    /// </summary>
+    private static string? PrototypeIcon(BridgeStyleVariant variant) => variant.RecordedIcon
+        ?? variant.Donor.components.OfType<UIObject>().FirstOrDefault()?.m_Icon;
+
+    // Preserve the native presentation through private preview. Permanent roots
+    // receive their own SVG after all style-specific assignments have finished.
     private static void ApplyPrototypeIcon(
         NetGeometryPrefab target, BridgeStyleVariant variant, ExportReport report)
     {
@@ -335,9 +341,7 @@ public partial class BridgeGenerationSystem
             return;
         }
 
-        targetUi.m_Icon = variant.RecordedIcon
-            ?? variant.Donor.components.OfType<UIObject>().FirstOrDefault()?.m_Icon
-            ?? string.Empty;
+        targetUi.m_Icon = PrototypeIcon(variant) ?? string.Empty;
         if (string.IsNullOrWhiteSpace(targetUi.m_Icon))
             report.Warning($"Bridge prototype '{variant.Name}' does not expose a UI icon.");
     }

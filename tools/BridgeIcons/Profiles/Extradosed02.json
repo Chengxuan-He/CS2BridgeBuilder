@@ -1,0 +1,92 @@
+{
+  "style": "Extradosed02",
+  "reference": 19,
+  "factor": 0.75,
+  "variants": [
+    {
+      "source": "ExtradosedBridge02.svg",
+      "sha256": "B2EB402788C45DED091F177E6722CC52F14AAFF29708F1308D927C5F223BD78E",
+      "width": 19,
+      "association": "The root road is the lower deck (19 m in the double-deck width audit). Path_1603 and Path_1713 paint the auxiliary upper road. Path_4382 combines the lower slab and fascia, so retain it under the lower road. The 19 m root is the common reference for both patches. Upper attachments share the upper displacement. The A-pylon axis stays centered, with quarter travel at the narrow fork and full travel at each deck edge and footing.",
+      "decks": [
+        {
+          "corners": [6.546, 25.094, 50.512, 53.364, 60.46, 49.476, 16.55, 21.956],
+          "after": 9,
+          "remove": [10, 11]
+        },
+        {
+          "corners": [6.177, 30.972, 50.944, 60.094, 60.333, 55.607, 15.864, 27.658],
+          "after": 2,
+          "remove": []
+        }
+      ],
+      "near": [7, 8],
+      "lateral": [
+        [1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1],
+        [1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1],
+        [-1, 1, 1, 1, -1, -1],
+        [0, -1, -1, 0],
+        [0, 0, 0, 0],
+        [-1, -0.25, -0.25, -1, -1],
+        [-1, -0.25, -0.25, -1, -1],
+        [],
+        [],
+        [-1, 1, 1, 1, -1, -1],
+        [],
+        [],
+        [0, -1, -1, 0],
+        [0, -1, -1, 0],
+        [0, -1, -1, 0],
+        [0, -1, -1, 0],
+        [1, 0.25, 0.25, 1, 1],
+        [1, 0.25, 0.25, 1, 1],
+        [1, 0.25, 0.25, 1],
+        [1, 0.25, 0.25, 1],
+        [0, 1, 1, 1, 0],
+        [0, 1, 1, 1, 0],
+        [0, 1, 1, 0],
+        [0, 1, 1, 0],
+        [0, 1, 1, 0, 0],
+        [0, 1, 1, 0, 0],
+        [0, 1, 1, 0],
+        [0, 1, 1, 0],
+        [0, 0, 0.25, 0.25, 0, 0],
+        [0, 0, 0.25, 0.25, 0, 0],
+        [-0.25, -0.25, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.25, 0, -0.25],
+        [-0.25, -0.25, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.25, 0, -0.25]
+      ],
+      "bindings": [
+        [0, 0],
+        [1, 0],
+        [2, 1],
+        [3, 0],
+        [4, 0],
+        [5, 0],
+        [6, 0],
+        [7, 0],
+        [8, 0],
+        [9, 0],
+        [12, 0],
+        [13, 0],
+        [14, 0],
+        [15, 0],
+        [16, 0],
+        [17, 0],
+        [18, 0],
+        [19, 0],
+        [20, 0],
+        [21, 0],
+        [22, 0],
+        [23, 0],
+        [24, 0],
+        [25, 0],
+        [26, 0],
+        [27, 0],
+        [28, 0],
+        [29, 0],
+        [30, 0],
+        [31, 0]
+      ]
+    }
+  ]
+}

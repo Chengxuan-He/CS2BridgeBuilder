@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <SkipStructureSource>true</SkipStructureSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Game" HintPath="$(GameDir)/Cities2_Data/Managed/Game.dll" Private="true" />
+    <Compile Include="../../../src/BridgeBuilder/Runtime/Icons/*.cs" />
+    <Compile Include="../../../src/BridgeBuilder/Runtime/Catalog/BridgePresentationIcons.cs" />
+    <Compile Include="../../../src/BridgeBuilder/Runtime/Persistence/BridgeSerializedReferences.cs" />
+    <Compile Include="../../../src/BridgeBuilder/UI/BridgeIconDimensions.cs" />
+    <Compile Include="../../../src/BridgeBuilder/Bridges/HardcodedNumbers.cs" />
+    <Compile Include="../../../src/BridgeBuilder/Bridges/GenerationParameters.cs" />
+    <Compile Include="../../../src/BridgeBuilder/Bridges/DeckArrangement.cs" />
+    <Compile Include="../../../src/BridgeBuilder/Bridges/BridgeIconProfiles.g.cs" />
+    <EmbeddedResource Include="../../../assets/BridgeGOViaduct.svg" LogicalName="BridgeBuilder.GOViaduct.svg" />
+    <EmbeddedResource Include="../../../assets/BridgeArtDecoViaduct.svg" LogicalName="BridgeBuilder.ArtDecoViaduct.svg" />
+    <EmbeddedResource Include="../../../assets/HardcodedNumbers/**/Types_*_IconProfile*.bin;../../../assets/HardcodedNumbers/Suspension/Types_Suspension_Icon5.bin" LogicalName="BridgeBuilder.Numbers.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

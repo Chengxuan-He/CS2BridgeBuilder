@@ -167,6 +167,15 @@ namespace BridgeBuilder.Runtime
 }
 namespace BridgeBuilder.Runtime
 {
+    internal static class BridgeLegacyIconMigration {
+        internal static int Calls;
+        internal static bool Changed, Fail, Protected;
+        internal static bool Run(string owner,Game.Prefabs.PrefabSystem system,string backup,BridgeInspectionAssets.Entry[] assets,string[] owners,out bool protect){
+            Calls++; protect=Protected;
+            if(Fail)throw new IOException("Icon copy blocked");
+            return Changed;
+        }
+    }
     public static class BridgePortableMigration {
         internal enum FollowUp { None, CommitPending, RetryAfterReload, Retry }
         public static bool Fail, Changed, Pending, Retry;

@@ -1,0 +1,13 @@
+{
+  "style": "LeisurePier04",
+  "reference": 8,
+  "factor": 0.36,
+  "variants": [
+    {"widthFloor":false,
+      "source":"LeisurePier04Medium.svg","sha256":"72D5109D5759A82197FCF810F06DBADF80D2495A161F2E9CD5EB17530CA9D751","width":7,"lateral":[[],[1,1,-1,-1,1,1],[1,1,-1,-1,1]],"decks":[{"corners":[12.563636363636364,21.668181818181818,41.29090909090909,46.20454545454545,51.40909090909091,39.39545454545455,22.936363636363637,14.731818181818182],"after":2,"remove":[0]}]}
+  ],
+  "aliases": [
+    {"source":"LeisurePier04Small.svg","sha256":"3F0514E1924586E62EE86A85F500F3DA904FE5C5A0BA9E77D3BADCB67C419EBF"},
+    {"source":"LeisurePier04Large.svg","sha256":"55F94B9749F28F672093B84F81778005D22D57DD42646F0D967D770C5933CC9A"}
+  ]
+}

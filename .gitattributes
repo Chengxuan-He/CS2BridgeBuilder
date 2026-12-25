@@ -1,6 +1,20 @@
 # The snapshot manifest hashes exact bytes; retain them across Windows/Linux checkouts.
 vendor/CS2ModShared/src/** -text
 
+# Catalogue SVG bindings verify the same bytes in the UI package and assembly.
+assets/BridgeGOViaduct.svg -text
+assets/BridgeArtDecoViaduct.svg -text
+
+# The source hashes for these multi-line icon templates include CRLF.
+assets/BridgeArchedTruss.svg text eol=crlf
+assets/BridgeArchedTrussDouble.svg text eol=crlf
+assets/BridgeArchedTrussHollow.svg text eol=crlf
+assets/BridgeDIYArtDecoOlympic.svg text eol=crlf
+assets/BridgeDIYParisian.svg text eol=crlf
+assets/BridgeDIYTruss.svg text eol=crlf
+assets/BridgeLupu.svg text eol=crlf
+assets/BridgeNanpu.svg text eol=crlf
+
 # GPU bundle source fingerprints require exact checkout bytes.
 tools/RoadGpu/RoadClip.compute -text whitespace=cr-at-eol
 tools/RoadGpu/RoadEncode.compute -text whitespace=cr-at-eol

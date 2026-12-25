@@ -19,6 +19,10 @@ for intermediate assets from development branches, local builds or private tests
 This boundary applies to compatibility migrations. Existing integrity checks and
 recovery of interrupted operations remain in effect.
 
+The [published prototype icon migration](#published-prototype-icons) concerns
+the root thumbnail format shipped in Bridge Builder 26.12.24. It does not
+introduce a version marker or a migration for development SVG revisions.
+
 <a id="self-check-startup-permissions-and-readiness"></a>
 
 ## Startup permissions and readiness
@@ -169,10 +173,14 @@ a fresh inspection with all donor bridges absent. A recovery that still requires
 ```mermaid
 flowchart TD
     A[Read owner format and required dependency graph] --> B{Current format and complete resources?}
-    B -->|Yes| C[Unchanged: no writes]
+    B -->|Yes| I{Final prototype icon check?}
     B -->|No / unreadable / unresolved / missing content| D[Attempt durable migration or repair using permitted sources]
     D --> E{Complete repair?}
-    E -->|Yes| F[Record persistent migration]
+    E -->|Yes| I
+    I -->|No upgrade| C[Keep the icon and report any earlier changes]
+    I -->|Icon committed| F[Record persistent migration]
+    I -->|Icon transaction failed| H
+    I -->|Required permission denied| X
     E -->|Confirmed unrepairable| G[Roll back incomplete phase and enter backup module]
     E -->|Unconfirmed or blocked| H[Roll back incomplete phase and retain owner for retry]
     A -->|Required permission denied| X[Throw permission exception]
@@ -393,9 +401,9 @@ Existing checks for unintended generated-asset collisions remain separate.
 ```mermaid
 flowchart TD
     A[Inspect root and owned networks field by field] --> B[Preserve valid values and identities]
-    B --> C[Write only missing required current-format data]
-    C -->|Success| D[Report migration; assess actual live-reference failure]
-    C -->|Required information unavailable| E[Explicit migration failure and recovery]
+    B --> C[Complete required fields and proven format upgrades]
+    C -->|Success| D[Apply the final root icon rule and report the owner once]
+    C -->|Required information unavailable| E[Retain for retry or recover only proven damage]
     C -->|Recovered disk references still stale in memory| G[Preserve repaired files for next native load]
     D --> F[Repeated inspection makes no changes]
 ```
@@ -431,13 +439,71 @@ fresh native load. Preserve the repaired files and report the owner as unfinishe
 cached root alone cannot select a bridge for recovery. Preserve native construction, elevation
 and upkeep fields when stripping obsolete manager components.
 
-Preserve current bridge-specific icons whose exact canonical URI resolves to a packaged file in the
-registered UI host. A shared URI prefix is not evidence of an obsolete manager-only icon. Apply the
-same icon decision to migration eligibility and serialized presentation checks. Legacy manager-only
-icons still migrate to an available supported icon. An exact known package URI that failed
-registration blocks conversion and leaves the owner unfinished. Unknown or irreparable historical
-icons follow the ordinary repair policy. Register packaged availability once at the UI-host IO boundary,
-without a per-owner directory scan or changing healthy bridge files merely to inspect them.
+Preserve valid packaged references during native presentation repair. Register
+availability once at the UI host boundary. A shared URI prefix cannot identify an
+obsolete manager-only icon. Apply the same availability test to portable migration
+and serialized presentation. Repair an obsolete manager-only or absent icon with
+a supported reference. If an exact known package URI failed registration, leave
+the owner unfinished for retry. Apply the ordinary repair policy to irreparable
+presentation fields. Keep required repair separate from the conversion of a
+usable prototype thumbnail below.
+
+### Published prototype icons
+
+The published 26.12.24 writer (commit `5b2d715e`) stored a prototype reference
+on the bridge root. The ordinary creation path used `RecordedIcon` or the
+donor's `UIObject.m_Icon`. The quay generator assigned `RecordedIcon` and the
+movable base assigned `NativeIcon`. Require evidence for the exact URI used by
+the selected style. A package prefix, filename, artwork similarity or version
+number alone cannot authorize replacement.
+
+On automatic and manual [owner inspection](../../src/BridgeBuilder/Systems/BridgeStartupAssetSystem.cs),
+run the [icon phase](../../src/BridgeBuilder/Runtime/Inspection/BridgeLegacyIconMigration.cs)
+after portable conversion, name and layout normalization, obsolete relation
+cleanup and any pending creation commit. Defer owners with recovered disk
+references or an outstanding native reload. Never process a pending deletion,
+retired owner or unresolved directory mapping.
+
+1. Identify exactly one loaded root network in the owner's inventory outside
+   dependency snapshots. Match its asset and nonempty CID to the inventory.
+   Read the final owned `Prefabs/Bridge.Prefab` as strict UTF-8. Require the
+   root name and `BridgeBuilder.Data.v2:` metadata to identify the same owner,
+   completed publication, a style and an upper network.
+2. Inspect only the quoted `m_Icon` field of the root's native `UIObject`.
+   Preserve a `data:` URI on disk or in memory, including any earlier generated
+   SVG. Preserve custom or unmatched artwork. Require live and saved references
+   to agree unless portable repair replaced an unavailable live reference.
+3. Resolve the [published icon inputs](bridge-icon-spec.md#self-check-icon-inputs).
+   Skip unproven matches without replacing the icon or claiming a migration.
+   Reuse the current generator for a proven match. Do not build a bridge,
+   recreate a Prefab graph or register new assets.
+4. Replace only the quoted icon scalar. Preserve the original BOM if present
+   and every other byte, including metadata, references, native version and
+   geometry. Check ownership of the root and CID sidecar and pin the matching
+   CID. Back up both originals under `Icons` outside active asset storage,
+   retaining their relative paths and refusing to overwrite existing backups.
+5. Recheck the live icon. Flush a new sibling file and verify the expected
+   root bytes. Invalidate conflicting exports in progress before replacing the
+   root atomically. Leave retained ZIP archives untouched. Verify the bytes
+   read back before publishing the new icon. Never overwrite an intervening
+   edit, including during rollback.
+   If verification or publication fails, restore this phase's original bytes.
+   Even if disk restoration is blocked, restore the live icon only while it
+   still equals this transaction's replacement. Preserve earlier owner work.
+
+After the disk write succeeds, [publish the live icon](../../src/BridgeBuilder/Runtime/Inspection/BridgeLegacyIconCache.cs)
+on the game thread. Confirm the registered root and its owning `UIObject`
+before updating `m_Icon`. Request a management card refresh. Keep the native
+network registration, ECS group and priority unchanged. An icon-only update
+leaves the live owner usable. Retain any protection required by earlier phases.
+
+Count a successful upgrade once for the UUID even when several phases changed
+it. On an ordinary icon transaction failure retain the owner, log the stage
+and report unfinished. A failure without persistent changes alone does not show
+a result dialog. Protect against stale writes after an incomplete rollback.
+Propagate required permission exceptions. The icon phase alone never authorizes
+removal or restart. An unchanged second inspection must leave the root and CID
+untouched without another backup or notice.
 
 <a id="self-check-legacy-naming-migration-exception"></a>
 
@@ -559,7 +625,7 @@ flowchart TD
 Automatic and manual self-checks report only this run's final result per bridge UUID, exactly once
 in one mutually exclusive category: migrated to the latest format; removed with a complete backup;
 removed with a failed or incomplete backup; or unfinished. Migration is complete only after all
-required dependency, native-format, naming and layout work succeeds. A layout conflict or partial
+required dependency, native-format, naming, layout and applicable icon work succeeds. A layout conflict or partial
 migration is unfinished, even if earlier phases wrote files. Removal supersedes earlier migration;
 backup-directory permission denial followed by verified deletion belongs to removed without complete backup, not
 unfinished. Remaining or inaccessible selected files, incomplete enumeration and owner-scoped
@@ -587,6 +653,26 @@ remains separate from automated lifecycle and localization checks.
 <a id="self-check-6-acceptance-and-evidence"></a>
 
 ## Acceptance and evidence
+
+For [prototype icons](#published-prototype-icons), check the
+[source resolver](../../tools/LegacyIconSourceCheck/Program.cs) with native and
+provider-derived sources. Include unrelated auxiliary links, a duplicate carried
+link, a wrong target, both height signs and inversion modes, and the upper-deck
+measurement for `Suspension02`. Check exact URI matching, missing selections,
+transient failures and catalogue reuse across owners.
+
+Exercise the [file transaction](../../tools/PortableMigrationCheck/Program.cs) with a second
+copy of the same URI outside the target field. Compare every other byte, the
+BOM and the CID. Include an unavailable live reference after portable repair,
+a custom URI, existing inline data, a pending owner, incomplete metadata,
+foreign and ambiguous roots, changed CID, concurrent edits, failed backup
+and failed publication. Verify rollback and a second inspection from disk.
+
+Check the [inspection lifecycle](../../tools/SelfCheckLifecycleCheck/Program.cs)
+separately. An icon-only success counts once and leaves the owner usable.
+A clean rollback permits a manual retry. Incomplete rollback must block stale
+writes. Neither outcome authorizes retirement. Verify the native menu,
+management card and export behavior separately in a player-started game.
 
 Verify readiness at both early and late initialization, failed-registration cached roots, one shared
 cache preparation pass, exact-CID recovery, healthy-owner supplementation, additive field/name/layout

@@ -9,6 +9,7 @@ UnityEngine.Application.persistentDataPath=scratch;
 var count=0;
 void Check(bool value,string label){if(!value)throw new Exception(label);count++;}
 var packaged=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../../../../../assets"));
+if(!Directory.Exists(packaged))packaged=Path.GetFullPath("assets");
 BridgePresentationIcons.Register(packaged);
 foreach(var cause in new[]{"unlock","icon","pack","cleanup","metadata","legacy-component","short-v2-1","short-v2-2","short-v2-3","short-v2-4","short-v2-5","short-v2-6"}) {
  var owner="b"+Guid.NewGuid();
@@ -53,6 +54,12 @@ foreach(var cause in new[]{"unlock","icon","pack","cleanup","metadata","legacy-c
  Check(!BridgePortableMigration.Run(owner,new PrefabSystem(),BridgeAssetPack.Pack,Path.Combine(sandbox,"backup",owner),out _,out var recoveryError,out var followUp,[new(source,path)],dependencies,paths,true)
   && followUp==BridgePortableMigration.FollowUp.RetryAfterReload && recoveryError.Contains("cannot safely serialize") && BridgePrefabPersistence.Saves==beforeRecoveryCheck && File.ReadAllText(path)==baseline,
   cause+" recovered disk references are not overwritten by stale live conversion");
+ if(cause=="icon"){
+  BridgeBuilder.Bridges.BridgeStyleCatalog.Absent=true;
+  Check(!BridgePortableMigration.Run(owner,new PrefabSystem(),BridgeAssetPack.Pack,Path.Combine(sandbox,"unavailable"),out _,out _,out var result,[new(source,path)],dependencies,paths)
+    && result==BridgePortableMigration.FollowUp.Retry && File.ReadAllText(path)==baseline,"unavailable fallback icon is not evidence of owner damage");
+  BridgeBuilder.Bridges.BridgeStyleCatalog.Absent=false;
+ }
  if(cause=="cleanup")
  {
   using(var held=File.Open(path,FileMode.Open,FileAccess.Read,FileShare.None))
@@ -152,5 +159,71 @@ foreach(var style in new[]{"GOViaduct","Nanpu","Lupu"}) {
  Check(File.ReadAllText(Path.Combine(backup,"Pending","ImportedData",owner,"Prefabs","Bridge.Prefab"))==baseline,"backup retains pending root");
  Check(!BridgeInspectionMetadata.CommitPending(scratch,owner,cid,backup)&&File.ReadAllText(path)==restored,"second cold pass is unchanged");
 }
-Console.WriteLine($"PASS {count} production portable migration assertions: current repairs, legacy component and short Data.v2 migration, current-reader rejection before migration, UUID/CID preservation and unchanged second cold reread. Native API/serialization test doubles; scratch={scratch}");
+foreach(string scenario in new[]{"prototype","portable","custom","pending","data","foreign","ambiguous","insufficient","cid","conflict","cache","rollback-conflict","registration","backup","capacity"})
+{
+ var owner=BridgeAssetInfo.NewPrefabName();
+ var cid=Guid.NewGuid().ToString("N");
+ string relative=Path.Combine("ImportedData",owner,"Prefabs","Bridge.Prefab");
+ string path=Path.Combine(scratch,relative);
+ string backup=Path.Combine(sandbox,"inspect",owner);
+ Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+ var root=new RoadPrefab{name=owner,asset=new PrefabAsset{path=path,id=(new FakeHash{value=cid},0)}};
+ var ui=root.AddOrGetComponent<UIObject>();
+ ui.prefab=root;
+ var metadata=new BridgeAssetInfo(owner,"桥梁 🎨","road-id",null,scenario=="insufficient"?"":"Nanpu","26.12.24",scenario=="pending");
+ ui.name=BridgeAssetMetadata.Encode(metadata);
+ string old=ui.m_Icon=scenario switch{
+  "custom"=>"coui://bridgebuildercustom/Other.svg",
+  "data"=>"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIvPg==",
+  _=>"coui://bridgebuilderui/BridgeNanpu.svg"};
+ root.AddOrGetComponent<Unlockable>().m_IgnoreDependencies=true;
+ root.AddOrGetComponent<AssetPackItem>().m_Packs=[BridgeAssetPack.Pack];
+ BridgePrefabPersistence.Write(root);
+ var text=File.ReadAllText(path).Insert(1,"\"extra\":\""+old+"\",");
+ if(scenario=="capacity")text=text.PadRight(BridgeSerializedReferences.MaxCharacters);
+ File.WriteAllText(path,text,new UTF8Encoding(true));
+ File.WriteAllText(path+".cid",scenario=="cid"?Guid.NewGuid().ToString("N"):cid);
+ var original=File.ReadAllBytes(path);
+ var sidecar=File.ReadAllBytes(path+".cid");
+ var entry=new BridgeInspectionAssets.Entry(root,path);
+ if(scenario=="portable")ui.m_Icon="coui://bridgebuilder/old";
+ if(scenario=="foreign")entry.Owner=BridgeAssetInfo.NewPrefabName();
+ BridgeLegacyIconSource.BeforeWrite=scenario=="conflict"?()=>File.AppendAllText(path," "):null;
+ if(scenario=="custom")Check(!BridgePresentationIcons.Unavailable(old)&&!BridgePresentationIcons.HasUnavailableReference(text),"foreign UI host sharing prefix");
+ BridgeBuilder.UI.BridgeBuilderUISystem.Fail=scenario is "cache" or "rollback-conflict";
+ BridgeBuilder.UI.BridgeBuilderUISystem.OnFailure=scenario=="rollback-conflict"?()=>File.WriteAllText(path,"third party"):null;
+ BridgeBuilder.UI.BridgeBuilderUISystem.Calls=0;
+ if(scenario=="backup"){Directory.CreateDirectory(backup);File.WriteAllText(Path.Combine(backup,"Icons"),"block");}
+ bool changed=false,blocked=false,protect=false;
+ BridgeLegacyIconSource.Calls=0;
+ BridgeZipExport.Invalidated=null;
+ try{changed=BridgeLegacyIconMigration.Run(owner,new PrefabSystem{Wrong=scenario=="registration"},backup,
+  scenario=="ambiguous"?[entry,entry]:[entry],[owner],out protect);}
+ catch(Exception ex) when(ex is IOException or InvalidDataException){blocked=true;}
+ Check(protect==(scenario=="rollback-conflict")&&File.ReadAllBytes(path+".cid").SequenceEqual(sidecar),scenario+" preserved CID");
+ Check(BridgeZipExport.Invalidated==(scenario is "prototype" or "portable" or "cache" or "rollback-conflict" or "registration"?owner:null),scenario+" ZIP invalidation");
+ Check(BridgeBuilder.UI.BridgeBuilderUISystem.Calls==(scenario is "cache" or "rollback-conflict"?2:changed?1:0),scenario+" refresh count");
+ if(scenario=="rollback-conflict")
+  Check(blocked&&File.ReadAllText(path)=="third party"&&ui.m_Icon==old,"rollback preserves competing edit and restores cache independently");
+ else if(scenario is "prototype" or "portable")
+ {
+  var saved=Path.Combine(backup,"Icons",relative);
+  Check(changed&&!blocked&&File.ReadAllBytes(saved).SequenceEqual(original)&&File.ReadAllBytes(saved+".cid").SequenceEqual(sidecar),
+   scenario+" verified original backups");
+  var expected=text.Replace("\"m_Icon\":\""+old+"\"","\"m_Icon\":\""+BridgeLegacyIconSource.Generated+"\"");
+  Check(File.ReadAllBytes(path).SequenceEqual(Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(expected)))&&
+   ui.m_Icon==BridgeLegacyIconSource.Generated,scenario+" only icon scalar changed, including BOM preservation");
+  var loaded=BridgePrefabPersistence.Reload(root.asset);
+  Check(!BridgeLegacyIconMigration.Run(owner,new PrefabSystem(),backup,[new(loaded,path)],[owner],out protect)&&
+   BridgeLegacyIconSource.Calls==1,scenario+" cold inspection skips generated URI without rendering");
+ }
+ else
+ {
+  Check(!changed&&blocked==(scenario is "cid" or "conflict" or "cache" or "registration" or "backup" or "capacity"),scenario+" outcome");
+  Check(File.ReadAllBytes(path).SequenceEqual(scenario=="conflict"?original.Append((byte)' '):original)
+    &&ui.m_Icon==old,scenario+" safe refusal or rollback");
+ }
+ Check(!Directory.EnumerateFiles(Path.GetDirectoryName(path)!,"*.tmp").Any(),scenario+" no stale temporary files");
+}
+Console.WriteLine($"PASS {count} production portable migration assertions including root icon rollback, cold reread and UUID/CID preservation. Native API/serialization test doubles; scratch={scratch}");
 Directory.Delete(sandbox,true);

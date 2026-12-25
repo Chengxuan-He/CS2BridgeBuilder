@@ -7,7 +7,7 @@ namespace Colossal.IO.AssetDatabase {
 }
 namespace Game.Prefabs {
  public class ComponentBase {public string name="";public ComponentBase Copy(){var c=(ComponentBase)MemberwiseClone();c.name=GetType().Name;return c;}}
- public class UIObject:ComponentBase {public string m_Icon="";}
+ public class UIObject:ComponentBase {public string m_Icon="";public PrefabBase? prefab;}
  public class Unlockable:ComponentBase {public bool m_IgnoreDependencies;}
  public class ManualUnlockable:ComponentBase {}
  public class PlaceableNetPiece:ComponentBase {public uint m_ConstructionCost, m_ElevationCost; public float m_UpkeepCost;}
@@ -23,7 +23,25 @@ namespace Game.Prefabs {
   public PrefabBase Clone(string n){var c=(PrefabBase)Activator.CreateInstance(GetType())!;c.name=n;c.version=version;c.components=components.Select(v=>v.Copy()).ToList();return c;}
  }
  public class NetGeometryPrefab:PrefabBase {} public class RoadPrefab:NetGeometryPrefab {}
- public class PrefabSystem { public object EntityManager=new(); }
+ public class PrefabSystem {
+  public object EntityManager=new();
+  public bool Wrong;
+  public bool TryGetEntity(PrefabBase p,out PrefabBase entity){entity=p;return true;}
+  public bool TryGetPrefab<T>(PrefabBase entity,out T? result) where T:PrefabBase {
+   result=(Wrong?new RoadPrefab():entity) as T; return result!=null;
+  }
+ }
+}
+namespace BridgeBuilder.UI {
+ internal static class BridgeBuilderUISystem {
+  internal static bool Fail;
+  internal static Action? OnFailure;
+  internal static int Calls;
+  internal static void RequestRefresh(){
+   Calls++;
+   if(Fail){Fail=false;OnFailure?.Invoke();throw new IOException("Injected refresh failure");}
+  }
+ }
 }
 namespace CS2Mods.Shared.Conversion {public static class PrefabGraphCloner { public static bool ShouldStripComponent(ComponentBase c,bool root)=>false; public static PrefabBase? CopyProviderForEdit(PrefabBase source)=>null; }}
 namespace CS2Mods.Shared.Export {public record PrefabCloneNode(PrefabBase Source,PrefabBase Target,bool Root,bool NeedsSave,PrefabAsset? ReplacementAsset);}
@@ -39,7 +57,26 @@ namespace BridgeBuilder.Bridges {
 }
 namespace BridgeBuilder {public static class Mod {public static Logger Log=new();}public class Logger{public void Error(string text){}public void Warn(string text){}public void Warn(Exception e,string text){}}}
 namespace BridgeBuilder.Runtime {
- internal static class BridgeInspectionAssets {internal record Entry(PrefabBase? Prefab,string Path);}
+ internal static class BridgeInspectionAssets {
+  internal record Entry(PrefabBase? Prefab,string Path){
+   internal string Owner=Prefab!.name;
+   internal PrefabAsset Asset=Prefab!.asset!;
+   internal string Cid=Prefab!.asset!.id.guid.ToString();
+  }
+ }
+ internal static class BridgeZipExport {
+  internal static string? Invalidated;
+  internal static void Invalidate(string owner)=>Invalidated=owner;
+ }
+ internal static class BridgeLegacyIconSource {
+  internal static int Calls;
+  internal static Action? BeforeWrite;
+  internal const string Generated="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiI+PC9zdmc+";
+  internal static string? Generate(PrefabSystem system,NetGeometryPrefab root,BridgeAssetInfo metadata,string current,BridgeInspectionAssets.Entry[] assets,string[] owners){
+   Calls++; BeforeWrite?.Invoke();
+   return metadata.StyleId=="Nanpu" && current=="coui://bridgebuilderui/BridgeNanpu.svg" ? Generated:null;
+  }
+ }
  internal static class BridgeAssetPack {internal static AssetPackPrefab Pack=new();internal static void Assign(PrefabBase p,object pack)=>p.AddOrGetComponent<AssetPackItem>().m_Packs=[pack];}
  internal class BridgeUnlockExpression {}
  internal static class BridgeInspectionUnlock {internal static bool Read(PrefabBase p,PrefabSystem s,object em,out BridgeUnlockExpression rule){rule=new();return true;}}

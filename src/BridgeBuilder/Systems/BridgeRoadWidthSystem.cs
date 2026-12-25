@@ -1,9 +1,12 @@
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using Game.Prefabs;
+using UtilityTypes = Game.Net.UtilityTypes;
 using Unity.Collections;
 using Unity.Entities;
 using BridgeBuilder.Bridges;
+using BridgeBuilder.Runtime;
 
 namespace BridgeBuilder.Systems;
 
@@ -13,10 +16,61 @@ internal sealed partial class BridgeRoadWidthSystem : SystemBase
 {
     protected override void OnUpdate() { }
 
+    // Snapshot the selected roads and final auxiliary link on the game thread.
+    // Callers pass the player's vertical order even when the main net is below.
+    internal System.Threading.Tasks.Task<string> BridgeSvg(string style, string sourceIcon,
+        byte[] original, NetGeometryPrefab upper, NetGeometryPrefab? lower,
+        BridgeStyleVariant selectedVariant, BridgeDeckProducts products) =>
+        BridgeSvg(style, sourceIcon, original, upper, lower, selectedVariant, products.Main, products.Carried);
+
+    internal System.Threading.Tasks.Task<string> BridgeSvg(string style, string sourceIcon,
+        byte[] original, NetGeometryPrefab upper, NetGeometryPrefab? lower,
+        BridgeStyleVariant selectedVariant, NetGeometryPrefab main, NetGeometryPrefab? carried)
+    {
+        DeckArrangement? arrangement = null;
+        bool opposite = false;
+        if ((carried != null) != (lower != null))
+            throw new System.InvalidOperationException("Bridge icon selection does not match the owned networks.");
+        if (lower != null)
+        {
+            var auxiliary = selectedVariant.LowerDeck ??
+                throw new System.InvalidOperationException("Double-deck icons require the selected variant's auxiliary network.");
+            arrangement = DeckArrangement.For(auxiliary.m_Position.y);
+            var link = main.GetComponent<AuxiliaryNets>()?.m_AuxiliaryNets?
+                .SingleOrDefault(item => item != null && item.m_Prefab == carried);
+            if (link == null || (link.m_Position.y > 0) != arrangement.Value.SecondNetAbove)
+                throw new System.InvalidOperationException("Generated auxiliary link disagrees with the bridge variant.");
+            opposite = link.m_InvertWhen switch
+            {
+                NetInvertMode.Always => true,
+                NetInvertMode.Never => false,
+                _ => throw new System.InvalidOperationException("Unexpected generated auxiliary direction.")
+            };
+        }
+        var upperRoad = CaptureIconRoad(upper, out var utilities);
+        return BridgeSvgFactory.GenerateAsync(style, sourceIcon, original, upperRoad,
+            lower == null ? null : CaptureIconRoad(lower, out _), arrangement, utilities,
+            System.IO.Path.Combine(UnityEngine.Application.dataPath, "Content"), opposite, BridgeIconSource.Read);
+    }
+
+    private RoadIconFactory.Strip[] CaptureIconRoad(NetGeometryPrefab road, out UtilityTypes utilities)
+    {
+        var lanes = new List<RoadIconFactory.Lane>();
+        var surfaces = new List<RoadIconFactory.Footprint>();
+        var services = UtilityTypes.None;
+        var width = Read(road, null, selectedFlags: BridgeRoadGeneration.Find(road)?.Flags,
+            iconLanes: lanes, iconSurfaces: surfaces, iconUtilities: flags => services |= flags);
+        utilities = services;
+        if (width == 0) throw new System.InvalidOperationException("No elevated road surface for " + road.name);
+        return RoadIconFactory.Layout(width, lanes, surfaces);
+    }
+
     internal float Read(NetGeometryPrefab road, ICollection<string>? breakdown,
         List<(string Name, float Width)>? allocations = null, bool extensions = false,
         CompositionFlags? selectedFlags = null, System.Action<float>? lowerHeight = null,
-        System.Action<NetPiecePrefab>? observeSelectedPiece = null, System.Action<float>? surfaceHeight = null)
+        System.Action<NetPiecePrefab>? observeSelectedPiece = null, System.Action<float>? surfaceHeight = null,
+        List<RoadIconFactory.Lane>? iconLanes = null, List<RoadIconFactory.Footprint>? iconSurfaces = null,
+        System.Action<UtilityTypes>? iconUtilities = null)
     {
         var prefabs = World.GetExistingSystemManaged<PrefabSystem>();
         if (prefabs == null || !prefabs.TryGetEntity(road, out var entity)
@@ -31,6 +85,11 @@ internal sealed partial class BridgeRoadWidthSystem : SystemBase
         EntityManager.CompleteDependencyBeforeRO<NetSectionPiece>();
         EntityManager.CompleteDependencyBeforeRO<NetPieceData>();
         EntityManager.CompleteDependencyBeforeRO<NetVertexMatchData>();
+        if (iconUtilities != null)
+        {
+            EntityManager.CompleteDependencyBeforeRO<NetPieceLane>();
+            EntityManager.CompleteDependencyBeforeRO<UtilityLaneData>();
+        }
         // Publish an explicit report only after selection completes, so a failed
         // source cannot leave a partial measurement in the caller's collection.
         var details = breakdown == null ? null : new List<string>();
@@ -73,6 +132,12 @@ internal sealed partial class BridgeRoadWidthSystem : SystemBase
             {
                 var selectedPrefab = RequireSource<NetPiecePrefab>(selected.m_Piece);
                 observeSelectedPiece?.Invoke(selectedPrefab);
+                // Selected service layers can lie outside the running surface.
+                // Observe them here before excluding side or underground widths.
+                if (iconUtilities != null && EntityManager.HasBuffer<NetPieceLane>(selected.m_Piece))
+                    foreach (var lane in EntityManager.GetBuffer<NetPieceLane>(selected.m_Piece,true))
+                        if (EntityManager.HasComponent<UtilityLaneData>(lane.m_Lane))
+                            iconUtilities(EntityManager.GetComponentData<UtilityLaneData>(lane.m_Lane).m_UtilityTypes);
                 var width = widths[selected.m_Piece].m_Width;
                 details?.Add(string.Format(CultureInfo.InvariantCulture,
                     "  selected='{0}', entity={1}, serializedWidth={2:R}, nativeWidth={3:R}",
@@ -121,6 +186,24 @@ internal sealed partial class BridgeRoadWidthSystem : SystemBase
         var data = new NetCompositionData { m_Flags = flags };
         NetCompositionHelpers.CalculateCompositionData(ref data, pieces.AsArray(), widths,
             GetComponentLookup<NetVertexMatchData>(true));
+        if (iconSurfaces != null)
+            foreach (var piece in pieces.AsArray())
+                iconSurfaces.Add(new RoadIconFactory.Footprint(piece.m_Offset.x, piece.m_Size.x));
+        if (iconLanes != null)
+        {
+            EntityManager.CompleteDependencyBeforeRO<NetLaneData>();
+            EntityManager.CompleteDependencyBeforeRO<TrackLaneData>();
+            EntityManager.CompleteDependencyBeforeRO<NetPieceLane>();
+            var laneData = GetComponentLookup<NetLaneData>(true);
+            var trackData = GetComponentLookup<TrackLaneData>(true);
+            using var composed = new NativeList<NetCompositionLane>(Allocator.Temp);
+            NetCompositionHelpers.AddCompositionLanes(Entity.Null, ref data, pieces, composed, default,
+                laneData, GetBufferLookup<NetPieceLane>(true));
+            foreach (var lane in composed.AsArray())
+                iconLanes.Add(new RoadIconFactory.Lane(lane.m_Position.x, laneData[lane.m_Lane].m_Width,
+                    lane.m_Flags, trackData.HasComponent(lane.m_Lane)
+                        ? trackData[lane.m_Lane].m_TrackTypes : Game.Net.TrackTypes.None));
+        }
         // Native selected-road envelope, including its authored section/piece offsets.
         // This read precedes bridge-owned overhead/support generation.
         lowerHeight?.Invoke(data.m_HeightRange.min);

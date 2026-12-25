@@ -6,6 +6,24 @@ using UnityEngine;
 static void Check(bool condition, string error) { if (!condition) throw new Exception(error); }
 var id = "b11111111-2222-3333-4444-555555555555";
 BridgePresentationIcons.Register(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../../../../../assets")));
+const string goIcon = "coui://bridgebuilderui/BridgeGOViaduct.svg";
+const string goSource = "assetdb://global/da615ceecc671d7bf338fdab3c0ccfda";
+const string generated = "data:image/svg+xml;base64,PHN2Zy8+";
+const string decoIcon = "coui://bridgebuilderui/BridgeArtDecoViaduct.svg";
+foreach(var source in new[]{"assetdb://global/9eb341f8d09f1db23c86a0d75b585096","assetdb://global/3ad612c180a17e94cf7aa8bcadff5704"})
+    Check(BridgePresentationIcons.ForPicker("ArtDecoViaduct",source)==decoIcon &&
+        BridgePresentationIcons.ForCard("ArtDecoViaduct",null)==decoIcon &&
+        BridgePresentationIcons.ForCard("ArtDecoViaduct",generated)==generated,
+        "Art Deco catalogue and committed icon precedence");
+Check(BridgePresentationIcons.ForPicker("GOViaduct",goSource)==goIcon &&
+    BridgePresentationIcons.ForCard("GOViaduct",null)==goIcon &&
+    BridgePresentationIcons.ForCard("GOViaduct",goSource)==goSource &&
+    BridgePresentationIcons.ForCard("GOViaduct",generated)==generated,
+    "GO catalogue icon masked the committed root or missed the representative");
+Check(BridgePresentationIcons.ForPicker("Lupu",goSource)==goSource &&
+    BridgePresentationIcons.ForCard("Lupu",null)=="coui://bridgebuilderui/BridgeLupu.svg" &&
+    BridgePresentationIcons.ForCard("Lupu",generated)==generated,
+    "Style-specific fallback or committed SVG precedence");
 var persisted=new Game.Prefabs.NetGeometryPrefab { asset=new PrefabAsset { path="ImportedData/"+id+"/Prefabs/Bridge.Prefab",id=(Colossal.Hash128.Parse("fixture"),0) } };
 var inputs=new BridgeCreationDependencies();
 foreach(var uri in new[]{"coui://bridgebuilderui/BridgeNanpu.svg","coui://bridgebuilderui/BridgeLupu.svg","coui://bridgebuilder/old","coui://bridgebuilderui/BridgeBuilder.svg","coui://bridgebuilderui/BridgeNanpu.svg.missing","coui://bridgebuilderui/Missing.svg"}) {
@@ -16,6 +34,11 @@ foreach(var uri in new[]{"coui://bridgebuilderui/BridgeNanpu.svg","coui://bridge
 inputs.Source=new(){Bytes=System.Text.Encoding.UTF8.GetBytes("{\"m_Icon\":\"coui://bridgebuilderui/BridgeNanpu.svg\",\"$type\":\"Legacy, BridgeBuilder\"}")};
 Check(!BridgeNativePresentation.Validate(id,[persisted],out _,inputs),"Packaged icon must not whitelist legacy runtime components");
 BridgePresentationIcons.Clear();
+Check(BridgePresentationIcons.ForPicker("GOViaduct",goSource)==goSource &&
+    BridgePresentationIcons.ForCard("GOViaduct",null)==null &&
+    BridgePresentationIcons.ForCard("GOViaduct",generated)==generated,
+    "Unavailable GO catalogue icon should not replace a native or committed image");
+Console.WriteLine("PASS GO style picker, unloaded fallback, committed icon and unavailable package.");
 inputs.Source=new(){Bytes=System.Text.Encoding.UTF8.GetBytes("{\"m_Icon\":\"coui://bridgebuilderui/BridgeNanpu.svg\"}")};
 Check(!BridgeNativePresentation.Validate(id,[persisted],out _,inputs),"Unregistered packaged URI accepted");
 BridgePresentationIcons.Register(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../../../../../assets")));

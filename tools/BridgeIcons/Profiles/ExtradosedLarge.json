@@ -1,0 +1,22 @@
+{
+  "style": "ExtradosedLarge",
+  "reference": 72,
+  "factor": 0.55,
+  "variants": [
+    {
+      "source": "ThreeLaneOneWayExtraDosed.svg",
+      "sha256": "9A8F4029E0026E5D4984B0A5DE47C2795E6678AAEA3789303F9B5F85C59CBAA7",
+      "width": 32,
+      "wideFactor": 1.55,
+      "decks": [
+        {
+          "corners": [7.678, 16.885, 51.088, 44.663, 55.588, 42.963, 12.101, 15.448],
+          "after": 4,
+          "remove": [5, 6]
+        }
+      ],
+      "fixed": [0, 1, 2, 3, 7, 8, 9, 10, 11, 12, 13],
+      "lateral": [[], [], [], [], [-1, 1, 1, 1, -1, -1]]
+    }
+  ]
+}

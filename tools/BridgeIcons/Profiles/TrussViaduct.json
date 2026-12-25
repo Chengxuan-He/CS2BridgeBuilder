@@ -1,0 +1,26 @@
+{
+  "style": "TrussViaduct",
+  "reference": 12,
+  "factor": 0.4,
+  "variants": [
+    {
+      "source": "TrussViaductRail.png",
+      "sha256": "7BB4C48115163EC5F5061F3E387ECBF1357344A1A3EFACBB4CFFB8B0F58D35D3",
+      "recordedIcon": "assetdb://global/a1ee65e0add6bd288e7b767c53306935",
+      "width": 12,
+      "exclude": [[24, 214, 78, 214, 78, 269, 24, 269]],
+      "decks": [
+        {
+          "corners": [22, 71, 210, 193, 274, 166, 85, 46],
+          "after": 0,
+          "remove": [],
+          "windows": [[22, 71, 210, 193, 274, 166, 85, 46]]
+        }
+      ]
+    }
+  ],
+  "aliases": [
+    {"source":"TrussViaduct 2Lane.png","sha256":"2F0AAC10FFAEAC7A141CF4F64F109535CBFDC2006A29DB53457FA008CE64AB53"},
+    {"source":"TrussViaduct 3Lane.png","sha256":"BA5B33439AD4B2A606ED360E847C7D254F50575CAC2B5DE8CB8CCA1802665240"}
+  ]
+}

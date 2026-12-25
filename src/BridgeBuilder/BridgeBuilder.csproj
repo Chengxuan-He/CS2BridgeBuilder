@@ -29,10 +29,14 @@
     <EmbeddedResource Include="..\..\assets\roadgpu" LogicalName="BridgeBuilder.RoadGpu" />
     <EmbeddedResource Include="..\..\assets\MaterialPrograms\*.bundle" LogicalName="BridgeBuilder.MaterialProgram.%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\assets\BridgeBuilderPack.svg" LogicalName="BridgeBuilderPack.svg" />
+    <EmbeddedResource Include="..\..\assets\BridgeGOViaduct.svg" LogicalName="BridgeBuilder.GOViaduct.svg" />
+    <EmbeddedResource Include="..\..\assets\BridgeArtDecoViaduct.svg" LogicalName="BridgeBuilder.ArtDecoViaduct.svg" />
     <EmbeddedResource Include="..\..\assets\HardcodedNumbers\**\*.bin" LogicalName="BridgeBuilder.Numbers.%(Filename)%(Extension)" WithCulture="false" />
     <None Include="..\..\docs\publishing\Thumbnail.png" Link="Thumbnail.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\assets\BridgeNanpu.svg" Link="BridgeNanpu.svg" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\assets\BridgeLupu.svg" Link="BridgeLupu.svg" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\BridgeGOViaduct.svg" Link="BridgeGOViaduct.svg" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\BridgeArtDecoViaduct.svg" Link="BridgeArtDecoViaduct.svg" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\assets\BridgeDIYArtDecoOlympic.svg" Link="BridgeDIYArtDecoOlympic.svg" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\assets\BridgeDIYParisian.svg" Link="BridgeDIYParisian.svg" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\assets\BridgeDIYTruss.svg" Link="BridgeDIYTruss.svg" CopyToOutputDirectory="PreserveNewest" />

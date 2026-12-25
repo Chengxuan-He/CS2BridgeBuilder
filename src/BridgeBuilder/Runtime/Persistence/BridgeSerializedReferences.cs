@@ -8,6 +8,7 @@ namespace BridgeBuilder.Runtime;
 /// <summary>Read-only Odin text index. Never deserialize a second live prefab or rewrite type/object IDs.</summary>
 internal sealed class BridgeSerializedReferences
 {
+    internal const int MaxCharacters = 16 * 1024 * 1024;
     internal sealed class Value
     {
         internal readonly Dictionary<string, Value> Fields = new(StringComparer.Ordinal);
@@ -28,7 +29,7 @@ internal sealed class BridgeSerializedReferences
     internal static bool TryRead(string text, out BridgeSerializedReferences result)
     {
         result = new(text);
-        if (text.Length > 16 * 1024 * 1024) return false;
+        if (text.Length > MaxCharacters) return false;
         result._root = result.Read(0);
         result.Space();
         return result._valid && result._offset == text.Length;

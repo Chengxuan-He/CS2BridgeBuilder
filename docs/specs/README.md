@@ -9,6 +9,7 @@ Contracts define obligations and ownership. Specifications define behavior and a
 | [Native game UI](ui-spec.md) | [Runtime instructions](../contracts/reading-map.md#runtime) |
 | [Update notice](update-notice-spec.md) | [Native windows](ui-spec.md#project-native-game-ui-windows) · [Runtime instructions](../contracts/reading-map.md#runtime) |
 | [Generation](generation-spec.md) | [General generation](../contracts/generation-contract.md) |
+| [Generated bridge SVG icons](bridge-icon-spec.md) | [Runtime instructions](../contracts/reading-map.md#runtime) · [Persistence](../contracts/persistence-contract.md) |
 | [LOD selection](lod-spec.md) | [General generation](../contracts/generation-contract.md) |
 | [Generator organization](generator-spec.md) | [Generator organization](../contracts/generator-contract.md) |
 | [Movable bridges](movable-spec.md) | [Movable bridges](../contracts/movable-contract.md) |

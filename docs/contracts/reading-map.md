@@ -66,6 +66,8 @@ For publishing metadata, versions, changelogs or descriptions, also read the com
 
 ## Runtime instructions
 
+For generated bridge thumbnails, their display or their persistence, read the complete [bridge SVG icon specification](../specs/bridge-icon-spec.md).
+
 For save-load announcements, see the [update notice specification](../specs/update-notice-spec.md).
 
 - [Generation and execution](generation-contract.md#runtime-generation-and-execution)
@@ -234,6 +236,8 @@ Read the complete [persistence contract](persistence-contract.md) and [persisten
 <a id="bridge-generation-contract"></a>
 
 ## Generation and geometry
+
+For bridge icon generation and style-specific icon data, also read the [bridge SVG icon specification](../specs/bridge-icon-spec.md).
 
 For Quay, Pier or Dam work, also read the [quasi-bridge scope](#quasi-bridge-contract).
 

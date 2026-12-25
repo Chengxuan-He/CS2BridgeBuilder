@@ -161,6 +161,8 @@ $arguments = @(
     '/nologo',
     '/target:library',
     ('/resource:' + (Join-Path $projectRoot 'assets\BridgeBuilderPack.svg') + ',BridgeBuilderPack.svg'),
+    ('/resource:' + (Join-Path $projectRoot 'assets\BridgeGOViaduct.svg') + ',BridgeBuilder.GOViaduct.svg'),
+    ('/resource:' + (Join-Path $projectRoot 'assets\BridgeArtDecoViaduct.svg') + ',BridgeBuilder.ArtDecoViaduct.svg'),
     ('/resource:' + (Join-Path $projectRoot 'assets\bridgebake') + ',BridgeBuilder.GpuBake'),
     ('/resource:' + (Join-Path $projectRoot 'tools\PreviewGpu\Smaa\Area.bin') + ',BridgeBuilder.Smaa.Area.bin'),
     ('/resource:' + (Join-Path $projectRoot 'tools\PreviewGpu\Smaa\Search.bin') + ',BridgeBuilder.Smaa.Search.bin'),
@@ -197,11 +199,10 @@ Copy-Item -LiteralPath $harmonyDll -Destination $output -Force
 Copy-Item -LiteralPath (Join-Path $harmonyPackage 'LICENSE') -Destination (Join-Path $output 'Harmony-LICENSE.txt') -Force
 Copy-Item -LiteralPath $uiModule -Destination $output -Force
 Copy-Item -LiteralPath (Join-Path $projectRoot 'src\BridgeBuilder\UI\BridgeBuilder.css') -Destination $output -Force
-Copy-Item -LiteralPath (Join-Path $projectRoot 'assets\BridgeBuilder.svg') -Destination $output -Force
-Copy-Item -LiteralPath (Join-Path $projectRoot 'assets\BridgeBuilderToolbar.svg') -Destination $output -Force
 Copy-Item -LiteralPath (Join-Path $projectRoot 'docs\publishing\Thumbnail.png') -Destination $output -Force
-foreach ($fieldIcon in @('BridgeBuilderPack.svg', 'BridgeBuilderSearch.svg', 'BridgeBuilderFilter.svg', 'BridgeBuilderArrowDown.svg', 'BridgeNanpu.svg', 'BridgeLupu.svg', 'BridgeDIYArtDecoOlympic.svg', 'BridgeDIYParisian.svg', 'BridgeDIYTruss.svg', 'BridgeDIYTrussApproach.svg', 'BridgeDIYArtDecoFourthStreet.svg', 'BridgeArchedTruss.svg', 'BridgeArchedTrussDouble.svg', 'BridgeArchedTrussHollow.svg')) {
-    Copy-Item -LiteralPath (Join-Path $projectRoot "assets\$fieldIcon") -Destination $output -Force
+# Match the packaged SVG set used by StageRelease.
+foreach ($icon in $project.Project.ItemGroup.None | Where-Object { $_.CopyToOutputDirectory -and $_.Include -like '*.svg' }) {
+    Copy-Item -LiteralPath (Join-Path $projectRoot "assets\$(Split-Path -Leaf $icon.Include)") -Destination $output -Force
 }
 & (Join-Path $PSScriptRoot 'Copy-PreparedMaterials.ps1') -DestinationRoot $output
 & (Join-Path $PSScriptRoot 'CheckReleasePaths.ps1') -Files @(

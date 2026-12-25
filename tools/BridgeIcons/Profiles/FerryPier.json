@@ -1,0 +1,24 @@
+{
+  "style": "FerryPier",
+  "reference": 9,
+  "factor": 0.4,
+  "variants": [
+    {
+      "widthFloor":false,
+      "source": "LeisurePier02Large.svg",
+      "sha256": "8F606FFA3273AFD3BA34E077B48623F5D67FE7F21CFE8730CD00BD1E341CB2FA",
+      "width": 9,
+      "decks": [
+        {
+          "corners": [9.05,26.6,38.15,50.8,54.85,38.8,26.75,13.9],
+          "after": 9,
+          "remove": [4]
+        }
+      ],
+      "near": [0,1,12,13,14,15,16,17,18],
+      "far": [5,6,7,8,9,11],
+      "fixed": [2],
+      "lateral": [null,null,null,[1,1,-1,-1,1],null,null,null,null,null,null,[1,1,-1,-1]]
+    }
+  ]
+}

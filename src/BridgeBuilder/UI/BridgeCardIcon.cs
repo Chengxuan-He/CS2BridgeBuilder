@@ -40,7 +40,9 @@ internal static class BridgeCardIcon
         return 0;
     }
 
-    private static Stream? Open(string text)
+    // Both the catalogue and permanent icon composition use the registered
+    // resource host order. The caller owns the returned stream.
+    internal static Stream? Open(string text)
     {
         if (text.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
         {

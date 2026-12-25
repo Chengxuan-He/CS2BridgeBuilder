@@ -29,6 +29,8 @@ static Probe Fresh()
     BridgeLegacyNames.Changed = false; BridgeLegacyNames.Fail = false;
     BridgeAssetLayout.Changed = false; BridgeAssetLayout.Fail = false; BridgeAssetLayout.Owners = 0;
     BridgePortableMigration.Changed = false; BridgePortableMigration.Fail = false; BridgePortableMigration.Retry = false;
+    BridgeLegacyIconMigration.Calls = 0;
+    BridgeLegacyIconMigration.Changed = BridgeLegacyIconMigration.Fail = BridgeLegacyIconMigration.Protected = false;
     BridgeAssetLayout.Blocked = BridgeLegacyNames.Blocked = false;
     BridgeCreationDependencies.Shadowed = BridgeCreationDependencies.ObsoleteBlocked = false;
     BridgeDependencyPersistence.Raise = false;
@@ -160,6 +162,16 @@ Check(BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckMigrated(1)" && Bri
     "Additive native conversion requests restart without removing bridge");
 p.RequestManualCheck(); p.Tick();
 Check(BridgeDependencyPersistence.MigrationCalls == 1, "Converted bridge skips stale cached objects until restart");
+p = Fresh(); BridgeLegacyIconMigration.Changed=true; p.ScheduleInspectionAfterLoad(); Menu(p);
+Check(BridgeBuilder.Mod.Messages.Single()=="BridgeSelfCheckMigrated(1)"&&!BridgeStartupAssetSystem.HasChangedOwnerFiles("bridge")
+    &&BridgeBuilder.Mod.Restarts.All(x=>!x),"Icon-only refresh retains live availability without restart");
+p = Fresh(); BridgeLegacyIconMigration.Fail=true; p.ScheduleInspectionAfterLoad(); Menu(p);
+Check(BridgeBuilder.Mod.Messages.Count==0&&BridgeStartupRecovery.Retired.Count==0&&BridgeDiskAudit.Calls==0,"Icon failure does not classify damage");
+p.RequestManualCheck(); p.Tick();
+Check(BridgeLegacyIconMigration.Calls==2,"Rolled-back icon can retry manually");
+p = Fresh(); BridgeLegacyIconMigration.Fail=BridgeLegacyIconMigration.Protected=true; p.ScheduleInspectionAfterLoad(); Menu(p);
+Check(BridgeStartupAssetSystem.HasChangedOwnerFiles("bridge")&&BridgeStartupRecovery.Retired.Count==0,
+    "Incomplete icon rollback blocks stale owner until reload");
 p = Fresh(); BridgePortableMigration.Fail = true; p.ScheduleInspectionAfterLoad(); Menu(p);
 Check(BridgeBuilder.Mod.Messages.Single() == "BridgeSelfCheckRemoved(1)" && BridgeStartupRecovery.Retired.Count == 1,
     "Conversion failure falls back to removal");

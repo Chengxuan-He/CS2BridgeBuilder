@@ -167,6 +167,13 @@ under section 4. Successful migration alone does not require restart. Do not rep
 network registrations. Healthy already converted assets need no rewrite. The explicitly
 authorized shared legacy-name cleanup still requires reference checks before retiring old files.
 
+Only self-check may upgrade the [published prototype icon format](../specs/self-check-spec.md#published-prototype-icons)
+on an existing bridge. Reuse the current icon generator and the verified owner
+identity. Give the icon phase its own backup and rollback boundary after other
+required owner work. It may replace only the root's serialized icon value.
+Failure to reconstruct or persist a thumbnail never authorizes owner removal
+or a restart by itself. Preserve completed repairs and continue unrelated owners.
+
 <a id="self-check-self-check-order-migrate-back-upmove-delete"></a>
 
 ## Self-check order: migrate, back up/move, delete

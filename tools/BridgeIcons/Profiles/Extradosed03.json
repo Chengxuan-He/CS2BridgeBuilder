@@ -1,0 +1,29 @@
+{
+  "style": "Extradosed03",
+  "reference": 19,
+  "factor": 0.75,
+  "variants": [
+    {
+      "source": "ExtradosedBridge03.svg",
+      "sha256": "E41B1E0EB3E2D937D43EB8C94651A0EDA2F6736F54B31AB7BFAEF943A819758E",
+      "width": 19,
+      "decks": [
+        {
+          "corners": [6.546, 22.928, 50.512, 51.198, 60.46, 47.31, 16.55, 19.79],
+          "after": 10,
+          "remove": [11, 12, 13, 14]
+        }
+      ],
+      "near": [8, 9, 15, 16, 17, 20, 23, 24, 25, 26, 27, 28, 29, 30],
+      "far": [2, 3, 4, 5, 6, 7, 18, 19, 21, 22],
+      "association": "Path_1699 ends above the far fascia. Extend its lower tip by 0.57 source units about the tower attachment at y=7.884. Footings and the fascia span both sides.",
+      "pose": [[22, 1, 0, 0, 1.024, 0, -0.189216]],
+      "lateral": [
+        [1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1],
+        [1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1],
+        null, null, null, null, null, null, null, null,
+        [-1, 1, 1, 1, -1, -1]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "style": "OilPier",
+  "reference": 9,
+  "factor": 0.4,
+  "variants": [
+    {
+      "widthFloor":false,
+      "source": "OilPier.svg",
+      "sha256": "0CF3AE537F2C7EDFB9C667D913256BC432CFD554D13EB97832680FDB48E6D0DC",
+      "width": 9,
+      "decks": [
+        {
+          "corners": [9.6,23.65,38.4,48.15,54.3,37.45,25.9,12.75],
+          "after": 2,
+          "remove": [2]
+        }
+      ],
+      "fixed": [0,3,4,5],
+      "lateral": [null,[1,1,-1,-1,1,1]]
+    }
+  ]
+}

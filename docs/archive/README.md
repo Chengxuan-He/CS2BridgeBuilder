@@ -6,6 +6,7 @@ Past package size limits applied to the builds under investigation. The [current
 
 ## Audits and measurements
 
+- [Base-game suspension icon projection measurements](audits/bridge-icon-projection.md)
 - [Native instance-palette conversion evidence](audits/native-palette-conversion.md)
 - [Native network recolor scheduling audit](audits/network-recolor-native-scheduling-20261121.md)
 - [Production native material graph integration verification](audits/production-native-material-graph-integration.md)

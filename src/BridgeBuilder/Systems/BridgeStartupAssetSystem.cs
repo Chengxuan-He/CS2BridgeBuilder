@@ -430,8 +430,10 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
             long namesMs = 0, layoutMs = 0;
             // Conversion writes the current disk graph. Normalize that graph in this SAME pass,
             // including previously converted assets, before any next-session validation.
-            foreach (var owner in owners.Where(o => !failures.ContainsKey(o) && !deferredOwners.Contains(o)).ToArray())
+            var inspectionOwners = owners.ToArray();
+            foreach (var owner in inspectionOwners)
             {
+                if (failures.ContainsKey(owner) || deferredOwners.Contains(owner)) continue;
                 try
                 {
                 var selected = new[] { owner };
@@ -520,12 +522,33 @@ public partial class BridgeStartupAssetSystem : GameSystemBase
                         continue;
                     }
                 }
+                // Read the final serialized root only after portable, name, layout and
+                // pending-publication writes. Never republish stale recovered references.
+                var iconChanged = false;
+                var protectIcon = false;
+                try
+                {
+                    if (!recoveredDiskOwners.Contains(owner) && !awaitingReload.Contains(owner))
+                        iconChanged = BridgeLegacyIconMigration.Run(owner, system, backup, byOwner[owner], inspectionOwners, out protectIcon);
+                }
+                catch (Exception exception) when (exception is not UnauthorizedAccessException)
+                {
+                    migrationErrors++;
+                    if (protectIcon) { _copiedOwners.Add(owner); report.Changed(); }
+                    Preserve(owner, "Icon migration incomplete: " + exception);
+                    continue;
+                }
+                if (iconChanged)
+                {
+                    report.Changed();
+                    BridgeInspectionLog.Info($"Migrated legacy bridge root icon UUID={owner}");
+                }
                 if (migrationCandidates.Contains(owner))
                 {
                     report.Set(owner, BridgeSelfCheckReport.Outcome.Migrated);
                     _copiedOwners.Add(owner);
                 }
-                else if (detached.Contains(owner))
+                else if (iconChanged || detached.Contains(owner))
                     report.Set(owner, BridgeSelfCheckReport.Outcome.Migrated);
                 else report.Healthy(owner);
 

@@ -1,0 +1,23 @@
+{
+  "style": "FishingPier",
+  "reference": 9,
+  "factor": 0.4,
+  "variants": [
+    {
+      "widthFloor":false,
+      "source": "FishingPier.svg",
+      "sha256": "5AD488CFEA36C58D569A1179303E65B39EEF57CBC5C89F7AAF241455527C385E",
+      "width": 9,
+      "decks": [
+        {
+          "corners": [7.35,25.35,36.15,49.85,56.55,35.65,28.15,10.95],
+          "after": 3,
+          "remove": [3,4,5,6,7,8,9,10]
+        }
+      ],
+      "near": [0,11],
+      "fixed": [1],
+      "lateral": [null,null,[1,1,-1,-1,1,1]]
+    }
+  ]
+}

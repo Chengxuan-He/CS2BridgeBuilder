@@ -1,0 +1,36 @@
+{
+  "style": "CoveredPedestrian",
+  "reference": 3,
+  "factor": 0.16,
+  "variants": [
+    {
+      "source": "CoveredPedestrian.svg",
+      "sha256": "4253ACECD02CC83C283DD02BEF80084DCB583AB5D8E10DC6E435842949101300",
+      "width": 3,
+      "decks": [
+        {
+          "corners": [6.434, 11.311, 51.201, 40.433, 58.275, 36.674, 13.806, 8.725],
+          "after": 5,
+          "remove": []
+        }
+      ],
+      "near": [6, 7, 8, 9, 11, 12, 14, 15],
+      "far": [0, 13],
+      "lateral": [
+        [],
+        [1, 1, 1, -1, -1, -1, 1],
+        [1, 1, 1, -1, -1, -1, 1],
+        [1, 1, 1, -1, -1, -1],
+        [1, 1, 1, -1, -1, -1],
+        [-1, 1, 1, 1, -1, -1],
+        [], [], [], [],
+        [1, -1, -1, 1],
+        [], [], [], [], [],
+        [1, 1, -1, -1, -1, -1, 1, 1]
+      ]
+    }
+  ],
+  "aliases": [
+    {"source":"CoveredBikeBridge.svg","sha256":"0FCDF329BAC120A21A1ADFCA639BA115793C9BB834AB467EE1955FC5CACE22DE"}
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "style": "SuspensionDouble",
+  "reference": 24,
+  "factor": 0.75,
+  "association": "All three badged native PNGs share the FiveLaneSuspension.svg superstructure at 4.6875 px per original unit. Measured tower pairs (54,34), (120,15), (152,96), (219,77) and deck root (24,110) register the clean vector template. The lower wall below the near fascia has a 15 px drop and 3 px ribs every 10.3 px. Continue the exposed pattern through the badge to the registered end cap.",
+  "upperSource": "FiveLaneSuspension.svg",
+  "upperSha256": "D6D344AE83CD99FAF152BAF63317EB7C0CD968ED84F1BF7C2D74FE40EA7BC662",
+  "variants": [
+    {
+      "source": "Suspension Bridge Double Decked - Highway.png",
+      "sha256": "5210F93316C179E67EABBF0360B726A4BA8601DFC9BD5441260162B01901F038",
+      "recordedIcon": "assetdb://global/7d3c2e499e05272a17b2eed46bd59ef6",
+      "projection": "Types_Suspension_Icon5",
+      "panels": true,
+      "inset": 1,
+      "width": 24,
+      "hiddenLower": true,
+      "decks": [
+        {
+          "corners": [6.546, 22.928, 50.512, 51.198, 60.46, 47.31, 16.55, 19.79],
+          "after": 0,
+          "remove": []
+        }
+      ],
+      "lateral": [[4.6875, 15, 10.3, 3], [40, 136, 35, 136], [-4, -5, -6]]
+    }
+  ],
+  "aliases": [
+    {"source":"Suspension Bridge Double Decked - Train.png","sha256":"B5A50CDFFD7440F3D1E12F5049F4A04A0AE3AD4385C0455CF0E761F97C760345"},
+    {"source":"Suspension Bridge Double Decked - Subway.png","sha256":"D44ABBDAB2EEB4F76E879E04303B0CCEBDC216A4F7BD28552DA41B6242500887"}
+  ]
+}

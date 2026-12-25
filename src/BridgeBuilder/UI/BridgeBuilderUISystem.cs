@@ -538,7 +538,8 @@ public partial class BridgeBuilderUISystem : UISystemBase
                         Name = style.DisplayName,
                         IsMovable = BridgeStyleDefinitions.IsMovable(style.Id),
                         Family = BridgeStyleDefinitions.Family(style.Id),
-                        Icon = preview == null ? string.Empty : preview.RecordedIcon ?? ImageSystem.GetIcon(preview.Donor) ?? string.Empty,
+                        Icon = preview == null ? string.Empty : BridgePresentationIcons.ForPicker(style.Id, preview.RecordedIcon)
+                            ?? ImageSystem.GetIcon(preview.Donor) ?? string.Empty,
                         Source = style.Source,
                         SupportsSingle = style.Variants.Any(variant => variant.IsAvailable && !variant.IsDoubleDeck),
                         SupportsDouble = style.Variants.Any(variant => variant.IsAvailable && variant.IsDoubleDeck),
@@ -561,7 +562,7 @@ public partial class BridgeBuilderUISystem : UISystemBase
                     StyleId = assetInfo.StyleId,
                     IsDoubleDeck = assetInfo.IsDoubleDeck,
                     Available = prefab != null,
-                    Icon = BridgePresentationIcons.ForStyle(assetInfo.StyleId)
+                    Icon = BridgePresentationIcons.ForCard(assetInfo.StyleId, prefab?.GetComponent<UIObject>()?.m_Icon)
                         ?? (prefab == null ? string.Empty : ImageSystem.GetIcon(prefab) ?? string.Empty),
                 };
             }).ToArray();

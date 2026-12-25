@@ -37,11 +37,9 @@ Copy-Item -LiteralPath (Join-Path $source '0Harmony.dll') -Destination $target -
 Copy-Item -LiteralPath (Join-Path $source 'Harmony-LICENSE.txt') -Destination $target -Force
 $pdb = Join-Path $source 'BridgeBuilder.pdb'
 if (Test-Path -LiteralPath $pdb) { Copy-Item -LiteralPath $pdb -Destination $target -Force }
-Copy-Item -LiteralPath (Join-Path $projectRoot 'assets\BridgeBuilder.svg') -Destination $target -Force
-Copy-Item -LiteralPath (Join-Path $projectRoot 'assets\BridgeBuilderToolbar.svg') -Destination $target -Force
-Copy-Item -LiteralPath (Join-Path $projectRoot 'assets\BridgeBuilderPack.svg') -Destination $target -Force
-foreach ($fieldIcon in @('BridgeBuilderSearch.svg', 'BridgeBuilderFilter.svg', 'BridgeBuilderArrowDown.svg')) {
-    Copy-Item -LiteralPath (Join-Path $source $fieldIcon) -Destination $target -Force
+[xml]$project = Get-Content -LiteralPath (Join-Path $projectRoot 'src\BridgeBuilder\BridgeBuilder.csproj') -Raw
+foreach ($icon in $project.Project.ItemGroup.None | Where-Object { $_.CopyToOutputDirectory -and $_.Include -like '*.svg' }) {
+    Copy-Item -LiteralPath (Join-Path $source (Split-Path -Leaf $icon.Include)) -Destination $target -Force
 }
 Copy-Item -LiteralPath (Join-Path $source 'BridgeBuilder.mjs') -Destination $target -Force
 Copy-Item -LiteralPath (Join-Path $source 'Thumbnail.png') -Destination $target -Force
